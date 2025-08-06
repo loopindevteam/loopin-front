@@ -23,7 +23,6 @@ export default function MenuBottom() {
     if (!mounted) return null;
 
     return (
-        // Solo se muestra en móvil (md:hidden)
         <div className="md:hidden fixed bottom-0 left-0 right-0 flex justify-center pb-4 z-50">
             <nav className="bg-[#9785f9] text-white rounded-full px-3 py-2 flex items-center justify-between shadow-lg w-[80%] max-w-md backdrop-blur-sm border border-white/10">
                 {navItems.map((item) => {

@@ -7,19 +7,24 @@ import CuponModal from "@/components/modals/CuponModal";
 import ConfirmacionCuponModal from "@/components/modals/ConfirmacionCuponModal";
 import BirthdayGiftModal from "@/components/modals/BirthdayGiftModal";
 import CuponPuntosModal from "@/components/CuponPuntosComponent";
+import { PullToRefreshWrapper } from "@/components/PullToRefreshWrapper";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     return (
         <ProtectedRoute requireRole="cliente">
             <UserSidebarProvider>
-                <LayoutContent>
-                    {children}
-                </LayoutContent>
-                <BirthdayGiftModal/>
+                
+                {/* <PullToRefreshWrapper enabled={true}> */}
+                    <LayoutContent>
+                        {children}
+                    </LayoutContent>
+                {/* </PullToRefreshWrapper> */}
+
+                <BirthdayGiftModal />
                 <CodigoPromocionalModal />
                 <ConfirmacionCuponModal />
                 <CuponModal />
-                <CuponPuntosModal/>
+                <CuponPuntosModal />
             </UserSidebarProvider>
         </ProtectedRoute>
     );

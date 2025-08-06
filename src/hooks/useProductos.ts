@@ -49,6 +49,7 @@ export interface UseProductosReturn {
     mode?: 'general' | 'sucursal' | 'by_sucursal_id';
     setCategory: (categoryId: number | null) => void;
     setSucursalFilter: (sucursalId: number | null) => void;
+    isRefreshing: boolean;
 }
 
 export const useProductos = (config: UseProductosConfig = {}): UseProductosReturn => {
@@ -76,6 +77,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     const [filters, setFilters] = useState<FilterParams>({
         categoria: undefined // agregar esta línea
     });
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     const {
         data: response,
@@ -227,7 +229,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     }, []);
     const tableConfig: TableConfig<Product> = useMemo(() => ({
         data: processedData.data,
-        loading: isLoading,
+        loading: isLoading || isRefreshing,
         error: error?.message || null,
         pagination: {
             ...pagination,
@@ -236,7 +238,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         },
         sorting,
         filters
-    }), [processedData, isLoading, error, pagination, sorting, filters]);
+    }), [processedData, isLoading, error, pagination, sorting, filters, isRefreshing]);
 
     // Mutación para crear productos
     const createMutation = useMutation({
@@ -337,7 +339,9 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     }, [deleteMutation]);
 
     const refresh = useCallback(async () => {
+        setIsRefreshing(true);
         await refetch();
+        setIsRefreshing(false);
     }, [refetch]);
 
     const productosTotales = useMemo(() => {
@@ -362,6 +366,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         productosTotales,
         mode,
         setCategory,
-        setSucursalFilter
+        setSucursalFilter,
+        isRefreshing
     };
 };

@@ -1,6 +1,5 @@
 import Product from "./Product";
 import Button from "./ui/buttons/Button";
-import { useTarjetaStore } from "@/stores/useTarjetasStore";
 import { Product as ProductoType } from "@/types/product";
 import { useSelectedRestaurant } from "@/hooks/useSelectedRestaurant";
 import { useSearchStore } from "@/stores/useSearchStore";
@@ -10,6 +9,7 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
 import { useQueryClient } from "@tanstack/react-query";
+import { Tarjeta } from "@/types/canje";
 
 const INITIAL_PRODUCTS_COUNT = 6;
 const LOAD_MORE_COUNT = 6;
@@ -23,7 +23,6 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     const searchTerm = useSearchStore((s) => s.searchTerm);
     const selectedCategoryId = useSearchStore((s) => s.selectedCategoryId);
     const pointsSortOrder = useSearchStore((s) => s.pointsSortOrder);
-    const tarjetas = useTarjetaStore((s) => s.tarjetas);
     const restaurantSelected = useSelectedRestaurant();
 
     const restauranteSeleccionado = useRestauranteSeleccionadoStore(s => s.restauranteSeleccionado);
@@ -42,8 +41,8 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     } = useProductos({
         mode: (negocioId && sucursalId) ? 'by_sucursal_id' :
             restauranteSeleccionado ? 'by_sucursal_id' : 'general',
-        negocioId: negocioId || restauranteSeleccionado?.neg_id,    // ✅ Props primero
-        sucursalId: sucursalId || restauranteSeleccionado?.suc_id   // ✅ Props primero
+        negocioId: negocioId || restauranteSeleccionado?.neg_id,
+        sucursalId: sucursalId || restauranteSeleccionado?.suc_id
     });
 
     const {
@@ -53,8 +52,10 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     const tarjetaActual = useMemo(() => {
         return restauranteSeleccionado
             ? getTarjetaBySucursal(restauranteSeleccionado.suc_id, restauranteSeleccionado.neg_id)
-            : null;
-    }, [restauranteSeleccionado, getTarjetaBySucursal]);
+            : (sucursalId && negocioId)
+                ? getTarjetaBySucursal(sucursalId, negocioId)
+                : undefined;
+    }, [restauranteSeleccionado, getTarjetaBySucursal, sucursalId, negocioId]);
 
     const { data: productos, loading, error } = tableConfig;
 
@@ -108,7 +109,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
         }
 
         return filteredProducts;
-    }, [productos, restaurantSelected, pointsSortOrder, tarjetas]);
+    }, [productos, restaurantSelected, pointsSortOrder]);
 
     const visibleProducts = useMemo(() => {
         return processedProducts.slice(0, visibleCount);
@@ -189,7 +190,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                 key={product.pro_id}
                 product={product}
                 puntos={getPuntosForProduct(product)}
-                hasRestaurantSelected={!!restauranteSeleccionado}
+                hasRestaurantSelected={!!restauranteSeleccionado || !!tarjetaActual}
             />
         ));
     };

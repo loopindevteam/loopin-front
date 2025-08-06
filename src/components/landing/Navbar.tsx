@@ -193,7 +193,7 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
                                     )
                                 )}
 
-                                <div className="mobile-nav-item pt-2 flex flex-col items-center justify-center gap-5">
+                                <div className="pt-2 flex flex-col items-center justify-center gap-5">
                                     <Button
                                         variant="primary"
                                         size="md"

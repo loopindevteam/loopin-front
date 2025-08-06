@@ -4,6 +4,7 @@ import { DataTable } from './table/DataTable';
 import { TableFilters } from './table/TableFilters';
 import { useClientes, UseClientesConfig } from '../hooks/useClientes';
 import { createClienteColumns } from './ClientColumns'; 
+import toast from 'react-hot-toast';
 
 interface ClienteTableProps extends UseClientesConfig {
     className?: string;
@@ -29,6 +30,11 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         () => createClienteColumns(),
         []
     );
+
+    const handleRefresh = async () => {
+        toast.success("Clientes actualizados con éxito");
+        await refresh();
+    };
 
     return (
         <div className={className}>
@@ -72,7 +78,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={refresh}
+                    onRefresh={handleRefresh}
                     placeHolder="Buscar cliente..."
                 />
             </div>

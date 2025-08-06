@@ -10,7 +10,7 @@ export interface Tarjeta {
     usu_id: string;
     cli_id: number;
     tar_nro: string;
-    tar_puntos_disponibles: number;
+    tar_puntos_disponibles: number
     tar_fecha_emision: string;
     tar_fecha_baja: string | null;
     tar_activa: number;
@@ -28,7 +28,6 @@ export interface Tarjeta {
     "suc_fecha_baja": string | null;
     "suc_prefix": string;
 }
-
 
 // Registros de canjes
 export interface CanjeCliente {

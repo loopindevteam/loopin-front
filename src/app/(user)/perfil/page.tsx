@@ -10,12 +10,13 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
 import { useConfigStore } from "@/stores/useConfigStore";
 import { useCanjes } from "@/hooks/useCanjes";
-import { User, Store, Mail, PhoneCall, MapPin, Ticket, Settings, History, TrendingUp, Gift, WalletCards, LogOutIcon } from "lucide-react";
+import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
+import toast from "react-hot-toast";
 
 export default function Page() {
     const { toggle } = useConfigStore();
@@ -46,6 +47,15 @@ export default function Page() {
         );
     }
 
+    const handleLogout = () => {
+        const toastId = toast.loading("Cerrando sesión...");
+        setTimeout(() => {
+            toast.success("Cierre de sesión exitoso", { id: toastId });
+            logout();
+        }, 1300);
+    }
+
+
     const totalCanjes = canjesCliente.length;
 
     return (
@@ -62,7 +72,7 @@ export default function Page() {
                             <Icon name="settings" onClick={toggle} />
                             <Icon
                                 name="logout"
-                                onClick={logout}
+                                onClick={handleLogout}
                                 backgroundColor="var(--rose)"
                             />
                         </span>
@@ -89,8 +99,8 @@ export default function Page() {
                             size="md"
                             onClick={handleOpenCuponModal}
                         >
-                            <Gift size={24} />
-                            Tengo un cupón!
+                            <Ticket size={24} />
+                            Tengo un código!
                         </Button>
                     </div>
                 </HeroLayout>
@@ -133,8 +143,8 @@ export default function Page() {
                                     {usuario.cli_nom} {usuario.cli_ape}
                                 </h2>
                                 <Button variant="light" size="md" className="" onClick={handleOpenCuponModal}>
-                                    <Gift size={24} />
-                                    Tengo un cupón!
+                                    <Ticket size={24} />
+                                    Tengo un código!
                                 </Button>
                             </div>
                         </div>

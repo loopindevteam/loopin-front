@@ -350,7 +350,7 @@ export default function RegisterStep1() {
     if (!hasLoadedFromStorage || authLoading) {
         return (
             <div className="h-screen flex items-center justify-center">
-                <SpinnerLoader color="text-purple-600" size="h-8 w-8" />
+                <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
             </div>
         );
     }
@@ -363,17 +363,17 @@ export default function RegisterStep1() {
             <RegisterLayout onGoToLogin={goToLogin} onGoToHome={goToHome}>
                 <div className="text-center space-y-6">
                     <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
-                        <Mail className="w-10 h-10 text-purple-600" />
+                        <Mail className="w-10 h-10 text-[var(--violet)]" />
                     </div>
 
                     <div>
-                        <h2 className="text-2xl font-bold text-purple-600 mb-2">
+                        <h2 className="text-2xl font-bold text-[var(--violet)] mb-2">
                             Verificá tu email
                         </h2>
                         <p className="text-gray-600">
                             Te enviamos un enlace de verificación a:
                         </p>
-                        <p className="font-semibold text-purple-600 mt-1">
+                        <p className="font-semibold text-[var(--violet)] mt-1">
                             {userEmail}
                         </p>
                     </div>
@@ -387,8 +387,8 @@ export default function RegisterStep1() {
                     </div>
 
                     {isCheckingVerification ? (
-                        <div className="flex items-center justify-center space-x-2 text-purple-600 flex-col">
-                            <SpinnerLoader color="text-purple-600" size="h-5 w-5" />
+                        <div className="flex items-center justify-center space-x-2 text-[var(--violet)] flex-col">
+                            <SpinnerLoader color="text-[var(--violet)]" size="h-5 w-5" />
                             <span>Verificando...</span>
                         </div>
                     ) : (
@@ -441,7 +441,7 @@ export default function RegisterStep1() {
                         <p>¿Problemas con la verificación?</p>
                         <button
                             onClick={() => router.push("/contact")}
-                            className="text-purple-600 hover:text-purple-800 font-semibold"
+                            className="text-[var(--violet)] hover:text-purple-800 font-semibold"
                         >
                             Contactar soporte
                         </button>
@@ -477,7 +477,7 @@ export default function RegisterStep1() {
             <div className="space-y-4">
                 {/* Email */}
                 <div>
-                    <label className="block text-sm font-semibold text-purple-600 mb-2">
+                    <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                         Email
                     </label>
                     <Input
@@ -494,7 +494,7 @@ export default function RegisterStep1() {
 
                 {/* Contraseña */}
                 <div>
-                    <label className="block text-sm font-semibold text-purple-600 mb-2">
+                    <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                         Contraseña
                     </label>
                     <div className="relative">
@@ -508,7 +508,7 @@ export default function RegisterStep1() {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-purple-600 hover:text-purple-800"
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--violet)] hover:text-purple-800"
                         >
                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>
@@ -520,7 +520,7 @@ export default function RegisterStep1() {
 
                 {/* Confirmar Contraseña */}
                 <div>
-                    <label className="block text-sm font-semibold text-purple-600 mb-2">
+                    <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                         Confirmar contraseña
                     </label>
                     <div className="relative">
@@ -534,7 +534,7 @@ export default function RegisterStep1() {
                         <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-purple-600 hover:text-purple-800"
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--violet)] hover:text-purple-800"
                         >
                             {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                         </button>

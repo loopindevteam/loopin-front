@@ -12,6 +12,7 @@ import ErrorMessage from '../ui/ErrorMessage';
 import { useCategorias } from '@/hooks/useCategoria';
 import { useComercioData } from '@/hooks/useComercioEncargado';
 import { logger } from '@/utils/logger';
+import toast from 'react-hot-toast';
 
 interface ProductoTableProps extends UseProductosConfig {
     className?: string;
@@ -63,6 +64,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         setSelectedProducto(producto);
         setIsDeleteDialogOpen(true);
     };
+
     const handleFormSubmit = async (data: any) => {
         try {
             setError(null);
@@ -143,6 +145,12 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         [handleEdit, handleDelete, categorias]
     );
 
+    const handleRefresh = async () => {
+        toast.success("Productos actualizados con éxito");
+        await refresh();
+    };
+    
+
     return (
         <div className={className}>
             {/* Encabezado con filtros */}
@@ -169,7 +177,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={refresh}
+                    onRefresh={handleRefresh}
                     placeHolder="Buscar producto..."
                 />
             </div>

@@ -27,6 +27,7 @@ import { useComercioData, useComercioEncargado } from '@/hooks/useComercioEncarg
 import { useVentas } from '@/hooks/useVentas';
 import { useCanjes } from '@/hooks/useCanjes';
 import Image from 'next/image';
+import toast from 'react-hot-toast';
 
 const ManagerSidebar = () => {
     const router = useRouter();
@@ -133,7 +134,11 @@ const ManagerSidebar = () => {
     }
 
     const handleLogout = () => {
-        logout();
+        const toastId = toast.loading("Cerrando sesión...");
+        setTimeout(() => {
+            toast.success("Cierre de sesión exitoso", { id: toastId });
+            logout();
+        }, 1300);
     }
 
     // Función dummy para el onClick del MenuItem (ya no necesaria)

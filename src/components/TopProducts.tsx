@@ -9,8 +9,8 @@ interface TopProductsProps {
 
 export const TopProducts: React.FC<TopProductsProps> = ({ products, maxItems = 5 }) => {
     return (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-[var(--gray-100)]">
-            <h3 className="text-lg font-semibold text-[var(--black)] mb-4">Productos Más Vendidos</h3>
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-[var(--gray-100)] h-full">
+            <h3 className="text-lg font-semibold text-[var(--black)] mb-4 ">Productos Más Vendidos</h3>
             <div className="space-y-4">
                 {products.slice(0, maxItems).map((product, index) => (
                     <div key={product.id} className="flex items-center justify-between">

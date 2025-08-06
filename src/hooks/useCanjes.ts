@@ -108,6 +108,7 @@ export interface UseCanjesReturn {
     refreshCliente: () => Promise<any>;
     refreshTarjeta: () => Promise<any>;
     refreshAll: () => Promise<any>;
+    isRefreshing: boolean;
 
     // =================== UTILIDADES ===================
     // Servicio para uso externo
@@ -152,6 +153,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     const [sorting, setSorting] = useState<SortingParams>({});
     const [filters, setFilters] = useState<FilterParams>({});
     const [tipoVista, setTipoVista] = useState<TipoHistorialCanje>(initialTipoVista);
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     // Estados para almacenar datos de validación
     const [datosValidacionCliente, setDatosValidacionCliente] = useState<ValidarCodigoClienteResponse | null>(null);
@@ -502,7 +504,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     // TableConfig para compatibilidad con DataTable
     const tableConfig: TableConfig<CanjeUnificado> = useMemo(() => ({
         data: processedData.data,
-        loading,
+        loading: loading || isRefreshing,
         error,
         pagination: {
             ...pagination,
@@ -511,7 +513,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         },
         sorting,
         filters
-    }), [processedData, loading, error, pagination, sorting, filters]);
+    }), [processedData, loading, error, pagination, sorting, filters, isRefreshing]);
 
     // =================== FUNCIONES CALLBACK ===================
 
@@ -592,7 +594,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
 
     const refreshAll = useCallback(async () => {
         const refreshPromises: Promise<any>[] = [];
-
+        setIsRefreshing(true);
         // Solo refrescar las queries que están habilitadas según el tipoVista actual
         if (tipoVista === 'encargado') {
             refreshPromises.push(refetchEncargado());
@@ -614,6 +616,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         if (tarjetaId) {
             refreshPromises.push(refetchTarjeta());
         }
+        setIsRefreshing(false);
 
         return await Promise.all(refreshPromises);
     }, [refetchEncargado, refetchPromocion, refetchPuntos, refetchCliente, refetchTarjeta, tarjetaId, tipoVista]);
@@ -715,6 +718,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         refreshCliente,
         refreshTarjeta,
         refreshAll,
+        isRefreshing,
 
         // =================== UTILIDADES ===================
         canjeService,

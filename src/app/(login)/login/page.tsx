@@ -29,13 +29,14 @@ export default function LoginPage() {
         hasLoadedFromStorage,
         login,
         loginWithGoogle,
-        resendVerificationEmail
+        resendVerificationEmail,
+        isLogginIn,
+        isLoggingInWithGoogle,
     } = useAuth();
 
     // Estados locales
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({ email: "", password: "" });
-    const [isLoading, setIsLoading] = useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     const [hasRedirected, setHasRedirected] = useState(false);
 
@@ -125,13 +126,12 @@ export default function LoginPage() {
             return;
         }
 
-        setIsLoading(true);
+        // 🆕 NO MANEJAR LOADING AQUÍ - lo hace el AuthContext
         const toastId = toast.loading("Iniciando sesión...");
 
         try {
             await login(formData.email, formData.password);
             toast.success("Sesión iniciada correctamente", { id: toastId });
-            // La redirección se maneja automáticamente en useEffect
         } catch (error: any) {
             logger.error("❌ Error en login:", error);
 
@@ -144,24 +144,12 @@ export default function LoginPage() {
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
                 toast.error(errorMessage, {
                     id: toastId,
-                    duration: 6000 // Más tiempo para leer el mensaje
+                    duration: 6000
                 });
 
-                // 📧 Opcional: mostrar botón para reenviar email
-                // setTimeout(() => {
-                //     toast(
-                //         "¿No recibiste el email? Podés reenviar el enlace de verificación.",
-                //         {
-                //             duration: 8000,
-                //             icon: "📧",
-                //         }
-                //     );
-                // }, 1000);
-
-                return; // Salir temprano para no mostrar el error genérico
+                return;
             }
 
-            // 🔍 MANEJO DE OTROS ERRORES DE FIREBASE
             if (error.code) {
                 switch (error.code) {
                     case 'auth/user-not-found':
@@ -194,13 +182,10 @@ export default function LoginPage() {
             }
 
             toast.error(errorMessage, { id: toastId });
-        } finally {
-            setIsLoading(false);
         }
     };
 
     const handleGoogleLogin = async () => {
-        setIsGoogleLoading(true);
         const toastId = toast.loading("Iniciando sesión con Google...");
 
         try {
@@ -229,8 +214,6 @@ export default function LoginPage() {
             }
 
             toast.error(errorMessage, { id: toastId });
-        } finally {
-            setIsGoogleLoading(false);
         }
     };
 
@@ -376,19 +359,19 @@ export default function LoginPage() {
 
                 {/* Panel derecho - Formulario */}
                 <div className="flex items-center p-6">
-                    <div className="w-full max-w-md mx-auto">
+                    <div className="w-full max-w-md mx-auto py-10">
                         {/* Header */}
                         <div className="text-center mb-2">
-                            <div className="flex items-center justify-center mb-3">
+                            <div className="flex items-center justify-center mb-5">
                                 <Image
                                     src="./logos/logo.svg"
                                     alt="Logo Loopin"
-                                    className="h-8 w-auto text-[var(--violet)]"
+                                    className="h-10 w-auto text-[var(--violet)]"
                                     width={120}
                                     height={40}
                                 />
                             </div>
-                            <h2 className="text-2xl font-semibold text-[var(--violet)] mb-2">
+                            <h2 className="text-xl font-semibold text-[var(--violet)] mb-2">
                                 Iniciá sesión
                             </h2>
                         </div>
@@ -446,10 +429,10 @@ export default function LoginPage() {
                                 fullWidth
                                 size="md"
                                 rounded="full"
-                                disabled={isLoading || !formData.email || !formData.password}
+                                disabled={isLogginIn || !formData.email || !formData.password}
                                 className="shadow-lg"
                             >
-                                {isLoading ? (
+                                {isLogginIn ? (
                                     <div className="flex items-center justify-center space-x-2">
                                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                                         <span>Iniciando...</span>

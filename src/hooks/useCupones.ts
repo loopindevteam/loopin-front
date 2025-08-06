@@ -70,11 +70,19 @@ export interface UseCuponesReturn {
     // Acciones CRUD
     createCuponPromocion: (data: CreateCuponPromocionRequest) => Promise<void>;
     createCuponPuntos: (data: CreateCuponPuntosRequest) => Promise<void>;
-    updateCupon: (id: string, tipo: 'promocional' | 'puntos', data: any) => Promise<void>;
-    deleteCupon: (id: string, tipo: 'promocional' | 'puntos') => Promise<void>;
+    updateCupon: (
+        id: string,
+        tipo: "promocional" | "puntos",
+        data: any
+    ) => Promise<void>;
+    deleteCupon: (id: string, tipo: "promocional" | "puntos") => Promise<void>;
 
     // Nuevas funciones para actualizar estados
-    updateEstadoCupon: (codId: number, nuevoEstado: number, tipo: 'promocional' | 'puntos') => Promise<void>;
+    updateEstadoCupon: (
+        codId: number,
+        nuevoEstado: number,
+        tipo: "promocional" | "puntos"
+    ) => Promise<void>;
 
     refreshPromocionales: () => Promise<any>;
     refreshPuntos: () => Promise<any>;
@@ -85,6 +93,7 @@ export interface UseCuponesReturn {
     isUpdating: boolean;
     isDeleting: boolean;
     isUpdatingEstado: boolean;
+    isRefreshing: boolean;
 
     // Servicio para uso externo
     cuponService: CuponService;
@@ -96,7 +105,7 @@ export interface UseCuponesReturn {
 
 export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
-    
+
     const {
         estadoPromocional = 1,
         estadoPuntos = 1,
@@ -124,6 +133,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     const [sorting, setSorting] = useState<SortingParams>({});
     const [filters, setFilters] = useState<FilterParams>({});
     const [tipoVista, setTipoVista] = useState<TipoCuponView>('todos');
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     const [estadoPromocionalState, setEstadoPromocional] = useState(estadoPromocional);
     const [estadoPuntosState, setEstadoPuntos] = useState(estadoPuntos);
@@ -169,9 +179,9 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     const cuponesPuntos = responsePuntos?.codigos_puntos || [];
 
     // Estados computados
-    const loading = useMemo(() =>
-        loadingPromocionales || loadingPuntos,
-        [loadingPromocionales, loadingPuntos]
+    const loading = useMemo(
+        () => loadingPromocionales || loadingPuntos || isRefreshing,
+        [loadingPromocionales, loadingPuntos, isRefreshing]
     );
 
     const error = useMemo(() => {
@@ -289,7 +299,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     // TableConfig para compatibilidad con DataTable
     const tableConfig: TableConfig<CuponView> = useMemo(() => ({
         data: processedData.data,
-        loading,
+        loading: loading || isRefreshing,
         error,
         pagination: {
             ...pagination,
@@ -436,7 +446,10 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     }, [refetchPuntos]);
 
     const refreshAll = useCallback(async () => {
-        return await Promise.all([refetchPromocionales(), refetchPuntos()]);
+        setIsRefreshing(true);
+        await Promise.all([refetchPromocionales(), refetchPuntos()]);
+        setIsRefreshing(false);
+        return;
     }, [refetchPromocionales, refetchPuntos]);
 
     // Función para buscar cupón por ID
@@ -458,6 +471,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         loadingPromocionales,
         loadingPuntos,
         loading,
+        isRefreshing,
 
         errorPromocionales: errorPromocionales?.message || null,
         errorPuntos: errorPuntos?.message || null,

@@ -14,6 +14,7 @@ import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
 import CuponPuntosComponent from "./CuponPuntosComponent";
 import Button from "./ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
+import toast from "react-hot-toast";
 
 export default function Sidebar() {
     const { logout } = useAuth();
@@ -93,6 +94,14 @@ export default function Sidebar() {
         },
     ];
 
+    const handleLogout = () => {
+        const toastId = toast.loading("Cerrando sesión...");
+        setTimeout(() => {
+            toast.success("Cierre de sesión exitoso", { id: toastId });
+            logout();
+        }, 1300);
+    }
+
     return (
         <aside
             className={`${isExpanded ? "w-80" : "w-20"
@@ -145,7 +154,7 @@ export default function Sidebar() {
                                 </Button>
                             </div>
 
-                            <Button variant="glass-danger" onClick={logout}>
+                            <Button variant="glass-danger" onClick={handleLogout}>
                                 <LogOut size={16} />
                                 Salir
                             </Button>

@@ -45,7 +45,11 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
 
             <div className="w-full aspect-square flex items-center justify-center overflow-hidden rounded-lg h-full">
                 <Image
-                    src={isValidSrc(product.pro_url_foto) ? product.pro_url_foto : "/placeholder.jpg"}
+                    src={
+                        isValidSrc(product.pro_url_foto)
+                            ? product.pro_url_foto
+                            : "/placeholder.jpg"
+                    }
                     alt="Producto"
                     className="w-full object-cover object-center"
                     width={200}
@@ -71,9 +75,9 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                         className="text-md leading-none"
                         style={{ color: alcanza ? "var(--violet-200)" : "var(--rose)" }}
                     >
-                        te {alcanza ? "sobran" : "faltan"}{" "}
-                        <span className="font-semibold">{puntosRestantes} puntos</span> para
-                        canjear este producto
+                        te {alcanza ? "quedaran" : "faltan"}{" "}
+                        <span className="font-semibold">{puntosRestantes} puntos</span>{" "}
+                        {alcanza ? "despues del canje" : "para realizar el canje"}
                     </p>
                 </div>
             ) : (
@@ -88,11 +92,6 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                 </div>
             )}
 
-            {/* Comentado temporalmente */}
-            {/* <Button variant="primary" fullWidth size="lg" disabled={!alcanza} onClick={() => openModal(product)}>
-                + Canjear
-            </Button> */}
-
             <Button
                 variant="primary"
                 fullWidth
@@ -101,7 +100,7 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                 disabled={!alcanza || !hasRestaurantSelected}
                 onClick={() => handleOpenModal(product)}
             >
-                + Canjear
+                {hasRestaurantSelected ? "Canjear" : "Seleccione un restaurante"}
             </Button>
         </div>
     );

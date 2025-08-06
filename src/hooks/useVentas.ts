@@ -20,25 +20,26 @@ export interface UseVentasConfig {
 export interface UseVentasReturn {
     // Datos
     compras: Compra[];
-    
+
     // Estados de carga
     loading: boolean;
-    
+
     // Estados de error
     error: string | null;
-    
+
     // Acciones CRUD
     createVenta: (data: CompraFormData) => Promise<CompraAltaResponse>;
-    
+
     // Refresh
     refresh: () => Promise<any>;
-    
+
     // Estados de mutaciones
     isCreating: boolean;
-    
+
     // Servicio para uso externo
     ventaService: VentaService;
-    
+    isRefreshing: boolean;
+
     // Utilidades
     getCompraByTicket: (ticket: string) => Compra | undefined;
     comprasTotales: number;
@@ -57,6 +58,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
 
     // Estado para búsqueda
     const [searchTerm, setSearchTerm] = useState('');
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     // Instancia del servicio
     const ventaService = useMemo(() =>
@@ -124,7 +126,10 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
 
     // Función de refresh
     const refresh = useCallback(async () => {
-        return await refetch();
+        setIsRefreshing(true);
+        await refetch();
+        setIsRefreshing(false);
+        return;
     }, [refetch]);
 
     // Función para buscar compra por ticket
@@ -152,6 +157,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         ventaService,
         getCompraByTicket,
         comprasTotales,
-        setSearch
+        setSearch,
+        isRefreshing
     };
 };

@@ -171,7 +171,7 @@ export default function RootLayout({
         <meta name="msapplication-square310x310logo" content="/icons/icon-512x512.png" />
       </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} antialiased font-sans`}
+        className={`${jetbrainsMono.variable} antialiased font-sans`}
       >
         <Providers>
           <AuthProvider>

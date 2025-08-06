@@ -6,6 +6,8 @@ import Button from '@/components/ui/buttons/Button';
 import Input from './ui/inputs/Input';
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 import { X, Gift, CheckCircle, AlertCircle, Award } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from "next/navigation";
 
 interface CanjeSuccessResponse {
     mensaje: string;
@@ -14,15 +16,16 @@ interface CanjeSuccessResponse {
 }
 
 const CuponPuntosModal = () => {
+    const pathname = usePathname();
     const [codigo, setCodigo] = useState('');
     const [showSuccess, setShowSuccess] = useState(false);
     const [successData, setSuccessData] = useState<CanjeSuccessResponse | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
-    
+
     // Usar el store para controlar el modal
     const isModalOpen = useModalStore((state) => state.modalType === "cupon-puntos");
     const closeModal = useModalStore((state) => state.closeModal);
-    
+
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isModalOpen, () => {
         setCodigo('');
         setErrorMessage('');
@@ -46,7 +49,7 @@ const CuponPuntosModal = () => {
 
     const handleSubmit = async (e?: React.FormEvent | React.KeyboardEvent) => {
         e?.preventDefault();
-        
+
         if (!codigo.trim()) {
             setErrorMessage('Por favor ingresa el código del cupón');
             return;
@@ -56,7 +59,7 @@ const CuponPuntosModal = () => {
             const response = await canjearCodigoPuntos({
                 cod_pun_publico: codigo.trim()
             });
-            
+
             setSuccessData(response.data);
             setShowSuccess(true);
             setErrorMessage('');
@@ -72,21 +75,18 @@ const CuponPuntosModal = () => {
 
     return (
         <div
-            className={`fixed inset-0 z-999 flex items-center justify-center transition-all duration-300 ${
-                isMounted ? "opacity-100" : "opacity-0"
-            } ${
-                isClosing
+            className={`fixed inset-0 z-999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
+                } ${isClosing
                     ? "backdrop-blur-none bg-black/0"
                     : "backdrop-blur-sm bg-black/60"
-            }`}
+                }`}
             onClick={handleCloseModal}
         >
             <div
-                className={`relative bg-white rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${
-                    isMounted && !isClosing
-                        ? "scale-100 translate-y-0"
-                        : "scale-95 translate-y-4"
-                }`}
+                className={`relative bg-white rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                    ? "scale-100 translate-y-0"
+                    : "scale-95 translate-y-4"
+                    }`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Botón cerrar */}
@@ -110,6 +110,21 @@ const CuponPuntosModal = () => {
                         <p className="text-gray-600">
                             Ingresa tu código para sumar puntos a tu tarjeta
                         </p>
+                        {
+                            !showSuccess &&
+                            <p className="text-red-400 text-sm">
+                                Recordá adherirte al comercio en la sección{" "}
+                                <Link
+                                    href="/explorar"
+                                    onClick={handleCloseModal} // cerramos el modal al clickear
+                                    className={`${pathname === "/explorar" ? "underline underline-offset-2" : ""
+                                        } text-red-600 hover:underline font-semibold`}
+                                >
+                                    Explorar
+                                </Link>{" "}
+                                para poder canjear el cupón
+                            </p>
+                        }
                     </div>
 
                     {/* Formulario */}

@@ -46,7 +46,7 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
                     height={200}
                 />
                 <div className="flex flex-col items-start justify-center text-[var(--black)] min-w-0 flex-1">
-                    <h4 className="font-bold text-lg truncate w-full">{suc_nom}</h4>
+                    <h4 className="font-semibold text-lg truncate w-full">{suc_nom}</h4>
                     {/* <p className="text-sm text-gray-600 truncate w-full">{category}</p> */}
                 </div>
             </div>

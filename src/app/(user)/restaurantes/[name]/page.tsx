@@ -74,18 +74,20 @@ export default function Page() {
             {/* VERSIÓN MÓVIL - Funcionalidad completa */}
             <div className="md:hidden">
                 <HeroLayout>
-                    {/* Contador de puntos móvil */}
-                    <PuntosCounter
-                        tarjetaActual={tarjetaActual}
-                        restauranteSeleccionado={sucursal}
-                        variant="mobile"
-                    />
+                    {
+                        tarjetaActual &&
+                        <PuntosCounter
+                            tarjetaActual={tarjetaActual}
+                            restauranteSeleccionado={sucursal}
+                            variant="mobile"
+                        />
+                    }
 
                     {/* Arriba */}
-                    <div className="flex items-center justify-between w-full mt-12">
+                    <div className={`flex items-center justify-between w-full ${tarjetaActual ? 'mt-12' : ''}`}>
                         <BackButton />
                         <span className="flex items-center justify-center gap-2">
-                            <Icon name="bell" />
+                            {/* <Icon name="bell" /> */}
                             <Icon name="idcard" />
                             <Icon name="heart" filled={restauranteIsAdherido} />
                         </span>
@@ -94,7 +96,6 @@ export default function Page() {
                     <div className="md:hidden w-full">
                         <Section>
                             <div className="flex flex-col w-full">
-                                {/* <TextShadow>{restaurante.category}</TextShadow> */}
                                 <h2 className="text-2xl font-bold text-white/90">
                                     {sucursal.suc_nom}
                                 </h2>
@@ -102,8 +103,6 @@ export default function Page() {
                             <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 flex items-center justify-center shadow-sm border border-white/60 hover:shadow-md hover:border-[var(--rose)] transition-all duration-200 min-h-[6rem]">
                                 <Image
                                     src={getCleanUrl(sucursal.suc_url_foto)}
-                                    // src={
-                                    // src={
                                     alt="logo"
                                     className="w-20 h-20 object-contain"
                                     width={64}
@@ -112,18 +111,6 @@ export default function Page() {
                             </div>
                         </Section>
                     </div>
-                    {/* <div className="w-full overflow-x-auto no-scrollbar">
-                        <div className="flex gap-4 w-max px-2 py-3">
-                            {[1, 2, 3, 4].map((n) => (
-                                <img
-                                    key={n}
-                                    src={sucursal.suc_url_foto}
-                                    alt={`negocio ${n}`}
-                                    className="h-40 w-60 object-cover rounded-xl shadow-md shrink-0 transition-transform duration-300 hover:scale-105"
-                                />
-                            ))}
-                        </div>
-                    </div> */}
                 </HeroLayout>
             </div>
 
