@@ -182,7 +182,7 @@ export default function RootLayout({
               }}
             />
             {children}
-            <PWAInstallPrompt/>
+            {/* <PWAInstallPrompt/> */}
           </AuthProvider>
         </Providers>
         

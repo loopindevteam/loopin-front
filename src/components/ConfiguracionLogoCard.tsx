@@ -3,7 +3,7 @@ import { Camera, Upload } from 'lucide-react';
 import Button from './ui/buttons/Button';
 import { useSucursales } from '@/hooks/useSucursales';
 import { useToast } from '@/hooks/useToast';
-import Image from 'next/image';
+import { FallBackImage } from '@/utils/fallBackImage';
 
 interface ConfiguracionLogoCardProps {
     logoUrl: string | undefined;
@@ -89,7 +89,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                     {/* Vista previa del logo actual */}
                     <div className="w-full bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
                         {logoUrl ? (
-                            <Image
+                            <FallBackImage
                                 src={logoUrl}
                                 alt="Logo del restaurante"
                                 className="object-contain max-w-[100px] max-h-[120px]"

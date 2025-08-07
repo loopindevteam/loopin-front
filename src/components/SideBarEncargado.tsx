@@ -26,8 +26,8 @@ import { useUserProfile } from '@/hooks/userProfile';
 import { useComercioData, useComercioEncargado } from '@/hooks/useComercioEncargado';
 import { useVentas } from '@/hooks/useVentas';
 import { useCanjes } from '@/hooks/useCanjes';
-import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { FallBackImage } from '@/utils/fallBackImage';
 
 const ManagerSidebar = () => {
     const router = useRouter();
@@ -159,7 +159,7 @@ const ManagerSidebar = () => {
                             <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md backdrop-blur-sm flex-shrink-0">
                                 {
                                     managerData.restaurant.logo &&
-                                    <Image
+                                    <FallBackImage
                                         src={managerData.restaurant.logo}
                                         alt={managerData.restaurant.name}
                                         width={64}
@@ -224,7 +224,7 @@ const ManagerSidebar = () => {
                         <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-lg shadow-md backdrop-blur-sm">
                             {
                                 managerData.restaurant.logo &&
-                                <Image
+                                <FallBackImage
                                     src={managerData.restaurant.logo}
                                     alt={managerData.restaurant.name}
                                     width={64}
@@ -282,7 +282,7 @@ const ManagerSidebar = () => {
                     ))}
                 </ul>
             </nav>
-            
+
         </aside>
     );
 };
