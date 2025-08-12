@@ -1,5 +1,5 @@
 "use client";
-import { User, Hash, Phone, MapPin, Calendar, Building, CheckCircle } from "lucide-react";
+import { User, Hash, Phone, MapPin, Calendar, Building, CheckCircle, AtSign } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "@/components/ui/buttons/Button";
@@ -10,15 +10,20 @@ import { useState, useEffect } from "react";
 import SpinnerButton from "@/components/SpinnerButton";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { createUser, getUserProfile } from "@/api/usuariosFetch";
+import { createUser } from "@/api/usuariosFetch";
 import toast from "react-hot-toast";
 import { useAuth } from "@/hooks/useAuth";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { logger } from "@/utils/logger";
+import { authCookies } from "@/utils/authCookies";
 
 const onboardingSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
     apellido: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+    username: z.string()
+        .min(3, "El username debe tener al menos 3 caracteres")
+        .max(20, "El username no puede tener más de 20 caracteres")
+        .regex(/^[a-zA-Z0-9_]+$/, "Solo letras, números y guiones bajos"),
     dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
     celular: z.string().min(10, "El celular debe tener al menos 10 dígitos"),
     provincia: z.number().min(1, "Selecciona una provincia"),
@@ -61,14 +66,27 @@ export default function OnboardingPage() {
         handleSubmit,
         formState: { errors, isValid },
         setValue,
+        watch,
     } = useForm<OnboardingData>({
         resolver: zodResolver(onboardingSchema),
         mode: "onChange"
     });
 
+    // Watch para generar username automático
+    const nombre = watch("nombre");
+    const apellido = watch("apellido");
+
     // ============================================================================
     // EFFECTS
     // ============================================================================
+
+    // Generar username automático basado en nombre y apellido
+    useEffect(() => {
+        if (nombre && apellido) {
+            const autoUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
+            setValue("username", autoUsername, { shouldValidate: true });
+        }
+    }, [nombre, apellido, setValue]);
 
     useEffect(() => {
         if (!hasLoadedFromStorage || authLoading) {
@@ -162,10 +180,10 @@ export default function OnboardingPage() {
             // Formatear fecha de nacimiento
             const fechaNacimiento = new Date(formData.fechaNacimiento).toISOString().split('T')[0];
 
-            // Estructura de datos para la API
+            // Estructura de datos para la API con el username del usuario
             const dataToSave = {
                 usuario: {
-                    usu_username: `${formData.nombre}${formData.apellido}`.toLowerCase().replace(/\s+/g, ''),
+                    usu_username: formData.username,
                     usu_cel: formData.celular,
                     usu_dni: formData.dni,
                     usu_loc_id: formData.localidad
@@ -244,26 +262,27 @@ export default function OnboardingPage() {
         }
     };
 
-    // 🔧 FUNCIÓN HELPER PARA LOGOUT ROBUSTO
     const handleLogout = async () => {
         try {
             logger.log("🚪 Cerrando sesión desde onboarding");
-            setIsLoading(true); // Prevenir múltiples clicks
+            setIsLoading(true);
+
+            // 🔥 MARCAR LOGOUT EN PROGRESO INMEDIATAMENTE
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('__logout_in_progress__', 'true');
+            }
 
             await logout();
-
-            // Pequeño delay para asegurar que el logout se complete
-            setTimeout(() => {
-                router.push("/login");
-            }, 500);
 
         } catch (error) {
             logger.error("❌ Error en logout, forzando redirección:", error);
 
             // Limpiar storage manualmente si falla el logout
             try {
-                localStorage.removeItem('token');
-                sessionStorage.clear();
+                authCookies.clearAuth();
+                if (typeof window !== 'undefined') {
+                    sessionStorage.clear();
+                }
             } catch (storageError) {
                 logger.error("❌ Error limpiando storage:", storageError);
             }
@@ -272,8 +291,12 @@ export default function OnboardingPage() {
             window.location.href = "/login";
         } finally {
             setIsLoading(false);
+            if (typeof window !== 'undefined') {
+                sessionStorage.removeItem('__logout_in_progress__');
+            }
         }
     };
+
     // ============================================================================
     // RENDERS CONDICIONALES
     // ============================================================================
@@ -322,7 +345,7 @@ export default function OnboardingPage() {
     // ============================================================================
 
     return (
-        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+        <div className=" bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
             <style jsx>{`
         :root {
           --violet: #8b5cf6;
@@ -339,10 +362,10 @@ export default function OnboardingPage() {
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
-            <div className="w-full max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden z-10 h-full flex flex-col justify-center">
+            <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl z-10 h-full flex flex-col justify-center">
                 <div className="p-8">
                     {/* Header */}
-                    <div className="text-center mb-4">
+                    <div className="text-center mb-6">
                         <div className="w-16 h-16 bg-[var(--violet)]/10 rounded-full flex items-center justify-center mx-auto mb-2">
                             <CheckCircle className="w-8 h-8 text-[var(--violet)]" />
                         </div>
@@ -362,7 +385,7 @@ export default function OnboardingPage() {
                     </div>
 
                     {/* Formulario */}
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Nombre y Apellido */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
@@ -401,6 +424,28 @@ export default function OnboardingPage() {
                             </div>
                         </div>
 
+                        {/* Username */}
+                        <div>
+                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                Username
+                            </label>
+                            <Input
+                                {...register("username")}
+                                type="text"
+                                placeholder="Tu nombre de usuario único"
+                                icon={<AtSign size={16} />}
+                                variant={errors.username ? "error" : "default"}
+                            />
+                            {errors.username && (
+                                <p className="text-red-500 text-xs mt-1">
+                                    {errors.username.message}
+                                </p>
+                            )}
+                            <p className="text-xs text-gray-500 mt-1">
+                                Se genera automáticamente, pero puedes modificarlo
+                            </p>
+                        </div>
+
                         {/* DNI y Celular */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
@@ -437,6 +482,24 @@ export default function OnboardingPage() {
                                     </p>
                                 )}
                             </div>
+                        </div>
+
+                        {/* Fecha de Nacimiento */}
+                        <div>
+                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                Fecha de nacimiento
+                            </label>
+                            <Input
+                                {...register("fechaNacimiento")}
+                                type="date"
+                                icon={<Calendar size={16} />}
+                                variant={errors.fechaNacimiento ? "error" : "default"}
+                            />
+                            {errors.fechaNacimiento && (
+                                <p className="text-red-500 text-xs mt-1">
+                                    {errors.fechaNacimiento.message}
+                                </p>
+                            )}
                         </div>
 
                         {/* Provincia y Localidad */}
@@ -486,24 +549,6 @@ export default function OnboardingPage() {
                                     }}
                                 />
                             </div>
-                        </div>
-
-                        {/* Fecha de Nacimiento */}
-                        <div>
-                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
-                                Fecha de nacimiento
-                            </label>
-                            <Input
-                                {...register("fechaNacimiento")}
-                                type="date"
-                                icon={<Calendar size={16} />}
-                                variant={errors.fechaNacimiento ? "error" : "default"}
-                            />
-                            {errors.fechaNacimiento && (
-                                <p className="text-red-500 text-xs mt-1">
-                                    {errors.fechaNacimiento.message}
-                                </p>
-                            )}
                         </div>
 
                         {/* Botones */}

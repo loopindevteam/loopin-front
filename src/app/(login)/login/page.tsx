@@ -1,9 +1,5 @@
-// ============================================================================
-// LOGIN PAGE SIMPLIFICADO
-// ============================================================================
-
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Star, Heart, AlertCircle, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
 import Input from "@/components/ui/inputs/Input";
@@ -38,19 +34,27 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({ email: "", password: "" });
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-    const [hasRedirected, setHasRedirected] = useState(false);
+
+    // 🔥 USAR useRef PARA EVITAR RE-RENDERS
+    const hasRedirectedRef = useRef(false);
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // ============================================================================
-    // MANEJO DE REDIRECCIONES
+    // MANEJO DE REDIRECCIONES OPTIMIZADO
     // ============================================================================
     useEffect(() => {
+        // Limpiar timeout previo
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+        }
+
         // No proceder hasta cargar desde storage
         if (!hasLoadedFromStorage || authLoading) {
             return;
         }
 
-        // Prevenir múltiples redirecciones
-        if (hasRedirected) {
+        // Prevenir múltiples redirecciones usando ref
+        if (hasRedirectedRef.current) {
             return;
         }
 
@@ -59,7 +63,6 @@ export default function LoginPage() {
             needsOnboarding,
             emailNotVerified,
             userRole,
-            hasRedirected
         });
 
         // Si email no verificado, mostrar modal (no redirigir)
@@ -71,22 +74,34 @@ export default function LoginPage() {
         // Si necesita onboarding, redirigir UNA SOLA VEZ
         if (needsOnboarding) {
             logger.log("🔄 Redirigiendo a onboarding");
-            setHasRedirected(true);
-            router.push("/onboarding");
+            hasRedirectedRef.current = true;
+
+            timeoutRef.current = setTimeout(() => {
+                router.push("/onboarding");
+            }, 100); // Reducir delay
             return;
         }
 
         // Si está completamente autenticado, redirigir según rol UNA SOLA VEZ
         if (isAuthenticated && userRole) {
             logger.log("✅ Usuario autenticado - redirigiendo");
-            setHasRedirected(true);
+            hasRedirectedRef.current = true;
 
             const targetPath = userRole === 'cliente' ? '/home' : '/res/dashboard';
             logger.log(`🎯 Redirigiendo a: ${targetPath}`);
 
-            router.push(targetPath);
+            timeoutRef.current = setTimeout(() => {
+                router.push(targetPath);
+            }, 100); // Reducir delay
             return;
         }
+
+        // Cleanup function
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
     }, [
         hasLoadedFromStorage,
         authLoading,
@@ -94,18 +109,29 @@ export default function LoginPage() {
         needsOnboarding,
         emailNotVerified,
         userRole,
-        router,
-        hasRedirected // ← IMPORTANTE: agregar esta dependencia
+        router
     ]);
 
-    // Reset hasRedirected cuando cambian los estados importantes
+    // Reset redirection flag solo cuando cambia el estado de autenticación completamente
     useEffect(() => {
-        setHasRedirected(false);
-    }, [isAuthenticated, needsOnboarding, userRole]);
+        // Solo resetear si el usuario cambió (logout/login diferente)
+        if (!isAuthenticated && !needsOnboarding && !emailNotVerified) {
+            hasRedirectedRef.current = false;
+        }
+    }, [isAuthenticated, needsOnboarding, emailNotVerified]);
+
+    // Cleanup al desmontar
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
+
     // ============================================================================
     // HANDLERS
     // ============================================================================
-
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
             ...formData,
@@ -114,7 +140,7 @@ export default function LoginPage() {
     };
 
     const handleSubmit = async () => {
-        // Validaciones
+        // Validaciones básicas
         if (!formData.email || !formData.password) {
             toast.error("Completá todos los campos");
             return;
@@ -126,7 +152,6 @@ export default function LoginPage() {
             return;
         }
 
-        // 🆕 NO MANEJAR LOADING AQUÍ - lo hace el AuthContext
         const toastId = toast.loading("Iniciando sesión...");
 
         try {
@@ -135,18 +160,11 @@ export default function LoginPage() {
         } catch (error: any) {
             logger.error("❌ Error en login:", error);
 
-            // Manejo de errores específicos
             let errorMessage = "Error al iniciar sesión";
 
-            // 🔍 VERIFICAR SI ES ERROR DE CLOUD FUNCTION
             if (error.message && error.message.includes('EMAIL_NOT_VERIFIED')) {
-                // ✅ ERROR DE EMAIL NO VERIFICADO
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
-                toast.error(errorMessage, {
-                    id: toastId,
-                    duration: 6000
-                });
-
+                toast.error(errorMessage, { id: toastId, duration: 6000 });
                 return;
             }
 
@@ -169,7 +187,6 @@ export default function LoginPage() {
                         errorMessage = "Demasiados intentos. Intentá más tarde";
                         break;
                     case 'auth/internal-error':
-                        // Manejar errores internos de Firebase
                         if (error.message && error.message.includes('EMAIL_NOT_VERIFIED')) {
                             errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada.";
                         } else {
@@ -191,7 +208,6 @@ export default function LoginPage() {
         try {
             await loginWithGoogle();
             toast.success("Sesión iniciada con Google", { id: toastId });
-            // La redirección se maneja automáticamente en useEffect
         } catch (error: any) {
             logger.error("❌ Error en Google login:", error);
 
@@ -218,7 +234,7 @@ export default function LoginPage() {
     };
 
     // ============================================================================
-    // RENDERS CONDICIONALES
+    // RENDERS CONDICIONALES OPTIMIZADOS
     // ============================================================================
 
     // Loading inicial
@@ -236,7 +252,6 @@ export default function LoginPage() {
     // ============================================================================
     // RENDER PRINCIPAL
     // ============================================================================
-
     return (
         <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
             <style jsx>{`
@@ -257,6 +272,7 @@ export default function LoginPage() {
 
             <div className="w-full max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 z-10 relative">
 
+                {/* Modal de email no verificado */}
                 {emailNotVerified && (
                     <div className="absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-auto shadow-xl">
@@ -292,12 +308,9 @@ export default function LoginPage() {
                                         Reenviar email
                                     </Button>
 
-                                    {/* CORREGIDO: Botón para cerrar modal y limpiar estado */}
                                     <Button
                                         onClick={async () => {
-                                            // Limpiar estado de Firebase
                                             await signOut(auth);
-                                            // Recargar página para resetear estado
                                             window.location.reload();
                                         }}
                                         variant="outline"
@@ -364,7 +377,7 @@ export default function LoginPage() {
                         <div className="text-center mb-2">
                             <div className="flex items-center justify-center mb-5">
                                 <Image
-                                    src="./logos/logo.svg"
+                                    src="/logos/logo.svg"
                                     alt="Logo Loopin"
                                     className="h-10 w-auto text-[var(--violet)]"
                                     width={120}
@@ -462,10 +475,10 @@ export default function LoginPage() {
                                 variant="outline"
                                 className="p-3 text-sm flex items-center justify-center space-x-2 hover:text-white transition-colors font-medium"
                                 rounded="lg"
-                                disabled={isGoogleLoading}
+                                disabled={isLoggingInWithGoogle}
                                 fullWidth
                             >
-                                {isGoogleLoading ? (
+                                {isLoggingInWithGoogle ? (
                                     <div className="flex items-center space-x-2">
                                         <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
                                         <span>Conectando...</span>

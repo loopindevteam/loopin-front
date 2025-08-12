@@ -1,4 +1,4 @@
-// AuthContext.tsx - CORREGIDO
+// AuthContext.tsx - VERSIÓN SIMPLE Y FUNCIONAL
 "use client";
 import { createContext, useContext, useEffect, ReactNode, useRef, useCallback } from "react";
 import { auth, googleProvider } from "@/auth/firebase";
@@ -28,11 +28,11 @@ interface AuthContextType {
     userRole: 'cliente' | 'encargado' | null;
     userProfile: any;
     hasLoadedFromStorage: boolean;
-    
-    // 🆕 NUEVOS: Estados específicos de operaciones
+
+    // Estados específicos de operaciones
     isLogginIn: boolean;
     isLoggingInWithGoogle: boolean;
-    
+
     // Métodos
     login: (email: string, password: string) => Promise<boolean>;
     loginWithGoogle: () => Promise<boolean>;
@@ -47,66 +47,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const store = useAuthStore();
     const router = useRouter();
     const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
-    
-    // 🆕 NUEVOS: Referencias para estados de operaciones específicas
+
+    // Referencias para estados de operaciones específicas
     const operationStatesRef = useRef({
         isLogginIn: false,
         isLoggingInWithGoogle: false,
         setIsLogginIn: (value: boolean) => {
             operationStatesRef.current.isLogginIn = value;
-            // Forzar re-render
             store.setState({ type: 'UPDATE_LOADING' });
         },
         setIsLoggingInWithGoogle: (value: boolean) => {
             operationStatesRef.current.isLoggingInWithGoogle = value;
-            // Forzar re-render
             store.setState({ type: 'UPDATE_LOADING' });
         }
     });
 
-    // 🆕 CACHÉ PERSISTENTE USANDO useRef (NO SE RECREA EN CADA RENDER)
-    const validationCacheRef = useRef(new Map<string, {
-        result: any;
-        timestamp: number;
-        expiry: number;
-    }>());
-    
-    // 🆕 FLAG PARA EVITAR PROCESAMIENTO MÚLTIPLE
+    // FLAG PARA EVITAR PROCESAMIENTO MÚLTIPLE
     const processingUsersRef = useRef(new Set<string>());
-    const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
-
-    // 🆕 MÉTODOS PARA MANEJAR CACHÉ (MEMOIZADOS)
-    const getCachedValidation = useCallback((key: string) => {
-        const cached = validationCacheRef.current.get(key);
-        if (cached && Date.now() < cached.timestamp + cached.expiry) {
-            logger.log(`📦 Usando caché para: ${key}`);
-            return cached.result;
-        }
-        return null;
-    }, []);
-
-    const setCachedValidation = useCallback((key: string, result: any) => {
-        validationCacheRef.current.set(key, {
-            result,
-            timestamp: Date.now(),
-            expiry: CACHE_DURATION
-        });
-    }, []);
 
     // ============================================================================
-    // FUNCIONES DE VALIDACIÓN (CON CACHÉ PERSISTENTE)
+    // FUNCIÓN SIMPLE PARA VALIDAR ROL
     // ============================================================================
     const validateUserRole = useCallback(async (token: string): Promise<"cliente" | "encargado" | null> => {
-        const cacheKey = `validate_role_${token.slice(-10)}`;
-        const cached = getCachedValidation(cacheKey);
-        if (cached !== null) {
-            return cached;
-        }
-
         try {
             logger.log("🔍 Validando rol del usuario...");
-            
-            // 1. Intentar validar como CLIENTE primero
+
+            // 1. Intentar validar como CLIENTE
+            logger.log("🔍 Validando como CLIENTE...");
             const clienteResponse = await fetch(`${URI_API}/usuarios/validate_cliente`, {
                 method: "GET",
                 headers: {
@@ -114,14 +81,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     Authorization: `Bearer ${token}`,
                 },
             });
-            const clienteData = await clienteResponse.json();
-            if (clienteData) {
-                logger.log("✅ CLIENTE validado exitosamente:", clienteData);
-                setCachedValidation(cacheKey, "cliente");
-                return "cliente";
+
+            if (clienteResponse.ok) {
+                const clienteData = await clienteResponse.json();
+                logger.log("📊 Respuesta CLIENTE:", clienteData);
+
+                if (clienteData === true) {
+                    logger.log("✅ Usuario validado como CLIENTE");
+                    return "cliente";
+                }
             }
 
-            // 2. Si no es cliente, intentar validar como ENCARGADO
+            // 2. Intentar validar como ENCARGADO
+            logger.log("🔍 Validando como ENCARGADO...");
             const encargadoResponse = await fetch(`${URI_API}/usuarios/validate_encargado`, {
                 method: "GET",
                 headers: {
@@ -129,74 +101,44 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     Authorization: `Bearer ${token}`,
                 },
             });
-            const encargadoData = await encargadoResponse.json();
-            if (encargadoData) {
-                logger.log("✅ ENCARGADO validado exitosamente:", encargadoData);
-                setCachedValidation(cacheKey, "encargado");
-                return "encargado";
+
+            if (encargadoResponse.ok) {
+                const encargadoData = await encargadoResponse.json();
+                logger.log("📊 Respuesta ENCARGADO:", encargadoData);
+
+                if (encargadoData === true) {
+                    logger.log("✅ Usuario validado como ENCARGADO");
+                    return "encargado";
+                }
             }
 
-            setCachedValidation(cacheKey, null);
+            // Si ambas dan false, no tiene rol válido
+            logger.log("❌ Usuario no tiene rol válido");
             return null;
+
         } catch (error) {
             logger.error("❌ Error validando rol:", error);
-            setCachedValidation(cacheKey, null);
             return null;
         }
-    }, [URI_API, getCachedValidation, setCachedValidation]);
+    }, [URI_API]);
 
-    const validateUserInDB = useCallback(async (token: string) => {
-        const cacheKey = `validate_user_${token.slice(-10)}`;
-        const cached = getCachedValidation(cacheKey);
-        if (cached !== null) {
-            return cached;
-        }
-
-        try {
-            const response = await validateUser(token);
-            let result;
-            
-            if (response.ok) {
-                const data = response.data;
-                if (data === true || (typeof data === 'object' && data.exists === true)) {
-                    const roleValidation = await validateUserRole(token);
-                    if (roleValidation) {
-                        const profileResponse = await getUserProfile(token);
-                        const profile = profileResponse.ok ? profileResponse.data : null;
-                        result = { exists: true, role: roleValidation, profile };
-                    } else {
-                        result = { exists: false, role: null, profile: null };
-                    }
-                } else {
-                    result = { exists: false, role: null, profile: null };
-                }
-            } else {
-                result = { exists: false, role: null, profile: null };
-            }
-
-            setCachedValidation(cacheKey, result);
-            return result;
-        } catch (error) {
-            logger.error("❌ Error validando usuario:", error);
-            const result = { exists: false, role: null, profile: null };
-            setCachedValidation(cacheKey, result);
-            return result;
-        }
-    }, [getCachedValidation, setCachedValidation, validateUserRole]);
-
+    // ============================================================================
+    // FUNCIÓN SIMPLE PARA PROCESAR USUARIO
+    // ============================================================================
     const processFirebaseUser = useCallback(async (firebaseUser: User) => {
         const userEmail = firebaseUser.email || '';
-        
+
         if (processingUsersRef.current.has(userEmail)) {
-            logger.log("⏭️ Usuario ya está siendo procesado, saltando...");
+            logger.log("⏭️ Usuario ya siendo procesado");
             return;
         }
 
         processingUsersRef.current.add(userEmail);
 
         try {
-            logger.log("🔄 Procesando usuario de Firebase:", firebaseUser.email);
-            
+            logger.log("🔄 Procesando usuario:", firebaseUser.email);
+
+            // 1. VERIFICAR EMAIL
             if (!firebaseUser.emailVerified) {
                 logger.log("❌ Email no verificado");
                 store.setState({
@@ -206,23 +148,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
-            const token = await firebaseUser.getIdToken();
-            const validation = await validateUserInDB(token);
+            // 2. OBTENER TOKEN
+            const token = await firebaseUser.getIdToken(true); // Siempre fresh
+            logger.log("🔑 Token obtenido");
 
-            if (validation.exists && validation.role && validation.profile) {
-                sessionStorage.setItem('auth_token', token);
-                sessionStorage.setItem('auth_role', validation.role);
-                sessionStorage.setItem('auth_profile', JSON.stringify(validation.profile));
-                sessionStorage.setItem('auth_userEmail', firebaseUser.email || '');
+            // 3. VALIDAR SI USUARIO EXISTE EN BD
+            const userExistsResponse = await validateUser(token);
 
-                store.setState({
-                    type: 'AUTHENTICATED',
-                    firebaseUser,
-                    token,
-                    role: validation.role as 'cliente' | 'encargado',
-                    profile: validation.profile
-                });
-            } else {
+            if (!userExistsResponse.ok || userExistsResponse.data !== true) {
+                // USUARIO NO EXISTE EN BD -> ONBOARDING
+                logger.log("🔄 Usuario necesita onboarding");
+
                 authCookies.setAuthData({
                     token,
                     userEmail: firebaseUser.email || ''
@@ -233,46 +169,84 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     firebaseUser,
                     token
                 });
+                return;
             }
+
+            // 4. USUARIO EXISTE -> VALIDAR ROL
+            logger.log("✅ Usuario existe en BD, validando rol...");
+            const userRole = await validateUserRole(token);
+
+            if (!userRole) {
+                logger.error("❌ Usuario existe pero sin rol válido");
+                toast.error("Error: Usuario sin permisos válidos", { duration: 3000 });
+                await signOut(auth);
+                return;
+            }
+
+            // 5. OBTENER PERFIL
+            const profileResponse = await getUserProfile(token);
+            const profile = profileResponse.ok ? profileResponse.data : null;
+
+            // 6. GUARDAR TODO Y AUTENTICAR
+            sessionStorage.setItem('auth_token', token);
+            sessionStorage.setItem('auth_role', userRole);
+            sessionStorage.setItem('auth_profile', JSON.stringify(profile));
+            sessionStorage.setItem('auth_userEmail', firebaseUser.email || '');
+
+            store.setState({
+                type: 'AUTHENTICATED',
+                firebaseUser,
+                token,
+                role: userRole,
+                profile
+            });
+
+            logger.log(`✅ Usuario autenticado como ${userRole}`);
+
         } catch (error) {
             logger.error("❌ Error procesando usuario:", error);
+            toast.error("Error procesando usuario", { duration: 3000 });
+
+            try {
+                await signOut(auth);
+            } catch { }
+
+            authCookies.clearAuth();
             store.setState({ type: 'UNAUTHENTICATED' });
+
         } finally {
             setTimeout(() => {
                 processingUsersRef.current.delete(userEmail);
-            }, 3000);
+            }, 1000);
         }
-    }, [store, validateUserInDB]);
+    }, [store, validateUserRole, router]);
 
     // ============================================================================
-    // MÉTODOS PÚBLICOS CON LOADING STATES
+    // MÉTODOS PÚBLICOS
     // ============================================================================
     const login = async (email: string, password: string): Promise<boolean> => {
         try {
             logger.log("🔐 Iniciando login con email/password");
-            
-            // 🆕 MARCAR COMO LOADING
             operationStatesRef.current.setIsLogginIn(true);
-            
+
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             await processFirebaseUser(userCredential.user);
-            
+
+            // Contabilizar login
             const currentToken = await userCredential.user.getIdToken();
             if (currentToken) {
                 try {
                     await countLogin(currentToken);
-                    logger.log("✅ Login contabilizado correctamente");
                 } catch (error) {
                     logger.error("❌ Error contabilizando login:", error);
                 }
             }
-            
+
             return true;
         } catch (error: any) {
             logger.error("❌ Error en login:", error);
             throw error;
         } finally {
-            // 🆕 LIMPIAR LOADING STATE
             operationStatesRef.current.setIsLogginIn(false);
         }
     };
@@ -280,10 +254,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const loginWithGoogle = async (): Promise<boolean> => {
         try {
             logger.log("🔐 Iniciando login con Google");
-            
-            // 🆕 MARCAR COMO LOADING
             operationStatesRef.current.setIsLoggingInWithGoogle(true);
-            
+
             googleProvider.addScope('email');
             googleProvider.addScope('profile');
             const result = await signInWithPopup(auth, googleProvider);
@@ -293,25 +265,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 isGoogleUser: true,
                 userEmail: result.user.email || ''
             });
-            
+
             await processFirebaseUser(result.user);
-            
+
+            // Contabilizar login
             const currentToken = await result.user.getIdToken();
             if (currentToken) {
                 try {
                     await countLogin(currentToken);
-                    logger.log("✅ Login con Google contabilizado correctamente");
                 } catch (error) {
                     logger.error("❌ Error contabilizando login con Google:", error);
                 }
             }
-            
+
             return true;
         } catch (error: any) {
             logger.error("❌ Error en login con Google:", error);
             throw error;
         } finally {
-            // 🆕 LIMPIAR LOADING STATE
             operationStatesRef.current.setIsLoggingInWithGoogle(false);
         }
     };
@@ -319,40 +290,71 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const logout = async () => {
         try {
             logger.log("🚪 Cerrando sesión");
-            validationCacheRef.current.clear();
+
+            // Limpiar todo
             processingUsersRef.current.clear();
-            
-            await signOut(auth);
             authCookies.clearAuth();
             store.reset();
-            
-            setTimeout(() => {
-                router.push("/login");
-            }, 2000);
+
+            // Marcar logout en progreso
+            processingUsersRef.current.add('__LOGOUT_IN_PROGRESS__');
+
+            // Cerrar sesión en Firebase
+            await signOut(auth);
+
+            // Redirigir
+            router.push("/login");
+
         } catch (error) {
             logger.error("❌ Error en logout:", error);
-            validationCacheRef.current.clear();
-            processingUsersRef.current.clear();
             authCookies.clearAuth();
             store.reset();
-            toast.error("Error al cerrar sesión. Redirigiendo...", { duration: 2000 });
-            setTimeout(() => {
-                router.push("/login");
-            }, 1500);
+            window.location.href = "/login";
         }
     };
 
     const completeOnboarding = async () => {
         try {
-            logger.log("🎉 Completando onboarding");
-            validationCacheRef.current.clear();
-            processingUsersRef.current.clear();
+            logger.log("🎉 Completando onboarding...");
+
             const user = store.getUser();
-            if (user) {
-                await processFirebaseUser(user);
+            if (!user) {
+                throw new Error("No hay usuario para completar onboarding");
             }
+
+            // Esperar 2 segundos para que la API sincronice
+            logger.log("⏳ Esperando sincronización...");
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Obtener token fresco
+            logger.log("🔄 Obteniendo token fresco...");
+            const freshToken = await user.getIdToken(true);
+
+            // Actualizar token en storage
+            sessionStorage.setItem('auth_token', freshToken);
+            authCookies.setAuthData({
+                token: freshToken,
+                userEmail: user.email || ''
+            });
+
+            // Re-procesar usuario con el token fresco
+            logger.log("🔄 Re-procesando usuario...");
+            await processFirebaseUser(user);
+
+            logger.log("✅ Onboarding completado exitosamente");
+
         } catch (error) {
             logger.error("❌ Error completando onboarding:", error);
+
+            toast.error("Error validando usuario. Volviendo al login...", {
+                duration: 4000
+            });
+
+            setTimeout(async () => {
+                await logout();
+            }, 2000);
+
+            throw error;
         }
     };
 
@@ -380,18 +382,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             try {
                 logger.log("📦 Cargando datos iniciales...");
                 const savedData = authCookies.getAuthData();
+
                 if (savedData.token) {
                     if (savedData.role && savedData.profile) {
-                        logger.log("✅ Datos completos encontrados en storage");
+                        logger.log("✅ Datos completos encontrados");
                     } else {
-                        logger.log("🔄 Token encontrado - usuario en onboarding");
+                        logger.log("🔄 Token encontrado - onboarding");
                     }
                 } else {
-                    logger.log("❌ No hay datos en storage");
+                    logger.log("❌ No hay datos guardados");
                     store.setState({ type: 'UNAUTHENTICATED' });
                 }
             } catch (error) {
-                logger.error("❌ Error cargando datos iniciales:", error);
+                logger.error("❌ Error cargando datos:", error);
                 authCookies.clearAuth();
                 store.setState({ type: 'UNAUTHENTICATED' });
             } finally {
@@ -409,19 +412,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             logger.log("🔍 onAuthStateChanged:", firebaseUser?.email || 'null');
-            
+
+            // Ignorar si logout en progreso
+            if (processingUsersRef.current.has('__LOGOUT_IN_PROGRESS__')) {
+                logger.log("🚪 Logout en progreso");
+                return;
+            }
+
             if (firebaseUser) {
                 const savedData = authCookies.getAuthData();
                 const userEmail = firebaseUser.email || '';
-                
+
                 const hasValidState =
                     savedData.userEmail === userEmail &&
                     (store.isAuthenticated() || store.needsOnboarding() || store.emailNotVerified());
-                
+
                 const isBeingProcessed = processingUsersRef.current.has(userEmail);
 
                 if (hasValidState && !isBeingProcessed) {
-                    logger.log("✅ Usuario ya tiene estado válido, restaurando desde storage...");
+                    logger.log("✅ Restaurando desde storage...");
                     if (savedData.role && savedData.profile && savedData.token) {
                         store.setState({
                             type: 'AUTHENTICATED',
@@ -438,12 +447,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         });
                     }
                 } else if (!isBeingProcessed) {
-                    logger.log("🔄 Procesando usuario nuevo o estado inválido...");
+                    logger.log("🔄 Procesando usuario...");
                     await processFirebaseUser(firebaseUser);
                 }
             } else {
-                logger.log("❌ Usuario no autenticado en Firebase");
-                validationCacheRef.current.clear();
+                logger.log("❌ Usuario no autenticado");
+                processingUsersRef.current.delete('__LOGOUT_IN_PROGRESS__');
                 processingUsersRef.current.clear();
                 authCookies.clearAuth();
                 store.setState({ type: 'UNAUTHENTICATED' });
@@ -451,7 +460,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => unsubscribe();
-    }, [store.hasLoadedFromStorage]);
+    }, [store.hasLoadedFromStorage, processFirebaseUser]);
 
     // ============================================================================
     // CONTEXT VALUE
@@ -467,11 +476,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         userRole: store.getRole(),
         userProfile: store.getProfile(),
         hasLoadedFromStorage: store.hasLoadedFromStorage,
-        
-        // 🆕 NUEVOS: Estados específicos de operaciones
+
+        // Estados de operaciones
         isLogginIn: operationStatesRef.current.isLogginIn,
         isLoggingInWithGoogle: operationStatesRef.current.isLoggingInWithGoogle,
-        
+
         // Métodos
         login,
         loginWithGoogle,

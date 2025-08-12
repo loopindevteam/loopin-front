@@ -1,9 +1,13 @@
 /** @type {import('next').NextConfig} */
+
+const isProd = process.env.NODE_ENV === 'production';
+
+// Configuración de PWA (solo producción)
 const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
   skipWaiting: true,
-  disable: process.env.NODE_ENV === 'development', // Deshabilitado en desarrollo
+  disable: !isProd, // Deshabilitado en desarrollo
   runtimeCaching: [
     {
       urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -50,7 +54,7 @@ const withPWA = require('next-pwa')({
       },
     },
     {
-      urlPattern: /\/api\/.*$/,
+      urlPattern: /\/api\/.*$/i,
       handler: 'NetworkFirst',
       options: {
         cacheName: 'api-cache',
@@ -81,46 +85,28 @@ const nextConfig = {
       {
         protocol: 'http',
         hostname: '**',
-      }
+      },
     ],
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Optimizaciones adicionales para PWA
-  // experimental: {
-  //   optimizeCss: true, // Comentado temporalmente por conflicto con critters
-  // },
-  // Configuración para mejor rendimiento
   compress: true,
   poweredByHeader: false,
-  // Headers de seguridad mejorados
   async headers() {
     return [
       {
         source: '/(.*)',
         headers: [
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin',
-          },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'origin-when-cross-origin' },
         ],
       },
       {
         source: '/sw.js',
         headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, must-revalidate',
-          },
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
         ],
       },
     ];

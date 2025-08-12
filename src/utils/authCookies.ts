@@ -1,28 +1,29 @@
 interface AuthCookieData {
     token: string;
-    role?: 'cliente' | 'encargado' ;
+    role?: 'cliente' | 'encargado';
     profile?: any;
     isGoogleUser?: boolean;
     userEmail?: string;
 }
 
-const COOKIE_OPTIONS = {
-    path: '/',
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
-    maxAge: 7 * 24 * 60 * 60 // 7 días
-};
-
 export const authCookies = {
+    // 🔥 KEYS UNIFICADAS - usar las mismas que en AuthContext
     setAuthData(data: AuthCookieData) {
         try {
             if (typeof window !== 'undefined') {
-                // Usar sessionStorage para evitar problemas de cookies en producción
+                // ✅ USAR LAS MISMAS KEYS QUE EN AUTHCONTEXT
                 sessionStorage.setItem('auth_token', data.token);
                 if (data.role) sessionStorage.setItem('auth_role', data.role);
                 if (data.profile) sessionStorage.setItem('auth_profile', JSON.stringify(data.profile));
+                if (data.userEmail) sessionStorage.setItem('auth_userEmail', data.userEmail); // ✅ Unificado
                 if (data.isGoogleUser) sessionStorage.setItem('auth_is_google', 'true');
-                if (data.userEmail) sessionStorage.setItem('auth_user_email', data.userEmail);
+                
+                console.log('🔥 AuthCookies guardado:', {
+                    token: data.token ? 'EXISTS' : 'NULL',
+                    role: data.role,
+                    userEmail: data.userEmail,
+                    isGoogle: data.isGoogleUser
+                });
             }
         } catch (error) {
             console.error('Error guardando en sessionStorage:', error);
@@ -32,19 +33,29 @@ export const authCookies = {
     getAuthData(): Partial<AuthCookieData> {
         try {
             if (typeof window !== 'undefined') {
+                // ✅ USAR LAS MISMAS KEYS QUE EN AUTHCONTEXT
                 const token = sessionStorage.getItem('auth_token');
                 const role = sessionStorage.getItem('auth_role') as 'cliente' | 'encargado' | null;
                 const profileStr = sessionStorage.getItem('auth_profile');
+                const userEmail = sessionStorage.getItem('auth_userEmail'); // ✅ Unificado
                 const isGoogleUser = sessionStorage.getItem('auth_is_google') === 'true';
-                const userEmail = sessionStorage.getItem('auth_user_email');
 
-                return {
+                const result = {
                     token: token || undefined,
                     role: role || undefined,
                     profile: profileStr ? JSON.parse(profileStr) : undefined,
-                    isGoogleUser,
-                    userEmail: userEmail || undefined
+                    userEmail: userEmail || undefined,
+                    isGoogleUser
                 };
+
+                console.log('🔥 AuthCookies leído:', {
+                    token: result.token ? 'EXISTS' : 'NULL',
+                    role: result.role,
+                    userEmail: result.userEmail,
+                    isGoogle: result.isGoogleUser
+                });
+
+                return result;
             }
         } catch (error) {
             console.error('Error leyendo sessionStorage:', error);
@@ -55,14 +66,35 @@ export const authCookies = {
     clearAuth() {
         try {
             if (typeof window !== 'undefined') {
+                console.log('🧹 Limpiando sessionStorage...');
+                
+                // ✅ LIMPIAR TODAS LAS KEYS POSIBLES (viejas y nuevas)
                 sessionStorage.removeItem('auth_token');
                 sessionStorage.removeItem('auth_role');
                 sessionStorage.removeItem('auth_profile');
+                sessionStorage.removeItem('auth_userEmail'); // ✅ Unificado
                 sessionStorage.removeItem('auth_is_google');
-                sessionStorage.removeItem('auth_user_email');
+                
+                // 🧹 LIMPIAR KEYS VIEJAS POR SI ACASO
+                sessionStorage.removeItem('auth_user_email'); // Vieja key
+                
+                console.log('✅ SessionStorage limpiado');
             }
         } catch (error) {
             console.error('Error limpiando sessionStorage:', error);
+        }
+    },
+
+    // 🆕 MÉTODO DE DEBUG PARA VER QUÉ HAY EN SESSIONSTORAGE
+    debugSessionStorage() {
+        if (typeof window !== 'undefined') {
+            console.log('🔍 Debug SessionStorage:');
+            console.log('auth_token:', sessionStorage.getItem('auth_token'));
+            console.log('auth_role:', sessionStorage.getItem('auth_role'));
+            console.log('auth_userEmail:', sessionStorage.getItem('auth_userEmail'));
+            console.log('auth_user_email (vieja):', sessionStorage.getItem('auth_user_email'));
+            console.log('auth_profile:', sessionStorage.getItem('auth_profile'));
+            console.log('auth_is_google:', sessionStorage.getItem('auth_is_google'));
         }
     }
 };
