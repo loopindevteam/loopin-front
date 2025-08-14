@@ -4,10 +4,6 @@ import Button from "./ui/buttons/Button";
 import Link from "next/link";
 
 interface DorsoCardProps {
-    clientNombre: string;
-    dni: string;
-    tarjeta_nro: string;
-    fechaAlta: string;
     onToggle: () => void;
     isVisible: boolean;
     isFlipping: boolean;
