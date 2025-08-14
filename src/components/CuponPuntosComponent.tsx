@@ -105,7 +105,7 @@ const CuponPuntosModal = () => {
                             <Gift className="text-violet-600" size={32} />
                         </div>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                            Canjear Cupón de Puntos
+                            Canjear Código de puntos
                         </h2>
                         <p className="text-gray-600">
                             Ingresa tu código para sumar puntos a tu tarjeta
@@ -122,7 +122,7 @@ const CuponPuntosModal = () => {
                                 >
                                     Explorar
                                 </Link>{" "}
-                                para poder canjear el cupón
+                                para poder canjear el código
                             </p>
                         }
                     </div>
@@ -131,7 +131,7 @@ const CuponPuntosModal = () => {
                     {!showSuccess ? (
                         <div className="space-y-4">
                             <Input
-                                label="Código del cupón"
+                                label="Código"
                                 placeholder="Ej: ABC123XYZ"
                                 value={codigo}
                                 onChange={(e) => setCodigo(e.target.value.toUpperCase())}

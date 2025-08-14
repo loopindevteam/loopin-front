@@ -84,7 +84,7 @@ export default function Page() {
                             className="h-20 w-20 rounded-full bg-[var(--violet-100)] object-cover p-2"
                         />
                         <div className="flex flex-col items-center justify-center">
-                            <h3 className="text-3xl font-medium text-white">
+                            <h3 className="text-3xl font-medium text-white text-center">
                                 {usuario.cli_nom} {usuario.cli_ape}
                             </h3>
                         </div>
@@ -114,7 +114,7 @@ export default function Page() {
                         <div className="flex items-center justify-between">
                             <div className="flex items-start gap-4 flex-col">
                                 <BackButton />
-                                <h1 className="text-[var(--violet)] text-2xl font-bold">
+                                <h1 className="text-[var(--violet)] text-2xl font-semibold">
                                     Mi Perfil
                                 </h1>
                             </div>
@@ -183,7 +183,7 @@ export default function Page() {
                                                 {totalCanjes}
                                             </p>
                                             <p className="text-[var(--violet-200)] text-sm">
-                                                Canjes Totales
+                                                Canjes totales
                                             </p>
                                         </div>
                                     </div>
@@ -197,7 +197,7 @@ export default function Page() {
                                                 {estadisticas.canjesEncargado}
                                             </p>
                                             <p className="text-[var(--violet-200)] text-sm">
-                                                Por Puntos
+                                                Por puntos
                                             </p>
                                         </div>
                                     </div>
@@ -245,9 +245,9 @@ export default function Page() {
                             url="/perfil/credenciales"
                         />
                         <PerfilItemCard
-                            text="Tus Comercios"
+                            text="Tus comercios"
                             icon={Store}
-                            url="/restaurantes"
+                            url="/comercios"
                         />
                     </div>
 

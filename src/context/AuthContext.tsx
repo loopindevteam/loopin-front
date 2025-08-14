@@ -68,7 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // ============================================================================
     // FUNCIÓN SIMPLE PARA VALIDAR ROL
     // ============================================================================
-    const validateUserRole = useCallback(async (token: string): Promise<"cliente" | "encargado" | null> => {
+    const validateUserRole = async (token: string): Promise<"cliente" | "encargado" | null> => {
         try {
             logger.log("🔍 Validando rol del usuario...");
 
@@ -120,12 +120,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             logger.error("❌ Error validando rol:", error);
             return null;
         }
-    }, [URI_API]);
+    };
 
     // ============================================================================
     // FUNCIÓN SIMPLE PARA PROCESAR USUARIO
     // ============================================================================
-    const processFirebaseUser = useCallback(async (firebaseUser: User) => {
+    // AGREGAR ESTOS LOGS EN LAS FUNCIONES DE AUTH:
+
+    const processFirebaseUser = async (firebaseUser: User) => {
         const userEmail = firebaseUser.email || '';
 
         if (processingUsersRef.current.has(userEmail)) {
@@ -149,8 +151,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             }
 
             // 2. OBTENER TOKEN
-            const token = await firebaseUser.getIdToken(true); // Siempre fresh
+            const token = await firebaseUser.getIdToken(true);
             logger.log("🔑 Token obtenido");
+            // ✅ AGREGAR DEBUG DEL TOKEN
+            console.log("🔍 DEBUG TOKEN:", token);
+            console.log("🔍 TOKEN LENGTH:", token.length);
 
             // 3. VALIDAR SI USUARIO EXISTE EN BD
             const userExistsResponse = await validateUser(token);
@@ -163,6 +168,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     token,
                     userEmail: firebaseUser.email || ''
                 });
+
+                // ✅ DEBUG DESPUÉS DE GUARDAR
+                console.log("🔍 TOKEN GUARDADO EN ONBOARDING:", sessionStorage.getItem('auth_token'));
 
                 store.setState({
                     type: 'NEEDS_ONBOARDING',
@@ -193,6 +201,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             sessionStorage.setItem('auth_profile', JSON.stringify(profile));
             sessionStorage.setItem('auth_userEmail', firebaseUser.email || '');
 
+            // ✅ DEBUG DESPUÉS DE GUARDAR AUTENTICACIÓN
+            console.log("🔍 TOKEN GUARDADO EN AUTENTICACIÓN:", sessionStorage.getItem('auth_token'));
+            console.log("🔍 ROLE GUARDADO:", sessionStorage.getItem('auth_role'));
+            console.log("🔍 EMAIL GUARDADO:", sessionStorage.getItem('auth_userEmail'));
+
             store.setState({
                 type: 'AUTHENTICATED',
                 firebaseUser,
@@ -219,7 +232,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 processingUsersRef.current.delete(userEmail);
             }, 1000);
         }
-    }, [store, validateUserRole, router]);
+    };
 
     // ============================================================================
     // MÉTODOS PÚBLICOS
@@ -230,16 +243,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             operationStatesRef.current.setIsLogginIn(true);
 
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+            // ✅ OBTENER TOKEN INMEDIATAMENTE DESPUÉS DEL LOGIN
+            const token = await userCredential.user.getIdToken(true);
+            logger.log("🔑 Token obtenido en login");
+
+            // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(userCredential.user);
 
-            // Contabilizar login
-            const currentToken = await userCredential.user.getIdToken();
-            if (currentToken) {
-                try {
-                    await countLogin(currentToken);
-                } catch (error) {
-                    logger.error("❌ Error contabilizando login:", error);
+            // ✅ DESPUÉS DEL PROCESAMIENTO, VERIFICAR SI ESTÁ AUTENTICADO Y REDIRIGIR
+            const finalUserRole = store.getRole();
+            if (finalUserRole) {
+                logger.log(`🎯 Redirigiendo usuario ${finalUserRole}`);
+                // Aquí puedes agregar la lógica de redirección según el rol
+                if (finalUserRole === 'cliente') {
+                    router.push('/home');
+                } else if (finalUserRole === 'encargado') {
+                    router.push('/res/dashboard');
                 }
+            }
+
+            const userExistsResponse = await validateUser(token);
+
+            try {
+                if (userExistsResponse.data === true) {
+                    await countLogin(token);
+                }
+            } catch (error) {
+                logger.error("❌ Error contabilizando login:", error);
             }
 
             return true;
@@ -260,22 +291,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             googleProvider.addScope('profile');
             const result = await signInWithPopup(auth, googleProvider);
 
+            // ✅ OBTENER TOKEN INMEDIATAMENTE DESPUÉS DEL LOGIN
+            const token = await result.user.getIdToken(true);
+            logger.log("🔑 Token obtenido en login con Google");
+
             authCookies.setAuthData({
-                token: '',
+                token,
                 isGoogleUser: true,
                 userEmail: result.user.email || ''
             });
 
+            // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(result.user);
 
-            // Contabilizar login
-            const currentToken = await result.user.getIdToken();
-            if (currentToken) {
-                try {
-                    await countLogin(currentToken);
-                } catch (error) {
-                    logger.error("❌ Error contabilizando login con Google:", error);
+            // ✅ DESPUÉS DEL PROCESAMIENTO, VERIFICAR SI ESTÁ AUTENTICADO Y REDIRIGIR
+            const finalUserRole = store.getRole();
+            if (finalUserRole) {
+                logger.log(`🎯 Redirigiendo usuario Google ${finalUserRole}`);
+                // Aquí puedes agregar la lógica de redirección según el rol
+                if (finalUserRole === 'cliente') {
+                    router.push('/home');
+                } else if (finalUserRole === 'encargado') {
+                    router.push('/res/dashboard');
                 }
+            }
+
+            // Contabilizar login
+            try {
+                await countLogin(token);
+            } catch (error) {
+                logger.error("❌ Error contabilizando login con Google:", error);
             }
 
             return true;
@@ -326,7 +371,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             logger.log("⏳ Esperando sincronización...");
             await new Promise(resolve => setTimeout(resolve, 2000));
 
-            // Obtener token fresco
+            // ✅ OBTENER TOKEN FRESCO DESPUÉS DEL ONBOARDING
             logger.log("🔄 Obteniendo token fresco...");
             const freshToken = await user.getIdToken(true);
 
@@ -337,9 +382,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 userEmail: user.email || ''
             });
 
-            // Re-procesar usuario con el token fresco
-            logger.log("🔄 Re-procesando usuario...");
+            // ✅ RE-PROCESAR USUARIO CON EL TOKEN FRESCO PARA VERIFICAR ROL
+            logger.log("🔄 Re-procesando usuario con token fresco...");
             await processFirebaseUser(user);
+
+            // ✅ DESPUÉS DEL RE-PROCESAMIENTO, VERIFICAR ROL Y REDIRIGIR
+            const finalUserRole = store.getRole();
+            if (finalUserRole) {
+                logger.log(`🎯 Onboarding completo, redirigiendo ${finalUserRole}`);
+                // Aquí puedes agregar la lógica de redirección según el rol
+                if (finalUserRole === 'cliente') {
+                    router.push('/home');
+                } else if (finalUserRole === 'encargado') {
+                    router.push('/res/dashboard');
+                }
+            } else {
+                // Si después del onboarding no tiene rol, hay un problema
+                logger.error("❌ Usuario completó onboarding pero no tiene rol válido");
+                toast.error("Error: No se pudo asignar rol de usuario", { duration: 4000 });
+                await logout();
+                return;
+            }
 
             logger.log("✅ Onboarding completado exitosamente");
 
@@ -423,6 +486,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 const savedData = authCookies.getAuthData();
                 const userEmail = firebaseUser.email || '';
 
+                // ✅ VERIFICACIÓN CLAVE: Si ya está autenticado con el mismo usuario, no hacer nada
+                if (store.isAuthenticated() &&
+                    store.getUser()?.email === userEmail &&
+                    savedData.userEmail === userEmail) {
+                    logger.log("✅ Usuario ya autenticado, saltando procesamiento");
+                    return;
+                }
+
                 const hasValidState =
                     savedData.userEmail === userEmail &&
                     (store.isAuthenticated() || store.needsOnboarding() || store.emailNotVerified());
@@ -460,7 +531,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => unsubscribe();
-    }, [store.hasLoadedFromStorage, processFirebaseUser]);
+    }, [store.hasLoadedFromStorage]);
 
     // ============================================================================
     // CONTEXT VALUE

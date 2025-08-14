@@ -56,12 +56,14 @@ export default function Sidebar() {
     }, [restaurantSelected, tarjeta]);
 
     const goToCredencials = () => {
-        router.push('perfil/credenciales');
+        router.push('/perfil/credenciales');
     };
 
     const handleOpenCuponModal = () => {
         openModal("birthday-gift");
     };
+
+    const goToPerfil = () => router.push('/perfil');
 
     const navItems = [
         {
@@ -71,7 +73,7 @@ export default function Sidebar() {
             description: "Promociones y ofertas"
         },
         {
-            href: "/restaurantes",
+            href: "/comercios",
             icon: <Store size={22} />,
             label: "Comercios",
             description: "Tus comercios adheridos",
@@ -114,13 +116,14 @@ export default function Sidebar() {
                 {isExpanded ? (
                     // Vista expandida
                     <>
-                        <div className="flex items-center gap-3 mb-4">
+                        <div className="flex items-center gap-3 mb-4 cursor-pointer">
                             <img
                                 src="/user-default.webp"
                                 alt="perfil del usuario"
                                 className="w-12 h-12 rounded-full bg-white/20 p-2 shadow-md flex-shrink-0"
+                                onClick={goToPerfil}
                             />
-                            <div className="flex-1 min-w-0">
+                            <div className="flex-1 min-w-0" onClick={goToPerfil}>
                                 <p className="text-white/80 text-sm">¡Bienvenido</p>
                                 <h1 className="text-white text-xl font-bold truncate">
                                     {nombreCompleto}!
@@ -167,6 +170,7 @@ export default function Sidebar() {
                             src="/user-default.webp"
                             alt="perfil del usuario"
                             className="w-10 h-10 rounded-full bg-white/20 p-1 shadow-md"
+                            onClick={goToPerfil}
                         />
 
                         <button

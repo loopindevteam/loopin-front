@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 const navItems = [
     { href: "/home", icon: <Home size={22} />, label: "Home" },
     { href: "/explorar", icon: <Compass size={22} />, label: "Explorar" },
-    { href: "/restaurantes", icon: <Store size={22} />, label: "Restaurantes" },
+    { href: "/comercios", icon: <Store size={22} />, label: "Comercios" },
     { href: "/perfil", icon: <User size={22} />, label: "Perfil" },
 ];
 

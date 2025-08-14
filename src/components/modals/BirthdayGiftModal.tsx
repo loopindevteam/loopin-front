@@ -423,7 +423,7 @@ export default function BirthdayGiftModal() {
             title: giftOpened ? "¡Feliz Cumpleaños! 🎉" : "¡Tienes un regalo!",
             subtitle: giftOpened
                 ? `${cuponesCumpleanos.length} regalo${cuponesCumpleanos.length > 1 ? 's' : ''} especial${cuponesCumpleanos.length > 1 ? 'es' : ''} para ti`
-                : "Toca el regalo para descubrir tu sorpresa",
+                : "Tocá el regalo para descubrir tu sorpresa",
             type: "gift"
         };
     };

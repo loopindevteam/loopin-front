@@ -2,117 +2,37 @@ import ButtonFilterCategory from "./ui/buttons/buttonFilterCategory";
 import Filters from "./Filters";
 import { useCategorias } from "@/hooks/useCategoria";
 import { useSearchStore } from "@/stores/useSearchStore";
-import { CategoriaProducto } from "@/types/CategoriaProducto";
+import { Rubros } from "@/types/CategoriaProducto";
 
-// Mapeo de iconos basado en nombres de categorías
-const getCategoryIcon = (categoryName: string): string => {
-    const name = categoryName.toLowerCase();
+const getRubroIcon = (rubroName: string): string => {
+    if (!rubroName) return '🏪'
+    const name = rubroName.toLowerCase();
 
-    // Mapeo de palabras clave a iconos
-    const iconMap: Record<string, string> = {
-        // Comidas principales
-        'pizza': '🍕',
-        'pizzas': '🍕',
-        'burger': '🍔',
-        'hamburguesa': '🍔',
-        'hamburguesas': '🍔',
-        'papa': '🍟',
-        'papas': '🍟',
-        'fritas': '🍟',
-        'pasta': '🍝',
-        'pastas': '🍝',
-        'fideos': '🍝',
-        'parrilla': '🥩',
-        'carne': '🥩',
-        'asado': '🥩',
-        'empanada': '🥟',
-        'empanadas': '🥟',
-        'almuerzo': '🍔',
-        'cena': '🍝',
-        'merienda': '🍰',
-
-        // Bebidas
-        'bebida': '🥤',
-        'bebidas': '🥤',
-        'cerveza': '🍺',
-        'cervezas': '🍺',
-        'vino': '🍷',
-        'vinos': '🍷',
-        'cafe': '☕',
-        'café': '☕',
-        'jugo': '🧃',
-        'jugos': '🧃',
-        'agua': '💧',
-        'gaseosa': '🥤',
-        'gaseosas': '🥤',
-
-        // Postres
-        'postre': '🍰',
-        'postres': '🍰',
-        'helado': '🍦',
-        'helados': '🍦',
-        'torta': '🎂',
-        'tortas': '🎂',
-        'dulce': '🍬',
-        'dulces': '🍬',
-
-        // Comida rápida
-        'sandwich': '🥪',
-        'sandwiches': '🥪',
-        'hot dog': '🌭',
-        'pancho': '🌭',
-        'taco': '🌮',
-        'tacos': '🌮',
-
-        // Saludable
-        'ensalada': '🥗',
-        'ensaladas': '🥗',
-        'vegano': '🥬',
-        'vegetariano': '🥬',
-        'saludable': '🥗',
-
-        // Desayuno
-        'desayuno': '🥐',
-        'medialunas': '🥐',
-        'tostada': '🍞',
-        'tostadas': '🍞',
-
-        // Otros
-        'sushi': '🍣',
-        'china': '🥡',
-        'japonesa': '🍱',
-        'mexicana': '🌮',
-        'italiana': '🍝',
-        'americana': '🍔',
+    const rubroIconMap: Record<string, string> = {
+        'gastronomia': '🍽️',
+        'electronica': '📱',
+        'servicios': '🛠️',
+        'turismo': '✈️',
     };
 
-    // Buscar coincidencias en el nombre
-    for (const [key, icon] of Object.entries(iconMap)) {
-        if (name.includes(key)) {
-            return icon;
-        }
-    }
-
-    // Icono por defecto
-    return '🍽️';
+    return rubroIconMap[name] || '🏪';
 };
 
-// Convertir categorías reales al formato esperado
-const formatCategories = (categorias: CategoriaProducto[]) => {
-    return categorias.map(categoria => ({
-        id: categoria.cat_tip_id,
-        icon: getCategoryIcon(categoria.cat_tip_nom),
-        label: categoria.cat_tip_nom,
-        description: categoria.cat_tip_desc
+const formatRubros = (rubros: Rubros[]) => {
+    return rubros.map(rubro => ({
+        id: rubro.rub_id,
+        icon: getRubroIcon(rubro.rub_nom),
+        label: rubro.rub_nom,
+        description: `Productos de ${rubro?.rub_nom?.toLowerCase() || 'categoría'}`
     }));
 };
 
 export default function FilterCategory() {
-    const { categorias, isLoading, error } = useCategorias();
+    const { rubros, isLoadingRubros, errorRubros } = useCategorias();
     const selectedCategoryId = useSearchStore((s) => s.selectedCategoryId);
     const setSelectedCategory = useSearchStore((s) => s.setSelectedCategory);
 
-    // Función para manejar click en categoría
+    // Función para manejar click en categoría/rubro
     const handleCategoryClick = (categoryId: number | null) => {
         // Si ya está seleccionada, deseleccionar (mostrar todas)
         if (selectedCategoryId === categoryId) {
@@ -122,7 +42,7 @@ export default function FilterCategory() {
         }
     };
 
-    if (isLoading) {
+    if (isLoadingRubros) {
         return (
             <div className="w-full flex flex-col gap-4">
                 {/* Skeleton Mobile */}
@@ -135,6 +55,7 @@ export default function FilterCategory() {
                     ))}
                 </div>
 
+                {/* Skeleton Desktop */}
                 <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
                     {[1, 2, 3, 4, 5].map((index) => (
                         <div
@@ -149,30 +70,32 @@ export default function FilterCategory() {
         );
     }
 
-    if (error) {
-        console.error('Error loading categories:', error);
-        const defaultCategories = [
-            { id: 1, icon: "🍽️", label: "Todas", description: null },
+    if (errorRubros) {
+        console.error('Error loading rubros:', errorRubros);
+        const defaultRubros = [
+            { id: 1, icon: "🍽️", label: "Todas", description: "Todos los productos" },
         ];
 
         return (
             <div className="w-full flex flex-col gap-4">
+                {/* Error state Mobile */}
                 <div className="flex items-center justify-between w-full sm:hidden">
-                    {defaultCategories.map((category) => (
+                    {defaultRubros.map((rubro) => (
                         <ButtonFilterCategory
-                            key={category.id}
-                            icon={category.icon}
+                            key={rubro.id}
+                            icon={rubro.icon}
                             variant="mobile"
                         />
                     ))}
                 </div>
 
+                {/* Error state Desktop */}
                 <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
-                    {defaultCategories.map((category) => (
+                    {defaultRubros.map((rubro) => (
                         <ButtonFilterCategory
-                            key={category.id}
-                            icon={category.icon}
-                            label={category.label}
+                            key={rubro.id}
+                            icon={rubro.icon}
+                            label={rubro.label}
                             variant="desktop"
                         />
                     ))}
@@ -183,11 +106,11 @@ export default function FilterCategory() {
         );
     }
 
-    const formattedCategories = formatCategories(categorias);
+    const formattedRubros = formatRubros(rubros);
 
     const allCategories = [
         { id: null, icon: "🍽️", label: "Todas", description: "Todos los productos" },
-        ...formattedCategories
+        ...formattedRubros
     ];
 
     return (

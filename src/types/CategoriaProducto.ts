@@ -14,3 +14,13 @@ export interface CategoriaApiResponseLegacy {
     categorias: CategoriaProducto[];
     mensaje?: string;
 }
+
+export interface RubrosApiResponse {
+    rubros: Rubros[];
+    mensaje?: string;
+}
+
+export interface Rubros {
+    rub_id: number;
+    rub_nom: string;
+}

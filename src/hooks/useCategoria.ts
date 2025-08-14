@@ -2,19 +2,24 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CategoriaService } from '@/services/categorias.service';
-import { CategoriaProducto, CategoriaApiResponse } from '@/types/CategoriaProducto';
+import { CategoriaProducto, CategoriaApiResponse, RubrosApiResponse, Rubros } from '@/types/CategoriaProducto';
 
 interface UseCategoriesReturn {
     categorias: CategoriaProducto[];
+    rubros: Rubros[];
     isLoading: boolean;
+    isLoadingRubros: boolean;
     error: string | null;
+    errorRubros: string | null;
     refresh: () => Promise<void>;
+    refreshRubros: () => Promise<void>;
 }
 
 export const useCategorias = (): UseCategoriesReturn => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     const categoriaService = useMemo(() => new CategoriaService(apiBaseUrl), []);
 
+    // Query para categorías (existente)
     const {
         data: categorias = [],
         isLoading,
@@ -37,28 +42,52 @@ export const useCategorias = (): UseCategoriesReturn => {
 
             return categoriasData;
         },
-        staleTime: 5 * 60 * 1000, // 5 minutos
-        gcTime: 10 * 60 * 1000, // 10 minutos
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchOnMount: true,
         refetchOnWindowFocus: false,
     });
 
-    // const categoriasFormatted = useMemo(() => {
-    //     return categorias.map(categoria => ({
-    //         value: categoria.cat_tip_id,
-    //         label: categoria.cat_tip_nom
-    //     }));
-    // }, [categorias]);
+    // Query para rubros (CORREGIDA)
+    const {
+        data: rubros = [],
+        isLoading: isLoadingRubros,
+        error: errorRubros,
+        refetch: refetchRubros
+    } = useQuery({
+        queryKey: ['rubros'],
+        queryFn: async () => {
+            const response: RubrosApiResponse = await categoriaService.getRubros();
+            if (response && response.rubros && Array.isArray(response.rubros)) {
+                return response.rubros;
+            } else {
+                throw new Error('Estructura de respuesta de rubros no válida');
+            }
+        },
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
+        retry: 2,
+        refetchOnMount: true,
+        refetchOnWindowFocus: false,
+    });
 
     const refresh = async () => {
         await refetch();
     };
 
+    const refreshRubros = async () => {
+        await refetchRubros();
+    };
+
     return {
         categorias,
+        rubros,
         isLoading,
+        isLoadingRubros,
         error: error?.message || null,
-        refresh
+        errorRubros: errorRubros?.message || null,
+        refresh,
+        refreshRubros
     };
 };

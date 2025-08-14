@@ -46,14 +46,14 @@ export default function HeroRest({ title }: HeroRestProps) {
                     {/* Arriba */}
                     <div className="flex items-center justify-between w-full">
                         <BackButton />
-                        <span className="flex items-center justify-center gap-2">
+                        {/* <span className="flex items-center justify-center gap-2">
                             <Icon name="bell" backgroundColor="var(--violet-200)" />
-                        </span>
+                        </span> */}
                     </div>
 
                     {/* Contenido principal */}
                     <div className="flex items-start justify-between w-full flex-col gap-3">
-                        <h3 className="text-2xl font-bold text-white">{title}</h3>
+                        <h3 className="text-2xl font-semibold text-white">{title}</h3>
                         <div className="flex items-center justify-between w-full gap-2">
                             <Input
                                 name="buscar"
@@ -101,16 +101,16 @@ export default function HeroRest({ title }: HeroRestProps) {
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-start gap-4 flex-col">
                                 <BackButton />
-                                <h1 className="text-[var(--violet)] text-2xl font-bold">
+                                <h1 className="text-[var(--violet)] text-2xl font-semibold">
                                     {title}
                                 </h1>
                             </div>
-
+{/* 
                             <div className="flex items-center gap-3">
                                 <button className="p-2 bg-white/70 rounded-lg hover:bg-white transition-colors border border-white/60">
                                     <Bell size={20} className="text-[var(--violet)]" />
                                 </button>
-                            </div>
+                            </div> */}
                         </div>
                     </GradientCard>
 

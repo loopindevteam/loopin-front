@@ -662,7 +662,7 @@ input:-webkit-autofill:active {
 }
 
 /* Estilo para enlaces de navegación */
-.nav-link {
+/* .nav-link {
   position: relative;
   transition: color 0.3s ease;
 }
@@ -681,7 +681,7 @@ input:-webkit-autofill:active {
 .nav-link:hover::after {
   width: 100%;
   left: 0;
-}
+} */
 
 /* Responsive utilities */
 @media (max-width: 768px) {

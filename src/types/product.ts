@@ -12,6 +12,7 @@ export interface Product {
     cat_tip_nom: string;
     public_url: string;
     pro_tyc?: string;
+    rub_id?: number;
 }
 
 export interface ProductoFormData {

@@ -9,7 +9,6 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
 import { useQueryClient } from "@tanstack/react-query";
-import { Tarjeta } from "@/types/canje";
 
 const INITIAL_PRODUCTS_COUNT = 6;
 const LOAD_MORE_COUNT = 6;

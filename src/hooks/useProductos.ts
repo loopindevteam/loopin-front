@@ -159,22 +159,9 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         let filteredData = data;
 
         if (filterParams.categoria) {
-            // Mapeo de IDs a nombres
-            const categoryMap: Record<number, string> = {
-                1: "Desayuno",
-                2: "Almuerzo",
-                3: "Merienda",
-                4: "Cena",
-                5: "Postre",
-                6: "Bebida"
-            };
-
-            const categoryName = categoryMap[filterParams.categoria];
-            if (categoryName) {
-                filteredData = filteredData.filter(product =>
-                    product.cat_tip_nom === categoryName
-                );
-            }
+            filteredData = filteredData.filter(product =>
+                product.rub_id === filterParams.categoria
+            );
         }
 
         return filteredData;

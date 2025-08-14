@@ -31,7 +31,7 @@ export default function Page() {
           <OffMainContainer neg_id={neg_id} suc_id={suc_id} />
         </Section>
 
-        <Section title="Encontra lo que estas buscando">
+        <Section title="Encontrá lo que estas buscando">
           <FilterCategory />
         </Section>
 

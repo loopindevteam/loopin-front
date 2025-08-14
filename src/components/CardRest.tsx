@@ -1,4 +1,4 @@
-"use client";
+    "use client";
 import Link from "next/link";
 import Icon from "./ui/Icon";
 import { Sucursal } from "@/types/sucursal";
@@ -29,9 +29,6 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
     const isValidSrc = (src: string) => {
         return src.startsWith("/") || src.startsWith("http");
     };
-
-    console.log(suc_url_foto);
-    
 
     return (
         <Link href={createRestaurantUrl(suc_nom)}

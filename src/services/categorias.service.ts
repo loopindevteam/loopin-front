@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/api';
-import { CategoriaProducto, CategoriaApiResponse } from '@/types/CategoriaProducto';
+import { CategoriaProducto, CategoriaApiResponse, RubrosApiResponse, Rubros } from '@/types/CategoriaProducto';
 
 export interface CategoriaEndpoints {
     getAll: string;
@@ -7,6 +7,7 @@ export interface CategoriaEndpoints {
     create: string;
     update: string;
     delete: string;
+    getRubros: string;
 }
 
 export class CategoriaService {
@@ -16,6 +17,7 @@ export class CategoriaService {
     constructor(apiBaseURL?: string, endpoints?: Partial<CategoriaEndpoints>) {
         this.api = new ApiClient(apiBaseURL);
         this.endpoints = {
+            getRubros: '/rubros',
             getAll: '/categorias_productos',
             getById: '/categorias_productos/:id',
             create: '/categorias_productos',
@@ -23,6 +25,10 @@ export class CategoriaService {
             delete: '/categorias_productos/:id',
             ...endpoints
         };
+    }
+
+    async getRubros(): Promise<RubrosApiResponse> {
+        return this.api.get(this.endpoints.getRubros);
     }
 
     async getCategorias(): Promise<CategoriaApiResponse> {

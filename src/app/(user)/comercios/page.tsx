@@ -68,7 +68,7 @@ export default function Page() {
     return (
         <>
             {/* HeroRest full width */}
-            <HeroRest title="Mis Comercios" />
+            <HeroRest title="Mis comercios" />
 
             {/* Contenido con padding solo en móvil */}
             <MobileLayout>

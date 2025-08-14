@@ -75,9 +75,9 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                         className="text-md leading-none"
                         style={{ color: alcanza ? "var(--violet-200)" : "var(--rose)" }}
                     >
-                        te {alcanza ? "quedaran" : "faltan"}{" "}
+                        Te {alcanza ? "quedarán" : "faltan"}{" "}
                         <span className="font-semibold">{puntosRestantes} puntos</span>{" "}
-                        {alcanza ? "despues del canje" : "para realizar el canje"}
+                        {alcanza ? "después del canje" : "para realizar el canje"}
                     </p>
                 </div>
             ) : (
@@ -100,7 +100,7 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                 disabled={!alcanza || !hasRestaurantSelected}
                 onClick={() => handleOpenModal(product)}
             >
-                {hasRestaurantSelected ? "Canjear" : "Seleccione un restaurante"}
+                {hasRestaurantSelected ? "Canjear" : "Seleccione un comercio"}
             </Button>
         </div>
     );

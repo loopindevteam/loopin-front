@@ -34,7 +34,7 @@ export default function Page() {
                             <BackButton />
                         </div>
                         <div className="flex items-center flex-col gap-4 w-full">
-                            <h2 className="text-3xl font-bold text-white">Tus credenciales</h2>
+                            <h2 className="text-3xl font-semibold text-white">Tus credenciales</h2>
                         </div>
                     </HeroLayout>
                 </div>
@@ -44,7 +44,7 @@ export default function Page() {
                     <GradientCard>
                         <div className="flex items-center gap-4">
                             <BackButton />
-                            <h1 className="text-[var(--violet)] text-2xl font-bold">
+                            <h1 className="text-[var(--violet)] text-2xl font-semibold">
                                 Tus credenciales
                             </h1>
                         </div>
@@ -77,7 +77,7 @@ export default function Page() {
                         <BackButton />
                     </div>
                     <div className="flex items-center flex-col gap-4 w-full">
-                        <h2 className="text-3xl font-bold text-white">
+                        <h2 className="text-3xl font-semibold text-white">
                             Tus credenciales
                         </h2>
                     </div>
@@ -91,7 +91,7 @@ export default function Page() {
                     <GradientCard>
                         <div className="flex items-start flex-col gap-4">
                             <BackButton />
-                            <h1 className="text-[var(--violet)] text-2xl font-bold">
+                            <h1 className="text-[var(--violet)] text-2xl font-semibold">
                                 Tus credenciales
                             </h1>
                         </div>

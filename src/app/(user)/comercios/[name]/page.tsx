@@ -54,7 +54,7 @@ export default function Page() {
                     neg_id: foundSucursal.neg_id
                 });
             } else {
-                router.push('/restaurantes');
+                router.push('/comercios');
             }
         }
     }, [name, loading, getSucursalByName, getSucursalGeneralByName, router]);
@@ -88,7 +88,7 @@ export default function Page() {
                         <BackButton />
                         <span className="flex items-center justify-center gap-2">
                             {/* <Icon name="bell" /> */}
-                            <Icon name="idcard" />
+                            {/* <Icon name="idcard" /> */}
                             <Icon name="heart" filled={restauranteIsAdherido} />
                         </span>
                     </div>
@@ -140,12 +140,12 @@ export default function Page() {
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <button className="p-2 bg-white/70 rounded-lg hover:bg-white transition-colors border border-white/60">
+                                {/* <button className="p-2 bg-white/70 rounded-lg hover:bg-white transition-colors border border-white/60">
                                     <Bell size={20} className="text-[var(--violet)]" />
                                 </button>
                                 <button className="p-2 bg-white/70 rounded-lg hover:bg-white transition-colors border border-white/60">
                                     <CreditCard size={20} className="text-[var(--violet)]" />
-                                </button>
+                                </button> */}
                                 <button
                                     className={`p-2 rounded-lg hover:bg-white transition-colors border border-white/60 ${restauranteIsAdherido
                                         ? "bg-red-100 border-red-200"

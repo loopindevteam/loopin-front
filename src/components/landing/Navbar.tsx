@@ -5,13 +5,11 @@ import Image from "next/image";
 import Button from "../landing/Button";
 import Link from "next/link";
 
-
 interface NavbarProps {
     onContactClick: () => void;
 }
 
 const Navbar = ({ onContactClick }: NavbarProps) => {
-
     const { scrollToSection, isScrolled, isMenuOpen, toggleMenu } = useNavigation();
 
     const modalOpen = () => {
@@ -82,13 +80,14 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
         `}</style>
 
             <nav
-                className={`fixed top-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 md:px-8 lg:px-0 ${isScrolled ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
-                    }`}
+                className={`fixed top-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 md:px-8 lg:px-0 ${
+                    isScrolled ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
+                }`}
                 style={
                     isScrolled
                         ? {
                             backgroundColor: "rgba(255, 255, 255, 0.8)",
-                            borderBottom: `1px solid var(--violet-50)`,
+                            borderBottom: "1px solid var(--violet-50)",
                         }
                         : {}
                 }
@@ -121,8 +120,7 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
                                         className="nav-link relative px-4 py-2 font-medium group"
                                     >
                                         {item}
-                                        <span className="absolute bottom-0 left-0 w-0 h-0.2 transition-all duration-300 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)]"></span>
-
+                                        <span className="absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] group-hover:w-full"></span>
                                     </button>
                                 )
                             )}
@@ -153,27 +151,21 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
                     {/* Mobile Navigation */}
                     <div
                         className={`
-                        md:hidden overflow-hidden transition-all duration-300 ease-in-out absolute top-0 left-0 w-full
-                        ${isMenuOpen
-                                ? "max-h-120 opacity-100"
-                                : "max-h-0 opacity-0"
-                            }
+                        md:hidden transition-all duration-300 ease-in-out absolute top-full left-0 w-full
+                        ${isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}
                     `}
                     >
                         <div
                             className={`
                             mobile-menu backdrop-blur-xl border-t rounded-b-3xl shadow-2xl
-                            ${isMenuOpen
-                                    ? "mobile-menu-enter-active"
-                                    : "mobile-menu-enter"
-                                }
+                            ${isMenuOpen ? "mobile-menu-enter-active" : "mobile-menu-enter"}
                         `}
                             style={{
                                 backgroundColor: "rgba(249, 249, 249, 0.95)",
                                 borderColor: "var(--violet-50)",
                             }}
                         >
-                            <div className="px-4 pt-4 pb-6 space-y-3">
+                            <div className="px-8 pt-4 pb-6 space-y-3">
                                 {["Inicio", "Qué hacemos", "Beneficios", "Nosotros"].map(
                                     (item) => (
                                         <button
@@ -220,6 +212,6 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
             </nav>
         </>
     );
-}
+};
 
 export default Navbar;

@@ -34,8 +34,8 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
 
     if (codigosPromocionales.length === 0) {
         return (
-            <div className="flex items-start justify-start w-full pb-8">
-                <p className="text-gray-500 text-start">No hay códigos promocionales disponibles</p>
+            <div className="flex items-start justify-start w-full pb-2">
+                <p className="text-gray-500 text-start">No hay cupones promocionales disponibles</p>
             </div>
         );
     }
