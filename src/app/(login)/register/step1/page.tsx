@@ -10,7 +10,7 @@ import Button from "@/components/ui/buttons/Button";
 import Input from "@/components/ui/inputs/Input";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { set, z } from "zod";
+import { z } from "zod";
 import { auth } from "@/auth/firebase";
 import {
     createUserWithEmailAndPassword,
@@ -18,7 +18,6 @@ import {
     onAuthStateChanged,
     User,
     signOut,
-    signInWithEmailAndPassword
 } from "firebase/auth";
 import toast from "react-hot-toast";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
@@ -27,7 +26,10 @@ import { logger } from "@/utils/logger";
 
 const step1Schema = z.object({
     email: z.string().email("Ingresa un email válido"),
-    password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+    password: z.string()
+        .min(6, "La contraseña debe tener al menos 6 caracteres")
+        .regex(/[A-Z]/, "La contraseña debe contener al menos una letra mayúscula")
+        .regex(/[^a-zA-Z0-9]/, "La contraseña debe contener al menos un carácter especial"),
     confirmPassword: z.string().min(6, "Confirma tu contraseña"),
 }).refine((data) => data.password === data.confirmPassword, {
     message: "Las contraseñas no coinciden",
@@ -53,7 +55,7 @@ export default function RegisterStep1() {
 
     const [lastEmailSent, setLastEmailSent] = useState<number>(0);
     const [canResendEmail, setCanResendEmail] = useState(true);
-    const RESEND_COOLDOWN = 60000; // 1 minuto
+    const RESEND_COOLDOWN = 60000;
 
     // Estados locales del componente
     const [showPassword, setShowPassword] = useState(false);
@@ -361,7 +363,7 @@ export default function RegisterStep1() {
 
         return (
             <RegisterLayout onGoToLogin={goToLogin} onGoToHome={goToHome}>
-                <div className="text-center space-y-6">
+                <div className="text-center space-y-6 mt-20">
                     <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto">
                         <Mail className="w-10 h-10 text-[var(--violet)]" />
                     </div>

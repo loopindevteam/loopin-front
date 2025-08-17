@@ -80,13 +80,31 @@ export default function OnboardingPage() {
     // EFFECTS
     // ============================================================================
 
-    // Generar username automático basado en nombre y apellido
+    // Estado para controlar si ya se generó el username
+    const [usernameGenerated, setUsernameGenerated] = useState(false);
+
+    // Generar username automático cuando termine de tipear apellido
     useEffect(() => {
-        if (nombre && apellido) {
-            const autoUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
-            setValue("username", autoUsername, { shouldValidate: true });
+        const currentUsername = watch("username");
+
+        if (nombre && apellido && (!usernameGenerated || !currentUsername)) {
+            // Usar un timeout para detectar cuando terminó de tipear
+            const timer = setTimeout(() => {
+                const baseUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
+                const randomNumbers = Math.floor(Math.random() * 900) + 100;
+                const autoUsername = `${baseUsername}${randomNumbers}`;
+                setValue("username", autoUsername, { shouldValidate: true });
+                setUsernameGenerated(true);
+            }, 1000); // Espera 1 segundo después de dejar de tipear
+
+            return () => clearTimeout(timer);
         }
-    }, [nombre, apellido, setValue]);
+
+        // Si el campo username está vacío, permitir regenerar
+        if (!currentUsername && usernameGenerated) {
+            setUsernameGenerated(false);
+        }
+    }, [nombre, apellido, usernameGenerated, setValue, watch]);
 
     useEffect(() => {
         if (!hasLoadedFromStorage || authLoading) {
@@ -201,18 +219,29 @@ export default function OnboardingPage() {
             const res = await createUser(dataToSave, token);
 
             if (!res.ok) {
-                const errorMsg = res.data?.error || res.data?.message || "Error desconocido";
-                logger.error("❌ Error creando usuario en BD:", errorMsg);
+                // 🔥 EXTRAER MENSAJE DE ERROR DEL ENDPOINT
+                const errorMessage = res.data?.detail || res.data?.error || res.data?.message || "Error desconocido al crear el usuario";
 
-                toast.error(`Error al completar el perfil: ${errorMsg}. Volviendo al login...`, {
+                logger.error("❌ Error creando usuario en BD:", errorMessage);
+
+                // 🔥 MOSTRAR ERROR ESPECÍFICO SIN REDIRIGIR
+                toast.error(errorMessage, {
                     id: toastId,
-                    duration: 4000
+                    duration: 5000
                 });
 
-                setTimeout(async () => {
-                    await handleLogout();
-                }, 2000);
-                return;
+                // 🔥 RESETEAR CAMPOS QUE PUEDEN ESTAR DUPLICADOS
+                if (errorMessage.toLowerCase().includes('dni')) {
+                    setValue("dni", "", { shouldValidate: false });
+                }
+                if (errorMessage.toLowerCase().includes('username') || errorMessage.toLowerCase().includes('usuario')) {
+                    setValue("username", "", { shouldValidate: false });
+                }
+                if (errorMessage.toLowerCase().includes('celular') || errorMessage.toLowerCase().includes('teléfono')) {
+                    setValue("celular", "", { shouldValidate: false });
+                }
+
+                return; // 🔥 NO REDIRIGIR - MANTENER EN LA PÁGINA
             }
 
             logger.log("✅ Usuario creado en BD exitosamente");
@@ -232,31 +261,40 @@ export default function OnboardingPage() {
                 // 🎯 NO REDIRIGIR MANUALMENTE - dejar que AuthContext y sus useEffect manejen la redirección
                 logger.log("🔄 Onboarding completado - esperando redirección automática del AuthContext");
 
-            } catch (onboardingError) {
+            } catch (onboardingError: any) {
                 logger.error("❌ Error en completeOnboarding:", onboardingError);
 
-                toast.error("Error al finalizar el proceso. Volviendo al login...", {
+                // 🔥 MOSTRAR ERROR ESPECÍFICO SIN REDIRIGIR
+                const onboardingErrorMessage = onboardingError?.message || "Error al finalizar el proceso";
+                toast.error(onboardingErrorMessage, {
                     id: toastId,
-                    duration: 4000
+                    duration: 5000
                 });
-
-                setTimeout(async () => {
-                    await handleLogout();
-                }, 2000);
-                return;
+                return; // 🔥 NO REDIRIGIR - MANTENER EN LA PÁGINA
             }
 
         } catch (error: any) {
             logger.error("❌ Error general en onboarding:", error);
 
-            toast.error(`Error inesperado: ${error.message || 'Algo salió mal'}. Volviendo al login...`, {
+            // 🔥 MOSTRAR ERROR ESPECÍFICO SIN REDIRIGIR
+            const generalErrorMessage = error?.message || 'Error inesperado al completar el perfil';
+            toast.error(generalErrorMessage, {
                 id: toastId,
-                duration: 4000
+                duration: 5000
             });
 
-            setTimeout(async () => {
-                await handleLogout();
-            }, 2000);
+            // 🔥 RESETEAR CAMPOS EN CASO DE ERROR GENERAL (opcional)
+            // Solo si el error sugiere problemas de validación
+            if (generalErrorMessage.toLowerCase().includes('dni')) {
+                setValue("dni", "", { shouldValidate: false });
+            }
+            if (generalErrorMessage.toLowerCase().includes('username') || generalErrorMessage.toLowerCase().includes('usuario')) {
+                setValue("username", "", { shouldValidate: false });
+            }
+            if (generalErrorMessage.toLowerCase().includes('celular') || generalErrorMessage.toLowerCase().includes('teléfono')) {
+                setValue("celular", "", { shouldValidate: false });
+            }
+
         } finally {
             setIsLoading(false);
         }
@@ -385,9 +423,9 @@ export default function OnboardingPage() {
                     </div>
 
                     {/* Formulario */}
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                         {/* Nombre y Apellido */}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                                     Nombre
@@ -422,32 +460,31 @@ export default function OnboardingPage() {
                                     </p>
                                 )}
                             </div>
-                        </div>
-
-                        {/* Username */}
-                        <div>
-                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
-                                Username
-                            </label>
-                            <Input
-                                {...register("username")}
-                                type="text"
-                                placeholder="Tu nombre de usuario único"
-                                icon={<AtSign size={16} />}
-                                variant={errors.username ? "error" : "default"}
-                            />
-                            {errors.username && (
-                                <p className="text-red-500 text-xs mt-1">
-                                    {errors.username.message}
-                                </p>
-                            )}
-                            <p className="text-xs text-gray-500 mt-1">
-                                Se genera automáticamente, pero puedes modificarlo
-                            </p>
+                            {/* Username */}
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Username
+                                </label>
+                                <Input
+                                    {...register("username")}
+                                    type="text"
+                                    placeholder="Tu username"
+                                    icon={<AtSign size={16} />}
+                                    variant={errors.username ? "error" : "default"}
+                                />
+                                {errors.username && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.username.message}
+                                    </p>
+                                )}
+                                {/* <p className="text-xs text-gray-500 mt-1">
+                                    Se genera automáticamente, pero puedes modificarlo
+                                </p> */}
+                            </div>
                         </div>
 
                         {/* DNI y Celular */}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                                     DNI
@@ -482,28 +519,27 @@ export default function OnboardingPage() {
                                     </p>
                                 )}
                             </div>
-                        </div>
-
-                        {/* Fecha de Nacimiento */}
-                        <div>
-                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
-                                Fecha de nacimiento
-                            </label>
-                            <Input
-                                {...register("fechaNacimiento")}
-                                type="date"
-                                icon={<Calendar size={16} />}
-                                variant={errors.fechaNacimiento ? "error" : "default"}
-                            />
-                            {errors.fechaNacimiento && (
-                                <p className="text-red-500 text-xs mt-1">
-                                    {errors.fechaNacimiento.message}
-                                </p>
-                            )}
+                            {/* Fecha de Nacimiento */}
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Fecha de nacimiento
+                                </label>
+                                <Input
+                                    {...register("fechaNacimiento")}
+                                    type="date"
+                                    icon={<Calendar size={16} />}
+                                    variant={errors.fechaNacimiento ? "error" : "default"}
+                                />
+                                {errors.fechaNacimiento && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.fechaNacimiento.message}
+                                    </p>
+                                )}
+                            </div>
                         </div>
 
                         {/* Provincia y Localidad */}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid md:grid-cols-3 gap-4">
                             <div className="w-full">
                                 <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                                     Provincia
@@ -552,7 +588,7 @@ export default function OnboardingPage() {
                         </div>
 
                         {/* Botones */}
-                        <div className="pt-6 flex items-center justify-center w-full gap-3">
+                        <div className="pt-6 flex items-center justify-center w-full gap-3 flex-col md:flex-row">
                             <Button
                                 type="button"
                                 onClick={handleLogout}

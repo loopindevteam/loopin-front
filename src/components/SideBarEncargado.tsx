@@ -156,7 +156,7 @@ const ManagerSidebar = () => {
                 {isExpanded ? (
                     <>
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md backdrop-blur-sm flex-shrink-0">
+                            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md backdrop-blur-sm flex-shrink-0 overflow-hidden">
                                 {
                                     managerData.restaurant.logo &&
                                     <FallBackImage

@@ -85,6 +85,13 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     }, [restauranteSeleccionado?.suc_id, queryClient]);
 
     const getPuntosForProduct = (product: ProductoType) => {
+        // 🔥 PRIORIZAR TARJETA DE LA PÁGINA ACTUAL sobre la del store
+        if (sucursalId && negocioId) {
+            const tarjetaPaginaActual = getTarjetaBySucursal(sucursalId, negocioId);
+            return tarjetaPaginaActual?.tar_puntos_disponibles || 0;
+        }
+
+        // Solo usar tarjeta del store si no hay parámetros específicos
         return tarjetaActual?.tar_puntos_disponibles || 0;
     };
 

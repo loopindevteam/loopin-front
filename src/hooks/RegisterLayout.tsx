@@ -15,7 +15,7 @@ export function RegisterLayout({
     onGoToHome
 }: RegisterLayoutProps) {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[var(--violet-50)] to-white relative py-8">
+        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white relative flex items-center justify-center p-4 sm:p-6">
             <style jsx>{`
                 :root {
                     --violet: #8b5cf6;
@@ -32,8 +32,8 @@ export function RegisterLayout({
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
-            <div className="flex justify-center px-4 lg:px-6">
-                <div className="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 relative z-10 min-h-[85vh]">
+            <div className="flex justify-center px-4 sm:px-6 lg:px-6 w-full">
+                <div className="w-full max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 relative z-10 max-h-[90vh]">
                     {/* Panel izquierdo - Información */}
                     <div className="hidden lg:block">
                         <div className="bg-gradient-to-br from-[var(--violet)] to-[var(--rose)] p-6 text-white min-h-full flex flex-col justify-center">
@@ -44,8 +44,8 @@ export function RegisterLayout({
                     </div>
 
                     {/* Panel derecho - Contenido */}
-                    <div className="flex items-center justify-center p-6">
-                        <div className="w-full max-w-md py-4">
+                    <div className="flex items-center justify-center py-8 px-6 sm:py-10 sm:px-8 overflow-y-auto">
+                        <div className="w-full max-w-md py-2">
                             {children}
 
                             {/* Enlaces de navegación */}
@@ -79,13 +79,13 @@ function DefaultSidebarContent() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-4xl font-bold mb-4">Unite a Loopin</h1>
-                <p className="text-lg opacity-90 mb-6">
+                <h1 className="text-2xl font-bold mb-4">Unite a Loopin</h1>
+                <p className="text-md opacity-90 mb-6">
                     Registrate y empezá a acumular puntos desde tu primera compra en restaurantes adheridos.
                 </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4">
                 <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
                         <Star className="w-6 h-6" />

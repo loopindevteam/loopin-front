@@ -107,7 +107,7 @@ export const StatCardLong: React.FC<StatCardLongProps> = ({
                     {items.map((item, index) => (
                         <div key={index}
                             className={`group/item text-center p-6 rounded-xl ${item.bgClass} ${item.borderClass} 
-                                        hover:shadow-lg transform transition-all duration-300 hover:scale-105`}
+                                        hover:shadow-lg transform transition-all duration-300 hover:scale-105 text-center`}
                             style={{ animationDelay: `${index * 150}ms` }}>
 
                             {/* Indicador circular */}

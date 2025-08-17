@@ -10,12 +10,11 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
 import PuntosCounter from "@/components/PuntosCounter";
 import { useParams, useRouter } from "next/navigation";
-import { Bell, CreditCard, Heart, MapPin } from "lucide-react";
+import { Heart, MapPin } from "lucide-react";
 import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useCallback, useEffect, useState } from "react";
 import { Sucursal } from "@/types/sucursal";
-import { logger } from "@/utils/logger";
 import Image from "next/image";
 import { getCleanUrl } from "@/data/utils";
 

@@ -253,7 +253,7 @@ export default function LoginPage() {
     // RENDER PRINCIPAL
     // ============================================================================
     return (
-        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4">
             <style jsx>{`
         :root {
           --violet: #8b5cf6;
@@ -270,8 +270,7 @@ export default function LoginPage() {
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
-            <div className="w-full max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 z-10 relative">
-
+            <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 z-10 relative max-h-[90vh]">
                 {/* Modal de email no verificado */}
                 {emailNotVerified && (
                     <div className="absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -371,15 +370,15 @@ export default function LoginPage() {
                 </div>
 
                 {/* Panel derecho - Formulario */}
-                <div className="flex items-center p-6">
+                <div className="flex items-center px-5">
                     <div className="w-full max-w-md mx-auto py-10">
                         {/* Header */}
                         <div className="text-center mb-2">
-                            <div className="flex items-center justify-center mb-5">
+                            <div className="flex items-center justify-center mb-2">
                                 <Image
                                     src="/logos/logo.svg"
                                     alt="Logo Loopin"
-                                    className="h-10 w-auto text-[var(--violet)]"
+                                    className="h-8 w-auto text-[var(--violet)]"
                                     width={120}
                                     height={40}
                                 />
@@ -390,7 +389,7 @@ export default function LoginPage() {
                         </div>
 
                         {/* Formulario */}
-                        <div className="space-y-4">
+                        <div className="space-y-2">
                             <div>
                                 <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
                                     Email

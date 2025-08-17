@@ -109,17 +109,17 @@ export default function FilterCategory() {
     const formattedRubros = formatRubros(rubros);
 
     const allCategories = [
-        { id: null, icon: "🍽️", label: "Todas", description: "Todos los productos" },
+        { id: null, icon: "✱", label: "Todas", description: "Todos los productos" },
         ...formattedRubros
     ];
 
     return (
         <div className="w-full flex flex-col gap-4">
             {/* Vista Mobile - Botones cuadrados */}
-            <div className="flex items-center justify-between w-full sm:hidden">
+            <div className="flex items-center gap-3 w-full sm:hidden justify-between">
                 {allCategories.slice(0, 5).map((category) => (
                     <ButtonFilterCategory
-                        key={category.id || 'todas'}
+                        key={category.id || "todas"}
                         icon={category.icon}
                         variant="mobile"
                         isActive={selectedCategoryId === category.id}
@@ -132,7 +132,7 @@ export default function FilterCategory() {
             <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
                 {allCategories.map((category) => (
                     <ButtonFilterCategory
-                        key={category.id || 'todas'}
+                        key={category.id || "todas"}
                         icon={category.icon}
                         label={category.label}
                         variant="desktop"
