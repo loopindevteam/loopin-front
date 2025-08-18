@@ -174,16 +174,16 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
                             <div className="flex items-center space-x-3">
                                 <div
                                     className="w-4 h-4 rounded-full transform transition-all duration-200 
-                                             group-hover/item:scale-125 group-hover/item:shadow-lg"
+                                             group-hover/item:scale-125 group-hover/item:shadow-lg p-2"
                                     style={{ backgroundColor: item.color }}
                                 ></div>
                                 <span className="font-medium text-gray-700 transition-colors duration-200 
-                                               group-hover/item:text-gray-900">
+               group-hover/item:text-gray-900 text-sm truncate max-w-20">
                                     {item.label}
                                 </span>
                             </div>
                             <div className="text-right">
-                                <div className="text-xl font-bold text-gray-900 transition-all duration-200 
+                                <div className="text-lg font-bold text-gray-900 transition-all duration-200 
                                                group-hover/item:scale-105">
                                     {animatedValues[index]?.toFixed(1) || 0}%
                                 </div>

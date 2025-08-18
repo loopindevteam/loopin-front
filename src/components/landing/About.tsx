@@ -1,8 +1,12 @@
 import { Gift, Star, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import Section from "./Section";
 import CardAbout from "./CardAbout";
 
 const About = () => {
+    const [isVisible, setIsVisible] = useState(false);
+    const sectionRef = useRef<HTMLDivElement>(null);
+
     const cardsData = [
         {
             icon: Users,
@@ -24,42 +28,84 @@ const About = () => {
         }
     ];
 
-    return (
-      <Section
-        id="que-hacemos"
-        padding="none"
-        title="Conectamos comercios con sus clientes"
-        titleHighlight="recompensando cada compra"
-      >
-        <div className="text-start lg:text-center mb-10">
-          <div className="inline-block bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white px-6 py-2 rounded-full text-sm font-semibold mb-6">
-            ¿CÓMO FUNCIONA?
-          </div>
-          {/* <h2 className="text-5xl md:text-6xl font-bold text-[var(--foreground)] mb-8">
-                    Conectamos comercios con sus clientes
-                    <br />
-                    <span className="bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent">
-                        recompensando cada compra
-                    </span>
-                </h2> */}
-          <p className="text-lg text-[var(--black)] max-w-3xl mx-auto leading-relaxed">
-            Un sistema de fidelización simple, efectivo y pensado para que
-            vuelvan.
-          </p>
-        </div>
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsVisible(true);
+                }
+            },
+            {
+                threshold: 0.1, // Trigger when 10% of the section is visible
+                rootMargin: '-50px 0px', // Trigger a bit before the section is fully visible
+            }
+        );
 
-        <div className="grid md:grid-cols-3 gap-8 mb-20">
-          {cardsData.map((card, index) => (
-            <CardAbout
-              key={index}
-              icon={card.icon}
-              title={card.title}
-              description={card.description}
-              gradientDirection={card.gradientDirection}
-            />
-          ))}
+        if (sectionRef.current) {
+            observer.observe(sectionRef.current);
+        }
+
+        return () => {
+            if (sectionRef.current) {
+                observer.unobserve(sectionRef.current);
+            }
+        };
+    }, []);
+
+    return (
+        <div ref={sectionRef}>
+            <Section
+                id="que-hacemos"
+                padding="none"
+                title="Conectamos comercios con sus clientes"
+                titleHighlight="recompensando cada compra"
+            >
+                <div className={`text-start lg:text-center mb-10 transition-all duration-1000 ease-out ${
+                    isVisible 
+                        ? 'opacity-100 translate-y-0' 
+                        : 'opacity-0 translate-y-8'
+                }`}>
+                    <div className={`inline-block bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white px-6 py-2 rounded-full text-sm font-semibold mb-6 transition-all duration-800 ease-out ${
+                        isVisible 
+                            ? 'opacity-100 translate-y-0 scale-100' 
+                            : 'opacity-0 translate-y-4 scale-95'
+                    }`}>
+                        ¿CÓMO FUNCIONA?
+                    </div>
+                    <p className={`text-lg text-[var(--black)] max-w-3xl mx-auto leading-relaxed transition-all duration-1000 ease-out delay-200 ${
+                        isVisible 
+                            ? 'opacity-100 translate-y-0' 
+                            : 'opacity-0 translate-y-6'
+                    }`}>
+                        Un sistema de fidelización simple, efectivo y pensado para que
+                        vuelvan.
+                    </p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-8 mb-20">
+                    {cardsData.map((card, index) => (
+                        <div
+                            key={index}
+                            className={`transition-all duration-800 ease-out ${
+                                isVisible 
+                                    ? 'opacity-100 translate-y-0' 
+                                    : 'opacity-0 translate-y-12'
+                            }`}
+                            style={{
+                                transitionDelay: `${400 + index * 200}ms`
+                            }}
+                        >
+                            <CardAbout
+                                icon={card.icon}
+                                title={card.title}
+                                description={card.description}
+                                gradientDirection={card.gradientDirection}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </Section>
         </div>
-      </Section>
     );
 };
 

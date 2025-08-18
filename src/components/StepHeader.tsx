@@ -19,8 +19,14 @@ export function StepHeader({
 }: StepHeaderProps) {
     return (
         <div className="text-center mb-2 mt-20">
-            <div className="mb-2">
-                <Image src={logo} alt="Logo Loopin" className="h-6 w-auto mx-auto" width={120} height={40} />
+            <div className="flex items-center justify-center mb-2">
+                <Image
+                    src="/logos/logo.svg"
+                    alt="Logo Loopin"
+                    className="h-8 w-auto text-[var(--violet)]"
+                    width={120}
+                    height={40}
+                />
             </div>
             <h2 className="text-xl font-semibold text-[var(--violet)] mb-1">Unite a Loopin</h2>
             <p className="text-sm text-gray-600 mb-2">

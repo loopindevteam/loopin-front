@@ -10,6 +10,8 @@ import Animated from "../components/landing/Animated";
 import MainLayout from "../components/landing/MainLayout";
 import Modal from "../components/landing/Modal";
 import { useModal } from "../components/landing/hooks/useModal";
+import WhatsAppFloat from "@/components/landing/ButtonWhp";
+// import VideoSection from "@/components/landing/VideoSection";
 
 export default function Home() {
 
@@ -21,11 +23,13 @@ export default function Home() {
       <Navbar onContactClick={openModal} />
       <Hero onContactClick={openModal}/>
       <About />
+      {/* <VideoSection/> */}
       <Beneficios />
       <AboutUs />
       <CallToAction onContactClick={openModal}/>
       <Footer />
       <Modal isOpen={isOpen} closeModal={closeModal} />
+      <WhatsAppFloat/>
     </MainLayout>
   );
 }

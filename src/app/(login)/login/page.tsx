@@ -327,42 +327,56 @@ export default function LoginPage() {
 
                 {/* Panel izquierdo - Información */}
                 <div className="hidden lg:block">
-                    <div className="bg-gradient-to-br from-[var(--violet)] to-[var(--rose)] p-6 text-white h-full flex flex-col justify-center">
-                        <div className="mb-6">
-                            <h1 className="text-3xl font-bold mb-3">¡Bienvenido de vuelta!</h1>
-                            <p className="text-lg opacity-90">
-                                Seguí acumulando puntos y disfrutando de los mejores beneficios gastronómicos.
-                            </p>
-                        </div>
-                        <div className="space-y-4 mb-6">
-                            <div className="flex items-center space-x-3">
-                                <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                                    <Star className="w-5 h-5" />
+                    <div className="bg-gradient-to-br from-[var(--violet)] to-[var(--rose)] p-8 text-white h-full flex flex-col justify-center relative overflow-hidden">
+                        {/* Elementos decorativos de fondo */}
+                        <div className="absolute top-10 right-10 w-24 h-24 bg-white/10 rounded-full animate-bounce"></div>
+                        <div className="absolute bottom-20 left-8 w-16 h-16 bg-white/10 rounded-full animate-pulse delay-500"></div>
+                        <div className="absolute top-1/2 left-4 w-8 h-8 bg-white/20 rounded-full animate-ping delay-1000"></div>
+
+                        {/* Contenido principal */}
+                        <div className="relative z-10">
+                            <div className="mb-8">
+                                <h1 className="text-3xl font-bold mb-4 leading-tight">
+                                    ¡Bienvenido de vuelta!
+                                </h1>
+                                <p className="text-xl opacity-90 leading-relaxed">
+                                    Seguí acumulando puntos y disfrutando de los mejores beneficios gastronómicos.
+                                </p>
+                            </div>
+
+                            <div className="space-y-6">
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm animate-pulse">
+                                        <Star className="w-6 h-6" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold mb-1">Acumulá puntos</h3>
+                                        <p className="text-base opacity-80 leading-relaxed">
+                                            En cada compra que realices ganás puntos que podés canjear por increíbles beneficios
+                                        </p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 className="font-semibold">Acumulá puntos</h3>
-                                    <p className="text-sm opacity-80">En cada compra que realices</p>
+
+                                <div className="flex items-start space-x-4">
+                                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm animate-pulse delay-300">
+                                        <Heart className="w-6 h-6" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold mb-1">Canjeá beneficios</h3>
+                                        <p className="text-base opacity-80 leading-relaxed">
+                                            Obtené descuentos exclusivos, productos gratis y experiencias únicas
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="flex items-center space-x-3">
-                                <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                                    <Heart className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold">Canjeá beneficios</h3>
-                                    <p className="text-sm opacity-80">Obtené descuentos y productos gratis</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="p-4 bg-white/10 rounded-xl">
-                            <div className="grid grid-cols-2 gap-4 text-center">
-                                <div>
-                                    <div className="text-2xl font-bold">500+</div>
-                                    <div className="text-sm opacity-80">Restaurantes</div>
-                                </div>
-                                <div>
-                                    <div className="text-2xl font-bold">10K+</div>
-                                    <div className="text-sm opacity-80">Usuarios activos</div>
+
+                            {/* Call to action visual */}
+                            <div className="mt-8 p-6 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20">
+                                <div className="text-center">
+                                    <h4 className="text-lg font-semibold mb-2">¿Listo para comenzar?</h4>
+                                    <p className="text-sm opacity-90">
+                                        Tu próxima recompensa te está esperando
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -370,7 +384,7 @@ export default function LoginPage() {
                 </div>
 
                 {/* Panel derecho - Formulario */}
-                <div className="flex items-center px-5">
+                <div className="flex items-center p-5">
                     <div className="w-full max-w-md mx-auto py-10">
                         {/* Header */}
                         <div className="text-center mb-2">

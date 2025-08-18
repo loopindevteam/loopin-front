@@ -3,18 +3,23 @@ import { useNavigation } from "../landing/hooks/useNavigation";
 import Section from "./Section";
 import Button from "../landing/Button";
 import Image from "next/image";
+import useWhp from "./hooks/useWhp";
 
 interface HeroProps {
     onContactClick: () => void;
 }
 
-
 const Hero = ({ onContactClick }: HeroProps) => {
   const { scrollToSection } = useNavigation();
+  const { sendMessage } = useWhp({ message: "Hola, me gustaria sobre Loopin y sus beneficios!" });
   
-  const modalOpen = () => {
-      onContactClick();
-  };
+  // const modalOpen = () => {
+  //     onContactClick();
+  // };
+
+  const sendWhatsappMessage = () => { 
+    sendMessage();
+  }
 
   return (
     <>
@@ -292,7 +297,7 @@ const Hero = ({ onContactClick }: HeroProps) => {
                 icon={Mail}
                 iconPosition="left"
                 className="w-full sm:w-auto"
-                onClick={modalOpen}
+                onClick={sendWhatsappMessage}
               >
                 Contactanos
               </Button>

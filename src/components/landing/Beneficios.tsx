@@ -54,79 +54,144 @@ const Beneficios = () => {
             title="Beneficios para"
             titleHighlight="todos"
             badge="BENEFICIOS"
+            className="mb-20"
         >
+            {/* Background decorativo animado */}
+            <div className="absolute inset-0 overflow-hidden">
+                <div className="absolute -top-24 -left-24 w-96 h-96 bg-gradient-to-r from-violet-100/30 to-transparent rounded-full blur-3xl animate-pulse"></div>
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-gradient-to-l from-rose-100/30 to-transparent rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-violet-50/20 to-rose-50/20 rounded-full blur-2xl animate-pulse" style={{animationDelay: '2s'}}></div>
+            </div>
+
             {/* Header */}
-            <div className="text-center mb-10">
-                {/* <div className="inline-block bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white px-6 py-2 rounded-full text-sm font-semibold mb-6">
-                    BENEFICIOS
-                </div> */}
-                {/* <h2 className="text-5xl md:text-6xl font-bold text-[var(--foreground)] mb-8">
-                    Beneficios para
-                    <span className="bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent"> todos</span>
-                </h2> */}
-                <p className="text-lg text-[var(--black)] max-w-3xl mx-auto text-start lg:text-center">
+            <div className="relative text-center mb-16 animate-fade-in">
+                <p className="text-lg text-[var(--black)] max-w-3xl mx-auto text-left lg:text-center mb-8 opacity-0 animate-slide-up" style={{animationDelay: '0.3s', animationFillMode: 'forwards'}}>
                     Una plataforma que premia tanto a los clientes como a los comercios.
                 </p>
             </div>
 
             {/* Benefits Grid */}
-            <div className="grid lg:grid-cols-2 gap-16">
+            <div className="relative grid lg:grid-cols-2 gap-20">
                 {/* Para Clientes */}
-                <div className="space-y-8">
-                    <div className="text-center lg:text-left">
-                        <h3 className="text-2xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-3xl font-bold bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent mb-8 text-start">
-                            Para Clientes
-                        </h3>
+                <div className="space-y-10 opacity-0 animate-slide-up" style={{animationDelay: '0.6s', animationFillMode: 'forwards'}}>
+                    <div className="text-left">
+                        <div className="inline-flex items-center gap-2 mb-4">
+                            <h3 className="text-2xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-3xl font-bold bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent">
+                                Para Clientes
+                            </h3>
+                        </div>
+                        <div className="w-24 h-1 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] rounded-full mb-8 animate-expand"></div>
                     </div>
 
-                    <div className="space-y-8">
+                    <div className="space-y-6">
                         {clienteBenefits.map((benefit, index) => (
-                            <BenefitItem
-                                key={index}
-                                icon={benefit.icon}
-                                title={benefit.title}
-                                description={benefit.description}
-                                gradientDirection={benefit.gradientDirection}
-                            />
+                            <div 
+                                key={index} 
+                                className="transform hover:scale-105 transition-all duration-500 hover:shadow-xl opacity-0 animate-slide-up"
+                                style={{ 
+                                    animationDelay: `${0.8 + (index * 0.2)}s`, 
+                                    animationFillMode: 'forwards'
+                                }}
+                            >
+                                <div className="relative bg-white/70 backdrop-blur-sm border border-gray-100/50 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[170px] group">
+                                    <div className="absolute inset-0 bg-gradient-to-br from-violet-50/20 to-rose-50/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                    <div className="absolute inset-0 bg-gradient-to-br from-violet-100/10 to-rose-100/10 rounded-2xl transform scale-0 group-hover:scale-100 transition-transform duration-500"></div>
+                                    <div className="relative z-10">
+                                        <BenefitItem
+                                            icon={benefit.icon}
+                                            title={benefit.title}
+                                            description={benefit.description}
+                                            gradientDirection={benefit.gradientDirection}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Para Comercios */}
-                <div className="space-y-8">
-                    <div className="text-center lg:text-left">
-                        <h3 className="text-2xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-3xl font-bold bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent mb-8 text-start">
-                            Para Comercios
-                        </h3>
+                <div className="space-y-10 opacity-0 animate-slide-up" style={{animationDelay: '1.0s', animationFillMode: 'forwards'}}>
+                    <div className="text-left">
+                        <div className="inline-flex items-center gap-2 mb-4">
+                            <h3 className="text-2xl sm:text-2xl md:text-3xl lg:text-3xl xl:text-3xl font-bold bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent">
+                                Para Comercios
+                            </h3>
+                        </div>
+                        <div className="w-24 h-1 bg-gradient-to-r from-[var(--rose)] to-[var(--violet)] rounded-full mb-8 animate-expand" style={{animationDelay: '0.2s'}}></div>
                     </div>
 
-                    <div className="space-y-8">
+                    <div className="space-y-6">
                         {comercioBenefits.map((benefit, index) => (
-                            <BenefitItem
-                                key={index}
-                                icon={benefit.icon}
-                                title={benefit.title}
-                                description={benefit.description}
-                                gradientDirection={benefit.gradientDirection}
-                            />
+                            <div 
+                                key={index} 
+                                className="transform hover:scale-105 transition-all duration-500 hover:shadow-xl opacity-0 animate-slide-up"
+                                style={{ 
+                                    animationDelay: `${1.2 + (index * 0.2)}s`, 
+                                    animationFillMode: 'forwards'
+                                }}
+                            >
+                                <div className="relative bg-white/70 backdrop-blur-sm border border-gray-100/50 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 min-h-[170px] group">
+                                    <div className="absolute inset-0 bg-gradient-to-br from-rose-50/20 to-violet-50/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                    <div className="absolute inset-0 bg-gradient-to-br from-rose-100/10 to-violet-100/10 rounded-2xl transform scale-0 group-hover:scale-100 transition-transform duration-500"></div>
+                                    <div className="relative z-10">
+                                        <BenefitItem
+                                            icon={benefit.icon}
+                                            title={benefit.title}
+                                            description={benefit.description}
+                                            gradientDirection={benefit.gradientDirection}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         ))}
                     </div>
                 </div>
             </div>
 
-            {/* Mockup Section */}
-            {/* <div className="mt-20 text-center">
-                <div className="relative max-w-4xl mx-auto">
-                    <div className="absolute inset-0 bg-gradient-to-r from-[var(--violet)]/20 to-[var(--rose)]/20 rounded-3xl blur-3xl transform scale-110"></div>
-                    <Image
-                        src="/imgs/Mockups 2.png"
-                        alt="Dashboard Loopin"
-                        width={800}
-                        height={500}
-                        className="relative mx-auto rounded-3xl hover:scale-105 transition-transform duration-700"
-                    />
-                </div>
-            </div> */}
+            <style jsx>{`
+                @keyframes fade-in {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+
+                @keyframes slide-up {
+                    from { 
+                        opacity: 0; 
+                        transform: translateY(30px); 
+                    }
+                    to { 
+                        opacity: 1; 
+                        transform: translateY(0); 
+                    }
+                }
+
+                @keyframes expand {
+                    from { width: 0; }
+                    to { width: 6rem; }
+                }
+
+                @keyframes expand-center {
+                    from { width: 0; }
+                    to { width: 4rem; }
+                }
+
+                .animate-fade-in {
+                    animation: fade-in 0.8s ease-out;
+                }
+
+                .animate-slide-up {
+                    animation: slide-up 0.8s ease-out;
+                }
+
+                .animate-expand {
+                    animation: expand 1s ease-out forwards;
+                }
+
+                .animate-expand-center {
+                    animation: expand-center 1s ease-out forwards;
+                }
+            `}</style>
         </Section>
     );
 };

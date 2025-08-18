@@ -4,6 +4,7 @@ import { useNavigation } from "../landing/hooks/useNavigation";
 import Image from "next/image";
 import Button from "../landing/Button";
 import Link from "next/link";
+import useWhp from "./hooks/useWhp";
 
 interface NavbarProps {
     onContactClick: () => void;
@@ -11,9 +12,10 @@ interface NavbarProps {
 
 const Navbar = ({ onContactClick }: NavbarProps) => {
     const { scrollToSection, isScrolled, isMenuOpen, toggleMenu } = useNavigation();
+    const { sendMessage } = useWhp({ message: "Hola, me gustaria sobre Loopin y sus beneficios!" });
 
     const modalOpen = () => {
-        onContactClick();
+        sendMessage();
     };
 
     return (
@@ -80,9 +82,8 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
         `}</style>
 
             <nav
-                className={`fixed top-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 md:px-8 lg:px-0 ${
-                    isScrolled ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
-                }`}
+                className={`fixed top-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 md:px-8 lg:px-0 ${isScrolled ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
+                    }`}
                 style={
                     isScrolled
                         ? {
