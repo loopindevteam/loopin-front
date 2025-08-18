@@ -1,3 +1,5 @@
+import { logger } from "./logger";
+
 interface AuthCookieData {
     token: string;
     role?: 'cliente' | 'encargado';
@@ -18,7 +20,7 @@ export const authCookies = {
                 if (data.userEmail) sessionStorage.setItem('auth_userEmail', data.userEmail); // ✅ Unificado
                 if (data.isGoogleUser) sessionStorage.setItem('auth_is_google', 'true');
                 
-                console.log('🔥 AuthCookies guardado:', {
+                logger.log('🔥 AuthCookies guardado:', {
                     token: data.token ? 'EXISTS' : 'NULL',
                     role: data.role,
                     userEmail: data.userEmail,
@@ -48,7 +50,7 @@ export const authCookies = {
                     isGoogleUser
                 };
 
-                console.log('🔥 AuthCookies leído:', {
+                logger.log('🔥 AuthCookies leído:', {
                     token: result.token ? 'EXISTS' : 'NULL',
                     role: result.role,
                     userEmail: result.userEmail,
@@ -66,7 +68,7 @@ export const authCookies = {
     clearAuth() {
         try {
             if (typeof window !== 'undefined') {
-                console.log('🧹 Limpiando sessionStorage...');
+                logger.log('🧹 Limpiando sessionStorage...');
                 
                 // ✅ LIMPIAR TODAS LAS KEYS POSIBLES (viejas y nuevas)
                 sessionStorage.removeItem('auth_token');
@@ -78,7 +80,7 @@ export const authCookies = {
                 // 🧹 LIMPIAR KEYS VIEJAS POR SI ACASO
                 sessionStorage.removeItem('auth_user_email'); // Vieja key
                 
-                console.log('✅ SessionStorage limpiado');
+                logger.log('✅ SessionStorage limpiado');
             }
         } catch (error) {
             console.error('Error limpiando sessionStorage:', error);
@@ -88,13 +90,13 @@ export const authCookies = {
     // 🆕 MÉTODO DE DEBUG PARA VER QUÉ HAY EN SESSIONSTORAGE
     debugSessionStorage() {
         if (typeof window !== 'undefined') {
-            console.log('🔍 Debug SessionStorage:');
-            console.log('auth_token:', sessionStorage.getItem('auth_token'));
-            console.log('auth_role:', sessionStorage.getItem('auth_role'));
-            console.log('auth_userEmail:', sessionStorage.getItem('auth_userEmail'));
-            console.log('auth_user_email (vieja):', sessionStorage.getItem('auth_user_email'));
-            console.log('auth_profile:', sessionStorage.getItem('auth_profile'));
-            console.log('auth_is_google:', sessionStorage.getItem('auth_is_google'));
+            logger.log('🔍 Debug SessionStorage:');
+            logger.log('auth_token:', sessionStorage.getItem('auth_token'));
+            logger.log('auth_role:', sessionStorage.getItem('auth_role'));
+            logger.log('auth_userEmail:', sessionStorage.getItem('auth_userEmail'));
+            logger.log('auth_user_email (vieja):', sessionStorage.getItem('auth_user_email'));
+            logger.log('auth_profile:', sessionStorage.getItem('auth_profile'));
+            logger.log('auth_is_google:', sessionStorage.getItem('auth_is_google'));
         }
     }
 };

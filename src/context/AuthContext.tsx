@@ -154,8 +154,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const token = await firebaseUser.getIdToken(true);
             logger.log("🔑 Token obtenido");
             // ✅ AGREGAR DEBUG DEL TOKEN
-            console.log("🔍 DEBUG TOKEN:", token);
-            console.log("🔍 TOKEN LENGTH:", token.length);
+            logger.log("🔍 DEBUG TOKEN:", token);
+            logger.log("🔍 TOKEN LENGTH:", token.length);
 
             // 3. VALIDAR SI USUARIO EXISTE EN BD
             const userExistsResponse = await validateUser(token);
@@ -170,7 +170,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 });
 
                 // ✅ DEBUG DESPUÉS DE GUARDAR
-                console.log("🔍 TOKEN GUARDADO EN ONBOARDING:", sessionStorage.getItem('auth_token'));
+                logger.log("🔍 TOKEN GUARDADO EN ONBOARDING:", sessionStorage.getItem('auth_token'));
 
                 store.setState({
                     type: 'NEEDS_ONBOARDING',
@@ -202,9 +202,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             sessionStorage.setItem('auth_userEmail', firebaseUser.email || '');
 
             // ✅ DEBUG DESPUÉS DE GUARDAR AUTENTICACIÓN
-            console.log("🔍 TOKEN GUARDADO EN AUTENTICACIÓN:", sessionStorage.getItem('auth_token'));
-            console.log("🔍 ROLE GUARDADO:", sessionStorage.getItem('auth_role'));
-            console.log("🔍 EMAIL GUARDADO:", sessionStorage.getItem('auth_userEmail'));
+            logger.log("🔍 TOKEN GUARDADO EN AUTENTICACIÓN:", sessionStorage.getItem('auth_token'));
+            logger.log("🔍 ROLE GUARDADO:", sessionStorage.getItem('auth_role'));
+            logger.log("🔍 EMAIL GUARDADO:", sessionStorage.getItem('auth_userEmail'));
 
             store.setState({
                 type: 'AUTHENTICATED',
