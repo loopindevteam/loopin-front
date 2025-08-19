@@ -206,6 +206,7 @@ export interface CuponCumpleanos {
     pro_nom: string;
     pro_url_foto: string;
     suc_nom: string;
+    pro_tyc: string;
 }
 
 export interface ApiResponseCumpleanos {

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CuponService } from "@/services/cupon.service";
-import { GenerarCodigoResponse, CodigoPromocional, CuponCumpleanos } from "@/types/codigos";
+import { GenerarCodigoResponse } from "@/types/codigos";
 import { Product } from "@/types/product";
 
 // Instancia única del servicio

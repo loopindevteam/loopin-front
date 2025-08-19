@@ -342,6 +342,11 @@ const BirthdayCuponCard = ({ cupon, index }: { cupon: CuponCumpleanos; index: nu
                 Usos: {cupon.cod_prom_uso_max}
             </div>
         </div>
+        <div className="mt-4">
+            <p className="text-xs text-white/80 text-center">
+                {cupon.pro_tyc}
+            </p>
+        </div>
     </motion.div>
 );
 
