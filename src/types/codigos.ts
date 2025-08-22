@@ -307,7 +307,7 @@ export interface UpdateEstadoResponse {
 
 export interface CreateCuponPuntosRequest {
     cod_pun_publico: string;
-    cod_pun_fecha_expiracion: string; // ISO string format
+    cod_pun_fecha_expiracion: string;
     cod_pun_uso_max: number;
     cod_pun_cant: number;
 }

@@ -383,7 +383,7 @@ export default function OnboardingPage() {
     // ============================================================================
 
     return (
-        <div className=" bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4 overflow-hidden">
             <style jsx>{`
         :root {
           --violet: #8b5cf6;
@@ -400,138 +400,141 @@ export default function OnboardingPage() {
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
-            <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl z-10 h-full flex flex-col justify-center">
-                <div className="p-8">
+            <div className="w-full max-w-sm md:max-w-2xl mx-auto bg-white rounded-2xl shadow-xl z-10 relative h-full max-h-[calc(100vh-2rem)] flex flex-col">
+                <div className="p-6 overflow-y-auto flex-1">
                     {/* Header */}
-                    <div className="text-center mb-6">
-                        <div className="w-16 h-16 bg-[var(--violet)]/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                            <CheckCircle className="w-8 h-8 text-[var(--violet)]" />
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="w-12 h-12 bg-[var(--violet)]/10 rounded-full flex items-center justify-center">
+                            <CheckCircle className="w-6 h-6 text-[var(--violet)]" />
                         </div>
-                        <h2 className="text-3xl font-bold text-[var(--violet)] mb-2">
-                            ¡Último paso!
-                        </h2>
-                        <p className="text-gray-600 text-lg mb-1">
-                            Completa tu perfil para empezar a acumular puntos
-                        </p>
-                        <p className="text-sm text-gray-500">
-                            Hola{" "}
-                            <span className="font-semibold text-[var(--violet)]">
-                                {user?.email}
-                            </span>
-                            , necesitamos algunos datos más para crear tu cuenta.
-                        </p>
+                        <div className="text-center">
+                            <h2 className="text-lg font-bold text-[var(--violet)]">
+                                ¡Último paso!
+                            </h2>
+                            <p className="text-sm text-gray-600">
+                                Completá tu perfil para empezar a acumular puntos
+                            </p>
+                            <p className="text-xs text-gray-500">
+                                Hola{" "}
+                                <span className="font-semibold text-[var(--violet)]">
+                                    {user?.email}
+                                </span>
+                                , necesitamos algunos datos más.
+                            </p>
+                        </div>
                     </div>
 
                     {/* Formulario */}
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                        {/* Nombre y Apellido */}
-                        <div className="grid md:grid-cols-3 gap-4">
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-6">
+                        {/* Nombre, Apellido y Username */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Nombre
                                 </label>
                                 <Input
                                     {...register("nombre")}
                                     type="text"
                                     placeholder="Tu nombre"
-                                    icon={<User size={16} />}
+                                    icon={<User size={14} />}
                                     variant={errors.nombre ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.nombre && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.nombre.message}
                                     </p>
                                 )}
                             </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Apellido
                                 </label>
                                 <Input
                                     {...register("apellido")}
                                     type="text"
                                     placeholder="Tu apellido"
-                                    icon={<User size={16} />}
+                                    icon={<User size={14} />}
                                     variant={errors.apellido ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.apellido && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.apellido.message}
                                     </p>
                                 )}
                             </div>
-                            {/* Username */}
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Username
                                 </label>
                                 <Input
                                     {...register("username")}
                                     type="text"
-                                    placeholder="Tu username"
-                                    icon={<AtSign size={16} />}
+                                    placeholder="username"
+                                    icon={<AtSign size={14} />}
                                     variant={errors.username ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.username && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.username.message}
                                     </p>
                                 )}
-                                {/* <p className="text-xs text-gray-500 mt-1">
-                                    Se genera automáticamente, pero puedes modificarlo
-                                </p> */}
                             </div>
                         </div>
 
-                        {/* DNI y Celular */}
-                        <div className="grid md:grid-cols-3 gap-4">
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                        {/* DNI, Celular y Fecha */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     DNI
                                 </label>
                                 <Input
                                     {...register("dni")}
                                     type="text"
                                     placeholder="12345678"
-                                    icon={<Hash size={16} />}
+                                    icon={<Hash size={14} />}
                                     variant={errors.dni ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.dni && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.dni.message}
                                     </p>
                                 )}
                             </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Celular
                                 </label>
                                 <Input
                                     {...register("celular")}
                                     type="text"
-                                    placeholder="11 1234 5678"
-                                    icon={<Phone size={16} />}
+                                    placeholder="1123456789"
+                                    icon={<Phone size={14} />}
                                     variant={errors.celular ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.celular && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.celular.message}
                                     </p>
                                 )}
                             </div>
-                            {/* Fecha de Nacimiento */}
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
-                                    Fecha de nacimiento
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
+                                    Fecha nac.
                                 </label>
                                 <Input
                                     {...register("fechaNacimiento")}
                                     type="date"
-                                    icon={<Calendar size={16} />}
+                                    icon={<Calendar size={14} />}
                                     variant={errors.fechaNacimiento ? "error" : "default"}
+                                    className="h-9 text-sm"
                                 />
                                 {errors.fechaNacimiento && (
-                                    <p className="text-red-500 text-xs mt-1">
+                                    <p className="text-red-500 text-xs">
                                         {errors.fechaNacimiento.message}
                                     </p>
                                 )}
@@ -539,18 +542,19 @@ export default function OnboardingPage() {
                         </div>
 
                         {/* Provincia y Localidad */}
-                        <div className="grid md:grid-cols-3 gap-4">
-                            <div className="w-full">
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Provincia
                                 </label>
                                 <Select
                                     {...register("provincia", { valueAsNumber: true })}
                                     options={provinciaOptions}
-                                    placeholder="Seleccionar provincia..."
-                                    icon={<Building size={16} />}
+                                    placeholder="Seleccionar..."
+                                    icon={<Building size={14} />}
                                     error={errors.provincia?.message}
                                     variant="input"
+                                    className="h-9 text-sm"
                                     onCustomChange={(value) => {
                                         setSelectedProvincia(
                                             typeof value === "number"
@@ -560,8 +564,8 @@ export default function OnboardingPage() {
                                     }}
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Localidad
                                 </label>
                                 <Select
@@ -569,12 +573,13 @@ export default function OnboardingPage() {
                                     options={localidadOptions}
                                     placeholder={
                                         selectedProvincia
-                                            ? "Seleccionar localidad..."
-                                            : "Primero selecciona una provincia"
+                                            ? "Seleccionar..."
+                                            : "Primero provincia"
                                     }
-                                    icon={<MapPin size={16} />}
+                                    icon={<MapPin size={14} />}
                                     error={errors.localidad?.message}
                                     variant="input"
+                                    className="h-9 text-sm"
                                     disabled={!selectedProvincia}
                                     onCustomChange={(value) => {
                                         setSelectedLocalidad(
@@ -588,34 +593,35 @@ export default function OnboardingPage() {
                         </div>
 
                         {/* Botones */}
-                        <div className="pt-6 flex items-center justify-center w-full gap-3 flex-col md:flex-row">
+                        <div className="flex flex-col md:flex-row gap-2 mt-2">
                             <Button
                                 type="button"
                                 onClick={handleLogout}
                                 variant="outline"
                                 fullWidth
-                                size="md"
-                                rounded="full"
+                                size="sm"
+                                rounded="lg"
                                 disabled={isLoading}
+                                className="h-9 border-gray-200"
                             >
-                                Cerrar sesión
+                                <span className="text-sm">Cerrar sesión</span>
                             </Button>
                             <Button
                                 type="submit"
                                 variant="primary"
                                 fullWidth
-                                size="md"
-                                rounded="full"
+                                size="sm"
+                                rounded="lg"
                                 disabled={isLoading || !isValid}
-                                className="shadow-lg"
+                                className="h-9 shadow-sm"
                             >
                                 {isLoading ? (
-                                    <div className="flex items-center justify-center space-x-2">
-                                        <SpinnerButton />
-                                        <span>Completando perfil...</span>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <span className="text-sm">Completando...</span>
                                     </div>
                                 ) : (
-                                    "Completar perfil"
+                                    <span className="text-sm">Completar perfil</span>
                                 )}
                             </Button>
                         </div>

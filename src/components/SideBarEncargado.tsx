@@ -221,7 +221,7 @@ const ManagerSidebar = () => {
                     </>
                 ) : (
                     <div className="flex flex-col items-center space-y-3">
-                        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-lg shadow-md backdrop-blur-sm">
+                        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-lg shadow-md backdrop-blur-sm overflow-hidden">
                             {
                                 managerData.restaurant.logo &&
                                 <FallBackImage

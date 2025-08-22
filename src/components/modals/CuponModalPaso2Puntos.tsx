@@ -108,7 +108,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
         try {
             const submitData: CreateCuponPuntosFormData = {
                 cod_pun_publico: data.cod_pun_publico,
-                cod_pun_fecha_expiracion: data.cod_pun_fecha_expiracion,
+                cod_pun_fecha_expiracion: new Date(data.cod_pun_fecha_expiracion).toISOString(),
                 cod_pun_uso_max: data.cod_pun_uso_max,
                 cod_pun_cant: data.cod_pun_cant
             };

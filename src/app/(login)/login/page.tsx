@@ -241,9 +241,9 @@ export default function LoginPage() {
     if (!hasLoadedFromStorage || authLoading) {
         return (
             <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
-                <div className="text-center">
+                <div className="flex flex-col items-center gap-4">
                     <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
-                    <p className="mt-4 text-[var(--violet)] font-semibold">Cargando...</p>
+                    <p className="text-[var(--violet)] font-semibold">Cargando...</p>
                 </div>
             </div>
         );
@@ -270,17 +270,18 @@ export default function LoginPage() {
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
-            <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden grid lg:grid-cols-2 z-10 relative max-h-[90vh]">
+            {/* Contenedor principal centrado */}
+            <div className="w-full max-w-sm mx-auto bg-white rounded-2xl shadow-xl z-10 relative">
                 {/* Modal de email no verificado */}
                 {emailNotVerified && (
                     <div className="absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-auto shadow-xl">
-                            <div className="text-center space-y-4">
-                                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
+                            <div className="flex flex-col items-center gap-4">
+                                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
                                     <AlertCircle className="w-8 h-8 text-red-600" />
                                 </div>
-                                <div>
-                                    <h3 className="text-xl font-bold text-red-600 mb-2">
+                                <div className="text-center">
+                                    <h3 className="text-xl font-bold text-red-600">
                                         Email no verificado
                                     </h3>
                                     <p className="text-gray-600 text-sm">
@@ -294,7 +295,7 @@ export default function LoginPage() {
                                         3. Volvé acá e iniciá sesión nuevamente
                                     </p>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="flex flex-col gap-2 w-full">
                                     <Button
                                         onClick={resendVerificationEmail}
                                         variant="primary"
@@ -325,124 +326,77 @@ export default function LoginPage() {
                     </div>
                 )}
 
-                {/* Panel izquierdo - Información */}
-                <div className="hidden lg:block">
-                    <div className="bg-gradient-to-br from-[var(--violet)] to-[var(--rose)] p-8 text-white h-full flex flex-col justify-center relative overflow-hidden">
-                        {/* Elementos decorativos de fondo */}
-                        <div className="absolute top-10 right-10 w-24 h-24 bg-white/10 rounded-full animate-bounce"></div>
-                        <div className="absolute bottom-20 left-8 w-16 h-16 bg-white/10 rounded-full animate-pulse delay-500"></div>
-                        <div className="absolute top-1/2 left-4 w-8 h-8 bg-white/20 rounded-full animate-ping delay-1000"></div>
-
-                        {/* Contenido principal */}
-                        <div className="relative z-10">
-                            <div className="mb-8">
-                                <h1 className="text-3xl font-bold mb-4 leading-tight">
-                                    ¡Bienvenido de vuelta!
-                                </h1>
-                                <p className="text-xl opacity-90 leading-relaxed">
-                                    Seguí acumulando puntos y disfrutando de los mejores beneficios gastronómicos.
-                                </p>
-                            </div>
-
-                            <div className="space-y-6">
-                                <div className="flex items-start space-x-4">
-                                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm animate-pulse">
-                                        <Star className="w-6 h-6" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold mb-1">Acumulá puntos</h3>
-                                        <p className="text-base opacity-80 leading-relaxed">
-                                            En cada compra que realices ganás puntos que podés canjear por increíbles beneficios
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start space-x-4">
-                                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm animate-pulse delay-300">
-                                        <Heart className="w-6 h-6" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold mb-1">Canjeá beneficios</h3>
-                                        <p className="text-base opacity-80 leading-relaxed">
-                                            Obtené descuentos exclusivos, productos gratis y experiencias únicas
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Call to action visual */}
-                            <div className="mt-8 p-6 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20">
-                                <div className="text-center">
-                                    <h4 className="text-lg font-semibold mb-2">¿Listo para comenzar?</h4>
-                                    <p className="text-sm opacity-90">
-                                        Tu próxima recompensa te está esperando
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Panel derecho - Formulario */}
-                <div className="flex items-center p-5">
-                    <div className="w-full max-w-md mx-auto py-10">
+                {/* Formulario centrado */}
+                <div className="p-6">
+                    <div className="flex flex-col items-center gap-6">
                         {/* Header */}
-                        <div className="text-center mb-2">
-                            <div className="flex items-center justify-center mb-2">
+                        <div className="flex flex-col items-center gap-3">
+                            <div className="flex items-center justify-center">
                                 <Image
                                     src="/logos/logo.svg"
                                     alt="Logo Loopin"
-                                    className="h-8 w-auto text-[var(--violet)]"
-                                    width={120}
-                                    height={40}
+                                    className="h-6 w-auto"
+                                    width={100}
+                                    height={30}
                                 />
                             </div>
-                            <h2 className="text-xl font-semibold text-[var(--violet)] mb-2">
-                                Iniciá sesión
-                            </h2>
+                            <div className="text-center">
+                                <h2 className="text-lg font-semibold text-[var(--black)]">
+                                    ¡Bienvenido de vuelta!
+                                </h2>
+                                <p className="text-sm text-gray-500">
+                                    Te extrañamos! Por favor ingresá tus datos.
+                                </p>
+                            </div>
                         </div>
 
                         {/* Formulario */}
-                        <div className="space-y-2">
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                        <div className="w-full flex flex-col gap-4">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Email
                                 </label>
                                 <Input
                                     name="email"
                                     type="email"
-                                    placeholder="tu@email.com"
-                                    icon={<Mail />}
+                                    placeholder="Ingresá tu email"
+                                    icon={<Mail size={16} />}
                                     value={formData.email}
                                     onChange={handleInputChange}
+                                    className="h-10 text-sm"
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
                                     Contraseña
                                 </label>
                                 <div className="relative">
                                     <Input
                                         name="password"
                                         type={showPassword ? "text" : "password"}
-                                        placeholder="••••••••"
-                                        icon={<Lock />}
+                                        placeholder="Ingresá tu contraseña"
+                                        icon={<Lock size={16} />}
                                         value={formData.password}
                                         onChange={handleInputChange}
+                                        className="h-10 text-sm"
                                     />
                                     <button
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--violet)] hover:text-[var(--violet-200)]"
+                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-[var(--violet)]"
                                     >
-                                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="text-right">
+                            <div className="flex items-center justify-between">
+                                {/* <div className="flex items-center gap-2">
+                                    <input type="checkbox" className="w-3 h-3" />
+                                    <span className="text-xs text-gray-500">Recordarme</span>
+                                </div> */}
                                 <Link
-                                    className="text-[var(--violet)] hover:text-[var(--violet-200)] text-sm font-semibold transition-colors"
+                                    className="text-[var(--violet)] hover:text-[var(--violet-200)] text-xs font-medium transition-colors"
                                     href="/forgot-password"
                                 >
                                     ¿Olvidaste tu contraseña?
@@ -453,76 +407,72 @@ export default function LoginPage() {
                                 onClick={handleSubmit}
                                 variant="primary"
                                 fullWidth
-                                size="md"
-                                rounded="full"
+                                size="sm"
+                                rounded="lg"
                                 disabled={isLogginIn || !formData.email || !formData.password}
-                                className="shadow-lg"
+                                className="h-10 shadow-sm"
                             >
                                 {isLogginIn ? (
-                                    <div className="flex items-center justify-center space-x-2">
-                                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                        <span>Iniciando...</span>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <span className="text-sm">Iniciando...</span>
                                     </div>
                                 ) : (
-                                    "Iniciar sesión"
+                                    <span className="text-sm">Iniciar sesión</span>
                                 )}
                             </Button>
-                        </div>
 
-                        {/* Divisor */}
-                        <div className="my-4">
-                            <div className="relative">
+                            {/* Divisor */}
+                            <div className="relative my-2">
                                 <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-300"></div>
+                                    <div className="w-full border-t border-gray-200"></div>
                                 </div>
-                                <div className="relative flex justify-center text-sm">
-                                    <span className="px-2 bg-white text-gray-500">O continuá con</span>
+                                <div className="relative flex justify-center text-xs">
+                                    <span className="px-2 bg-white text-gray-400">O continuá con</span>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* Login social */}
-                        <div className="grid grid-cols-1 gap-3">
+                            {/* Login social */}
                             <Button
                                 onClick={handleGoogleLogin}
                                 variant="outline"
-                                className="p-3 text-sm flex items-center justify-center space-x-2 hover:text-white transition-colors font-medium"
+                                className="h-10 text-xs flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors font-medium border-gray-200"
                                 rounded="lg"
                                 disabled={isLoggingInWithGoogle}
                                 fullWidth
                             >
                                 {isLoggingInWithGoogle ? (
-                                    <div className="flex items-center space-x-2">
-                                        <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
                                         <span>Conectando...</span>
                                     </div>
                                 ) : (
                                     <>
-                                        <GmailIcon className="mr-2" />
+                                        <GmailIcon className="w-4 h-4" />
                                         Continuar con Google
                                     </>
                                 )}
                             </Button>
-                        </div>
 
-                        {/* Links */}
-                        <div className="mt-4 text-center space-y-3">
-                            <p className="text-gray-600 text-sm">
-                                ¿No tenés cuenta?
+                            {/* Links */}
+                            <div className="flex flex-col items-center gap-3">
+                                <p className="text-xs text-gray-500">
+                                    ¿No tenés cuenta?
+                                    <button
+                                        className="ml-1 text-[var(--violet)] hover:text-[var(--violet-200)] font-medium transition-colors"
+                                        onClick={() => router.push("/register")}
+                                    >
+                                        Registrate
+                                    </button>
+                                </p>
                                 <button
-                                    className="ml-2 text-[var(--violet)] hover:text-[var(--violet-200)] font-semibold transition-colors"
-                                    onClick={() => router.push("/register")}
+                                    className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
+                                    onClick={() => router.push("/")}
                                 >
-                                    Registrate acá
+                                    <ArrowLeft size={14} />
+                                    Volver al inicio
                                 </button>
-                            </p>
-                            <button
-                                className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-sm"
-                                onClick={() => router.push("/")}
-                            >
-                                <ArrowLeft size={16} className="mr-1" />
-                                Volver al inicio
-                            </button>
+                            </div>
                         </div>
                     </div>
                 </div>

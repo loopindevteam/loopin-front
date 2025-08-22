@@ -109,7 +109,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
                     placeholder={placeholder}
                     disabled={disabled}
                     onKeyDown={handleKeyDown}
-                    className={`bg-transparent border-none outline-none text-lg font-light placeholder:font-normal w-full ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant}`}
+                    className={`bg-transparent border-none outline-none text-md font-light placeholder:font-normal w-full ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant}`}
                     {...props}
                 />
             </div>
