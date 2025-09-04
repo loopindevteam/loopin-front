@@ -10,7 +10,7 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
 import { useConfigStore } from "@/stores/useConfigStore";
 import { useCanjes } from "@/hooks/useCanjes";
-import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards } from "lucide-react";
+import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards, UserCheck, MapPin } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -55,8 +55,8 @@ export default function Page() {
         }, 1300);
     }
 
-
     const totalCanjes = canjesCliente.length;
+    // console.log(usuario);
 
     return (
         <>
@@ -258,6 +258,11 @@ export default function Page() {
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <PerfilStaticCard
+                                label="Username"
+                                value={usuario.usu_username}
+                                icon={UserCheck}
+                            />
+                            <PerfilStaticCard
                                 label="Nombre"
                                 value={usuario.cli_nom}
                                 icon={User}
@@ -278,11 +283,16 @@ export default function Page() {
                                 icon={Mail}
                             />
                             <PerfilStaticCard
+                                label="Fecha de nacimiento"
+                                value={usuario.cli_fec_nac}
+                                icon={Gift}
+                            />
+                            <PerfilStaticCard
                                 label="Teléfono"
                                 value={usuario.usu_cel}
                                 icon={PhoneCall}
                             />
-                            {/* <PerfilStaticCard label="Ubicación" value={usuario.loc_nom} icon={MapPin} /> */}
+                            <PerfilStaticCard label="Ubicación" value={usuario.loc_nom} icon={MapPin} />
                         </div>
                     </div>
                 </Section>

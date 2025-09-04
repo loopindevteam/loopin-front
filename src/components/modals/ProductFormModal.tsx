@@ -31,8 +31,17 @@ const productoSchema = z.object({
 
     pro_tyc: z
         .string()
-        .min(5, 'Los términos y condiciones deben tener al menos 5 caracteres')
-        .max(500, 'Los términos y condiciones no pueden exceder 500 caracteres'),
+        .optional()
+        .refine((val) => {
+            // Si está presente (checkbox marcado), debe cumplir las validaciones
+            if (val && val.trim().length > 0) {
+                return val.length >= 5 && val.length <= 500;
+            }
+            // Si no está presente o está vacío, es válido
+            return true;
+        }, {
+            message: 'Los términos y condiciones deben tener entre 5 y 500 caracteres'
+        }),
 
     cat_tip_id: z
         .number()
@@ -90,6 +99,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
     const isEditing = !!producto;
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const [previewImage, setPreviewImage] = useState<string | null>(null);
+    const [hasCustomTerms, setHasCustomTerms] = useState<boolean>(false);
 
     // Hooks para obtener datos
     const { categorias, isLoading: loadingCategorias } = useCategorias();
@@ -125,7 +135,10 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
             setValue('pro_nom', producto.pro_nom);
             setValue('pro_puntos_canje', producto.pro_puntos_canje);
             setValue('pro_cantidad_disp', producto.pro_cantidad_disp);
-            setValue('pro_tyc', producto.pro_tyc || ''); // Usar valor existente o vacío
+
+            const hasExistingCustomTerms = !!(producto.pro_tyc && producto.pro_tyc !== 'Sin términos y condiciones');
+            setHasCustomTerms(hasExistingCustomTerms);
+            setValue('pro_tyc', hasExistingCustomTerms ? producto.pro_tyc : '');
 
             // Para edición, buscar los IDs por los nombres
             if (categorias && producto.cat_tip_nom) {
@@ -153,6 +166,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
             }
         } else if (isOpen && !producto) {
             reset();
+            setHasCustomTerms(false); // Resetear checkbox
+            setPreviewImage(null);
             setPreviewImage(null);
         }
     }, [isOpen, producto, setValue, reset, categorias, tiposProducto]);
@@ -175,16 +190,18 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 !data.pro_puntos_canje ||
                 data.pro_cantidad_disp < 0 ||
                 !data.cat_tip_id ||
-                !data.pro_tip_id ||
-                !data.pro_tyc
+                !data.pro_tip_id
             ) {
                 throw new Error("Faltan campos obligatorios");
             }
+
+            const finalTerms = hasCustomTerms && data.pro_tyc ? data.pro_tyc : 'Sin términos y condiciones';
 
             if (!isEditing) {
                 if (!data.foto || data.foto.length === 0) {
                     throw new Error('La imagen es obligatoria para crear un producto');
                 }
+
 
                 const formData = new FormData();
                 formData.append('pro_nom', data.pro_nom);
@@ -192,13 +209,14 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 formData.append('pro_cantidad_disp', data.pro_cantidad_disp.toString());
                 formData.append('cat_tip_id', data.cat_tip_id.toString());
                 formData.append('pro_tip_id', data.pro_tip_id.toString());
-                formData.append('pro_tyc', data.pro_tyc);
+                formData.append('pro_tyc', finalTerms);
                 formData.append('foto', data.foto[0]);
 
                 await onSubmit(formData);
             } else {
                 // Para editar: Lógica condicional para manejar la foto
                 const hasNewPhoto = data.foto && data.foto.length > 0;
+
 
                 const updateData = {
                     data: {
@@ -207,7 +225,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         pro_cantidad_disp: data.pro_cantidad_disp,
                         cat_tip_id: data.cat_tip_id,
                         pro_tip_id: data.pro_tip_id,
-                        pro_tyc: data.pro_tyc,
+                        pro_tyc: finalTerms,
                         pro_activo: producto!.pro_activo === 1 ? 1 : data.pro_activo,
                     },
                     foto: hasNewPhoto ? data.foto[0] : undefined
@@ -346,17 +364,34 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             />
 
                             <div className="space-y-2">
-                                <label className="block text-sm font-medium text-[var(--violet-100)]">
-                                    Términos y Condiciones *
-                                </label>
-                                <textarea
-                                    {...register('pro_tyc')}
-                                    placeholder="Describe los términos y condiciones del producto..."
-                                    className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white placeholder-[var(--violet-300)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
-                                    rows={4}
-                                />
-                                {errors.pro_tyc && (
-                                    <p className="text-red-300 text-sm">{errors.pro_tyc.message}</p>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <input
+                                        type="checkbox"
+                                        id="hasCustomTerms"
+                                        checked={hasCustomTerms}
+                                        onChange={(e) => setHasCustomTerms(e.target.checked)}
+                                        className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-300)] rounded focus:ring-[var(--violet-200)]"
+                                    />
+                                    <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
+                                        Agregar términos y condiciones personalizados
+                                    </label>
+                                </div>
+
+                                {hasCustomTerms && (
+                                    <>
+                                        <label className="block text-sm font-medium text-[var(--violet-100)]">
+                                            Términos y Condiciones *
+                                        </label>
+                                        <textarea
+                                            {...register('pro_tyc')}
+                                            placeholder="Describe los términos y condiciones del producto..."
+                                            className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white placeholder-[var(--violet-300)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
+                                            rows={4}
+                                        />
+                                        {errors.pro_tyc && (
+                                            <p className="text-red-300 text-sm">{errors.pro_tyc.message}</p>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         </div>

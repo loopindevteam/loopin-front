@@ -47,8 +47,8 @@ export default function ConfirmacionCuponModal() {
         >
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
+                    ? "opacity-100 scale-100 translate-y-0"
+                    : "opacity-0 scale-95 translate-y-8"
                     }`}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -99,6 +99,27 @@ export default function ConfirmacionCuponModal() {
                     >
                         ¿Estás seguro de que deseas canjear este producto? Se descontarán {producto?.pro_puntos_canje} puntos de tu cuenta.
                     </div>
+
+                    {producto?.pro_tyc && (
+                        <div
+                            className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                                }`}
+                        >
+                            <div className="flex items-start space-x-2">
+                                <div className="flex-shrink-0 mt-0.5">
+                                    <AlertTriangle size={15} className="text-amber-800" />
+                                </div>
+                                <div className="text-left">
+                                    <div className="font-medium text-amber-800 text-sm mb-1">
+                                        Términos y condiciones:
+                                    </div>
+                                    <div className="text-sm text-amber-700 leading-relaxed whitespace-pre-line">
+                                        {producto.pro_tyc}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <div
                         className={`flex gap-3 pt-4 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"

@@ -28,6 +28,7 @@ import { useVentas } from '@/hooks/useVentas';
 import { useCanjes } from '@/hooks/useCanjes';
 import toast from 'react-hot-toast';
 import { FallBackImage } from '@/utils/fallBackImage';
+import { SafeImage } from './ui/SafeImage';
 
 const ManagerSidebar = () => {
     const router = useRouter();
@@ -159,11 +160,12 @@ const ManagerSidebar = () => {
                             <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md backdrop-blur-sm flex-shrink-0 overflow-hidden">
                                 {
                                     managerData.restaurant.logo &&
-                                    <FallBackImage
+                                    <SafeImage
                                         src={managerData.restaurant.logo}
                                         alt={managerData.restaurant.name}
                                         width={64}
                                         height={64}
+                                        fallbackText={managerData.restaurant.name.slice(0, 1)}
                                     />
                                 }
                             </div>
@@ -224,11 +226,12 @@ const ManagerSidebar = () => {
                         <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-lg shadow-md backdrop-blur-sm overflow-hidden">
                             {
                                 managerData.restaurant.logo &&
-                                <FallBackImage
+                                <SafeImage
                                     src={managerData.restaurant.logo}
                                     alt={managerData.restaurant.name}
                                     width={64}
                                     height={64}
+                                    fallbackText={managerData.restaurant.name.slice(0, 1)}
                                 />
                             }
                         </div>

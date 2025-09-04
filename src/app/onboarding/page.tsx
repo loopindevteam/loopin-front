@@ -7,7 +7,6 @@ import Input from "@/components/ui/inputs/Input";
 import { Select } from "@/components/ui/inputs/Select";
 import { useLocationForm } from "@/hooks/useLocationForm";
 import { useState, useEffect } from "react";
-import SpinnerButton from "@/components/SpinnerButton";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { createUser } from "@/api/usuariosFetch";
@@ -383,7 +382,7 @@ export default function OnboardingPage() {
     // ============================================================================
 
     return (
-        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4 overflow-hidden">
+<div className="min-h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4">
             <style jsx>{`
         :root {
           --violet: #8b5cf6;

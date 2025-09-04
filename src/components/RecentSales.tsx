@@ -61,65 +61,98 @@ export const RecentSales: React.FC<RecentSalesProps> = ({
 
     const renderClientesContent = () => (
         <div className="space-y-3">
-            {canjesClientes.slice(0, 5).map((canje, index) => (
-                <div
-                    key={index}
-                    className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
-                >
-                    <div className="flex-1">
-                        <p className="font-medium text-[var(--black)]">{canje.pro_nom}</p>
-                        <p className="text-sm text-[var(--gray-400)]">
-                            Ticket {canje.can_nro_ticket} • {formatDate(canje.can_fecha_canje)}
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-xs text-[var(--gray-500)] font-mono">{canje.cod_publico}</p>
-                    </div>
+            {canjesClientes.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <Users size={32} className="text-[var(--gray-300)] mb-2" />
+                    <p className="text-[var(--gray-500)] font-medium">No hay canjes de clientes</p>
+                    <p className="text-sm text-[var(--gray-400)]">Los canjes aparecerán aquí</p>
                 </div>
-            ))}
+            ) :
+                (
+                    canjesClientes.slice(0, 5).map((canje, index) => (
+                        <div
+                            key={index}
+                            className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
+                        >
+                            <div className="flex-1">
+                                <p className="font-medium text-[var(--black)]">{canje.pro_nom}</p>
+                                <p className="text-sm text-[var(--gray-400)]">
+                                    Ticket {canje.can_nro_ticket} • {formatDate(canje.can_fecha_canje)}
+                                </p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-xs text-[var(--gray-500)] font-mono">{canje.cod_publico}</p>
+                            </div>
+                        </div>
+                    )))
+            }
         </div>
     );
 
     const renderPromocionesContent = () => (
         <div className="space-y-3">
-            {canjesPromociones.slice(0, 5).map((canje, index) => (
-                <div
-                    key={index}
-                    className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
-                >
-                    <div className="flex-1">
-                        <p className="font-medium text-[var(--black)]">{canje.pro_nom}</p>
-                        <p className="text-sm text-[var(--gray-400)]">
-                            Ticket {canje.can_prom_nro_ticket} • {formatDate(canje.can_prom_fecha_canje)}
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-xs text-[var(--gray-500)] font-mono">{canje.cod_prom_publico}</p>
-                    </div>
+            {canjesPromociones.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <Gift size={32} className="text-[var(--gray-300)] mb-2" />
+                    <p className="text-[var(--gray-500)] font-medium">No hay canjes de promociones</p>
+                    <p className="text-sm text-[var(--gray-400)]">Las promociones canjeadas aparecerán aquí</p>
                 </div>
-            ))}
+            ) :
+                (
+                    canjesPromociones.slice(0, 5).map((canje, index) => (
+                        <div
+                            key={index}
+                            className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
+                        >
+                            <div className="flex-1">
+                                <p className="font-medium text-[var(--black)]">{canje.pro_nom}</p>
+                                <p className="text-sm text-[var(--gray-400)]">
+                                    Ticket {canje.can_prom_nro_ticket} • {formatDate(canje.can_prom_fecha_canje)}
+                                </p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-xs text-[var(--gray-500)] font-mono">{canje.cod_prom_publico}</p>
+                            </div>
+                        </div>
+                    )))
+            }
         </div>
     );
 
     const renderPuntosContent = () => (
         <div className="space-y-3">
-            {canjesPuntos.slice(0, 5).map((canje, index) => (
-                <div
-                    key={index}
-                    className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
-                >
-                    <div className="flex-1">
-                        <p className="font-medium text-[var(--black)]">Canje de Puntos</p>
-                        <p className="text-sm text-[var(--gray-400)]">
-                            {formatDate(canje.can_pun_fecha_canje)}
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <p className="font-semibold text-[var(--skyblue)]">{canje.puntos_otorgados.toLocaleString()} pts</p>
-                        <p className="text-xs text-[var(--gray-500)] font-mono">{canje.cod_pun_publico}</p>
-                    </div>
+            {canjesPuntos.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                    <Star size={32} className="text-[var(--gray-300)] mb-2" />
+                    <p className="text-[var(--gray-500)] font-medium">No hay canjes de puntos</p>
+                    <p className="text-sm text-[var(--gray-400)]">Los canjes de puntos aparecerán aquí</p>
                 </div>
-            ))}
+            ) : (
+                    canjesPuntos.length > 0 &&
+                        canjesPuntos.slice(0, 5).map((canje, index) => (
+                            <div
+                                key={index}
+                                className="flex items-center justify-between p-3 hover:bg-[var(--gray-50)] rounded-lg transition-colors"
+                            >
+                                <div className="flex-1">
+                                    <p className="font-medium text-[var(--black)]">
+                                        Canje de Puntos
+                                    </p>
+                                    <p className="text-sm text-[var(--gray-400)]">
+                                        {formatDate(canje.can_pun_fecha_canje)}
+                                    </p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="font-semibold text-[var(--skyblue)]">
+                                        {canje.puntos_otorgados.toLocaleString()} pts
+                                    </p>
+                                    <p className="text-xs text-[var(--gray-500)] font-mono">
+                                        {canje.cod_pun_publico}
+                                    </p>
+                                </div>
+                            </div>
+                        )))
+                }
         </div>
     );
 
@@ -156,15 +189,15 @@ export const RecentSales: React.FC<RecentSalesProps> = ({
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
                         className={`flex-1 flex items-center justify-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${activeTab === tab.id
-                                ? `${tab.bgColor} ${tab.color} ${tab.borderColor} border`
-                                : 'text-[var(--gray-500)] hover:text-[var(--gray-700)]'
+                            ? `${tab.bgColor} ${tab.color} ${tab.borderColor} border`
+                            : 'text-[var(--gray-500)] hover:text-[var(--gray-700)]'
                             }`}
                     >
                         {tab.icon}
                         <span>{tab.label}</span>
                         <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === tab.id
-                                ? 'bg-white/50'
-                                : 'bg-[var(--gray-200)]'
+                            ? 'bg-white/50'
+                            : 'bg-[var(--gray-200)]'
                             }`}>
                             {tab.count}
                         </span>

@@ -47,11 +47,54 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
         await refetch();
     };
 
+    // ✅ CORRECCIÓN PRINCIPAL: Mejorar la mutación para actualizar fotos
     const updatePhotoMutation = useMutation({
         mutationFn: async (file: File) => {
             return await sucursalEncargadoService.updateSucursalPhoto(file);
         },
-        onSuccess: () => {
+        onSuccess: (data) => {
+            // ✅ CLAVE 1: Invalidar la query principal
+            queryClient.invalidateQueries({ queryKey: ['sucursal-encargado'] });
+            
+            // ✅ CLAVE 2: Invalidar otras queries relacionadas si existen
+            queryClient.invalidateQueries({ queryKey: ['sucursales'] });
+            queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
+            
+            // ✅ CLAVE 3: OPTIMISTIC UPDATE - Actualizar inmediatamente los datos en cache
+            queryClient.setQueryData(['sucursal-encargado'], (oldData: any) => {
+                if (!oldData?.sucursal) return oldData;
+                
+                return {
+                    ...oldData,
+                    sucursal: {
+                        ...oldData.sucursal,
+                        suc_url_foto: data.suc_url_foto
+                    }
+                };
+            });
+
+            // ✅ CLAVE 4: También actualizar en otras queries que puedan contener esta sucursal
+            queryClient.setQueryData(['sucursales'], (oldData: any) => {
+                if (!oldData?.sucursales || !sucursal) return oldData;
+                
+                return {
+                    ...oldData,
+                    sucursales: oldData.sucursales.map((suc: Sucursal) => {
+                        if (suc.suc_id === sucursal.suc_id && suc.neg_id === sucursal.neg_id) {
+                            return {
+                                ...suc,
+                                suc_url_foto: data.suc_url_foto
+                            };
+                        }
+                        return suc;
+                    })
+                };
+            });
+        },
+        onError: (error) => {
+            console.error('Error updating sucursal photo:', error);
+            
+            // ✅ OPCIONAL: Revertir optimistic update en caso de error
             queryClient.invalidateQueries({ queryKey: ['sucursal-encargado'] });
         }
     });

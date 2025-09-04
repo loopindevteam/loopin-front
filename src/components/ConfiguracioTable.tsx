@@ -50,7 +50,7 @@ export const ConfiguracionTable: React.FC = () => {
                                 Gestiona la información y configuración de tu establecimiento
                             </p>
                         </div>
-                        <div className="flex space-x-2">
+                        {/* <div className="flex space-x-2">
                             {!isEditing ? (
                                 <Button className="flex items-center">
                                     <Edit className="w-4 h-4 mr-2" />
@@ -74,7 +74,7 @@ export const ConfiguracionTable: React.FC = () => {
                                     </Button>
                                 </>
                             )}
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>
@@ -84,6 +84,7 @@ export const ConfiguracionTable: React.FC = () => {
                 <div className="lg:col-span-2">
                     <ConfiguracionLogoCard
                         logoUrl={comercioData?.suc_url_foto}
+                        nombre={comercioData?.suc_nom}
                     />
                 </div>
 

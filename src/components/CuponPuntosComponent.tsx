@@ -41,10 +41,6 @@ const CuponPuntosModal = () => {
 
     const handleCloseModal = () => {
         handleClose();
-        setCodigo('');
-        setErrorMessage('');
-        setShowSuccess(false);
-        setSuccessData(null);
     };
 
     const handleSubmit = async (e?: React.FormEvent | React.KeyboardEvent) => {

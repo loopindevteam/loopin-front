@@ -3,18 +3,21 @@ import { Camera, Upload } from 'lucide-react';
 import Button from './ui/buttons/Button';
 import { useSucursales } from '@/hooks/useSucursales';
 import { useToast } from '@/hooks/useToast';
-import { FallBackImage } from '@/utils/fallBackImage';
+import { SafeImage } from './ui/SafeImage';
+import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
 
 interface ConfiguracionLogoCardProps {
+    nombre: string | undefined;
     logoUrl: string | undefined;
 }
 
 export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
-    logoUrl
+    logoUrl,
+    nombre
 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
-    const { updateSucursalPhoto, refresh } = useSucursales({});
+    const { updateSucursalPhoto, refresh, isUpdatingPhoto } = useSucursalEncargado({});
     const { showToast } = useToast();
 
     const validateFile = (file: File): string | null => {
@@ -49,9 +52,15 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         setIsUploading(true);
 
         try {
+            // ✅ MEJORA: La mutación ya maneja la invalidación automáticamente
             const response = await updateSucursalPhoto(file);
+            
             showToast(response.mensaje || 'Logo actualizado exitosamente', 'success');
-            await refresh(); // Refrescar datos
+            
+            // ✅ OPCIONAL: El refresh ya no es necesario porque la mutación invalida automáticamente
+            // pero lo mantenemos por seguridad
+            await refresh();
+            
         } catch (error: any) {
             console.error('Error updating logo:', error);
             showToast(
@@ -64,8 +73,12 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
+            window.location.reload();
         }
     };
+
+    // ✅ MEJORA: Usar isUpdatingPhoto del hook en lugar del estado local
+    const isLoading = isUploading || isUpdatingPhoto;
 
     return (
         <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -75,7 +88,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                 </div>
                 <div>
                     <h3 className="text-lg font-semibold text-gray-900">
-                        Logo del Restaurante
+                        Logo del Comercio
                     </h3>
                     <p className="text-sm text-gray-500">
                         Imagen principal de tu establecimiento
@@ -89,12 +102,15 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                     {/* Vista previa del logo actual */}
                     <div className="w-full bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
                         {logoUrl ? (
-                            <FallBackImage
+                            <SafeImage
                                 src={logoUrl}
                                 alt="Logo del restaurante"
                                 className="object-contain max-w-[100px] max-h-[120px]"
                                 width={120}
-                                height={40}
+                                height={100}
+                                fallbackText={nombre?.slice(0, 3)}
+                                // ✅ MEJORA: Forzar recarga de imagen con timestamp
+                                key={logoUrl + Date.now()}
                             />
                         ) : (
                             <div className="text-center text-gray-400">
@@ -104,14 +120,13 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                         )}
                     </div>
 
-
                     <Button
                         onClick={handleLogoChange}
-                        disabled={isUploading}
+                        disabled={isLoading}
                         className="flex items-center w-full justify-center"
                     >
                         <Upload className="w-4 h-4 mr-2" />
-                        {isUploading ? 'Subiendo...' : 'Cambiar Logo'}
+                        {isLoading ? 'Subiendo...' : 'Cambiar Logo'}
                     </Button>
 
                     {/* Input de archivo oculto */}

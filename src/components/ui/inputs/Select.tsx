@@ -145,7 +145,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                     {...props}
                 >
                     {placeholder && (
-                        <option value="" className={styles.placeholderOption}>
+                        <option value={0} className={styles.placeholderOption}>
                             {placeholder}
                         </option>
                     )}

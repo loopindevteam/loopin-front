@@ -37,19 +37,16 @@ export default function CodigoPromocionalModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${
-                isMounted ? "opacity-100" : "opacity-0"
-            } ${
-                isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"
-            }`}
+            className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
+                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"
+                }`}
             onClick={closeAndClearModal}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${
-                    isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
-                }`}
+                    }`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
@@ -69,18 +66,16 @@ export default function CodigoPromocionalModal() {
                     </span> */}
 
                     <h2
-                        className={`text-xl font-bold transition-all duration-500 delay-150 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
+                        className={`text-xl font-bold transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}
                     >
                         {codigoPromocional.pro_nom}
                     </h2>
 
                     {/* Código promocional */}
                     <div
-                        className={`flex flex-col gap-2 transition-all duration-500 delay-200 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
+                        className={`flex flex-col gap-2 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}
                     >
                         <div className="flex items-center gap-2">
                             <Tag size={16} className="text-[var(--violet-100)]" />
@@ -95,9 +90,8 @@ export default function CodigoPromocionalModal() {
 
                     {/* Información de fechas */}
                     <div
-                        className={`space-y-3 transition-all duration-500 delay-250 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
+                        className={`space-y-3 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}
                     >
                         <div className="flex items-center gap-2">
                             <Calendar size={16} className="text-[var(--violet-100)]" />
@@ -119,11 +113,16 @@ export default function CodigoPromocionalModal() {
                     </div>
 
                     <div
-                        className={`pt-4 mt-2 border-t border-[var(--violet-300)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
+                        className={`pt-4 mt-2 border-t border-[var(--violet-300)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}
                     >
                         Presenta este código promocional al gerente o cajero para aplicar la promoción.
+                    </div>
+
+                    <div className={`text-sm text-red-200 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        }`}>
+                        <p>Terminos y condiciones:</p>
+                        <p>{codigoPromocional.pro_tyc}</p>
                     </div>
 
                     {/* <div

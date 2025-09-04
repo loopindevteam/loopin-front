@@ -20,7 +20,7 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                 </div>
                 <div>
                     <h3 className="text-lg font-semibold text-gray-900">
-                        Información del Restaurante
+                        Información del Comercio
                     </h3>
                     <p className="text-sm text-gray-500">
                         Datos principales del establecimiento

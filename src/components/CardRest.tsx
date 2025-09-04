@@ -6,6 +6,7 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import Image from "next/image";
 import { createRestaurantUrl } from "@/data/utils";
+import { SafeImage } from "./ui/SafeImage";
 
 interface CardRestProps {
     restaurant: Sucursal;
@@ -35,12 +36,13 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
             className="flex items-center gap-4 justify-between bg-[var(--violet-50)] rounded-lg px-5 py-6 w-full hover:scale-105 transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] mt-6"
         >
             <div className="flex items-center gap-4 flex-1 min-w-0">
-                <Image
+                <SafeImage
                     src={isValidSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
                     alt="pizza"
                     className="w-30 h-20 object-contain flex-shrink-0 bg-white rounded-lg p-2 shadow-sm border border-gray-100"
-                    width={200}
-                    height={200}
+                    width={120}
+                    height={80}
+                    fallbackText={suc_nom}
                 />
                 <div className="flex flex-col items-start justify-center text-[var(--black)] min-w-0 flex-1">
                     <h4 className="font-semibold text-lg truncate w-full">{suc_nom}</h4>

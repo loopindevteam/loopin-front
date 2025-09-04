@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function useAnimatedModal(isOpen: boolean, onClose: () => void) {
+export function useAnimatedModal(isOpen: boolean, onClose: () => void, duration = 300) {
     const [isMounted, setIsMounted] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
 
@@ -14,7 +14,7 @@ export function useAnimatedModal(isOpen: boolean, onClose: () => void) {
             setTimeout(() => {
                 setIsMounted(false);
                 setIsClosing(false);
-            }, 300);
+            }, duration);
         }
     }, [isOpen, isMounted, isClosing]);
 

@@ -22,6 +22,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useModalStore } from '@/stores/useModalStore';
 import { Sucursal } from '@/types/sucursal';
 import Link from 'next/link';
+import { MarcaSliderItemDesktop } from './MarcaSliderItemDesktop';
 
 
 // Configuración unificada de animaciones
@@ -406,37 +407,7 @@ export default function Hero() {
                                         </p>
                                     </div>
 
-                                    <div className="relative w-full overflow-hidden rounded-xl bg-white/70 p-4 border border-white/60">
-                                        <motion.div
-                                            className="flex animate-marquee whitespace-nowrap"
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            transition={{ duration: 0.5 }}
-                                        >
-                                            {sucursalesSlider.map((sucursal, i) => (
-                                                <motion.div
-                                                    key={`${sucursal.suc_id}-${i}`}
-                                                    className="w-40 flex-shrink-0 px-4"
-                                                    whileHover={{
-                                                        scale: 1.02,
-                                                        transition: { duration: 0.2 },
-                                                    }}
-                                                >
-                                                    <Link className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200" href={`/comercios/${sucursal.suc_nom}`}>
-                                                        <img
-                                                            src={sucursal.suc_url_foto}
-                                                            alt={sucursal.suc_nom}
-                                                            className="w-full h-8 object-contain opacity-80"
-                                                            title={sucursal.suc_nom}
-                                                        />
-                                                    </Link>
-                                                    <p className="text-gray-600 text-xs text-center mt-2 truncate">
-                                                        {sucursal.suc_nom}
-                                                    </p>
-                                                </motion.div>
-                                            ))}
-                                        </motion.div>
-                                    </div>
+                                    <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
 
                                     <div className="mt-4 text-center">
                                         <p className="text-gray-600 text-sm">

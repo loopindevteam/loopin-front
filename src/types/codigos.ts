@@ -186,6 +186,7 @@ export interface CodigoPromocional {
     pro_nom: string;
     est_cod_nom: string;
     pro_url_foto: string;
+    pro_tyc: string
 }
 
 export interface CodigoPuntos {

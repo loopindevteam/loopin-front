@@ -212,7 +212,7 @@ const Dashboard: React.FC = () => {
                     </div>
 
                     {/* AnimatedPieChart - Ocupa 1 columna y 2 filas */}
-                    {topProductosCanjeados.length > 0 && (
+                    {topProductosCanjeados && (
                         <div className="lg:col-span-1 lg:row-span-2 h-full">
                             <AnimatedPieChart
                                 title="Productos Canjeados"

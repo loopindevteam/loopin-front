@@ -15,8 +15,8 @@ import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useCallback, useEffect, useState } from "react";
 import { Sucursal } from "@/types/sucursal";
-import Image from "next/image";
 import { getCleanUrl } from "@/data/utils";
+import { SafeImage } from "@/components/ui/SafeImage";
 
 
 export default function Page() {
@@ -100,7 +100,7 @@ export default function Page() {
                                 </h2>
                             </div>
                             <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 flex items-center justify-center shadow-sm border border-white/60 hover:shadow-md hover:border-[var(--rose)] transition-all duration-200 min-h-[6rem]">
-                                <Image
+                                <SafeImage
                                     src={getCleanUrl(sucursal.suc_url_foto)}
                                     alt="logo"
                                     className="w-20 h-20 object-contain"
