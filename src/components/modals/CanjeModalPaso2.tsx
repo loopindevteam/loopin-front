@@ -32,7 +32,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
             setSubmitError(null);
             await onConfirmar();
         } catch (error: any) {
-            // Manejar errores específicos del servidor
+
             let errorMessage = 'Error al confirmar el canje';
 
             if (error.response?.data?.detail) {

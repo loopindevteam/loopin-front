@@ -28,20 +28,20 @@ export class ApiClient {
             return null;
         } catch (error) {
             logger.error('❌ ApiClient: Error obteniendo token:', error);
-            
+
             // Fallback: intentar localStorage si falla Firebase
             const storedToken = localStorage.getItem("token");
             if (storedToken) {
                 return storedToken;
             }
-            
+
             return null;
         }
     }
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
         const url = `${this.baseURL}${endpoint}`;
-        
+
         // Obtener token automáticamente
         const token = await this.getAuthToken();
 
@@ -60,7 +60,7 @@ export class ApiClient {
 
             if (!response.ok) {
                 let errorData;
-                
+
                 try {
                     // Intentar parsear la respuesta de error como JSON
                     errorData = await response.json();
@@ -76,9 +76,10 @@ export class ApiClient {
                     (error as any).data = errorData;
                     throw error;
                 }
-                
+
                 if (response.status === 403) {
-                    const error = new Error('No tienes permisos para realizar esta acción.');
+                    const errorMessage = errorData.detail || errorData.message || 'No tienes permisos para realizar esta acción.';
+                    const error = new Error(errorMessage);
                     (error as any).status = 403;
                     (error as any).data = errorData;
                     throw error;
@@ -87,13 +88,13 @@ export class ApiClient {
                 // Para otros errores, usar el detail del servidor si existe
                 const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
                 const error = new Error(errorMessage);
-                
+
                 // Preservar información adicional del error
                 (error as any).status = response.status;
                 (error as any).data = errorData;
                 (error as any).detail = errorData.detail;
                 (error as any).response = response;
-                
+
                 throw error;
             }
 
@@ -103,7 +104,7 @@ export class ApiClient {
             if (error instanceof Error && (error as any).status) {
                 throw error;
             }
-            
+
             // Solo para errores de red u otros errores no relacionados con HTTP
             throw new Error(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
@@ -112,7 +113,7 @@ export class ApiClient {
     // Método especial para FormData (sin Content-Type)
     private async requestFormData<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
         const url = `${this.baseURL}${endpoint}`;
-        
+
         // Obtener token automáticamente
         const token = await this.getAuthToken();
 
@@ -130,7 +131,7 @@ export class ApiClient {
 
             if (!response.ok) {
                 let errorData;
-                
+
                 try {
                     errorData = await response.json();
                 } catch (parseError) {
@@ -143,9 +144,10 @@ export class ApiClient {
                     (error as any).data = errorData;
                     throw error;
                 }
-                
+
                 if (response.status === 403) {
-                    const error = new Error('No tienes permisos para realizar esta acción.');
+                    const errorMessage = errorData.detail || errorData.message || 'No tienes permisos para realizar esta acción.';
+                    const error = new Error(errorMessage);
                     (error as any).status = 403;
                     (error as any).data = errorData;
                     throw error;
@@ -153,12 +155,12 @@ export class ApiClient {
 
                 const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
                 const error = new Error(errorMessage);
-                
+
                 (error as any).status = response.status;
                 (error as any).data = errorData;
                 (error as any).detail = errorData.detail;
                 (error as any).response = response;
-                
+
                 throw error;
             }
 
@@ -167,7 +169,7 @@ export class ApiClient {
             if (error instanceof Error && (error as any).status) {
                 throw error;
             }
-            
+
             throw new Error(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
     }

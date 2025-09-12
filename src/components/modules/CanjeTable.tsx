@@ -222,6 +222,8 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
             }, 500);
 
         } catch (error) {
+            console.log(error);
+            
             const errorMessage = error instanceof Error ? error.message : 'Error al procesar el canje';
             setError(errorMessage);
             showToast(errorMessage, 'error');
