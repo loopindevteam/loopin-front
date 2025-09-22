@@ -1,6 +1,7 @@
 import { CuponCumpleanos } from "@/types/codigos";
 import { motion } from "framer-motion";
-import { X, Gift, Calendar, Sparkles, Star } from "lucide-react";
+import { Gift, Calendar, Sparkles, Star } from "lucide-react";
+
 
 const BirthdayCuponCard = ({ cupon, index }: { cupon: CuponCumpleanos; index: number }) => (
     <motion.div
