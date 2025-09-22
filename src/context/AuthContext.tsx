@@ -436,6 +436,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    
+
     // ============================================================================
     // EFFECTS
     // ============================================================================
@@ -459,7 +461,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     // ✅ RESTAURAR ESTADO COMPLETO INMEDIATAMENTE
                     store.setState({
                         type: 'AUTHENTICATED',
-                        firebaseUser: null,
+                        firebaseUser: null as any,
                         token: savedToken,
                         role: savedRole,
                         profile: JSON.parse(savedProfile)
@@ -471,7 +473,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     logger.log("🔄 Token encontrado - usuario necesita onboarding");
                     store.setState({
                         type: 'NEEDS_ONBOARDING',
-                        firebaseUser: null,
+                        firebaseUser: null as any,
                         token: savedToken
                     });
                 } else {
