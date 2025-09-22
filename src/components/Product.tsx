@@ -43,7 +43,7 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                 {suc_nom}
             </span>
 
-            <div className="w-full aspect-square flex items-center justify-center overflow-hidden rounded-lg h-full">
+            <div className="w-full aspect-square flex items-center justify-center overflow-hidden rounded-lg h-full bg-gray-50">
                 <Image
                     src={
                         isValidSrc(product.pro_url_foto)
@@ -51,7 +51,7 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                             : "/placeholder.jpg"
                     }
                     alt="Producto"
-                    className="w-full object-cover object-center"
+                    className="max-w-full max-h-full object-contain object-center"
                     width={200}
                     height={200}
                 />

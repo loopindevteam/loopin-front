@@ -15,7 +15,7 @@ export default function RegisterPage() {
         <div className="h-screen flex items-center justify-center">
             <div className="text-center">
                 <SpinnerLoader />
-                <p className="text-gray-600">Redirigiendo...</p>
+                <p className="text-[var(--violet)] text-lg font-semibold">Redirigiendo...</p>
             </div>
         </div>
     );

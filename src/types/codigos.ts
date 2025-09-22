@@ -186,7 +186,9 @@ export interface CodigoPromocional {
     pro_nom: string;
     est_cod_nom: string;
     pro_url_foto: string;
+    suc_nom: string;
     pro_tyc: string
+    cod_prom_tyc: string;
 }
 
 export interface CodigoPuntos {
@@ -208,6 +210,7 @@ export interface CuponCumpleanos {
     pro_url_foto: string;
     suc_nom: string;
     pro_tyc: string;
+    cod_prom_tyc: string;
 }
 
 export interface ApiResponseCumpleanos {
@@ -285,8 +288,9 @@ export interface UseCuponesReturn {
 export interface CreateCuponPromocionRequest {
     pro_id: number;
     cod_prom_publico: string;
-    cod_prom_fecha_expiracion: string; // ISO string format
+    cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
+    cod_prom_tyc: string;
 }
 
 export interface CreateCuponPromocionResponse {

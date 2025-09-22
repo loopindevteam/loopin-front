@@ -16,9 +16,9 @@ export default function MainOff({ codigoPromocional }: MainOffProps) {
         setCodigoPromocional(codigoPromocional);
         openModal("codigoPromocional");
     };
-    logger.log("🔍 MainOff - CodigoPromocional:", codigoPromocional);
+
     return (
-        <div className="flex-1 rounded-2xl overflow-hidden flex shadow-xl min-w-[28rem] min-h-[18rem] max-w-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+        <div className="w-full rounded-2xl overflow-hidden flex shadow-xl min-h-[18rem] hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
             {/* Caja izquierda */}
             <div className="bg-gradient-to-br from-[var(--rose)] to-[var(--rose-400)] p-5 w-1/2 flex flex-col justify-between text-[var(--white)] relative overflow-hidden">
                 {/* Fondo decorativo */}
@@ -53,11 +53,10 @@ export default function MainOff({ codigoPromocional }: MainOffProps) {
                 <img
                     src={codigoPromocional.pro_url_foto}
                     alt={codigoPromocional.pro_nom}
-                    className="object-cover inset-0 absolute w-full h-full transition-transform duration-300 hover:scale-110"
+                    className="object-contain inset-0 absolute w-full h-full transition-transform duration-300 hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-l from-transparent to-black/5"></div>
             </div>
         </div>
-
     );
 }

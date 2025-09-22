@@ -353,8 +353,9 @@ export default function OnboardingPage() {
     // Si no necesita onboarding, mostrar mensaje
     if (!needsOnboarding) {
         return (
-            <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+            <div className="h-screen flex items-center justify-center">
                 <div className="text-center">
+                    <SpinnerLoader />
                     <p className="text-[var(--violet)] text-lg font-semibold">Redirigiendo...</p>
                 </div>
             </div>
@@ -382,7 +383,7 @@ export default function OnboardingPage() {
     // ============================================================================
 
     return (
-<div className="min-h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-4">
             <style jsx>{`
         :root {
           --violet: #8b5cf6;

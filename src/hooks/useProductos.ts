@@ -186,7 +186,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         const paginatedData = applyPagination(sortedData, pagination);
 
         return {
-            data: paginatedData,
+            data: sortedData,
             total,
             totalPages
         };

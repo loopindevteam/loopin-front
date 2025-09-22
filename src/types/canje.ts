@@ -203,6 +203,7 @@ export interface ValidarCodigoPromocionResponse {
         cod_prom_uso_max: number;
         pro_nom: string;
         est_cod_nom: string;
+        cod_prom_tyc: string;
     };
     cliente: {
         cli_nom: string;

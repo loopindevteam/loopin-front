@@ -1,6 +1,5 @@
-// AuthContext.tsx - VERSIÓN SIMPLE Y FUNCIONAL
 "use client";
-import { createContext, useContext, useEffect, ReactNode, useRef, useCallback } from "react";
+import { createContext, useContext, useEffect, ReactNode, useRef } from "react";
 import { auth, googleProvider } from "@/auth/firebase";
 import {
     onAuthStateChanged,
@@ -440,25 +439,54 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // ============================================================================
     // EFFECTS
     // ============================================================================
+    // En el useEffect de loadInitialData del AuthContext.tsx
+
     useEffect(() => {
         const loadInitialData = () => {
             try {
                 logger.log("📦 Cargando datos iniciales...");
-                const savedData = authCookies.getAuthData();
 
-                if (savedData.token) {
-                    if (savedData.role && savedData.profile) {
-                        logger.log("✅ Datos completos encontrados");
-                    } else {
-                        logger.log("🔄 Token encontrado - onboarding");
-                    }
+                // ✅ CAMBIO PRINCIPAL: Usar sessionStorage en lugar de authCookies
+                const savedToken = sessionStorage.getItem('auth_token');
+                const savedRole = sessionStorage.getItem('auth_role') as 'cliente' | 'encargado' | null;
+                const savedProfile = sessionStorage.getItem('auth_profile');
+                const savedUserEmail = sessionStorage.getItem('auth_userEmail');
+                const isGoogleUser = sessionStorage.getItem('auth_is_google') === 'true';
+
+                if (savedToken && savedRole && savedProfile && savedUserEmail) {
+                    logger.log("✅ Datos completos encontrados en sessionStorage");
+
+                    // ✅ RESTAURAR ESTADO COMPLETO INMEDIATAMENTE
+                    store.setState({
+                        type: 'AUTHENTICATED',
+                        firebaseUser: null,
+                        token: savedToken,
+                        role: savedRole,
+                        profile: JSON.parse(savedProfile)
+                    });
+
+                    logger.log(`✅ Usuario restaurado como ${savedRole}`);
+
+                } else if (savedToken) {
+                    logger.log("🔄 Token encontrado - usuario necesita onboarding");
+                    store.setState({
+                        type: 'NEEDS_ONBOARDING',
+                        firebaseUser: null,
+                        token: savedToken
+                    });
                 } else {
                     logger.log("❌ No hay datos guardados");
                     store.setState({ type: 'UNAUTHENTICATED' });
                 }
+
             } catch (error) {
                 logger.error("❌ Error cargando datos:", error);
-                authCookies.clearAuth();
+                // Limpiar datos corruptos
+                sessionStorage.removeItem('auth_token');
+                sessionStorage.removeItem('auth_role');
+                sessionStorage.removeItem('auth_profile');
+                sessionStorage.removeItem('auth_userEmail');
+                sessionStorage.removeItem('auth_is_google');
                 store.setState({ type: 'UNAUTHENTICATED' });
             } finally {
                 store.setHasLoadedFromStorage(true);

@@ -118,12 +118,15 @@ export default function CodigoPromocionalModal() {
                     >
                         Presenta este código promocional al gerente o cajero para aplicar la promoción.
                     </div>
-
-                    <div className={`text-sm text-red-200 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}>
-                        <p>Terminos y condiciones:</p>
-                        <p>{codigoPromocional.pro_tyc}</p>
-                    </div>
+                    
+                    {
+                        codigoPromocional.cod_prom_tyc &&
+                        <div className={`text-sm text-red-200 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}>
+                            <p>Terminos y condiciones:</p>
+                            <p>{codigoPromocional.cod_prom_tyc}</p>
+                        </div>
+                    }
 
                     {/* <div
                         className={`flex gap-3 pt-4 transition-all duration-500 delay-350 ${

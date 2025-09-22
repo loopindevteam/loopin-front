@@ -200,4 +200,15 @@ export class CuponService {
             throw new Error(error.message || 'Error al obtener los códigos promocionales por negocio y sucursal');
         }
     }
+
+    async getTodosCodigosPromocionales (): Promise<CodigoPromocional[]> {
+        try {
+            const response = await this.api.get<{ codigos_promocionales: CodigoPromocional[] }>(
+                `/codigos_promocion/publicos`
+            );
+            return response.codigos_promocionales;
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al obtener los códigos promocionales');
+        }
+    }
 }

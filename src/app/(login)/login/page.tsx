@@ -42,14 +42,12 @@ export default function LoginPage() {
     // ============================================================================
     // MANEJO DE REDIRECCIONES OPTIMIZADO
     // ============================================================================
-    useEffect(() => {
-        // Limpiar timeout previo
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-        }
+    // En el useEffect de redirección del LoginPage.tsx
 
-        // No proceder hasta cargar desde storage
+    useEffect(() => {
+        // ✅ CAMBIO: Esperar a que cargue desde storage Y que termine el loading de auth
         if (!hasLoadedFromStorage || authLoading) {
+            logger.log("⏳ Esperando carga completa...", { hasLoadedFromStorage, authLoading });
             return;
         }
 
@@ -76,32 +74,28 @@ export default function LoginPage() {
             logger.log("🔄 Redirigiendo a onboarding");
             hasRedirectedRef.current = true;
 
-            timeoutRef.current = setTimeout(() => {
+            // ✅ REDUCIR DELAY PARA REDIRECCIÓN MÁS RÁPIDA
+            setTimeout(() => {
                 router.push("/onboarding");
-            }, 100); // Reducir delay
+            }, 100);
             return;
         }
 
-        // Si está completamente autenticado, redirigir según rol UNA SOLA VEZ
-        if (isAuthenticated && userRole) {
-            logger.log("✅ Usuario autenticado - redirigiendo");
+        // ✅ CAMBIO PRINCIPAL: Verificar autenticación completa
+        if (isAuthenticated && userRole && !needsOnboarding && !emailNotVerified) {
+            logger.log("✅ Usuario completamente autenticado - redirigiendo inmediatamente");
             hasRedirectedRef.current = true;
 
             const targetPath = userRole === 'cliente' ? '/home' : '/res/dashboard';
             logger.log(`🎯 Redirigiendo a: ${targetPath}`);
 
-            timeoutRef.current = setTimeout(() => {
+            // ✅ REDIRECCIÓN INMEDIATA
+            setTimeout(() => {
                 router.push(targetPath);
-            }, 100); // Reducir delay
+            }, 50); // Tiempo mínimo para evitar errores de navegación
             return;
         }
 
-        // Cleanup function
-        return () => {
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-            }
-        };
     }, [
         hasLoadedFromStorage,
         authLoading,
@@ -436,7 +430,7 @@ export default function LoginPage() {
                             <Button
                                 onClick={handleGoogleLogin}
                                 variant="outline"
-                                className="h-10 text-xs flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors font-medium border-gray-200"
+                                className="h-10 text-xs flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors font-medium border-gray-200 hover:text-violet-300"
                                 rounded="lg"
                                 disabled={isLoggingInWithGoogle}
                                 fullWidth

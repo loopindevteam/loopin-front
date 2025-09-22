@@ -473,21 +473,21 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 </p>
                             </div>
 
-                            {/* Preview de imagen */}
-                            {previewImage && (
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-medium text-[var(--violet-100)]">
-                                        Vista previa:
-                                    </label>
-                                    <div className="border border-[var(--violet-300)] rounded-lg p-2">
-                                        <img
-                                            src={previewImage}
-                                            alt="Preview"
-                                            className="w-full h-32 object-cover rounded"
-                                        />
-                                    </div>
-                                </div>
-                            )}
+{/* Preview de imagen */}
+{previewImage && (
+    <div className="space-y-2">
+        <label className="block text-sm font-medium text-[var(--violet-100)]">
+            Vista previa:
+        </label>
+        <div className="border border-[var(--violet-300)] rounded-lg p-2">
+            <img
+                src={previewImage}
+                alt="Preview"
+                className="w-full h-32 object-contain rounded"
+            />
+        </div>
+    </div>
+)}
                         </div>
                     </div>
 

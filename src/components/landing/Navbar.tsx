@@ -82,10 +82,10 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
         `}</style>
 
             <nav
-                className={`fixed top-0 w-full z-50 transition-all duration-500 px-10 sm:px-6 md:px-8 lg:px-0 ${isScrolled ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
+                className={`fixed top-0 w-full z-50 transition-all duration-500 px-10 sm:px-6 md:px-8 lg:px-0 ${isScrolled || isMenuOpen ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
                     }`}
                 style={
-                    isScrolled
+                    isScrolled || isMenuOpen
                         ? {
                             backgroundColor: "rgba(255, 255, 255, 0.8)",
                             borderBottom: "1px solid var(--violet-50)",

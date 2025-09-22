@@ -126,7 +126,8 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 pro_id: data.pro_id,
                 cod_prom_publico: data.cod_prom_publico,
                 cod_prom_fecha_expiracion: data.cod_prom_fecha_expiracion,
-                cod_prom_uso_max: data.cod_prom_uso_max
+                cod_prom_uso_max: data.cod_prom_uso_max,
+                cod_prom_tyc: data.cod_prom_tyc
             };
 
             await createCuponPromocion(requestData);

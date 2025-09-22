@@ -10,8 +10,6 @@ import { Package, Calendar, Users, ArrowLeft, Shuffle, Percent, Gift } from 'luc
 import { Product } from '@/types/product';
 import SpinnerLoader from '../ui/SpinerLoader';
 
-// Schema de validación
-
 const promocionSchema = z.object({
     cod_prom_publico: z
         .string()
@@ -30,7 +28,19 @@ const promocionSchema = z.object({
     cod_prom_uso_max: z
         .number()
         .min(1, 'Debe permitir al menos 1 uso')
-        .max(10000, 'Máximo 10,000 usos')
+        .max(10000, 'Máximo 10,000 usos'),
+    cod_prom_tyc: z
+        .string()
+        .optional()
+        .refine((val) => {
+            // Si está presente y no está vacío, debe cumplir las validaciones
+            if (val && val.trim().length > 0) {
+                return val.length >= 5 && val.length <= 500;
+            }
+            return true;
+        }, {
+            message: 'Los términos y condiciones deben tener entre 5 y 500 caracteres'
+        })
 });
 
 type FormData = z.infer<typeof promocionSchema>;
@@ -40,6 +50,7 @@ export interface CreateCuponPromocionFormData {
     cod_prom_publico: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
+    cod_prom_tyc: string;
 }
 
 export interface CuponModalStep3PromocionProps {
@@ -61,6 +72,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
 }) => {
 
     const { isMounted, isClosing: hookIsClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+
     const {
         register,
         handleSubmit,
@@ -73,10 +85,12 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
         defaultValues: {
             cod_prom_publico: '',
             cod_prom_fecha_expiracion: '',
-            cod_prom_uso_max: 100
+            cod_prom_uso_max: 100,
+            cod_prom_tyc: ''
         }
     });
     const [isClosing, setIsClosing] = useState(false);
+    const [hasCustomTerms, setHasCustomTerms] = useState<boolean>(false);
 
     const codigoValue = watch('cod_prom_publico');
     const fechaValue = watch('cod_prom_fecha_expiracion');
@@ -94,6 +108,23 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
         }
     }, [isOpen, reset, setValue]);
 
+    React.useEffect(() => {
+        if (isOpen && productoSeleccionado) {
+            // Verificar si el producto tiene términos y condiciones personalizados
+            const productHasTerms = productoSeleccionado.pro_tyc &&
+                productoSeleccionado.pro_tyc.trim() !== '' &&
+                productoSeleccionado.pro_tyc !== 'Sin términos y condiciones';
+
+            setHasCustomTerms(Boolean(productHasTerms));
+
+            if (productHasTerms) {
+                setValue('cod_prom_tyc', String(productoSeleccionado.pro_tyc));
+            } else {
+                setValue('cod_prom_tyc', '');
+            }
+        }
+    }, [isOpen, productoSeleccionado, setValue]);
+    
     const generateCode = () => {
         if (!productoSeleccionado) return;
 
@@ -119,13 +150,18 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
         if (!productoSeleccionado) return;
 
         try {
+            // Determinar los términos finales
+            const finalTerms = hasCustomTerms && data.cod_prom_tyc
+                ? data.cod_prom_tyc
+                : 'Sin términos y condiciones';
+
             const submitData: CreateCuponPromocionFormData = {
                 pro_id: productoSeleccionado.pro_id,
                 cod_prom_publico: data.cod_prom_publico,
                 cod_prom_fecha_expiracion: data.cod_prom_fecha_expiracion,
-                cod_prom_uso_max: data.cod_prom_uso_max
+                cod_prom_uso_max: data.cod_prom_uso_max,
+                cod_prom_tyc: finalTerms
             };
-
             await onSubmit(submitData);
             reset();
             onClose();
@@ -316,6 +352,46 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                                     />
                                     <p className="text-xs text-[var(--violet-300)] mt-1">
                                         Número de veces que el cupón puede ser utilizado.
+                                    </p>
+                                </div>
+
+                                {/* Términos y Condiciones */}
+                                <div>
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <input
+                                            type="checkbox"
+                                            id="hasCustomTerms"
+                                            checked={hasCustomTerms}
+                                            onChange={(e) => setHasCustomTerms(e.target.checked)}
+                                            className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-300)] rounded focus:ring-[var(--violet-200)]"
+                                        />
+                                        <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
+                                            Agregar términos y condiciones personalizados
+                                        </label>
+                                    </div>
+
+                                    {hasCustomTerms && (
+                                        <>
+                                            <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
+                                                Términos y Condiciones *
+                                            </label>
+                                            <textarea
+                                                {...register('cod_prom_tyc')}
+                                                placeholder="Describe los términos y condiciones del cupón..."
+                                                className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white placeholder-[var(--violet-300)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
+                                                rows={4}
+                                            />
+                                            {errors.cod_prom_tyc && (
+                                                <p className="text-red-300 text-sm">{errors.cod_prom_tyc.message}</p>
+                                            )}
+                                        </>
+                                    )}
+
+                                    <p className="text-xs text-[var(--violet-300)] mt-1">
+                                        {hasCustomTerms
+                                            ? 'Define términos específicos para este cupón promocional.'
+                                            : 'Se aplicarán términos generales por defecto.'
+                                        }
                                     </p>
                                 </div>
                             </form>

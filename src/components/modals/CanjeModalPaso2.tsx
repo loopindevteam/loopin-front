@@ -86,16 +86,16 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
         >
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
+                    ? "opacity-100 scale-100 translate-y-0"
+                    : "opacity-0 scale-95 translate-y-8"
                     }`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div
                     className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${isMounted && !isClosing
-                            ? "opacity-100 translate-y-0"
-                            : "opacity-0 -translate-y-4"
+                        ? "opacity-100 translate-y-0"
+                        : "opacity-0 -translate-y-4"
                         }`}
                 >
                     <div className="flex items-center gap-3">
@@ -138,8 +138,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                 {displayError && (
                     <div
                         className={`mb-6 p-4 rounded-lg bg-red-100 border border-red-300 transition-all duration-500 delay-150 ${isMounted && !isClosing
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 -translate-y-4"
+                            ? "opacity-100 translate-y-0"
+                            : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <div className="flex items-center text-red-800">
@@ -171,8 +171,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                     {/* Mensaje de validación exitosa */}
                     <div
                         className={`bg-green-100 border border-green-300 rounded-lg p-4 transition-all duration-500 delay-200 ${isMounted && !isClosing
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 -translate-y-4"
+                            ? "opacity-100 translate-y-0"
+                            : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <div className="flex items-center text-green-800">
@@ -188,14 +188,14 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         {/* Datos del Cliente */}
                         <div
                             className={`transition-all duration-500 delay-250 ${isMounted && !isClosing
-                                    ? "opacity-100 translate-y-0"
-                                    : "opacity-0 -translate-y-4"
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 -translate-y-4"
                                 }`}
                         >
                             <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3 mb-4">
                                 <User size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Datos del Cliente
+                                    Datos del cliente
                                 </h3>
                             </div>
 
@@ -241,8 +241,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         {/* Datos del Producto/Promoción */}
                         <div
                             className={`transition-all duration-500 delay-300 ${isMounted && !isClosing
-                                    ? "opacity-100 translate-y-0"
-                                    : "opacity-0 -translate-y-4"
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 -translate-y-4"
                                 }`}
                         >
                             <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3 mb-4">
@@ -294,6 +294,9 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                                                 <p>
                                                     <strong>Estado:</strong> {datosCodigo.est_cod_nom}
                                                 </p>
+                                                <p>
+                                                    <strong>Términos</strong> {datosCodigo.cod_prom_tyc}
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
@@ -319,8 +322,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                     {/* Información adicional */}
                     <div
                         className={`bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-300)] transition-all duration-500 delay-350 ${isMounted && !isClosing
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 -translate-y-4"
+                            ? "opacity-100 translate-y-0"
+                            : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <div className="flex items-start gap-3">
@@ -351,8 +354,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                     {/* Botones */}
                     <div
                         className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 -translate-y-4"
+                            ? "opacity-100 translate-y-0"
+                            : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <Button
@@ -372,7 +375,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         >
                             {isLoading ? (
                                 <div className="flex items-center gap-2">
-                                    <SpinnerLoader/>
+                                    <SpinnerLoader />
                                     Confirmando...
                                 </div>
                             ) : (

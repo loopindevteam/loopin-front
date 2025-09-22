@@ -17,7 +17,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
         'activos',
         neg_id,
         suc_id,
-        true 
+        true
     );
 
     if (loadingPromocionales) {
@@ -34,8 +34,22 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
 
     if (codigosPromocionales.length === 0) {
         return (
-            <div className="flex items-start justify-start w-full pb-2">
-                <p className="text-gray-500 text-start">No hay cupones promocionales disponibles</p>
+            <div className="flex items-start justify-start w-full pb-2 flex-col space-y-2">
+                <p className="text-gray-500">No hay cupones promocionales disponibles</p>
+                <a
+                    href="/promociones"
+                    className="text-[var(--violet-200)] hover:text-[var(--violet)] transition-colors border-b border-[var(--violet-100)] hover:border-[var(--violet)] font-semibold inline-flex items-center gap-1 group"
+                >
+                    Ver todas las promociones
+                    <svg
+                        className="w-4 h-4 transition-transform group-hover:translate-x-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                </a>
             </div>
         );
     }

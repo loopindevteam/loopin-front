@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Home, User, Compass, Store, LogOut, ChevronLeft, ChevronRight, Gift, IdCard } from "lucide-react";
+import { Home, User, Compass, Store, LogOut, ChevronLeft, ChevronRight, Gift, IdCard, CirclePercentIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
@@ -11,7 +11,6 @@ import { useUserSidebar } from "@/context/UserSideBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/userProfile";
 import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
-import CuponPuntosComponent from "./CuponPuntosComponent";
 import Button from "./ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
 import toast from "react-hot-toast";
@@ -73,6 +72,12 @@ export default function Sidebar() {
             description: "Promociones y ofertas"
         },
         {
+            href: "/promociones",
+            icon: <CirclePercentIcon size={22} />,
+            label: "Promos",
+            description: "Todas las promociones"
+        },
+        {
             href: "/comercios",
             icon: <Store size={22} />,
             label: "Comercios",
@@ -107,7 +112,7 @@ export default function Sidebar() {
     return (
         <aside
             className={`${isExpanded ? "w-80" : "w-20"
-                } fixed top-0 left-0 h-screen bg-[var(--violet)] border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300`}
+                } fixed top-0 left-0 h-screen bg-[var(--violet)] border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
         >
             {/* Header del perfil */}
             <div

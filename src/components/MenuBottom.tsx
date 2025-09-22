@@ -2,11 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Home, User, Compass, Store } from "lucide-react";
+import { Home, User, Compass, Store, CirclePercentIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const navItems = [
     { href: "/home", icon: <Home size={22} />, label: "Home" },
+    { href: "/promociones", icon: <CirclePercentIcon size={22} />, label: "Promociones" },
     { href: "/explorar", icon: <Compass size={22} />, label: "Explorar" },
     { href: "/comercios", icon: <Store size={22} />, label: "Comercios" },
     { href: "/perfil", icon: <User size={22} />, label: "Perfil" },
