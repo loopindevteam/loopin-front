@@ -1,7 +1,7 @@
 "use client";
 import { useTodosCodigosPromocionales } from "@/hooks/useTodosCodigosPromocionales";
-import MainOff from "@/components/MainOff"; 
-import MainOffSkeleton from "@/components/skeletons/MainOffSkeleton"; 
+import MainOff from "@/components/MainOff";
+import MainOffSkeleton from "@/components/skeletons/MainOffSkeleton";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
@@ -9,7 +9,7 @@ import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import { Gift, Tag, TrendingUp } from "lucide-react";
 
-const PromocionesPage = () => { 
+const PromocionesPage = () => {
     const { codigosPromocionales, error, loading } = useTodosCodigosPromocionales();
 
     if (loading) {
@@ -272,7 +272,7 @@ const PromocionesPage = () => {
                                         </span>
                                     </div>
                                     <p className="text-gray-600 text-xs">
-                                        promoción{codigosPromocionales.length !== 1 ? 'es' : ''} disponible{codigosPromocionales.length !== 1 ? 's' : ''}
+                                        {codigosPromocionales.length === 1 ? "Promoción" : "Promociones"} {codigosPromocionales.length === 1 ? "disponible" : "disponibles"}
                                     </p>
                                 </div>
                             </div>

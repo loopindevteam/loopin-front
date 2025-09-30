@@ -51,9 +51,9 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                             : "/placeholder.jpg"
                     }
                     alt="Producto"
-                    className="max-w-full max-h-full object-contain object-center"
-                    width={200}
-                    height={200}
+                    className="w-full h-full object-cover"
+                    width={2000}
+                    height={2000}
                 />
             </div>
 

@@ -73,7 +73,7 @@ export const StatCard: React.FC<StatCardProps> = ({
         <div
             className="group relative bg-white rounded-2xl p-8 shadow-lg border border-gray-100 
                        hover:shadow-2xl hover:border-gray-200 transition-all duration-500 
-                       hover:-translate-y-1 overflow-hidden cursor-pointer"
+                       hover:-translate-y-1 overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
