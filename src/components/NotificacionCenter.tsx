@@ -39,7 +39,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     return (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-[var(--gray-100)]">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-[var(--black)]">Notificaciones</h3>
+                <h3 className="text-lg font-semibold text-[var(--black)]">Notificacioness</h3>
                 <div className="flex items-center space-x-2">
                     <Bell size={20} className="text-[var(--gray-400)]" />
                     {onViewAll && (
