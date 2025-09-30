@@ -102,7 +102,7 @@ export default function Sidebar() {
     ];
 
     const handleLogout = () => {
-        const toastId = toast.loading("Cerrando sesión...");
+        const toastId = toast.loading("Cerrando sesión....");
         setTimeout(() => {
             toast.success("Cierre de sesión exitoso", { id: toastId });
             logout();
