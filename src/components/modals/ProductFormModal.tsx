@@ -233,8 +233,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 formData.append('pro_tyc', finalTerms);
 
                 // Si es físico, usar los valores del formulario; si no, enviar 0
-                formData.append('pro_puntos_canje', esFisico ? data.pro_puntos_canje.toString() : '0');
-                formData.append('pro_cantidad_disp', esFisico ? data.pro_cantidad_disp.toString() : '0');
+                formData.append('pro_puntos_canje', esFisico ? (data.pro_puntos_canje ?? 0).toString() : '0');
+                formData.append('pro_cantidad_disp', esFisico ? (data.pro_cantidad_disp ?? 0).toString() : '0');
 
                 formData.append('foto', data.foto[0]);
 
@@ -251,8 +251,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         pro_tyc: finalTerms,
                         pro_activo: producto!.pro_activo === 1 ? 1 : data.pro_activo,
                         // Si es físico, usar los valores del formulario; si no, enviar 0
-                        pro_puntos_canje: esFisico ? data.pro_puntos_canje : 0,
-                        pro_cantidad_disp: esFisico ? data.pro_cantidad_disp : 0,
+                        pro_puntos_canje: esFisico ? (data.pro_puntos_canje ?? 0) : 0,
+                        pro_cantidad_disp: esFisico ? (data.pro_cantidad_disp ?? 0) : 0,
                     },
                     foto: hasNewPhoto ? data.foto[0] : undefined
                 };
