@@ -23,9 +23,19 @@ import toast from "react-hot-toast";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { useAuth } from "@/hooks/useAuth";
 import { logger } from "@/utils/logger";
+import { validateEmailDomain } from "@/utils/emaiValidator";
 
 const step1Schema = z.object({
-    email: z.string().email("Ingresa un email válido"),
+    //! VALIDAR
+    email: z
+        .string()
+        .email('Email inválido')
+        .refine(
+            (email) => validateEmailDomain(email).isValid,
+            (email) => ({
+                message: validateEmailDomain(email).error || 'Email no válido'
+            })
+        ),
     password: z.string()
         .min(6, "La contraseña debe tener al menos 6 caracteres")
         .regex(/[A-Z]/, "La contraseña debe contener al menos una letra mayúscula")

@@ -7,6 +7,10 @@ interface MarcaSliderItemDesktopProps {
     sucursalesSlider: Sucursal[];
 }
 
+// Cache mejorado: solo marca como fallida después de múltiples intentos
+const failedImagesCount = new Map<string, number>();
+const MAX_RETRIES = 2;
+
 export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesktopProps) => {
     return (
         <div className="relative w-full overflow-hidden rounded-xl bg-white/70 p-4 border border-white/60">
@@ -24,17 +28,18 @@ export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesk
     );
 };
 
-// Componente individual para cada marca con manejo de fallback
 const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
-    const [imageError, setImageError] = useState(false);
+    // Solo usar el cache si ha fallado múltiples veces
+    const [imageError, setImageError] = useState(() => {
+        const failCount = failedImagesCount.get(sucursal.suc_url_foto) || 0;
+        return failCount >= MAX_RETRIES;
+    });
 
-    // Verificar si la URL es válida y no es un placeholder
     const isValidImageUrl = (url: string): boolean => {
         if (!url || typeof url !== 'string') {
             return false;
         }
         
-        // Rechazar URLs obvias de placeholder
         const invalidUrls = ['URL', 'url', 'NULL', 'null', '', '#', 'undefined', 'placeholder'];
         const trimmedUrl = url.trim();
         
@@ -42,7 +47,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             return false;
         }
         
-        // Verificar que sea una URL válida
         return (
             trimmedUrl.startsWith('/') ||
             trimmedUrl.startsWith('http://') ||
@@ -65,10 +69,26 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             .slice(0, 3);
     };
 
-    // Obtener color de fondo
     const backgroundColor = sucursal.suc_color && sucursal.suc_color !== '#FFFFF' 
         ? sucursal.suc_color 
         : 'var(--violet)';
+
+    const handleImageError = () => {
+        const currentCount = failedImagesCount.get(sucursal.suc_url_foto) || 0;
+        const newCount = currentCount + 1;
+        failedImagesCount.set(sucursal.suc_url_foto, newCount);
+        
+        // Solo marcar como error si ha fallado varias veces
+        if (newCount >= MAX_RETRIES) {
+            setImageError(true);
+        }
+    };
+
+    // Handler para cuando la imagen carga exitosamente
+    const handleImageLoad = () => {
+        // Si la imagen carga bien, resetear el contador
+        failedImagesCount.delete(sucursal.suc_url_foto);
+    };
 
     return (
         <motion.div
@@ -83,7 +103,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                 href={`/comercios/${sucursal.suc_nom}`}
             >
                 {mostrarFallback ? (
-                    // MOSTRAR SIGLAS COMO FALLBACK
                     <div 
                         className="flex items-center justify-center w-full h-8 rounded-md"
                         style={{ backgroundColor }}
@@ -93,15 +112,13 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                         </span>
                     </div>
                 ) : (
-                    // SOLO MOSTRAR IMG SI LA URL ES VÁLIDA
                     <img
                         src={sucursal.suc_url_foto}
                         alt={sucursal.suc_nom}
                         className="w-full h-8 object-contain opacity-80"
                         title={sucursal.suc_nom}
-                        onError={() => {
-                            setImageError(true);
-                        }}
+                        onError={handleImageError}
+                        onLoad={handleImageLoad}
                     />
                 )}
             </Link>

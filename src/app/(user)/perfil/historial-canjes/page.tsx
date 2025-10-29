@@ -122,7 +122,7 @@ export default function HistorialCanjesPage() {
                             <p className="text-2xl font-bold text-[var(--violet-200)]">
                                 {canjesCliente.length > 0
                                     ? new Date(canjesCliente[0]?.can_fecha_canje).getFullYear()
-                                    : "2024"}
+                                    : "2025"}
                             </p>
                             <p className="text-[var(--violet-200)] text-sm">Último Año</p>
                         </div>

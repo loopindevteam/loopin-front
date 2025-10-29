@@ -19,15 +19,21 @@ const productoSchema = z.object({
         .min(2, 'El nombre debe tener al menos 2 caracteres')
         .max(100, 'El nombre no puede exceder 100 caracteres'),
 
+    pro_tip_id: z
+        .number()
+        .min(1, 'Debe seleccionar un tipo de producto'),
+
     pro_puntos_canje: z
         .number()
         .min(0, 'Los puntos deben ser mayor a 0')
-        .max(99999, 'Los puntos no pueden exceder 99,999'),
+        .max(99999, 'Los puntos no pueden exceder 99,999')
+        .optional(),
 
     pro_cantidad_disp: z
         .number()
         .min(0, 'La cantidad no puede ser negativa')
-        .max(9999, 'La cantidad no puede exceder 9,999'),
+        .max(9999, 'La cantidad no puede exceder 9,999')
+        .optional(),
 
     pro_tyc: z
         .string()
@@ -47,10 +53,6 @@ const productoSchema = z.object({
         .number()
         .min(1, 'Debe seleccionar una categoría'),
 
-    pro_tip_id: z
-        .number()
-        .min(1, 'Debe seleccionar un tipo de producto'),
-
     pro_activo: z
         .number()
         .min(0, 'Debe seleccionar un estado válido')
@@ -67,7 +69,24 @@ const productoSchema = z.object({
             if (!files || files.length === 0) return true;
             return ['image/png', 'image/jpeg', 'image/jpg'].includes(files[0]?.type);
         }, "Solo se permiten archivos PNG y JPG")
-});
+}).refine(
+    (data) => {
+        // Si pro_tip_id === 1 (PRODUCTO_FISICO), pro_puntos_canje y pro_cantidad_disp son obligatorios
+        const esFisico = data.pro_tip_id === 1;
+
+        if (esFisico) {
+            return data.pro_puntos_canje !== undefined &&
+                data.pro_puntos_canje > 0 &&
+                data.pro_cantidad_disp !== undefined &&
+                data.pro_cantidad_disp >= 0;
+        }
+        return true;
+    },
+    {
+        message: 'Puntos de canje y cantidad disponible son requeridos para productos físicos',
+        path: ['pro_tip_id']
+    }
+);
 
 type FormData = z.infer<typeof productoSchema>;
 
@@ -84,7 +103,7 @@ interface ProductoForEdit extends Product {
 interface ProductoFormModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: any) => Promise<void>; // Mantenemos any para compatibilidad
+    onSubmit: (data: any) => Promise<void>;
     producto?: ProductoForEdit;
     isLoading?: boolean;
 }
@@ -129,6 +148,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
     });
 
     const watchedFile = watch('foto');
+    const watchTipoProducto = watch('pro_tip_id');
+    const esFisico = watchTipoProducto === 1;
 
     React.useEffect(() => {
         if (isOpen && producto) {
@@ -185,14 +206,17 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
 
     const handleFormSubmit = async (data: FormData) => {
         try {
-            if (
-                !data.pro_nom ||
-                !data.pro_puntos_canje ||
-                data.pro_cantidad_disp < 0 ||
-                !data.cat_tip_id ||
-                !data.pro_tip_id
-            ) {
+            // Determinar si es producto físico (ajusta el ID según tu BD)
+            const esFisico = data.pro_tip_id === 1;
+
+            // Validación básica
+            if (!data.pro_nom || !data.cat_tip_id || !data.pro_tip_id) {
                 throw new Error("Faltan campos obligatorios");
+            }
+
+            // Validación específica para productos físicos
+            if (esFisico && (!data.pro_puntos_canje || data.pro_cantidad_disp === undefined || data.pro_cantidad_disp < 0)) {
+                throw new Error("Puntos de canje y cantidad disponible son obligatorios para productos físicos");
             }
 
             const finalTerms = hasCustomTerms && data.pro_tyc ? data.pro_tyc : 'Sin términos y condiciones';
@@ -202,14 +226,16 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                     throw new Error('La imagen es obligatoria para crear un producto');
                 }
 
-
                 const formData = new FormData();
                 formData.append('pro_nom', data.pro_nom);
-                formData.append('pro_puntos_canje', data.pro_puntos_canje.toString());
-                formData.append('pro_cantidad_disp', data.pro_cantidad_disp.toString());
                 formData.append('cat_tip_id', data.cat_tip_id.toString());
                 formData.append('pro_tip_id', data.pro_tip_id.toString());
                 formData.append('pro_tyc', finalTerms);
+
+                // Si es físico, usar los valores del formulario; si no, enviar 0
+                formData.append('pro_puntos_canje', esFisico ? data.pro_puntos_canje.toString() : '0');
+                formData.append('pro_cantidad_disp', esFisico ? data.pro_cantidad_disp.toString() : '0');
+
                 formData.append('foto', data.foto[0]);
 
                 await onSubmit(formData);
@@ -217,16 +243,16 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 // Para editar: Lógica condicional para manejar la foto
                 const hasNewPhoto = data.foto && data.foto.length > 0;
 
-
                 const updateData = {
                     data: {
                         pro_nom: data.pro_nom,
-                        pro_puntos_canje: data.pro_puntos_canje,
-                        pro_cantidad_disp: data.pro_cantidad_disp,
                         cat_tip_id: data.cat_tip_id,
                         pro_tip_id: data.pro_tip_id,
                         pro_tyc: finalTerms,
                         pro_activo: producto!.pro_activo === 1 ? 1 : data.pro_activo,
+                        // Si es físico, usar los valores del formulario; si no, enviar 0
+                        pro_puntos_canje: esFisico ? data.pro_puntos_canje : 0,
+                        pro_cantidad_disp: esFisico ? data.pro_cantidad_disp : 0,
                     },
                     foto: hasNewPhoto ? data.foto[0] : undefined
                 };
@@ -341,28 +367,45 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 icon={<Package size={16} />}
                             />
 
-                            <Input
-                                label="Puntos de Canje *"
-                                variant="outline"
-                                type="number"
-                                {...register('pro_puntos_canje', { valueAsNumber: true })}
-                                error={errors.pro_puntos_canje?.message}
-                                placeholder="1000"
-                                icon={<DollarSign size={16} />}
-                                allowOnlyNumbers={true}
+
+                            <Select
+                                label="Tipo de Producto *"
+                                icon={<Package size={16} />}
+                                variant="modal"
+                                placeholder="Seleccione un tipo"
+                                options={tiposProductoOptions}
+                                {...register('pro_tip_id', { valueAsNumber: true })}
+                                error={errors.pro_tip_id?.message}
+                                disabled={loadingTipos}
                             />
 
-                            <Input
-                                label="Cantidad en Stock *"
-                                variant="outline"
-                                type="number"
-                                {...register('pro_cantidad_disp', { valueAsNumber: true })}
-                                error={errors.pro_cantidad_disp?.message}
-                                placeholder="50"
-                                icon={<Hash size={16} />}
-                                allowOnlyNumbers={true}
-                            />
+                            {
+                                esFisico && (
+                                    <>
+                                        <Input
+                                            label="Puntos de Canje *"
+                                            variant="outline"
+                                            type="number"
+                                            {...register('pro_puntos_canje', { valueAsNumber: true })}
+                                            error={errors.pro_puntos_canje?.message}
+                                            placeholder="1000"
+                                            icon={<DollarSign size={16} />}
+                                            allowOnlyNumbers={true}
+                                        />
 
+                                        <Input
+                                            label="Cantidad en Stock *"
+                                            variant="outline"
+                                            type="number"
+                                            {...register('pro_cantidad_disp', { valueAsNumber: true })}
+                                            error={errors.pro_cantidad_disp?.message}
+                                            placeholder="50"
+                                            icon={<Hash size={16} />}
+                                            allowOnlyNumbers={true}
+                                        />
+                                    </>
+                                )
+                            }
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2 mb-3">
                                     <input
@@ -417,17 +460,6 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 disabled={loadingCategorias}
                             />
 
-                            <Select
-                                label="Tipo de Producto *"
-                                icon={<Package size={16} />}
-                                variant="modal"
-                                placeholder="Seleccione un tipo"
-                                options={tiposProductoOptions}
-                                {...register('pro_tip_id', { valueAsNumber: true })}
-                                error={errors.pro_tip_id?.message}
-                                disabled={loadingTipos}
-                            />
-
                             {/* LÓGICA CONDICIONAL: Solo mostrar estado cuando el producto está inactivo */}
                             {shouldShowEstadoSelect && (
                                 <div className="space-y-2">
@@ -473,21 +505,21 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 </p>
                             </div>
 
-{/* Preview de imagen */}
-{previewImage && (
-    <div className="space-y-2">
-        <label className="block text-sm font-medium text-[var(--violet-100)]">
-            Vista previa:
-        </label>
-        <div className="border border-[var(--violet-300)] rounded-lg p-2">
-            <img
-                src={previewImage}
-                alt="Preview"
-                className="w-full h-32 object-contain rounded"
-            />
-        </div>
-    </div>
-)}
+                            {/* Preview de imagen */}
+                            {previewImage && (
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-[var(--violet-100)]">
+                                        Vista previa:
+                                    </label>
+                                    <div className="border border-[var(--violet-300)] rounded-lg p-2">
+                                        <img
+                                            src={previewImage}
+                                            alt="Preview"
+                                            className="w-full h-32 object-contain rounded"
+                                        />
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
