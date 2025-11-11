@@ -27,7 +27,6 @@ import { useComercioData, useComercioEncargado } from '@/hooks/useComercioEncarg
 import { useVentas } from '@/hooks/useVentas';
 import { useCanjes } from '@/hooks/useCanjes';
 import toast from 'react-hot-toast';
-import { FallBackImage } from '@/utils/fallBackImage';
 import { SafeImage } from './ui/SafeImage';
 
 const ManagerSidebar = () => {
@@ -36,7 +35,6 @@ const ManagerSidebar = () => {
     const { logout } = useAuth();
 
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
-    const { loading: comercioLoading } = useComercioEncargado();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
     const { isExpanded, toggleSidebar } = useSidebar();
 

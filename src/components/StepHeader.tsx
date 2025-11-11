@@ -18,8 +18,8 @@ export function StepHeader({
     logo = "/logos/logo.svg"
 }: StepHeaderProps) {
     return (
-        <div className="text-center mb-2 mt-20">
-            <div className="flex items-center justify-center mb-2 sm:pt-10 pt-15">
+        <div className="text-center mb-2 md:mt-20 mt-20">
+            <div className="flex items-center justify-center mb-2">
                 <Image
                     src="/logos/logo.svg"
                     alt="Logo Loopin"

@@ -55,9 +55,14 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
     }
 
     return (
-        <div className="flex items-start justify-start w-full gap-4 overflow-x-auto pt-2 pb-2 overflow-visible">
+        <div className="flex items-start justify-start w-full gap-4 overflow-x-auto pt-2 pb-2 snap-x snap-mandatory scrollbar-hide">
             {codigosPromocionales.map((codigoPromocional, index) => (
-                <MainOff key={`${codigoPromocional.cod_prom_publico}-${index}`} codigoPromocional={codigoPromocional} />
+                <div 
+                    key={`${codigoPromocional.cod_prom_publico}-${index}`} 
+                    className="flex-shrink-0 w-full md:w-[500px] lg:w-[600px] snap-center"
+                >
+                    <MainOff codigoPromocional={codigoPromocional} />
+                </div>
             ))}
         </div>
     );

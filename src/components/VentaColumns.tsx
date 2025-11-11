@@ -78,12 +78,12 @@ export const createCompraColumns = (): ColumnDef<Compra>[] => [
     },
     {
         id: 'ratio_puntos',
-        header: 'Ratio P/$',
+        header: 'Ratio P/$1.000',
         size: 100,
         cell: ({ row }) => {
             const monto = row.getValue('com_monto') as number;
             const puntos = row.getValue('com_puntos_otorgados') as number;
-            const ratio = monto > 0 ? (puntos / monto).toFixed(2) : '0.00';
+            const ratio = monto > 0 ? ((puntos * 1000) / monto).toFixed(2) : '0.00';
 
             return (
                 <div className="text-start">

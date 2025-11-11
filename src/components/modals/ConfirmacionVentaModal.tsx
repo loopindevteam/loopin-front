@@ -17,6 +17,7 @@ interface ConfirmacionVentaModalProps {
         com_nro_ticket: string;
         com_monto: number;
         puntos_asignar: number;
+        relacion_puntos?: number;
     } | null;
     isLoading?: boolean;
 
@@ -113,6 +114,18 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                             {/* Separador */}
                             <div className="border-t border-[var(--violet-400)] my-2"></div>
+
+                            {/* Relación de conversión */}
+                            {ventaData.relacion_puntos && (
+                                <div className="bg-[var(--violet-500)]/50 rounded-lg p-3">
+                                    <div className="text-xs text-[var(--violet-200)] mb-1">
+                                        Relación de conversión
+                                    </div>
+                                    <div className="text-sm text-white font-medium">
+                                        ${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = 1 punto
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Puntos a asignar - destacado */}
                             <div className="bg-[var(--violet-200)] text-[var(--violet-600)] rounded-lg p-4">

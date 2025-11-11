@@ -12,6 +12,7 @@ import SpinnerLoader from '../ui/SpinerLoader';
 import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
 import { RefreshCw } from 'lucide-react'
+import { useSucEncargadoStore } from '@/stores/useSucEncargado';
 
 const compraSchema = z.object({
     usu_cli_dni: z
@@ -33,6 +34,11 @@ const compraSchema = z.object({
 
 type FormData = z.infer<typeof compraSchema>;
 
+interface VentaDataToConfirm extends FormData {
+    puntos_asignar: number;
+    relacion_puntos: number;
+}
+
 interface VentaFormModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -48,10 +54,12 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 }) => {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const { suc } = useSucEncargadoStore();
+    const relacionPuntos = parseFloat(suc?.suc_relacion_puntos?.toString() || "0.001");
 
     // Estados para el modal de confirmación
     const [showConfirmacion, setShowConfirmacion] = useState(false);
-    const [ventaDataToConfirm, setVentaDataToConfirm] = useState<any>(null);
+    const [ventaDataToConfirm, setVentaDataToConfirm] = useState<VentaDataToConfirm | null>(null);
     const [isConfirmandoVenta, setIsConfirmandoVenta] = useState(false);
 
     const confirmacionModal = useAnimatedModal(showConfirmacion, () => setShowConfirmacion(false));
@@ -80,8 +88,10 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         }
     }, [isOpen, reset]);
 
+    // Cálculo correcto: monto * relación_puntos
+    // Ej: $1000 * 0.001 = 1 punto
     const calcularPuntos = (monto: number): number => {
-        return Math.floor(monto / 100);
+        return Math.floor(monto * relacionPuntos);
     };
 
     // Primer submit - muestra modal de confirmación
@@ -90,7 +100,8 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 
         setVentaDataToConfirm({
             ...data,
-            puntos_asignar: puntosAsignar
+            puntos_asignar: puntosAsignar,
+            relacion_puntos: relacionPuntos
         });
 
         setShowConfirmacion(true);
@@ -98,11 +109,13 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 
     // Confirmación final - registra la venta
     const handleConfirmarVenta = async () => {
+        if (!ventaDataToConfirm) return;
+
         try {
             setSubmitError(null);
-            setIsConfirmandoVenta(true); // 🆕 Activar loading
+            setIsConfirmandoVenta(true);
 
-            const result = await onSubmit(ventaDataToConfirm);
+            await onSubmit(ventaDataToConfirm);
 
             // Cerrar modal de confirmación
             confirmacionModal.handleClose();
@@ -111,23 +124,26 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
             setTimeout(() => {
                 reset();
                 handleClose();
-                setIsConfirmandoVenta(false); // 🆕 Desactivar loading
+                setIsConfirmandoVenta(false);
             }, 2000);
 
-        } catch (error: any) {
-            setIsConfirmandoVenta(false); // 🆕 Desactivar loading en error
+        } catch (error) {
+            setIsConfirmandoVenta(false);
 
             // Cerrar confirmación y mostrar error en el modal principal
             confirmacionModal.handleClose();
 
             let errorMessage = 'Error al registrar la compra';
 
-            if (error.response?.data?.detail) {
-                errorMessage = error.response.data.detail;
-            } else if (error.detail) {
-                errorMessage = error.detail;
-            } else if (error.message) {
-                errorMessage = error.message;
+            if (error && typeof error === 'object') {
+                if ('response' in error && error.response && typeof error.response === 'object' && 'data' in error.response) {
+                    const data = error.response.data as { detail?: string };
+                    if (data.detail) errorMessage = data.detail;
+                } else if ('detail' in error && typeof error.detail === 'string') {
+                    errorMessage = error.detail;
+                } else if ('message' in error && typeof error.message === 'string') {
+                    errorMessage = error.message;
+                }
             }
 
             setSubmitError(errorMessage);
@@ -242,11 +258,12 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 <button
                                     type="button"
                                     onClick={handleGenerateTicket}
-                                    className="absolute right-3 top-[38px] text-[var(--violet-200)] hover:text-[var(--violet-100)] hover:scale-110 transition-all active:scale-90"
+                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-100)] hover:scale-110 transition-all active:scale-90"
                                     title="Generar ticket aleatorio"
                                 >
                                     <RefreshCw size={20} />
                                 </button>
+                                <p className='text-sm text-[var(--violet-100)]/40'>Podés generar un número de ticker aleatorio</p>
                             </div>
                             <Input
                                 label="Monto de la Compra *"

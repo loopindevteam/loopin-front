@@ -1,15 +1,12 @@
 import { Sucursal } from "@/types/sucursal";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 
 interface MarcaSliderItemDesktopProps {
     sucursalesSlider: Sucursal[];
 }
-
-// Cache mejorado: solo marca como fallida después de múltiples intentos
-const failedImagesCount = new Map<string, number>();
-const MAX_RETRIES = 2;
 
 export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesktopProps) => {
     return (
@@ -29,11 +26,7 @@ export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesk
 };
 
 const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
-    // Solo usar el cache si ha fallado múltiples veces
-    const [imageError, setImageError] = useState(() => {
-        const failCount = failedImagesCount.get(sucursal.suc_url_foto) || 0;
-        return failCount >= MAX_RETRIES;
-    });
+    const [imageError, setImageError] = useState(false);
 
     const isValidImageUrl = (url: string): boolean => {
         if (!url || typeof url !== 'string') {
@@ -54,8 +47,7 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
         );
     };
 
-    const urlEsValida = isValidImageUrl(sucursal.suc_url_foto);
-    const mostrarFallback = !urlEsValida || imageError;
+    const hasValidImage = isValidImageUrl(sucursal.suc_url_foto) && !imageError;
 
     const getSiglas = (nombre: string): string => {
         if (!nombre) return 'S/N';
@@ -73,23 +65,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
         ? sucursal.suc_color 
         : 'var(--violet)';
 
-    const handleImageError = () => {
-        const currentCount = failedImagesCount.get(sucursal.suc_url_foto) || 0;
-        const newCount = currentCount + 1;
-        failedImagesCount.set(sucursal.suc_url_foto, newCount);
-        
-        // Solo marcar como error si ha fallado varias veces
-        if (newCount >= MAX_RETRIES) {
-            setImageError(true);
-        }
-    };
-
-    // Handler para cuando la imagen carga exitosamente
-    const handleImageLoad = () => {
-        // Si la imagen carga bien, resetear el contador
-        failedImagesCount.delete(sucursal.suc_url_foto);
-    };
-
     return (
         <motion.div
             className="w-40 flex-shrink-0 px-4"
@@ -99,10 +74,22 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             }}
         >
             <Link 
-                className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200 h-16" 
+                className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200 h-16 overflow-hidden" 
                 href={`/comercios/${sucursal.suc_nom}`}
             >
-                {mostrarFallback ? (
+                {hasValidImage ? (
+                    <div className="relative w-full h-full flex items-center justify-center">
+                        <Image
+                            src={sucursal.suc_url_foto}
+                            alt={sucursal.suc_nom}
+                            className="max-w-full max-h-full object-contain"
+                            width={120}
+                            height={48}
+                            onError={() => setImageError(true)}
+                            priority={false}
+                        />
+                    </div>
+                ) : (
                     <div 
                         className="flex items-center justify-center w-full h-8 rounded-md"
                         style={{ backgroundColor }}
@@ -111,15 +98,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                             {getSiglas(sucursal.suc_nom)}
                         </span>
                     </div>
-                ) : (
-                    <img
-                        src={sucursal.suc_url_foto}
-                        alt={sucursal.suc_nom}
-                        className="w-full h-8 object-contain opacity-80"
-                        title={sucursal.suc_nom}
-                        onError={handleImageError}
-                        onLoad={handleImageLoad}
-                    />
                 )}
             </Link>
             <p className="text-gray-600 text-xs text-center mt-2 truncate">

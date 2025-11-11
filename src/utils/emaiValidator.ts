@@ -1,30 +1,19 @@
-// Lista de dominios públicos conocidos
 const PUBLIC_EMAIL_DOMAINS = [
-    'gmail.com',
-    'yahoo.com',
-    'hotmail.com',
-    'outlook.com',
-    'icloud.com',
-    'live.com',
-    'msn.com',
-    'aol.com',
-    'protonmail.com',
-    'zoho.com',
-    'mail.com',
-    'gmx.com',
-    'yandex.com',
-    'tutanota.com',
-    // Agregar más según necesites
+    "gmail.com",
+    "outlook.com",
+    "hotmail.com",
+    "yahoo.com",
+    "icloud.com",
+    "live.com",
+    "msn.com"
 ];
 
-// Lista de dominios temporales/desechables comunes
 const DISPOSABLE_DOMAINS = [
     'tempmail.com',
     'guerrillamail.com',
     '10minutemail.com',
     'mailinator.com',
     'trashmail.com',
-    // Agregar más según necesites
 ];
 
 export const validateEmailDomain = (email: string): {
@@ -57,7 +46,7 @@ export const validateEmailDomain = (email: string): {
     if (!PUBLIC_EMAIL_DOMAINS.includes(domain)) {
         return {
             isValid: false,
-            error: 'Por favor usa un email de un proveedor reconocido (Gmail, Yahoo, Outlook, etc.)',
+            error: 'Proveedores permitidos: Gmail, Outlook, Hotmail, Yahoo, iCloud, Live, MSN',
             domain
         };
     }

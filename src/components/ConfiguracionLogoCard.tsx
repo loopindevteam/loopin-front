@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Upload } from 'lucide-react';
 import Button from './ui/buttons/Button';
-import { useSucursales } from '@/hooks/useSucursales';
 import { useToast } from '@/hooks/useToast';
 import { SafeImage } from './ui/SafeImage';
 import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
