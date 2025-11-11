@@ -5,7 +5,7 @@ export interface Sucursal {
     suc_dir: string;
     suc_cel: string;
     suc_url_foto: string;
-    suc_relacion_puntos?: number;
+    suc_relacion_puntos?: number | string;
     suc_color?: string;
     suc_activo?: number;
     suc_fecha_alta?: string;

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState } from 'react';
+import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
+import { useSucEncargadoStore } from '@/stores/useSucEncargado';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 interface SidebarContextType {
     isExpanded: boolean;
@@ -12,10 +14,18 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [isExpanded, setIsExpanded] = useState(true);
+    const { sucursal } = useSucursalEncargado();
+    const { setSucEncargado } = useSucEncargadoStore();
 
     const toggleSidebar = () => {
         setIsExpanded(!isExpanded);
     };
+
+    useEffect(() => { 
+        if (sucursal) {
+            setSucEncargado(sucursal);
+        }
+    }, [sucursal]);
 
     return (
         <SidebarContext.Provider value={{ isExpanded, setIsExpanded, toggleSidebar }}>

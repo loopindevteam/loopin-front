@@ -1,6 +1,7 @@
 import { Sucursal } from "@/types/sucursal";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 
 interface MarcaSliderItemDesktopProps {
@@ -24,17 +25,14 @@ export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesk
     );
 };
 
-// Componente individual para cada marca con manejo de fallback
 const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
     const [imageError, setImageError] = useState(false);
 
-    // Verificar si la URL es válida y no es un placeholder
     const isValidImageUrl = (url: string): boolean => {
         if (!url || typeof url !== 'string') {
             return false;
         }
         
-        // Rechazar URLs obvias de placeholder
         const invalidUrls = ['URL', 'url', 'NULL', 'null', '', '#', 'undefined', 'placeholder'];
         const trimmedUrl = url.trim();
         
@@ -42,7 +40,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             return false;
         }
         
-        // Verificar que sea una URL válida
         return (
             trimmedUrl.startsWith('/') ||
             trimmedUrl.startsWith('http://') ||
@@ -50,8 +47,7 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
         );
     };
 
-    const urlEsValida = isValidImageUrl(sucursal.suc_url_foto);
-    const mostrarFallback = !urlEsValida || imageError;
+    const hasValidImage = isValidImageUrl(sucursal.suc_url_foto) && !imageError;
 
     const getSiglas = (nombre: string): string => {
         if (!nombre) return 'S/N';
@@ -65,7 +61,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             .slice(0, 3);
     };
 
-    // Obtener color de fondo
     const backgroundColor = sucursal.suc_color && sucursal.suc_color !== '#FFFFF' 
         ? sucursal.suc_color 
         : 'var(--violet)';
@@ -79,11 +74,22 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             }}
         >
             <Link 
-                className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200 h-16" 
+                className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200 h-16 overflow-hidden" 
                 href={`/comercios/${sucursal.suc_nom}`}
             >
-                {mostrarFallback ? (
-                    // MOSTRAR SIGLAS COMO FALLBACK
+                {hasValidImage ? (
+                    <div className="relative w-full h-full flex items-center justify-center">
+                        <Image
+                            src={sucursal.suc_url_foto}
+                            alt={sucursal.suc_nom}
+                            className="max-w-full max-h-full object-contain"
+                            width={120}
+                            height={48}
+                            onError={() => setImageError(true)}
+                            priority={false}
+                        />
+                    </div>
+                ) : (
                     <div 
                         className="flex items-center justify-center w-full h-8 rounded-md"
                         style={{ backgroundColor }}
@@ -92,17 +98,6 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                             {getSiglas(sucursal.suc_nom)}
                         </span>
                     </div>
-                ) : (
-                    // SOLO MOSTRAR IMG SI LA URL ES VÁLIDA
-                    <img
-                        src={sucursal.suc_url_foto}
-                        alt={sucursal.suc_nom}
-                        className="w-full h-8 object-contain opacity-80"
-                        title={sucursal.suc_nom}
-                        onError={() => {
-                            setImageError(true);
-                        }}
-                    />
                 )}
             </Link>
             <p className="text-gray-600 text-xs text-center mt-2 truncate">

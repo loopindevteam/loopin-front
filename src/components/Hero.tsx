@@ -21,9 +21,7 @@ import PuntosCounter from './PuntosCounter';
 import { useQueryClient } from '@tanstack/react-query';
 import { useModalStore } from '@/stores/useModalStore';
 import { Sucursal } from '@/types/sucursal';
-import Link from 'next/link';
 import { MarcaSliderItemDesktop } from './MarcaSliderItemDesktop';
-
 
 // Configuración unificada de animaciones
 const ANIMATION_CONFIG = {

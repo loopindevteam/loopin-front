@@ -31,7 +31,6 @@ export const StatCard: React.FC<StatCardProps> = ({
     breakdown
 }) => {
     const [displayValue, setDisplayValue] = useState(animated ? 0 : value);
-    const [isHovered, setIsHovered] = useState(false);
     const isPositive = change && change > 0;
     const isNegative = change && change < 0;
 
@@ -74,12 +73,10 @@ export const StatCard: React.FC<StatCardProps> = ({
             className="group relative bg-white rounded-2xl p-8 shadow-lg border border-gray-100 
                        hover:shadow-2xl hover:border-gray-200 transition-all duration-500 
                        hover:-translate-y-1 overflow-hidden"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
         >
             {/* Gradiente de fondo animado */}
             <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-gray-50/30 
-                           opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                           opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
 
             {/* Contenido principal */}
             <div className="relative z-10">
@@ -94,7 +91,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 
                         {/* Pulso animado en hover */}
                         <div className={`absolute inset-0 rounded-2xl ${color} animate-ping opacity-0 
-                                       group-hover:opacity-20 transition-opacity duration-500`}></div>
+                                       group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`}></div>
                     </div>
 
                     {change !== undefined && (
@@ -160,7 +157,7 @@ export const StatCard: React.FC<StatCardProps> = ({
             {/* Línea decorativa animada */}
             <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent 
                            via-gray-200 to-transparent transform scale-x-0 group-hover:scale-x-100 
-                           transition-transform duration-500 origin-center"></div>
+                           transition-transform duration-500 origin-center pointer-events-none"></div>
         </div>
     );
 };

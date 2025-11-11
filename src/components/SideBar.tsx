@@ -4,9 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Home, User, Compass, Store, LogOut, ChevronLeft, ChevronRight, Gift, IdCard, CirclePercentIcon } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
-import { useRestaurantStore } from "@/stores/useRestaurantStore";
-import { useTarjetaStore } from "@/stores/useTarjetasStore";
 import { useUserSidebar } from "@/context/UserSideBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/userProfile";
@@ -25,34 +22,7 @@ export default function Sidebar() {
     const { totalSucursales: totalSucursalesCliente } = useSucursalesCliente();
     const { totalSucursales } = useSucursales();
 
-    const restaurantSelected = useRestaurantStore((state) => state.idRestaurantSelected);
-    const tarjetas = useTarjetaStore((s) => s.tarjetas);
-
-    const tarjeta = tarjetas?.find((t) => t?.suc_id === restaurantSelected?.suc_id);
     const openModal = useModalStore((state) => state.openModal);
-
-    const [points, setPoints] = useState(0);
-
-    useEffect(() => {
-        if (restaurantSelected && tarjeta) {
-            let start = 0;
-            const end = +tarjeta?.tar_puntos_disponibles;
-            const duration = 1000;
-            const increment = end / (duration / 16);
-            const interval = setInterval(() => {
-                start += increment;
-                if (start >= end) {
-                    start = end;
-                    clearInterval(interval);
-                }
-                setPoints(Math.floor(start));
-            }, 16);
-
-            return () => clearInterval(interval);
-        } else {
-            setPoints(0);
-        }
-    }, [restaurantSelected, tarjeta]);
 
     const goToCredencials = () => {
         router.push('/perfil/credenciales');
@@ -122,12 +92,16 @@ export default function Sidebar() {
                     // Vista expandida
                     <>
                         <div className="flex items-center gap-3 mb-4 cursor-pointer">
-                            <img
-                                src="/user-default.webp"
-                                alt="perfil del usuario"
-                                className="w-12 h-12 rounded-full bg-white/20 p-2 shadow-md flex-shrink-0"
+                            <div 
+                                className="w-14 h-14 rounded-full overflow-hidden shadow-md flex-shrink-0 bg-white/10 cursor-pointer hover:ring-2 hover:ring-white/30 transition-all"
                                 onClick={goToPerfil}
-                            />
+                            >
+                                <img
+                                    src="/imgs/foto-perfil.jpg"
+                                    alt="perfil del usuario"
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
                             <div className="flex-1 min-w-0" onClick={goToPerfil}>
                                 <p className="text-white/80 text-sm">¡Bienvenido</p>
                                 <h1 className="text-white text-xl font-bold truncate">
@@ -171,12 +145,16 @@ export default function Sidebar() {
                 ) : (
                     // Vista minimizada
                     <div className="flex flex-col items-center space-y-3">
-                        <img
-                            src="/user-default.webp"
-                            alt="perfil del usuario"
-                            className="w-10 h-10 rounded-full bg-white/20 p-1 shadow-md"
+                        <div 
+                            className="w-11 h-11 rounded-full overflow-hidden shadow-md bg-white/10 cursor-pointer hover:ring-2 hover:ring-white/30 transition-all"
                             onClick={goToPerfil}
-                        />
+                        >
+                            <img
+                                src="/imgs/foto-perfil.jpg"
+                                alt="perfil del usuario"
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
 
                         <button
                             onClick={toggleSidebar}

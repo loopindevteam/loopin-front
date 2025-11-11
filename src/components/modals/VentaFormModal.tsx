@@ -3,12 +3,16 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import Button from '../ui/buttons/Button'; 
-import Input from '../ui/inputs/Input'; 
+import Button from '../ui/buttons/Button';
+import Input from '../ui/inputs/Input';
 import { CompraFormData, CompraAltaResponse } from '@/types/venta';
 import { Receipt, DollarSign, CreditCard } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import SpinnerLoader from '../ui/SpinerLoader';
+import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
+import { generateRandomTicket } from '@/utils/ticketGenerator';
+import { RefreshCw } from 'lucide-react'
+import { useSucEncargadoStore } from '@/stores/useSucEncargado';
 
 const compraSchema = z.object({
     usu_cli_dni: z
@@ -30,6 +34,11 @@ const compraSchema = z.object({
 
 type FormData = z.infer<typeof compraSchema>;
 
+interface VentaDataToConfirm extends FormData {
+    puntos_asignar: number;
+    relacion_puntos: number;
+}
+
 interface VentaFormModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -45,12 +54,23 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 }) => {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const { suc } = useSucEncargadoStore();
+    const relacionPuntos = parseFloat(suc?.suc_relacion_puntos?.toString() || "0.001");
+
+    // Estados para el modal de confirmación
+    const [showConfirmacion, setShowConfirmacion] = useState(false);
+    const [ventaDataToConfirm, setVentaDataToConfirm] = useState<VentaDataToConfirm | null>(null);
+    const [isConfirmandoVenta, setIsConfirmandoVenta] = useState(false);
+
+    const confirmacionModal = useAnimatedModal(showConfirmacion, () => setShowConfirmacion(false));
 
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-        reset
+        reset,
+        setValue,
+        clearErrors
     } = useForm<FormData>({
         resolver: zodResolver(compraSchema),
         defaultValues: {
@@ -64,183 +84,242 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         if (isOpen) {
             reset();
             setSubmitError(null);
+            setShowConfirmacion(false);
         }
     }, [isOpen, reset]);
 
-    const handleFormSubmit = async (data: FormData) => {
+    // Cálculo correcto: monto * relación_puntos
+    // Ej: $1000 * 0.001 = 1 punto
+    const calcularPuntos = (monto: number): number => {
+        return Math.floor(monto * relacionPuntos);
+    };
+
+    // Primer submit - muestra modal de confirmación
+    const handlePrimerSubmit = async (data: FormData) => {
+        const puntosAsignar = calcularPuntos(data.com_monto);
+
+        setVentaDataToConfirm({
+            ...data,
+            puntos_asignar: puntosAsignar,
+            relacion_puntos: relacionPuntos
+        });
+
+        setShowConfirmacion(true);
+    };
+
+    // Confirmación final - registra la venta
+    const handleConfirmarVenta = async () => {
+        if (!ventaDataToConfirm) return;
+
         try {
             setSubmitError(null);
-            // setSuccessMessage(null);
-            
-            const result = await onSubmit(data);
-            
-            // Mostrar mensaje de éxito
-            // setSuccessMessage(result.mensaje || 'Compra registrada correctamente');
-            
-            // Cerrar el modal después de 2 segundos
+            setIsConfirmandoVenta(true);
+
+            await onSubmit(ventaDataToConfirm);
+
+            // Cerrar modal de confirmación
+            confirmacionModal.handleClose();
+
+            // Cerrar modal principal después de éxito
             setTimeout(() => {
                 reset();
                 handleClose();
-                // setSuccessMessage(null);
+                setIsConfirmandoVenta(false);
             }, 2000);
-            
-        } catch (error: any) {
-            // Manejar errores específicos del servidor
+
+        } catch (error) {
+            setIsConfirmandoVenta(false);
+
+            // Cerrar confirmación y mostrar error en el modal principal
+            confirmacionModal.handleClose();
+
             let errorMessage = 'Error al registrar la compra';
-            
-            if (error.response?.data?.detail) {
-                // Error del servidor con campo "detail"
-                errorMessage = error.response.data.detail;
-            } else if (error.detail) {
-                // Error directo con campo "detail"
-                errorMessage = error.detail;
-            } else if (error.message) {
-                // Error con mensaje estándar
-                errorMessage = error.message;
+
+            if (error && typeof error === 'object') {
+                if ('response' in error && error.response && typeof error.response === 'object' && 'data' in error.response) {
+                    const data = error.response.data as { detail?: string };
+                    if (data.detail) errorMessage = data.detail;
+                } else if ('detail' in error && typeof error.detail === 'string') {
+                    errorMessage = error.detail;
+                } else if ('message' in error && typeof error.message === 'string') {
+                    errorMessage = error.message;
+                }
             }
-            
+
             setSubmitError(errorMessage);
         }
     };
 
+    // Volver atrás desde confirmación - con animación
+    const handleVolverAtras = () => {
+        confirmacionModal.handleClose();
+    };
+
     const handleCloseModal = () => {
         setSubmitError(null);
+        setShowConfirmacion(false);
         handleClose();
+    };
+
+    const handleGenerateTicket = () => {
+        const newTicket = generateRandomTicket();
+        setValue('com_nro_ticket', newTicket);
+        clearErrors('com_nro_ticket');
     };
 
     if (!isOpen && !isMounted) return null;
 
     return (
-        <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${
-                isMounted ? "opacity-100" : "opacity-0"
-            } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
-            onClick={handleCloseModal}
-        >
+        <>
+            {/* Modal principal */}
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${
-                    isMounted && !isClosing
+                className={`fixed inset-0 z-9998 flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
+                    } ${isClosing || showConfirmacion ? "backdrop-blur-none bg-black/0 pointer-events-none" : "backdrop-blur-sm bg-black/60"}`}
+                onClick={handleCloseModal}
+            >
+                <div
+                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing && !showConfirmacion
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
-                }`}
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header */}
-                <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${
-                    isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                }`}>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
-                            <Receipt size={24} />
-                        </div>
-                        <div>
-                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
-                                NUEVA
-                            </span>
-                            <h2 className="text-2xl font-bold mt-1">
-                                Registrar Compra
-                            </h2>
-                        </div>
-                    </div>
-
-                    <button
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
-                        onClick={handleCloseModal}
-                        disabled={isSubmitting || isLoading}
-                    >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                {/* Messages */}
-                {submitError && (
-                    <div className="mb-6 p-4 rounded-lg bg-red-100 border border-red-300">
-                        <div className="flex items-center text-red-800">
-                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span className="font-medium">{submitError}</span>
-                        </div>
-                    </div>
-                )}
-
-                {/* Form */}
-                <div className="space-y-6">
-                    <div className={`space-y-4 transition-all duration-500 delay-200 ${
-                        isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
-                        <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
-                            <Receipt size={20} className="text-[var(--violet-200)]" />
-                            <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                Datos de la Compra
-                            </h3>
+                        }`}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    {/* Header */}
+                    <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        }`}>
+                        <div className="flex items-center gap-3">
+                            <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
+                                <Receipt size={24} />
+                            </div>
+                            <div>
+                                <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
+                                    NUEVA
+                                </span>
+                                <h2 className="text-2xl font-bold mt-1">
+                                    Registrar Compra
+                                </h2>
+                            </div>
                         </div>
 
-                        <Input
-                            label="DNI del Cliente *"
-                            variant="outline"
-                            {...register('usu_cli_dni')}
-                            error={errors.usu_cli_dni?.message}
-                            placeholder="12345678"
-                            icon={<CreditCard size={16} />}
-                            allowOnlyNumbers={true}
-                            maxLength={8}
-                        />
-
-                        <Input
-                            label="Número de Ticket *"
-                            variant="outline"
-                            {...register('com_nro_ticket')}
-                            error={errors.com_nro_ticket?.message}
-                            placeholder="TKT-2024-001"
-                            icon={<Receipt size={16} />}
-                        />
-
-                        <Input
-                            label="Monto de la Compra *"
-                            variant="outline"
-                            type="number"
-                            step="0.01"
-                            {...register('com_monto', { valueAsNumber: true })}
-                            error={errors.com_monto?.message}
-                            placeholder="1500.50"
-                            icon={<DollarSign size={16} />}
-                        />
-                    </div>
-
-                    {/* Botones */}
-                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${
-                        isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
-                        <Button
-                            variant="outline"
+                        <button
+                            className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                             onClick={handleCloseModal}
                             disabled={isSubmitting || isLoading}
-                            className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                         >
-                            Cancelar
-                        </Button>
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
 
-                        <Button
-                            onClick={handleSubmit(handleFormSubmit)}
-                            variant="light"
-                            disabled={isSubmitting || isLoading}
-                        >
-                            {isSubmitting || isLoading ? (
-                                <div className="flex items-center gap-2">
-                                    <SpinnerLoader/>
-                                    Registrando...
-                                </div>
-                            ) : (
-                                'Registrar Compra'
-                            )}
-                        </Button>
+                    {/* Messages */}
+                    {submitError && (
+                        <div className="mb-6 p-4 rounded-lg bg-red-100 border border-red-300">
+                            <div className="flex items-center text-red-800">
+                                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span className="font-medium">{submitError}</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Form */}
+                    <div className="space-y-6">
+                        <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}>
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                                <Receipt size={20} className="text-[var(--violet-200)]" />
+                                <h3 className="text-lg font-semibold text-[var(--violet-100)]">
+                                    Datos de la Compra
+                                </h3>
+                            </div>
+
+                            <Input
+                                label="DNI del Cliente *"
+                                variant="outline"
+                                {...register('usu_cli_dni')}
+                                error={errors.usu_cli_dni?.message}
+                                placeholder="12345678"
+                                icon={<CreditCard size={16} />}
+                                allowOnlyNumbers={true}
+                                maxLength={8}
+                            />
+
+                            <div className="relative">
+                                <Input
+                                    label="Número de Ticket *"
+                                    variant="outline"
+                                    {...register('com_nro_ticket')}
+                                    error={errors.com_nro_ticket?.message}
+                                    placeholder="T-123456"
+                                    icon={<Receipt size={16} />}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateTicket}
+                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-100)] hover:scale-110 transition-all active:scale-90"
+                                    title="Generar ticket aleatorio"
+                                >
+                                    <RefreshCw size={20} />
+                                </button>
+                                <p className='text-sm text-[var(--violet-100)]/40'>Podés generar un número de ticker aleatorio</p>
+                            </div>
+                            <Input
+                                label="Monto de la Compra *"
+                                variant="outline"
+                                type="number"
+                                step="0.01"
+                                {...register('com_monto', { valueAsNumber: true })}
+                                error={errors.com_monto?.message}
+                                placeholder="1500.50"
+                                icon={<DollarSign size={16} />}
+                            />
+                        </div>
+
+                        {/* Botones */}
+                        <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            }`}>
+                            <Button
+                                variant="outline"
+                                onClick={handleCloseModal}
+                                disabled={isSubmitting || isLoading}
+                                className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                            >
+                                Cancelar
+                            </Button>
+
+                            <Button
+                                onClick={handleSubmit(handlePrimerSubmit)}
+                                variant="light"
+                                disabled={isSubmitting || isLoading}
+                            >
+                                {isSubmitting || isLoading ? (
+                                    <div className="flex items-center gap-2">
+                                        <SpinnerLoader />
+                                        Registrando...
+                                    </div>
+                                ) : (
+                                    'Continuar'
+                                )}
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            {/* Modal de confirmación */}
+            <ConfirmacionVentaModal
+                isOpen={showConfirmacion}
+                isMounted={confirmacionModal.isMounted}
+                isClosing={confirmacionModal.isClosing}
+                onClose={handleCloseModal}
+                onBack={handleVolverAtras}
+                onConfirm={handleConfirmarVenta}
+                ventaData={ventaDataToConfirm}
+                isLoading={isConfirmandoVenta} // 🆕 Agregar esta prop
+            />
+        </>
     );
 };
 

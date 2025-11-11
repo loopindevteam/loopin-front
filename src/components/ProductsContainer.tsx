@@ -10,8 +10,8 @@ import { useTarjetas } from "@/hooks/useTarjetas";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
 import { useQueryClient } from "@tanstack/react-query";
 
-const INITIAL_PRODUCTS_COUNT = 6;
-const LOAD_MORE_COUNT = 6;
+const INITIAL_PRODUCTS_COUNT = 8;
+const LOAD_MORE_COUNT = 8;
 
 interface ProductsContainerProps {
     sucursalId?: number;

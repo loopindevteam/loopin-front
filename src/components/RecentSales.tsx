@@ -174,12 +174,12 @@ export const RecentSales: React.FC<RecentSalesProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-[var(--black)]">Canjes Recientes</h3>
-                <button
+                {/* <button
                     onClick={onViewAll}
                     className="text-[var(--violet)] hover:text-[var(--violet-200)] text-sm font-medium"
                 >
                     Ver todos
-                </button>
+                </button> */}
             </div>
 
             {/* Tabs */}

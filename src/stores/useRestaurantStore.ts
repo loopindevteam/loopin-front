@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { getAllRestaurants } from "@/api/restaurantesFetch";
 import { Sucursal } from "@/types/sucursal"; 
 
 interface RestaurantState {
