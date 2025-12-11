@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Eye, EyeOff, Mail, Lock, ArrowLeft, Star, Heart, AlertCircle, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
 import Input from "@/components/ui/inputs/Input";
 import { useRouter } from "next/navigation";
@@ -33,7 +33,7 @@ export default function LoginPage() {
     // Estados locales
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({ email: "", password: "" });
-    const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+    // const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
     // 🔥 USAR useRef PARA EVITAR RE-RENDERS
     const hasRedirectedRef = useRef(false);
@@ -116,9 +116,10 @@ export default function LoginPage() {
 
     // Cleanup al desmontar
     useEffect(() => {
+        const timeout = timeoutRef.current;
         return () => {
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
+            if (timeout) {
+                clearTimeout(timeout);
             }
         };
     }, []);
@@ -151,19 +152,21 @@ export default function LoginPage() {
         try {
             await login(formData.email, formData.password);
             toast.success("Sesión iniciada correctamente", { id: toastId });
-        } catch (error: any) {
+        } catch (error) {
             logger.error("❌ Error en login:", error);
 
             let errorMessage = "Error al iniciar sesión";
 
-            if (error.message && error.message.includes('EMAIL_NOT_VERIFIED')) {
+            const authError = error as { message?: string; code?: string };
+
+            if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
                 toast.error(errorMessage, { id: toastId, duration: 6000 });
                 return;
             }
 
-            if (error.code) {
-                switch (error.code) {
+            if (authError.code) {
+                switch (authError.code) {
                     case 'auth/user-not-found':
                         errorMessage = "No existe una cuenta con este email";
                         break;
@@ -181,7 +184,7 @@ export default function LoginPage() {
                         errorMessage = "Demasiados intentos. Intentá más tarde";
                         break;
                     case 'auth/internal-error':
-                        if (error.message && error.message.includes('EMAIL_NOT_VERIFIED')) {
+                        if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
                             errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada.";
                         } else {
                             errorMessage = "Error interno del servidor. Intentá más tarde.";
@@ -202,13 +205,15 @@ export default function LoginPage() {
         try {
             await loginWithGoogle();
             toast.success("Sesión iniciada con Google", { id: toastId });
-        } catch (error: any) {
+        } catch (error) {
             logger.error("❌ Error en Google login:", error);
 
             let errorMessage = "Error con Google login";
 
-            if (error.code) {
-                switch (error.code) {
+            const authError = error as { code?: string };
+
+            if (authError.code) {
+                switch (authError.code) {
                     case 'auth/popup-closed-by-user':
                         errorMessage = "Login cancelado";
                         break;
@@ -345,7 +350,13 @@ export default function LoginPage() {
                         </div>
 
                         {/* Formulario */}
-                        <div className="w-full flex flex-col gap-4">
+                        <form 
+                            className="w-full flex flex-col gap-4"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSubmit();
+                            }}
+                        >
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-[var(--black)]">
                                     Email
@@ -376,6 +387,7 @@ export default function LoginPage() {
                                         className="h-10 text-sm"
                                     />
                                     <button
+                                        type="button"
                                         onClick={() => setShowPassword(!showPassword)}
                                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-[var(--violet)]"
                                     >
@@ -398,7 +410,7 @@ export default function LoginPage() {
                             </div>
 
                             <Button
-                                onClick={handleSubmit}
+                                type="submit"
                                 variant="primary"
                                 fullWidth
                                 size="sm"
@@ -415,7 +427,10 @@ export default function LoginPage() {
                                     <span className="text-sm">Iniciar sesión</span>
                                 )}
                             </Button>
+                        </form>
 
+                        {/* Elementos fuera del formulario */}
+                        <div className="w-full flex flex-col gap-4">
                             {/* Divisor */}
                             <div className="relative my-2">
                                 <div className="absolute inset-0 flex items-center">

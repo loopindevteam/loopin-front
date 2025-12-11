@@ -21,7 +21,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* Layout para móvil */}
-            <div className="md:hidden min-h-screen bg-white">
+            <div className="md:hidden min-h-screen bg-white pt-16">
                 {children}
                 <MenuBottom />
             </div>

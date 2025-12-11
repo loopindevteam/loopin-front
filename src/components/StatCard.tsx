@@ -70,7 +70,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 
     return (
         <div
-            className="group relative bg-white rounded-2xl p-8 shadow-lg border border-gray-100 
+            className="group relative bg-white rounded-xl md:rounded-2xl p-4 md:p-8 shadow-lg border border-gray-100 
                        hover:shadow-2xl hover:border-gray-200 transition-all duration-500 
                        hover:-translate-y-1 overflow-hidden"
         >
@@ -81,8 +81,8 @@ export const StatCard: React.FC<StatCardProps> = ({
             {/* Contenido principal */}
             <div className="relative z-10">
                 {/* Header con icono y change */}
-                <div className="flex items-center justify-between mb-6">
-                    <div className={`relative w-16 h-16 rounded-2xl ${color} flex items-center justify-center text-white 
+                <div className="flex items-center justify-between mb-4 md:mb-6">
+                    <div className={`relative w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl ${color} flex items-center justify-center text-white 
                                    transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-3 
                                    shadow-lg group-hover:shadow-xl`}>
                         <div className="transform transition-transform duration-300 group-hover:scale-110">
@@ -109,17 +109,17 @@ export const StatCard: React.FC<StatCardProps> = ({
 
                 {/* Valor principal */}
                 <div className="mb-2">
-                    <h3 className="text-4xl font-bold text-gray-900 mb-2 transition-all duration-500 
+                    <h3 className="text-2xl md:text-4xl font-bold text-gray-900 mb-2 transition-all duration-500 
                                   group-hover:text-gray-800 tracking-tight">
                         <span className={`${animated ? 'animate-pulse' : ''}`}>
                             {typeof displayValue === 'number' ? displayValue.toLocaleString() : displayValue}
                         </span>
                     </h3>
                     <div className="space-y-1">
-                        <p className="text-lg font-semibold text-gray-700 transition-colors duration-300 
+                        <p className="text-base md:text-lg font-semibold text-gray-700 transition-colors duration-300 
                                      group-hover:text-gray-800">{title}</p>
                         {subtitle && (
-                            <p className="text-sm text-gray-500 transition-colors duration-300 
+                            <p className="text-xs md:text-sm text-gray-500 transition-colors duration-300 
                                          group-hover:text-gray-600">{subtitle}</p>
                         )}
                     </div>
@@ -127,7 +127,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 
                 {/* Breakdown mejorado */}
                 {breakdown && breakdown.items.length > 0 && (
-                    <div className="mt-6 pt-6 border-t border-gray-100 group-hover:border-gray-200 
+                    <div className="mt-4 md:mt-6 pt-4 md:pt-6 border-t border-gray-100 group-hover:border-gray-200 
                                    transition-colors duration-300">
                         <div className="space-y-3">
                             {breakdown.items.map((item, index) => (

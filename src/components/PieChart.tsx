@@ -90,7 +90,7 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
 
     return (
         <div
-            className="group bg-white rounded-2xl p-8 shadow-lg border border-gray-100 
+            className="group bg-white rounded-xl md:rounded-2xl p-4 md:p-8 shadow-lg border border-gray-100 
                        hover:shadow-2xl hover:border-gray-200 transition-all duration-500 
                        hover:-translate-y-1 overflow-hidden h-full"
             onMouseEnter={() => setIsHovered(true)}
@@ -102,21 +102,22 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
 
             <div className="relative z-10">
                 {/* Header */}
-                <div className="text-center mb-8">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2 transition-colors duration-300 
+                <div className="text-center mb-4 md:mb-8">
+                    <h3 className="text-lg md:text-2xl font-bold text-gray-900 mb-1 md:mb-2 transition-colors duration-300 
                                  group-hover:text-gray-800">{title}</h3>
                     {subtitle && (
-                        <p className="text-gray-500 transition-colors duration-300 
+                        <p className="text-xs md:text-sm text-gray-500 transition-colors duration-300 
                                      group-hover:text-gray-600">{subtitle}</p>
                     )}
                 </div>
 
                 {/* Gráfico de torta */}
-                <div className="flex items-center justify-center mb-8">
-                    <div className="relative">
+                <div className="flex items-center justify-center mb-4 md:mb-8">
+                    <div className="relative w-[140px] h-[140px] md:w-[200px] md:h-[200px]">
                         <svg
-                            width={size}
-                            height={size}
+                            width="100%"
+                            height="100%"
+                            viewBox={`0 0 ${size} ${size}`}
                             className="transform -rotate-90 transition-transform duration-500 group-hover:scale-105"
                         >
                             {/* Círculo de fondo */}
@@ -155,35 +156,35 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="text-center">
                                 {/* En el componente AnimatedPieChart, cambiar: */}
-                                <div className="text-3xl font-bold text-gray-900 transition-all duration-300 group-hover:scale-110">
+                                <div className="text-xl md:text-3xl font-bold text-gray-900 transition-all duration-300 group-hover:scale-110">
                                     {total}
                                 </div>
-                                <div className="text-sm text-gray-500 font-medium">Canjes</div>
+                                <div className="text-xs md:text-sm text-gray-500 font-medium">Canjes</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Leyenda */}
-                <div className="space-y-4">
+                <div className="space-y-2 md:space-y-4">
                     {data.map((item, index) => (
                         <div key={index}
-                            className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 
+                            className="flex items-center justify-between p-2 md:p-3 rounded-lg hover:bg-gray-50 
                                        transition-all duration-200 group/item"
                             style={{ animationDelay: `${index * 200}ms` }}>
-                            <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-2 md:space-x-3 flex-1 min-w-0">
                                 <div
-                                    className="w-4 h-4 rounded-full transform transition-all duration-200 
-                                             group-hover/item:scale-125 group-hover/item:shadow-lg p-2"
+                                    className="w-3 h-3 md:w-4 md:h-4 rounded-full transform transition-all duration-200 
+                                             group-hover/item:scale-125 group-hover/item:shadow-lg flex-shrink-0"
                                     style={{ backgroundColor: item.color }}
                                 ></div>
                                 <span className="font-medium text-gray-700 transition-colors duration-200 
-               group-hover/item:text-gray-900 text-sm truncate max-w-20">
+               group-hover/item:text-gray-900 text-xs md:text-sm truncate">
                                     {item.label}
                                 </span>
                             </div>
-                            <div className="text-right">
-                                <div className="text-lg font-bold text-gray-900 transition-all duration-200 
+                            <div className="text-right flex-shrink-0 ml-2">
+                                <div className="text-sm md:text-lg font-bold text-gray-900 transition-all duration-200 
                                                group-hover/item:scale-105">
                                     {animatedValues[index]?.toFixed(1) || 0}%
                                 </div>
