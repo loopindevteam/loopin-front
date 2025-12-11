@@ -6,21 +6,17 @@ import { StatCard } from './StatCard';
 import { StatCardLong } from './StatCardLong';
 import { SimpleChart } from './SimpleChart';
 import { RecentSales } from './RecentSales';
-import { TopProducts } from './TopProducts';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatFullDate } from '@/utils/formatters';
-import Button from './ui/buttons/Button';
 import { StatCardsSkeleton } from './skeletons/Dashboard/StatCardsSkeleton';
 import { SimpleChartsSkeleton } from './skeletons/Dashboard/SimpleChartSkeleton';
 import { RecentSalesSkeleton } from './skeletons/Dashboard/RecentSalesSkeleton';
 import { NotificationCenterSkeleton } from './skeletons/Dashboard/NotificationCenterSkeleton';
-import { logger } from '@/utils/logger';
 import { AnimatedPieChart } from './PieChart';
 
 const Dashboard: React.FC = () => {
     const {
         dashboardData,
-        comprasRecientes,
         canjesClientesRecientes,
         canjesPromocionesRecientes,
         canjesPuntosRecientes,
@@ -34,35 +30,8 @@ const Dashboard: React.FC = () => {
         refreshInterval: 30000 // 30 segundos
     });
 
-    // Handlers para las acciones rápidas
-    const handleNewSale = () => {
-        logger.log('Abrir modal de nueva venta');
-        // Aquí iría la lógica para abrir el modal de nueva venta
-    };
-
-    const handleConfirmCanjes = () => {
-        logger.log('Ir a página de canjes');
-        // Aquí iría la navegación a la página de canjes
-    };
-
-    const handleViewClients = () => {
-        logger.log('Ir a página de clientes');
-        // Aquí iría la navegación a la página de clientes
-    };
-
-    const handleGenerateReport = () => {
-        logger.log('Generar reporte');
-        // Aquí iría la lógica para generar reporte
-    };
-
     const handleViewAllSales = () => {
-        logger.log('Ver todas las ventas');
         // Aquí iría la navegación a la página de ventas
-    };
-
-    const handleViewAllNotifications = () => {
-        logger.log('Ver todas las notificaciones');
-        // Aquí iría la navegación a la página de notificaciones
     };
 
     const generateChartData = () => {
@@ -120,14 +89,14 @@ const Dashboard: React.FC = () => {
     const totalCanjes = topProductosCanjeados.reduce((sum, producto) => sum + producto.cantidad_canjes, 0);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-0">
                 <div>
-                    <h1 className="text-3xl font-bold text-[var(--violet)]">
+                    <h1 className="text-2xl md:text-3xl font-bold text-[var(--violet)]">
                         Dashboard
                     </h1>
-                    <p className="text-[var(--violet-200)] mt-1">
+                    <p className="text-sm md:text-base text-[var(--violet-200)] mt-1">
                         Resumen de hoy - {formatFullDate(new Date())}
                     </p>
                 </div>
@@ -150,7 +119,7 @@ const Dashboard: React.FC = () => {
 
             {/* Stats Cards */}
             {!loading && dashboardData && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     {/* Compras Card */}
                     <StatCard
                         title="Compras Últimas 24h"
@@ -200,8 +169,8 @@ const Dashboard: React.FC = () => {
 
             {/* Charts and Tables - Grid Unificado */}
             {!loading && (
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    {/* SimpleChart - Ocupa 3 columnas */}
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
+                    {/* SimpleChart - Ocupa 3 columnas en desktop, full width en mobile */}
                     <div className="lg:col-span-3">
                         <SimpleChart
                             title="Ventas de la Última Semana"
@@ -211,7 +180,7 @@ const Dashboard: React.FC = () => {
                         />
                     </div>
 
-                    {/* AnimatedPieChart - Ocupa 1 columna y 2 filas */}
+                    {/* AnimatedPieChart - Ocupa 1 columna y 2 filas en desktop, full width en mobile */}
                     {topProductosCanjeados && (
                         <div className="lg:col-span-1 lg:row-span-2 h-full">
                             <AnimatedPieChart
@@ -243,7 +212,7 @@ const Dashboard: React.FC = () => {
                         </div>
                     )}
 
-                    {/* RecentSales - Ocupa 2 columnas */}
+                    {/* RecentSales - Ocupa 3 columnas en desktop, full width en mobile */}
                     <div className="lg:col-span-3">
                         <RecentSales
                             canjesClientes={canjesClientesRecientes}

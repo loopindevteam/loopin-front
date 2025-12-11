@@ -6,6 +6,7 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'firebasestorage.googleapis.com',
+        pathname: '/**',
       },
       {
         protocol: 'https',
@@ -16,6 +17,10 @@ const nextConfig = {
         hostname: '**',
       },
     ],
+    // Configuración adicional para Firebase Storage
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   
   // Configuraciones básicas

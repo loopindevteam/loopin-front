@@ -1,8 +1,8 @@
-import ButtonFilterCategory from "./ui/buttons/buttonFilterCategory";
 import Filters from "./Filters";
 import { useCategorias } from "@/hooks/useCategoria";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { Rubros } from "@/types/CategoriaProducto";
+import { Select } from "./ui/inputs/Select";
 
 const getRubroIcon = (rubroName: string): string => {
     if (!rubroName) return '🏪'
@@ -31,80 +31,17 @@ export default function FilterCategory() {
     const { rubros, isLoadingRubros, errorRubros } = useCategorias();
     const selectedCategoryId = useSearchStore((s) => s.selectedCategoryId);
     const setSelectedCategory = useSearchStore((s) => s.setSelectedCategory);
+    const pointsSortOrder = useSearchStore((s) => s.pointsSortOrder);
 
-    // Función para manejar click en categoría/rubro
-    const handleCategoryClick = (categoryId: number | null) => {
-        // Si ya está seleccionada, deseleccionar (mostrar todas)
-        if (selectedCategoryId === categoryId) {
+    // Función para manejar cambio de categoría
+    const handleCategoryChange = (value: string | number) => {
+        if (value === 0 || value === '0') {
             setSelectedCategory(null);
         } else {
+            const categoryId = typeof value === 'number' ? value : Number(value);
             setSelectedCategory(categoryId);
         }
     };
-
-    if (isLoadingRubros) {
-        return (
-            <div className="w-full flex flex-col gap-4">
-                {/* Skeleton Mobile */}
-                <div className="flex items-center justify-between w-full sm:hidden">
-                    {[1, 2, 3, 4, 5].map((index) => (
-                        <div
-                            key={index}
-                            className="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"
-                        />
-                    ))}
-                </div>
-
-                {/* Skeleton Desktop */}
-                <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
-                    {[1, 2, 3, 4, 5].map((index) => (
-                        <div
-                            key={index}
-                            className="h-10 w-24 bg-gray-200 rounded-full animate-pulse"
-                        />
-                    ))}
-                </div>
-
-                <Filters />
-            </div>
-        );
-    }
-
-    if (errorRubros) {
-        console.error('Error loading rubros:', errorRubros);
-        const defaultRubros = [
-            { id: 1, icon: "🍽️", label: "Todas", description: "Todos los productos" },
-        ];
-
-        return (
-            <div className="w-full flex flex-col gap-4">
-                {/* Error state Mobile */}
-                <div className="flex items-center justify-between w-full sm:hidden">
-                    {defaultRubros.map((rubro) => (
-                        <ButtonFilterCategory
-                            key={rubro.id}
-                            icon={rubro.icon}
-                            variant="mobile"
-                        />
-                    ))}
-                </div>
-
-                {/* Error state Desktop */}
-                <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
-                    {defaultRubros.map((rubro) => (
-                        <ButtonFilterCategory
-                            key={rubro.id}
-                            icon={rubro.icon}
-                            label={rubro.label}
-                            variant="desktop"
-                        />
-                    ))}
-                </div>
-
-                <Filters />
-            </div>
-        );
-    }
 
     const formattedRubros = formatRubros(rubros);
 
@@ -113,34 +50,69 @@ export default function FilterCategory() {
         ...formattedRubros
     ];
 
+    // Preparar opciones para el Select con iconos en el label
+    const selectOptions = allCategories.map((category) => ({
+        value: category.id || 0,
+        label: `${category.icon} ${category.label}`
+    }));
+
+    // Obtener el valor seleccionado para el Select
+    const selectedValue = selectedCategoryId || 0;
+
+    if (isLoadingRubros) {
+        return (
+            <div className="w-full flex flex-col gap-4">
+                <div className="w-full">
+                    <div className="h-12 bg-gray-200 rounded-lg animate-pulse" />
+                </div>
+                <Filters />
+            </div>
+        );
+    }
+
+    if (errorRubros) {
+        console.error('Error loading rubros:', errorRubros);
+        const defaultOptions = [
+            { value: 0, label: "✱ Todas" }
+        ];
+
+        return (
+            <div className="w-full flex flex-col gap-4">
+                <Select
+                    options={defaultOptions}
+                    placeholder="Seleccionar categoría"
+                    variant="desktop"
+                    value={0}
+                    onCustomChange={handleCategoryChange}
+                />
+                <Filters />
+            </div>
+        );
+    }
+
     return (
         <div className="w-full flex flex-col gap-4">
-            {/* Vista Mobile - Botones cuadrados */}
-            <div className="flex items-center gap-3 w-full sm:hidden justify-between">
-                {allCategories.slice(0, 5).map((category) => (
-                    <ButtonFilterCategory
-                        key={category.id || "todas"}
-                        icon={category.icon}
-                        variant="mobile"
-                        isActive={selectedCategoryId === category.id}
-                        onClick={() => handleCategoryClick(category.id)}
-                    />
-                ))}
+            {/* Select para categorías - Mobile y Desktop */}
+            <div className="w-full">
+                <Select
+                    options={selectOptions}
+                    placeholder="Seleccionar categoría"
+                    variant="desktop"
+                    value={selectedValue}
+                    onCustomChange={handleCategoryChange}
+                />
             </div>
 
-            {/* Vista Desktop - Chips horizontales */}
-            <div className="hidden sm:flex items-center gap-3 w-full flex-wrap p-1">
-                {allCategories.map((category) => (
-                    <ButtonFilterCategory
-                        key={category.id || "todas"}
-                        icon={category.icon}
-                        label={category.label}
-                        variant="desktop"
-                        isActive={selectedCategoryId === category.id}
-                        onClick={() => handleCategoryClick(category.id)}
-                    />
-                ))}
-            </div>
+            {/* Label de ordenamiento activo */}
+            {pointsSortOrder !== 'none' && (
+                <div className="w-full px-3 py-2 rounded-lg" style={{ backgroundColor: 'var(--violet-50)', border: '1px solid var(--violet-100)' }}>
+                    <p className="text-sm font-medium" style={{ color: 'var(--violet)' }}>
+                        Ordenado por puntos: <span className="font-semibold">
+                            {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}
+                        </span>
+                    </p>
+                </div>
+            )}
 
             <Filters />
         </div>

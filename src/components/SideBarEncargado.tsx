@@ -1,5 +1,5 @@
 "use client";
-import React from 'react';
+import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import {
     LayoutDashboard,
@@ -14,6 +14,7 @@ import {
     MapPin,
     Ticket,
     Plus,
+    X,
 } from 'lucide-react';
 import MenuItem from './MenItem';
 import { useRouter } from 'next/navigation';
@@ -36,7 +37,22 @@ const ManagerSidebar = () => {
 
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
-    const { isExpanded, toggleSidebar } = useSidebar();
+    const { isExpanded, toggleSidebar, setIsExpanded } = useSidebar();
+
+    // Cerrar sidebar por defecto en mobile
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth < 768) {
+                setIsExpanded(false);
+            }
+        };
+        
+        // Verificar al montar
+        handleResize();
+        
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [setIsExpanded]);
 
     // Función para obtener el item activo basado en la ruta
     const getActiveItemFromPath = (path: string) => {
@@ -144,10 +160,18 @@ const ManagerSidebar = () => {
     const handleMenuClick = () => { };
 
     return (
-        <aside
-            className={`${isExpanded ? "w-80" : "w-20"
-                } fixed top-0 left-0 z-9900 h-screen bg-[var(--violet)] border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
-        >
+        <>
+            {/* Overlay para mobile */}
+            {isExpanded && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-[9899] md:hidden transition-opacity duration-300"
+                    onClick={toggleSidebar}
+                />
+            )}
+            <aside
+                className={`${isExpanded ? "w-80 translate-x-0" : "w-20 -translate-x-full md:translate-x-0"
+                    } fixed top-0 left-0 z-9900 h-screen bg-[var(--violet)] border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
+            >
             {/* Header del Restaurante */}
             <div
                 className={`${isExpanded ? "p-6" : "p-3"} border-b border-white/20`}
@@ -181,9 +205,15 @@ const ManagerSidebar = () => {
                             </div>
                             <button
                                 onClick={toggleSidebar}
-                                className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors flex-shrink-0"
+                                className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors flex-shrink-0 md:block hidden"
                             >
                                 <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={toggleSidebar}
+                                className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors flex-shrink-0 md:hidden"
+                            >
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
                         <div className="space-y-3">
@@ -235,7 +265,7 @@ const ManagerSidebar = () => {
                         </div>
                         <button
                             onClick={toggleSidebar}
-                            className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors w-10 h-10 flex items-center justify-center"
+                            className="hidden md:flex p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors w-10 h-10 items-center justify-center"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>
@@ -285,6 +315,7 @@ const ManagerSidebar = () => {
             </nav>
 
         </aside>
+        </>
     );
 };
 
