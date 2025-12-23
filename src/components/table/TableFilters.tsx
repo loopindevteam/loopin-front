@@ -19,11 +19,11 @@ export const TableFilters: React.FC<TableFiltersProps> = ({
     placeHolder = "Buscar...",
 }) => {
     return (
-        <div className="bg-white p-4 border-b border-gray-200">
-            <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4 flex-1">
+        <div className="bg-white p-3 sm:p-4 border-b border-gray-200">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 flex-1">
                     {onSearchChange && (
-                        <div className="w-64">
+                        <div className="w-full sm:w-64">
                             <Input
                                 icon={<Search size={16} />}
                                 placeholder={placeHolder}
@@ -42,10 +42,10 @@ export const TableFilters: React.FC<TableFiltersProps> = ({
                             variant="outline"
                             size="sm"
                             onClick={onRefresh}
-                            className="flex items-center"
+                            className="flex items-center w-full sm:w-auto justify-center"
                         >
                             <svg
-                                className="w-4 h-4 mr-2"
+                                className="w-4 h-4 sm:mr-2"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -57,7 +57,7 @@ export const TableFilters: React.FC<TableFiltersProps> = ({
                                     d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                                 />
                             </svg>
-                            Actualizar
+                            <span className="hidden sm:inline">Actualizar</span>
                         </Button>
                     )}
                 </div>

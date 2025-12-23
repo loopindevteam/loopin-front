@@ -77,6 +77,18 @@ export const createCompraColumns = (): ColumnDef<Compra>[] => [
         },
     },
     {
+        accessorKey: 'usu_cli_dni',
+        header: 'DNI Cliente',
+        cell: ({ row }) => {
+            const dni = row.getValue('usu_cli_dni') as string;
+            return (
+                <div className="text-start">
+                    <span className="text-xs font-mono px-2 py-1 text-[var(--gray-400)]">{dni}</span>
+                </div>
+            );
+        },
+    },
+    {
         id: 'ratio_puntos',
         header: 'Ratio P/$1.000',
         size: 100,

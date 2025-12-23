@@ -34,6 +34,13 @@ export const createClienteColumns = (): ColumnDef<ClienteCompleto>[] => [
         ),
     },
     {
+        accessorKey: "cli_dni",
+        header: "DNI",
+        cell: ({ row }) => (
+            <span className="text-gray-700">{row.getValue("cli_dni")}</span>
+        ),
+    },
+    {
         accessorKey: "cli_fec_nac",
         header: "Edad",
         cell: ({ row }) => {
@@ -46,5 +53,26 @@ export const createClienteColumns = (): ColumnDef<ClienteCompleto>[] => [
                 </div>
             );
         },
+    },
+    {
+        accessorKey: "tar_fecha_emision",
+        header: "Fecha de emisión",
+        cell: ({ row }) => {
+            const fechaNac = row.getValue("tar_fecha_emision") as string;
+            // const edad = calculateAge(fechaNac);
+            return (
+                <div>
+                    {/* <div className="text-sm text-gray-900">{edad} años</div> */}
+                    <div className="text-xs text-gray-500">{formatDate(fechaNac)}</div>
+                </div>
+            );
+        },
+    },
+    {
+        accessorKey: "tar_puntos_disponibles",
+        header: "Puntos disponibles",
+        cell: ({ row }) => (
+            <span className="text-gray-700">{row.getValue("tar_puntos_disponibles")}</span>
+        ),
     },
 ];

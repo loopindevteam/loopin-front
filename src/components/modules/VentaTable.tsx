@@ -98,7 +98,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Historial de Ventas
+                                Historial de ventas
                             </h2>
                             <p className="text-sm text-[var(--violet-200)] mt-1">
                                 Administra las ventas y otorgamiento de puntos

@@ -1,4 +1,5 @@
 "use client";
+
 import { User, Hash, Phone, MapPin, Calendar, Building, CheckCircle, AtSign } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,11 +24,15 @@ const onboardingSchema = z.object({
         .min(3, "El username debe tener al menos 3 caracteres")
         .max(20, "El username no puede tener más de 20 caracteres")
         .regex(/^[a-zA-Z0-9_]+$/, "Solo letras, números y guiones bajos"),
-    dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
+    dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(9, "El DNI no puede tener más de 8 dígitos"),
+    dniConfirmacion: z.string().min(1, "Confirma tu DNI"),
     celular: z.string().min(10, "El celular debe tener al menos 10 dígitos"),
     provincia: z.number().min(1, "Selecciona una provincia"),
     localidad: z.number().min(1, "Selecciona una localidad"),
     fechaNacimiento: z.string().min(1, "La fecha de nacimiento es requerida"),
+}).refine((data) => data.dni === data.dniConfirmacion, {
+    message: "Los DNI no coinciden",
+    path: ["dniConfirmacion"],
 });
 
 type OnboardingData = z.infer<typeof onboardingSchema>;
@@ -370,7 +375,7 @@ export default function OnboardingPage() {
                     <div className="text-center">
                         <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
                         <p className="mt-4 text-[var(--violet)] text-lg font-semibold">
-                            Cargando ubicaciones...
+                            Cargando...
                         </p>
                     </div>
                 </div>
@@ -501,6 +506,24 @@ export default function OnboardingPage() {
                                 {errors.dni && (
                                     <p className="text-red-500 text-xs">
                                         {errors.dni.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--black)]">
+                                    Confirmar DNI
+                                </label>
+                                <Input
+                                    {...register("dniConfirmacion")}
+                                    type="text"
+                                    placeholder="12345678"
+                                    icon={<Hash size={14} />}
+                                    variant={errors.dniConfirmacion ? "error" : "default"}
+                                    className="h-9 text-sm"
+                                />
+                                {errors.dniConfirmacion && (
+                                    <p className="text-red-500 text-xs">
+                                        {errors.dniConfirmacion.message}
                                     </p>
                                 )}
                             </div>
