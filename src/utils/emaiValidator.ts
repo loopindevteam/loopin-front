@@ -5,7 +5,8 @@ const PUBLIC_EMAIL_DOMAINS = [
     "yahoo.com",
     "icloud.com",
     "live.com",
-    "msn.com"
+    "msn.com",
+    "yahoo.es",
 ];
 
 const DISPOSABLE_DOMAINS = [
