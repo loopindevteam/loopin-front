@@ -6,8 +6,7 @@ import { ClienteService } from '../services/cliente.service';
 import {
     ClienteCompleto,
     ClienteFormData,
-    ClienteEndpoints,
-    ClienteApiResponse
+    ClienteEndpoints
 } from '../types/clienteCompleto';
 import {
     PaginationParams,
@@ -58,7 +57,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     const clienteService = useMemo(
         () => new ClienteService(URI_API, endpoints),
-        [endpoints]
+        [endpoints, URI_API]
     );
 
     const [pagination, setPagination] = useState<PaginationParams>({
@@ -89,7 +88,9 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         refetchOnWindowFocus: false,
     });
 
-    const serverData = response?.clientes || [];
+    const serverData = useMemo(() => {
+        return response?.clientes || [];
+    }, [response?.clientes]);
 
     // Función para normalizar texto (útil para búsquedas)
     const normalizeText = useCallback((text: string): string => {
@@ -109,6 +110,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
             const aValue = a[sortingParams.sortBy as keyof ClienteCompleto];
             const bValue = b[sortingParams.sortBy as keyof ClienteCompleto];
 
+            if (aValue === undefined || bValue === undefined) return 0;
             if (aValue === bValue) return 0;
 
             const comparison = aValue < bValue ? -1 : 1;
@@ -167,8 +169,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         serverData,
         filters.search,
         sorting,
-        pagination.page,
-        pagination.limit,
+        pagination,
         applySearch,
         applySorting,
         applyPagination
@@ -189,7 +190,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     // Mutación para crear cliente - No implementada en servicio actual
     const createMutation = useMutation({
-        mutationFn: async (data: ClienteFormData) => {
+        mutationFn: async (_data: ClienteFormData): Promise<void> => {
             throw new Error('Crear cliente no implementado en servicio actual');
         },
         onSuccess: () => {
@@ -203,7 +204,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     // Mutación para actualizar cliente - No implementada en servicio actual
     const updateMutation = useMutation({
-        mutationFn: async ({ id, data }: { id: number; data: ClienteFormData }) => {
+        mutationFn: async ({ id: _id, data: _data }: { id: number; data: ClienteFormData }): Promise<void> => {
             throw new Error('Actualizar cliente no implementado en servicio actual');
         },
         onSuccess: () => {
@@ -217,7 +218,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     // Mutación para eliminar cliente - No implementada en servicio actual
     const deleteMutation = useMutation({
-        mutationFn: async (id: number) => {
+        mutationFn: async (_id: number): Promise<void> => {
             throw new Error('Eliminar cliente no implementado en servicio actual');
         },
         onSuccess: () => {
@@ -278,13 +279,17 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
     }, [tableConfig.pagination.total]);
 
     // Validar DNI - No disponible en este tipo de cliente
-    const validateDniCliente = useCallback((dni: string): boolean => {
+    const validateDniCliente = useCallback((_dni: string): boolean => {
+        // Parámetro no usado pero requerido por la interfaz
+        void _dni;
         logger.warn('validateDniCliente: DNI no disponible en ClienteCompleto');
         return false;
     }, []);
 
     // Obtener cliente por DNI - No disponible en este tipo de cliente
-    const getClienteByDni = useCallback((dni: string): ClienteCompleto | null => {
+    const getClienteByDni = useCallback((_dni: string): ClienteCompleto | null => {
+        // Parámetro no usado pero requerido por la interfaz
+        void _dni;
         logger.warn('getClienteByDni: DNI no disponible en ClienteCompleto');
         return null;
     }, []);

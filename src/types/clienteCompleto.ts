@@ -8,6 +8,9 @@ export interface ClienteCompleto {
     usu_mail: string;
     usu_dni: string;
     usu_username: string;
+    tar_id?: number; // ID de la tarjeta del cliente
+    tar_fecha_emision?: string;
+    tar_puntos_disponibles?: number;
 }
 
 export interface ClienteFormData {

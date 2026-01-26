@@ -14,11 +14,11 @@ import {
     TrendingDown,
     CreditCard,
     Activity,
-    BarChart3,
     Wallet
 } from "lucide-react";
 import Input from '@/components/ui/inputs/Input';
 import HeroLayout from '@/components/layouts/HeroLayout';
+import { formatDateTime, formatDateShort, formatTime, getTipoTransaccion } from '@/utils/utils';
 
 export default function HistorialTarjetaPage() {
     const params = useParams();
@@ -42,46 +42,6 @@ export default function HistorialTarjetaPage() {
     const historialFiltrado = historial.filter(transaccion =>
         transaccion.tra_tip_nom.toLowerCase().includes(searchTerm.toLowerCase())
     );
-
-    const formatearFecha = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return fecha;
-        }
-    };
-
-    const formatearFechaCorta = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: '2-digit'
-            });
-        } catch (error) {
-            return fecha;
-        }
-    };
-
-    const formatearHora = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleTimeString('es-ES', {
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return '';
-        }
-    };
 
     return (
         <>
@@ -273,7 +233,7 @@ export default function HistorialTarjetaPage() {
                     ) : (
                         <div className="space-y-4">
                             <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                                Movimientos de la Tarjeta ({historialFiltrado.length})
+                                Movimientos de la tarjeta ({historialFiltrado.length})
                             </h3>
 
                             {/* Lista de transacciones */}
@@ -285,24 +245,33 @@ export default function HistorialTarjetaPage() {
                                     >
                                         <div className="flex items-start justify-between w-full mb-3">
                                             <div className="flex items-center gap-3">
-                                                <div
-                                                    className={`p-2 rounded-full ${transaccion.tra_tip_nom === "PUNTOS"
-                                                        ? "bg-green-100"
-                                                        : "bg-red-100"
-                                                        }`}
-                                                >
-                                                    {transaccion.tra_tip_nom === "PUNTOS" ? (
-                                                        <TrendingUp
-                                                            size={18}
-                                                            className="text-green-600"
-                                                        />
-                                                    ) : (
-                                                        <TrendingDown
-                                                            size={18}
-                                                            className="text-red-600"
-                                                        />
-                                                    )}
-                                                </div>
+                                                {(() => {
+                                                    const tipoTransaccion = getTipoTransaccion(
+                                                        transaccion.his_tar_saldo_anterior,
+                                                        transaccion.his_tar_saldo_nuevo
+                                                    );
+                                                    const esSuma = tipoTransaccion === 'suma';
+                                                    
+                                                    return (
+                                                        <div
+                                                            className={`p-2 rounded-full ${
+                                                                esSuma ? "bg-green-100" : "bg-red-100"
+                                                            }`}
+                                                        >
+                                                            {esSuma ? (
+                                                                <TrendingUp
+                                                                    size={18}
+                                                                    className="text-green-600"
+                                                                />
+                                                            ) : (
+                                                                <TrendingDown
+                                                                    size={18}
+                                                                    className="text-red-600"
+                                                                />
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
                                                 <div>
                                                     <h4 className="font-semibold text-gray-800">
                                                         {transaccion.tra_tip_nom}
@@ -310,15 +279,16 @@ export default function HistorialTarjetaPage() {
                                                     <div className="flex items-center gap-2 text-sm text-gray-600">
                                                         <Calendar size={14} />
                                                         <span className="md:hidden">
-                                                            {formatearFechaCorta(
+                                                            {formatDateShort(
                                                                 transaccion.his_tar_fecha_trans
                                                             )}{" "}
                                                             •{" "}
-                                                            {formatearHora(transaccion.his_tar_fecha_trans)}
+                                                            {formatTime(transaccion.his_tar_fecha_trans)}
                                                         </span>
                                                         <span className="hidden md:inline">
-                                                            {formatearFecha(
-                                                                transaccion.his_tar_fecha_trans
+                                                            {formatDateTime(
+                                                                transaccion.his_tar_fecha_trans,
+                                                                'es-ES'
                                                             )}
                                                         </span>
                                                     </div>
@@ -326,16 +296,27 @@ export default function HistorialTarjetaPage() {
                                             </div>
 
                                             <div className="text-right">
-                                                <div
-                                                    className={`text-lg font-bold ${transaccion.his_tar_puntos_trans > 0
-                                                        ? "text-green-600"
-                                                        : "text-red-600"
-                                                        }`}
-                                                >
-                                                    {transaccion.his_tar_puntos_trans > 0 ? "+" : ""}
-                                                    {transaccion.his_tar_puntos_trans}
-                                                </div>
-                                                <div className="text-xs text-gray-500">puntos</div>
+                                                {(() => {
+                                                    const tipoTransaccion = getTipoTransaccion(
+                                                        transaccion.his_tar_saldo_anterior,
+                                                        transaccion.his_tar_saldo_nuevo
+                                                    );
+                                                    const esSuma = tipoTransaccion === 'suma';
+                                                    
+                                                    return (
+                                                        <>
+                                                            <div
+                                                                className={`text-lg font-bold ${
+                                                                    esSuma ? "text-green-600" : "text-red-600"
+                                                                }`}
+                                                            >
+                                                                {esSuma ? "+" : ""}
+                                                                {transaccion.his_tar_puntos_trans}
+                                                            </div>
+                                                            <div className="text-xs text-gray-500">puntos</div>
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
                                         </div>
 

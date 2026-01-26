@@ -26,6 +26,7 @@ export interface TarjetaEndpoints {
     getByCliente: string;
     CreateTarjeta: string;
     historialTarjeta: string;
+    historialTarjetaEncargado: string; // Endpoint para encargado
 }
 
 export class TarjetaService {
@@ -44,6 +45,7 @@ export class TarjetaService {
             getById: '/tarjetas/:id',
             getByCliente: '/tarjetas/cliente/:clienteId',
             historialTarjeta: '/historial_tarjeta/:id_tarjeta',
+            historialTarjetaEncargado: '/encargado_sucursal/historial_tarjeta/:id_tarjeta',
             CreateTarjeta: '/tarjeta',
             ...endpoints
         };
@@ -71,6 +73,12 @@ export class TarjetaService {
 
     async getHistorialTarjeta(id_tarjeta: number): Promise<HistorialTarjetaResponse> {
         const endpoint = this.endpoints.historialTarjeta.replace(':id_tarjeta', id_tarjeta.toString());
+        return this.api.get(endpoint);
+    }
+
+    // Método para obtener historial desde el endpoint del encargado
+    async getHistorialTarjetaEncargado(id_tarjeta: number): Promise<HistorialTarjetaResponse> {
+        const endpoint = this.endpoints.historialTarjetaEncargado.replace(':id_tarjeta', id_tarjeta.toString());
         return this.api.get(endpoint);
     }
 }

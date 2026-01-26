@@ -2,8 +2,13 @@ import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { ClienteCompleto } from '../types/clienteCompleto';
 import { formatDate, calculateAge } from '@/utils/utils';
+import { Eye } from 'lucide-react';
 
-export const createClienteColumns = (): ColumnDef<ClienteCompleto>[] => [
+interface CreateClienteColumnsProps {
+    onViewHistorial?: (cliente: ClienteCompleto) => void;
+}
+
+export const createClienteColumns = (props?: CreateClienteColumnsProps): ColumnDef<ClienteCompleto>[] => [
     {
         accessorKey: "cli_id",
         header: "ID",
@@ -34,10 +39,10 @@ export const createClienteColumns = (): ColumnDef<ClienteCompleto>[] => [
         ),
     },
     {
-        accessorKey: "cli_dni",
+        accessorKey: "usu_dni",
         header: "DNI",
         cell: ({ row }) => (
-            <span className="text-gray-700">{row.getValue("cli_dni")}</span>
+            <span className="text-gray-700">{row.getValue("usu_dni")}</span>
         ),
     },
     {
@@ -74,5 +79,29 @@ export const createClienteColumns = (): ColumnDef<ClienteCompleto>[] => [
         cell: ({ row }) => (
             <span className="text-gray-700">{row.getValue("tar_puntos_disponibles")}</span>
         ),
+    },
+    {
+        id: "actions",
+        header: "Acciones",
+        cell: ({ row }) => {
+            const cliente = row.original;
+            const hasTarjeta = cliente.tar_id !== undefined && cliente.tar_id !== null;
+
+            if (!hasTarjeta || !props?.onViewHistorial) {
+                return (
+                    <span className="text-gray-400 text-xs">Sin tarjeta</span>
+                );
+            }
+
+            return (
+                <button
+                    onClick={() => props.onViewHistorial?.(cliente)}
+                    className="inline-flex items-center justify-center p-2 text-[var(--violet)] hover:bg-[var(--violet-50)] rounded-lg transition-colors"
+                    title="Ver historial de tarjeta"
+                >
+                    <Eye size={18} />
+                </button>
+            );
+        },
     },
 ];

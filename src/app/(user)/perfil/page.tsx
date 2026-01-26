@@ -10,18 +10,22 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
 import { useConfigStore } from "@/stores/useConfigStore";
 import { useCanjes } from "@/hooks/useCanjes";
-import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards, UserCheck, MapPin } from "lucide-react";
+import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards, UserCheck, MapPin, AtSign, Building } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
 import toast from "react-hot-toast";
+import FormInput from "@/components/ui/inputs/FormInput";
+import { useLocations } from "@/hooks/useLocations";
+import { useMemo } from "react";
 
 export default function Page() {
     const { toggle } = useConfigStore();
-    const { userData: usuario } = useUserProfile();
+    const { userData: usuario, fullProfile } = useUserProfile();
     const openModal = useModalStore((state) => state.openModal);
+    const { getProvinciaById, getLocalidadById } = useLocations();
 
     const {
         estadisticas,
@@ -56,6 +60,18 @@ export default function Page() {
     }
 
     const totalCanjes = canjesCliente.length;
+    
+    // Obtener información de localidad y provincia
+    const localidadInfo = useMemo(() => {
+        if (!usuario?.usu_loc_id) return null;
+        return getLocalidadById(usuario.usu_loc_id);
+    }, [usuario?.usu_loc_id, getLocalidadById]);
+
+    const provinciaInfo = useMemo(() => {
+        if (!localidadInfo?.pro_id) return null;
+        return getProvinciaById(localidadInfo.pro_id);
+    }, [localidadInfo?.pro_id, getProvinciaById]);
+    
     // console.log(usuario);
 
     return (
@@ -293,6 +309,34 @@ export default function Page() {
                                 icon={PhoneCall}
                             />
                             <PerfilStaticCard label="Ubicación" value={usuario.loc_nom} icon={MapPin} />
+                        </div>
+                        
+                        {/* Campos adicionales como inputs deshabilitados */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <FormInput
+                                label="Username"
+                                value={usuario.usu_username || ""}
+                                icon={<AtSign size={18} />}
+                                disabled
+                            />
+                            <FormInput
+                                label="Celular"
+                                value={usuario.usu_cel || ""}
+                                icon={<PhoneCall size={18} />}
+                                disabled
+                            />
+                            <FormInput
+                                label="Localidad"
+                                value={localidadInfo?.loc_nom || usuario.loc_nom || ""}
+                                icon={<MapPin size={18} />}
+                                disabled
+                            />
+                            <FormInput
+                                label="Provincia"
+                                value={provinciaInfo?.pro_nom || ""}
+                                icon={<Building size={18} />}
+                                disabled
+                            />
                         </div>
                     </div>
                 </Section>

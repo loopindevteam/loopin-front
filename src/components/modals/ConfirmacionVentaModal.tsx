@@ -37,7 +37,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
+            className={`fixed inset-0 z-[10001] flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
                 } ${isClosing
                     ? "backdrop-blur-none bg-black/0"
                     : "backdrop-blur-sm bg-black/60"

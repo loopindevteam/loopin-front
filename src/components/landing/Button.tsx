@@ -3,14 +3,14 @@ import { LucideIcon } from 'lucide-react';
 
 interface ButtonProps {
     children: React.ReactNode;
-    variant?: 'primary' | 'secondary' | 'white' | 'outline' | 'soft' | 'outline-white';
+    variant?: 'primary' | 'secondary' | 'white' | 'outline' | 'soft' | 'outline-white' | 'outline-rose' | 'outline-violet' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     fullWidth?: boolean;
     disabled?: boolean;
     className?: string;
     onClick?: () => void;
     type?: 'button' | 'submit' | 'reset';
-    icon?: LucideIcon;
+    icon?: LucideIcon | React.ComponentType<{ size?: number; color?: string; className?: string }>;
     iconPosition?: 'left' | 'right';
 }
 
@@ -43,8 +43,17 @@ const Button: React.FC<ButtonProps> = ({
             case 'outline-white':
                 return 'border-2 border-white text-white bg-transparent hover:bg-white hover:text-[var(--violet)]';
 
+            case 'outline-rose':
+                return 'border-2 border-[var(--rose)] text-[var(--rose)] bg-transparent hover:bg-[var(--rose-50)]';
+
+            case 'outline-violet':
+                return 'border-2 border-[var(--violet)] text-[var(--violet)] bg-transparent hover:bg-[var(--violet-50)]';
+
             case 'soft':
                 return 'bg-[var(--violet-200)] text-white hover:bg-[var(--violet)] hover:scale-105 shadow-lg';
+
+            case 'ghost':
+                return 'bg-transparent text-[var(--gray-600)] hover:font-bold hover:text-[var(--violet)] hover:bg-[var(--violet-50)] shadow-none border-none';
 
             default:
                 return 'bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white hover:shadow-2xl hover:scale-105';

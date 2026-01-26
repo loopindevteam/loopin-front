@@ -1,271 +1,240 @@
-import { Target, Users, Heart, Zap, TrendingUp } from "lucide-react";
-import Section from "./Section";
-import { useState, useEffect } from "react";
+'use client';
 
-const AboutUs = () => {
-    const [isVisible, setIsVisible] = useState(false);
-    const [currentValueIndex, setCurrentValueIndex] = useState(0);
+import React, { useState, useEffect, useRef } from 'react';
+import Section from './Section';
+import { motion, useInView } from 'framer-motion';
+
+// --- PhoneMockup Component ---
+interface PhoneMockupProps {
+    videoSrc: string;
+    shouldAnimate?: boolean;
+    className?: string;
+}
+
+const STATS = [
+    {
+        value: 500,
+        label: 'Comercios'
+    },
+    {
+        value: '85%',
+        label: 'De los clientes, vuelven'
+    },
+    {
+        value: '92%',
+        label: 'Rentabilidad'
+    }
+]
+
+// --- AnimatedCounter Component ---
+interface AnimatedCounterProps {
+    value: number | string;
+    duration?: number;
+    className?: string;
+}
+
+const AnimatedCounter = ({ value, duration = 2.5, className = "" }: AnimatedCounterProps) => {
+    const [count, setCount] = useState(0);
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: false, margin: "-50px" });
+    const hasAnimated = useRef(false);
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                }
-            },
-            { threshold: 0.2 }
-        );
+        if (!isInView || hasAnimated.current) return;
 
-        const element = document.getElementById('nosotros');
-        if (element) observer.observe(element);
+        hasAnimated.current = true;
 
-        return () => observer.disconnect();
-    }, []);
+        // Parse value: handle both numbers and percentages
+        const isPercentage = typeof value === 'string' && value.includes('%');
+        const numericValue = isPercentage 
+            ? parseInt(value.replace('%', '')) 
+            : typeof value === 'number' 
+                ? value 
+                : parseInt(String(value));
 
-    // Animated values cycling
-    useEffect(() => {
-        if (isVisible) {
-            const interval = setInterval(() => {
-                setCurrentValueIndex((prev) => (prev + 1) % values.length);
-            }, 2500);
-            return () => clearInterval(interval);
+        if (isNaN(numericValue)) {
+            // If value is not numeric, display it as-is
+            setCount(typeof value === 'number' ? value : 0);
+            return;
         }
-    }, [isVisible]);
 
-    const values = [
-        { text: "Innovación", icon: Zap, color: "from-[#7b61ff] to-[#8d76fe]" },
-        { text: "Pasión", icon: Heart, color: "from-[#8d76fe] to-[#7b61ff]" },
-        { text: "Compromiso", icon: Users, color: "from-[#7b61ff] to-[#c6baff]" },
-        { text: "Resultados", icon: TrendingUp, color: "from-[#8d76fe] to-[#7b61ff]" }
-    ];
+        // Animation settings
+        const startTime = Date.now();
+        const startValue = 0;
+        const endValue = numericValue;
 
-    const stats = [
-        { number: "10", label: "Profesionales", delay: "0ms" },
-        { number: "10+", label: "Comercios", delay: "200ms" },
-        { number: "1", label: "Plataforma Única", delay: "400ms" }
-    ];
+        const animate = () => {
+            const now = Date.now();
+            const elapsed = (now - startTime) / 1000; // in seconds
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing function for smooth animation
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
+
+            setCount(currentValue);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                // Ensure final value is set
+                setCount(endValue);
+            }
+        };
+
+        requestAnimationFrame(animate);
+    }, [isInView, value, duration]);
+
+    // Format the display value
+    const displayValue = typeof value === 'string' && value.includes('%')
+        ? `${count}%`
+        : count;
 
     return (
-        <Section id="nosotros" padding="none" className="my-16 relative">
-            {/* Background Elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                {/* Grid Pattern */}
-                <div className="absolute inset-0 opacity-[0.02]">
-                    <div 
-                        className="w-full h-full"
-                        style={{
-                            backgroundImage: `
-                                linear-gradient(rgba(123, 97, 255, 0.1) 1px, transparent 1px),
-                                linear-gradient(90deg, rgba(123, 97, 255, 0.1) 1px, transparent 1px)
-                            `,
-                            backgroundSize: '40px 40px'
-                        }}
-                    ></div>
+        <span ref={ref} className={className}>
+            {displayValue}
+        </span>
+    );
+};
+
+export const PhoneMockup = ({ videoSrc, shouldAnimate = true, className = "" }: PhoneMockupProps) => {
+    const [isStraight, setIsStraight] = useState(false);
+    const [isMobile, setIsMobile] = useState(true);
+
+    useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 1024); // lg breakpoint
+        };
+        
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    return (
+        <div className={`relative ${className}`}>
+            {/* Container for animation targeting */}
+            <motion.div
+                initial={shouldAnimate ? { opacity: 0, y: 40 } : { opacity: 1, y: 0 }}
+                whileInView={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
+                viewport={{ once: false, margin: "-50px" }}
+                // Aspect ratio tuned to 9/18 for a more realistic modern smartphone look
+                className="relative mx-auto w-[280px] sm:w-[320px] aspect-[9/18] bg-black rounded-[3rem] p-[10px] ring-1 ring-white/10 shadow-2xl cursor-pointer lg:cursor-default"
+                style={{ willChange: 'transform, opacity' }}
+                onHoverStart={() => isMobile && setIsStraight(true)}
+                onHoverEnd={() => isMobile && setIsStraight(false)}
+                onTouchStart={() => isMobile && setIsStraight(true)}
+                onTouchEnd={() => {
+                    if (isMobile) {
+                        setTimeout(() => setIsStraight(false), 1000);
+                    }
+                }}
+                animate={{
+                    rotate: isMobile ? (isStraight ? 0 : -12) : 0, // Diagonal solo en mobile, derecho en desktop
+                }}
+                transition={{
+                    opacity: {
+                        duration: 1.2,
+                        ease: [0.215, 0.61, 0.355, 1],
+                        delay: 0.2
+                    },
+                    y: {
+                        duration: 1.2,
+                        ease: [0.215, 0.61, 0.355, 1],
+                        delay: 0.2
+                    },
+                    rotate: {
+                        duration: 0.6,
+                        ease: [0.215, 0.61, 0.355, 1]
+                    }
+                }}
+            >
+                {/* Glossy bezel effect */}
+                <div className="absolute inset-0 rounded-[3rem] pointer-events-none shadow-[inset_0_0_20px_rgba(255,255,255,0.1)] z-20"></div>
+
+                {/* Screen */}
+                <div className="relative w-full h-full bg-black rounded-[2.3rem] overflow-hidden z-10">
+                    <video
+                        src={videoSrc}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                    />
                 </div>
+            </motion.div>
+        </div>
+    );
+};
 
-                {/* Radial Gradients */}
-                <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-radial from-[#c6baff]/10 to-transparent rounded-full -translate-x-48 -translate-y-48"></div>
-                <div className="absolute bottom-0 right-0 w-96 h-96 bg-gradient-radial from-[#8d76fe]/10 to-transparent rounded-full translate-x-48 translate-y-48"></div>
-            </div>
+// --- Main Component ---
+const TeamVisionSection = () => {
+    return (
+        <Section
+            id="nosotros"
+            padding="none"
+            className="pb-16 sm:pb-20 md:pb-24 lg:pb-32"
+        >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
-            <div className="grid lg:grid-cols-2 gap-16 xl:gap-20 items-start relative z-10">
-                {/* Content Column */}
-                <div className={`space-y-8 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'}`}>
-                    {/* Header Badge */}
-                    <div className="inline-flex items-center gap-3 bg-gradient-to-r from-[#7b61ff] to-[#8d76fe] text-white px-6 py-3 rounded-2xl text-sm font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-                        <div className="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center">
-                            <Users className="w-4 h-4" />
-                        </div>
-                        NUESTRO EQUIPO
-                    </div>
-
-                    {/* Main Title */}
-                    <div className="space-y-4">
-                        <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-[1.1]">
-                            Quiénes
-                            <span className="bg-gradient-to-r from-[#7b61ff] to-[#8d76fe] bg-clip-text text-transparent block lg:inline lg:ml-3">
-                                somos
-                            </span>
-                        </h2>
-                    </div>
-
-                    {/* Description with better spacing */}
+                {/* Columna A: Texto + Stats */}
+                <motion.div
+                    className="flex flex-col justify-center space-y-8 lg:pr-8"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: false, margin: "-50px" }}
+                    transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
+                >
+                    {/* Header Group */}
                     <div className="space-y-6">
-                        <p className={`text-xl text-gray-700 leading-relaxed transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}>
-                            Somos un equipo de <span className="font-semibold text-[#7b61ff]">Córdoba</span> conformado por <span className="font-semibold">10 profesionales</span> de distintas disciplinas, unidos por una misión clara: <strong className="text-[#7b61ff]">ayudar a los comercios a crecer.</strong>
-                        </p>
+                        <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
+                            Nuestro equipo <br />
+                            <span className="text-[var(--violet)]">y visión</span>
+                        </h2>
 
-                        <p className={`text-lg text-gray-600 leading-relaxed transition-all duration-700 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}>
-                            Durante meses analizamos el comportamiento de negocios chicos, medianos y grandes —tanto nacionales como internacionales— para entender qué los hace destacar y cómo pueden fidelizar mejor a sus clientes.
-                        </p>
-
-                        <p className={`text-lg text-gray-600 leading-relaxed transition-all duration-700 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}>
-                            Así nació <strong className="text-[#7b61ff] font-bold">Loopin</strong>, una plataforma única en el país, pensada para premiar la lealtad de los clientes y potenciar las ventas de los comercios.
-                        </p>
+                        {/* Compact text block to ensure height compliance */}
+                        <div className="space-y-4 text-base md:text-lg leading-relaxed text-gray-600 font-normal">
+                            <p>
+                                Somos un equipo multidisciplinario de 10 profesionales apasionados por la tecnología y el marketing, unidos por una misión clara: <span className="text-gray-900 font-medium">ayudar a los comercios a crecer</span>.
+                            </p>
+                            <p>
+                                Analizamos durante meses el comportamiento de negocios de todos los tamaños para entender qué los hace destacar y cómo pueden fidelizar mejor a sus clientes. Así nació <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--violet)] to-[var(--violet-600)] font-semibold">Loopin</span>: una plataforma única en Argentina, pensada para potenciar tus ventas.
+                            </p>
+                        </div>
                     </div>
 
-                    {/* Stats Grid - Más uniforme */}
-                    <div className={`transition-all duration-1000 delay-800 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-                        <div className="grid grid-cols-3 gap-4">
-                            {stats.map((stat, index) => (
-                                <div 
-                                    key={index}
-                                    className="group cursor-pointer"
-                                    style={{ animationDelay: stat.delay }}
-                                >
-                                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105 border border-gray-100/50 text-center h-28 flex flex-col justify-center">
-                                        <div className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-[#7b61ff] to-[#8d76fe] bg-clip-text text-transparent mb-2">
-                                            {stat.number}
-                                        </div>
-                                        <div className="text-xs lg:text-sm text-gray-600 font-medium leading-tight">
-                                            {stat.label}
-                                        </div>
-                                    </div>
+                    {/* Stats Verticales - Aligned Left */}
+                    <div className="flex flex-row gap-8 sm:gap-12 pt-4 border-l-4 border-[var(--violet-100)] pl-6">
+                        {
+                            STATS.map((stat, index) => (
+                                <div key={index} className="flex flex-col">
+                                    <AnimatedCounter
+                                        value={stat.value}
+                                        duration={2.5}
+                                        className="text-4xl sm:text-5xl font-bold text-[var(--violet)] tracking-tight leading-none mb-1"
+                                    />
+                                    <span className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                                        {stat.label}
+                                    </span>
                                 </div>
-                            ))}
-                        </div>
+                            ))
+                        }
                     </div>
+                </motion.div>
 
-                    {/* Values Section */}
-                    <div className={`transition-all duration-1000 delay-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-                        <h4 className="text-lg font-semibold text-gray-800 mb-6">Nuestros Valores:</h4>
-                        <div className="grid grid-cols-2 gap-3">
-                            {values.map((value, index) => {
-                                const Icon = value.icon;
-                                const isActive = index === currentValueIndex;
-                                
-                                return (
-                                    <div 
-                                        key={index}
-                                        className={`flex items-center gap-3 px-4 py-3 rounded-2xl border-2 transition-all duration-500 cursor-pointer ${
-                                            isActive 
-                                                ? `bg-gradient-to-r ${value.color} text-white border-transparent shadow-lg scale-105` 
-                                                : 'bg-white/80 text-gray-700 border-gray-200/50 hover:border-[#c6baff] hover:shadow-md hover:bg-white'
-                                        }`}
-                                    >
-                                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20' : 'bg-[#c6baff]/20'}`}>
-                                            <Icon className={`w-4 h-4 transition-all duration-300 ${isActive ? 'text-white animate-pulse' : 'text-[#7b61ff]'}`} />
-                                        </div>
-                                        <span className="font-medium text-sm">{value.text}</span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
+                {/* Columna B: Mockup Celular */}
+                <div className="flex justify-center lg:justify-end items-center h-full">
+                    {/* The phone serves as the visual anchor/height limiter */}
+                    <PhoneMockup
+                        videoSrc="/video-1.mp4"
+                        shouldAnimate={true}
+                    />
                 </div>
 
-                {/* Visual Column */}
-                <div className={`space-y-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
-                    {/* Video Section - Igual que el original */}
-                    <div className="relative group">
-                        {/* Phone mockup container */}
-                        <div className="relative bg-gradient-to-br from-gray-900 to-black rounded-[2.5rem] p-3 shadow-2xl transform group-hover:scale-105 transition-all duration-500 mx-auto max-w-xs">
-                            {/* Screen */}
-                            <div className="bg-black rounded-[2rem] overflow-hidden aspect-[9/16] relative">
-                                {/* Video auto-play */}
-                                <video 
-                                    className="w-full h-full object-cover"
-                                    autoPlay
-                                    muted
-                                    loop
-                                    playsInline
-                                >
-                                    <source src="/video-1.mp4" type="video/mp4" />
-                                    Tu navegador no soporta el elemento video.
-                                </video>
-                            </div>
-
-                            {/* Phone details */}
-                            <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-16 h-1 bg-gray-800 rounded-full"></div>
-                            <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gray-800 rounded-full"></div>
-                        </div>
-                    </div>
-
-                    {/* Vision Card - Estructura mejorada con colores originales */}
-                    <div className="relative">
-                        {/* Background blur effect */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#7b61ff]/10 to-[#8d76fe]/10 rounded-3xl blur-xl transform scale-105"></div>
-
-                        <div className="relative bg-white/90 backdrop-blur-sm border border-gray-200/50 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden">
-                            {/* Vision Header */}
-                            <div className="bg-gradient-to-r from-[#7b61ff] to-[#8d76fe] p-8 text-white relative overflow-hidden">
-                                {/* Geometric background elements */}
-                                <div className="absolute inset-0 opacity-10">
-                                    <div className="absolute top-4 right-4 w-16 h-16 border-2 border-white rotate-45"></div>
-                                    <div className="absolute bottom-4 left-4 w-12 h-12 bg-white/20 rounded-full"></div>
-                                    <div className="absolute top-1/2 left-1/2 w-8 h-8 border border-white rotate-12 transform -translate-x-1/2 -translate-y-1/2"></div>
-                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.3),transparent_50%)]"></div>
-                                </div>
-                                
-                                <div className="relative z-10">
-                                    <div className="flex items-center mb-6">
-                                        <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mr-4 border border-white/20">
-                                            <Target className="w-6 h-6" />
-                                        </div>
-                                        <h3 className="text-2xl font-bold">Nuestra Visión</h3>
-                                    </div>
-                                    <p className="text-base leading-relaxed text-white/95">
-                                        Ser la plataforma de fidelización más elegida por los comercios de Argentina, conectando a miles de personas con beneficios, recompensas y experiencias únicas.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Bottom Section */}
-                            <div className="p-8">
-                                <div className="flex items-center justify-center">
-                                    <div className="inline-flex items-center gap-3 bg-gradient-to-r from-[#c6baff]/20 to-[#8d76fe]/20 px-6 py-4 rounded-2xl border border-[#c6baff]/30">
-                                        <div className="w-10 h-10 bg-[#c6baff]/20 rounded-xl flex items-center justify-center">
-                                            <Heart className="w-5 h-5 text-[#7b61ff]" />
-                                        </div>
-                                        <p className="text-lg font-semibold text-[#7b61ff]">
-                                            Cada compra suma, cada cliente vuelve, cada comercio crece.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
-
-            {/* Custom Animations */}
-            <style jsx>{`
-                @keyframes float {
-                    0%, 100% { transform: translateY(0px) rotate(0deg); }
-                    50% { transform: translateY(-20px) rotate(5deg); }
-                }
-                @keyframes float-delayed {
-                    0%, 100% { transform: translateY(0px) rotate(0deg); }
-                    50% { transform: translateY(-15px) rotate(-3deg); }
-                }
-                @keyframes pulse-slow {
-                    0%, 100% { opacity: 0.3; transform: scale(1); }
-                    50% { opacity: 0.6; transform: scale(1.05); }
-                }
-                @keyframes shimmer {
-                    0% { transform: translateX(-100%); }
-                    100% { transform: translateX(100%); }
-                }
-                
-                .animate-float {
-                    animation: float 6s ease-in-out infinite;
-                }
-                .animate-float-delayed {
-                    animation: float-delayed 8s ease-in-out infinite;
-                    animation-delay: 2s;
-                }
-                .animate-pulse-slow {
-                    animation: pulse-slow 4s ease-in-out infinite;
-                }
-                .animate-shimmer {
-                    animation: shimmer 2s ease-in-out infinite;
-                }
-                .bg-gradient-radial {
-                    background: radial-gradient(circle, var(--tw-gradient-stops));
-                }
-            `}</style>
         </Section>
     );
 };
 
-export default AboutUs;
+export default TeamVisionSection;

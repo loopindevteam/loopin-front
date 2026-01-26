@@ -1,16 +1,15 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { DataTable } from '../table/DataTable';
 import { TableFilters } from '../../components/table/TableFilters';
 import Button from '../../components/ui/buttons/Button';
 import { ConfirmDialog } from '../../components/modals/ConfirmDialog';
 import { useProductos, UseProductosConfig, ProductoUpdateData } from '../../hooks/useProductos';
-import { Product, ProductoFormData } from '../../types/product';
+import { Product } from '../../types/product';
 import { ProductoFormModalContainer } from '../modals/ProductFormModal';
 import { createProductoColumns } from '../ProductColumns';
 import ErrorMessage from '../ui/ErrorMessage';
 import { useCategorias } from '@/hooks/useCategoria';
-import { useComercioData } from '@/hooks/useComercioEncargado';
 import { logger } from '@/utils/logger';
 import toast from 'react-hot-toast';
 
@@ -34,17 +33,14 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         refresh,
         isCreating,
         isUpdating,
-        isDeleting
     } = useProductos({ mode: 'sucursal', ...productosConfig });
-
-    const { comercioData } = useComercioData();
 
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [selectedProducto, setSelectedProducto] = useState<Product | null>(null);
     const [error, setError] = useState<string | null>(null);
 
-    const { categorias, isLoading } = useCategorias();
+    const { categorias } = useCategorias();
 
     const handleCreate = () => {
         logger.log('🆕 Iniciando creación de producto');
@@ -53,27 +49,49 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         setIsFormModalOpen(true);
     };
 
-    const handleEdit = (producto: Product) => {
+    const handleEdit = useCallback((producto: Product) => {
         logger.log('✏️ Iniciando edición de producto:', producto);
         setSelectedProducto(producto);
         setError(null);
         setIsFormModalOpen(true);
-    };
+    }, []);
 
-    const handleDelete = (producto: Product) => {
+    const handleDelete = useCallback((producto: Product) => {
         setSelectedProducto(producto);
         setIsDeleteDialogOpen(true);
+    }, []);
+
+    interface FormSubmitData {
+        data: {
+            pro_nom: string;
+            pro_puntos_canje: number;
+            pro_cantidad_disp: number;
+            cat_tip_id: number;
+            pro_tip_id: number;
+            pro_tyc: string;
+            pro_activo: number;
+        };
+        foto?: File;
+    }
+
+    // Type guard para verificar si es FormSubmitData
+    const isFormSubmitData = (data: FormData | FormSubmitData): data is FormSubmitData => {
+        return 'data' in data && typeof data === 'object' && data !== null;
     };
 
-    const handleFormSubmit = async (data: any) => {
+    const handleFormSubmit = async (data: FormData | FormSubmitData) => {
         try {
             setError(null);
 
             if (!selectedProducto) {
-                await createProducto(data);
-
+                // Para crear, siempre es FormData
+                await createProducto(data as FormData);
             } else {
                 // PARA EDITAR: data tiene estructura { data: {...}, foto: ... }
+                if (!isFormSubmitData(data)) {
+                    throw new Error('Formato de datos inválido para edición');
+                }
+
                 logger.log('Updating product with object:', data);
 
                 if (!data.data || !data.data.pro_nom || !data.data.pro_puntos_canje ||

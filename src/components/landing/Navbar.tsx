@@ -1,216 +1,183 @@
 "use client";
-import { LogIn, Menu, X } from "lucide-react";
+
+import { ArrowRight, Menu, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigation } from "../landing/hooks/useNavigation";
-import Image from "next/image";
+import AnimatedLogo from "./AnimatedLogo";
 import Button from "../landing/Button";
 import Link from "next/link";
 import useWhp from "./hooks/useWhp";
+import { FaWhatsapp } from "react-icons/fa";
+import { useAnimatedLogo } from "@/hooks/useAnimatedLogo";
+import { navLinks } from "@/utils/navbar.utils";
+import MenuButtonNav from "./MenuButtonNav";
 
-interface NavbarProps {
-    onContactClick: () => void;
-}
 
-const Navbar = ({ onContactClick }: NavbarProps) => {
-    const { scrollToSection, isScrolled, isMenuOpen, toggleMenu } = useNavigation();
-    const { sendMessage } = useWhp({ message: "Hola, me gustaria sobre Loopin y sus beneficios!" });
+const Navbar = () => {
+    const { scrollToSection, isScrolled, isMenuOpen, toggleMenu, closeMenu } = useNavigation();
+    const { sendMessage } = useWhp({ message: "Hola, me gustaría saber más sobre Loopin y sus beneficios!" });
 
-    const modalOpen = () => {
-        sendMessage();
+    const { shouldAnimate, showNav, handleAnimationComplete } = useAnimatedLogo({
+        animationDelay: 2600, // Esperar a que el LoadingScreen desaparezca (2500ms) + un pequeño delay
+    });
+
+    const containerVariants = {
+        hidden: {},
+        visible: {
+            transition: {
+                staggerChildren: 0.1,
+                delayChildren: 0.1
+            }
+        }
+    };
+
+    const itemVariants = {
+        hidden: { x: -20, opacity: 0 },
+        visible: {
+            x: 0,
+            opacity: 1,
+            transition: {
+                type: "spring",
+                stiffness: 100,
+                damping: 20,
+                mass: 1
+            }
+        }
     };
 
     return (
-        <>
-            <style jsx>{`
-          .nav-link {
-            color: var(--violet);
-            transition: color 0.3s ease;
-          }
-          .nav-link:hover {
-            color: var(--violet);
-          }
-
-          .mobile-menu {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-origin: top;
-          }
-
-          .mobile-menu-enter {
-            opacity: 0;
-            transform: scaleY(0.95) translateY(-10px);
-          }
-
-          .mobile-menu-enter-active {
-            opacity: 1;
-            transform: scaleY(1) translateY(0);
-          }
-
-          .mobile-nav-item {
-            color: var(--foreground);
-            transition: all 0.3s ease;
-            transform: translateX(-10px);
-            opacity: 0;
-            animation: slideInLeft 0.3s ease forwards;
-          }
-
-          .mobile-nav-item:hover {
-            color: var(--violet);
-            background-color: var(--violet-50);
-          }
-
-          .mobile-nav-item:nth-child(1) {
-            animation-delay: 0.1s;
-          }
-          .mobile-nav-item:nth-child(2) {
-            animation-delay: 0.2s;
-          }
-          .mobile-nav-item:nth-child(3) {
-            animation-delay: 0.3s;
-          }
-          .mobile-nav-item:nth-child(4) {
-            animation-delay: 0.4s;
-          }
-          .mobile-nav-item:nth-child(5) {
-            animation-delay: 0.5s;
-          }
-
-          @keyframes slideInLeft {
-            to {
-              transform: translateX(0);
-              opacity: 1;
-            }
-          }
-        `}</style>
-
-            <nav
-                className={`fixed top-0 w-full z-50 transition-all duration-500 px-10 sm:px-6 md:px-8 lg:px-0 ${isScrolled || isMenuOpen ? "backdrop-blur-xl shadow-2xl" : "bg-transparent"
-                    }`}
-                style={
-                    isScrolled || isMenuOpen
-                        ? {
-                            backgroundColor: "rgba(255, 255, 255, 0.8)",
-                            borderBottom: "1px solid var(--violet-50)",
-                        }
-                        : {}
-                }
-            >
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16">
-                    <div className="flex justify-between items-center h-20">
-                        {/* Logo */}
-                        <div className="flex items-center">
-                            <Image
-                                src="/logos/logo.svg"
-                                alt="Loopin Logo"
-                                width={120}
-                                height={40}
-                                className="relative min-w-[100px] sm:min-w-[120px] w-24 sm:w-30 md:w-auto cursor-pointer"
-                                onClick={() => scrollToSection("inicio")}
+        <motion.nav
+            initial={{ y: -100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: 2.4 }}
+            className={`fixed top-0 w-full z-[100] transition-all duration-500 ease-in-out px-4 sm:px-6 lg:px-8 ${isScrolled || isMenuOpen ? "bg-[var(--white)]/80 backdrop-blur-xl border-b border-[var(--violet-50)] shadow-sm" : "bg-transparent"}`}
+        >
+            <div className="max-w-7xl mx-auto h-20  z-[1000]">
+                <div className="flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between md:justify-normal h-full w-full">
+                    {/* 1. Left: Logo */}
+                    <div className="flex justify-start">
+                        <div
+                            className="cursor-pointer"
+                            onClick={() => scrollToSection("inicio")}
+                        >
+                            <AnimatedLogo
+                                key={shouldAnimate ? 'animate' : 'static'}
+                                className="relative w-24 sm:w-28 md:w-32 h-auto"
+                                onAnimationComplete={handleAnimationComplete}
                             />
                         </div>
+                    </div>
 
-                        {/* Desktop Navigation */}
-                        <div className="hidden md:flex items-center space-x-8">
-                            {["Inicio", "Qué hacemos", "Beneficios", "Nosotros"].map(
-                                (item) => (
-                                    <button
-                                        key={item}
-                                        onClick={() =>
-                                            scrollToSection(
-                                                item.toLowerCase().replace(" ", "-").replace("é", "e")
-                                            )
-                                        }
-                                        className="nav-link relative px-4 py-2 font-medium group text-sm"
-                                    >
-                                        {item}
-                                        <span className="absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] group-hover:w-full"></span>
-                                    </button>
-                                )
-                            )}
+                    {/* 2. Center: Nav Links */}
+                    <div className="hidden md:flex justify-center">
+                        <motion.div
+                            className="flex items-center space-x-1 lg:space-x-2"
+                            initial="hidden"
+                            animate={showNav ? "visible" : "hidden"}
+                            variants={containerVariants}
+                        >
+                            {navLinks.map((item) => (
+                                <motion.a
+                                    key={item.sectionId}
+                                    variants={itemVariants}
+                                    href={item.href}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        scrollToSection(item.sectionId);
+                                    }}
+                                    className="px-4 py-2 text-sm font-medium text-[var(--gray-600)] hover:text-[var(--violet)] transition-colors relative group cursor-pointer"
+                                >
+                                    {item.label}
+                                    <span className="absolute bottom-1 left-1/2 w-0 h-0.5 bg-[var(--violet)] transition-all duration-300 -translate-x-1/2 group-hover:w-1/2 opacity-0 group-hover:opacity-100"></span>
+                                </motion.a>
+                            ))}
+                        </motion.div>
+                    </div>
 
+                    {/* 3. Right: Action Buttons (Desktop) / Menu (Mobile) */}
+                    <div className="flex justify-end items-center gap-4">
+                        {/* Desktop Actions */}
+                        <motion.div
+                            className="hidden md:flex items-center gap-3"
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={showNav ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
+                            transition={{ delay: 0.6, duration: 0.5 }}
+                        >
                             <Button
-                                variant="primary"
-                                size="md"
-                                onClick={modalOpen}
+                                variant="outline-violet"
+                                size="sm"
+                                onClick={sendMessage}
+                                icon={FaWhatsapp}
                             >
                                 Contactanos
                             </Button>
-                            <Link href="/login" className="p-2 rounded-full transition-colors duration-200 text-[var(--violet)] hover:text-[var(--violet-200)]">
-                                <LogIn />
-                            </Link>
-                        </div>
 
-                        {/* Mobile menu button */}
-                        <div className="md:hidden z-999">
+                            <Link href="/login">
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={ArrowRight}
+                                    iconPosition="right"
+                                >
+                                    Comenzar
+                                </Button>
+                            </Link>
+                        </motion.div>
+
+                        {/* Mobile Menu Button */}
+                        <div className="md:hidden">
                             <button
                                 onClick={toggleMenu}
-                                className="nav-link p-2 rounded-lg hover:bg-[var(--violet-50)] transition-colors duration-200 text-[var(--violet)]"
+                                className="p-2 rounded-md text-[var(--gray-600)] transition-colors duration-300 relative w-6 h-6 flex items-center justify-center"
+                                aria-label="Menu"
                             >
-                                {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                                <AnimatePresence mode="wait">
+                                    {isMenuOpen ? (
+                                        <motion.div
+                                            key="close"
+                                            initial={{ opacity: 0, rotate: -90 }}
+                                            animate={{ opacity: 1, rotate: 0 }}
+                                            exit={{ opacity: 0, rotate: 90 }}
+                                            transition={{ duration: 0.2, ease: "easeInOut" }}
+                                            className="absolute"
+                                        >
+                                            <X size={24} />
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key="menu"
+                                            initial={{ opacity: 0, rotate: 90 }}
+                                            animate={{ opacity: 1, rotate: 0 }}
+                                            exit={{ opacity: 0, rotate: -90 }}
+                                            transition={{ duration: 0.2, ease: "easeInOut" }}
+                                            className="absolute"
+                                        >
+                                            <Menu size={24} />
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </button>
                         </div>
                     </div>
-
-                    {/* Mobile Navigation */}
-                    <div
-                        className={`
-                        md:hidden transition-all duration-300 ease-in-out absolute top-full left-0 w-full
-                        ${isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}
-                    `}
-                    >
-                        <div
-                            className={`
-                            mobile-menu backdrop-blur-xl border-t rounded-b-3xl shadow-2xl
-                            ${isMenuOpen ? "mobile-menu-enter-active" : "mobile-menu-enter"}
-                        `}
-                            style={{
-                                backgroundColor: "rgba(249, 249, 249, 0.95)",
-                                borderColor: "var(--violet-50)",
-                            }}
-                        >
-                            <div className="px-8 pt-4 pb-6 space-y-3">
-                                {["Inicio", "Qué hacemos", "Beneficios", "Nosotros"].map(
-                                    (item) => (
-                                        <button
-                                            key={item}
-                                            onClick={() =>
-                                                scrollToSection(
-                                                    item
-                                                        .toLowerCase()
-                                                        .replace(" ", "-")
-                                                        .replace("é", "e")
-                                                )
-                                            }
-                                            className="mobile-nav-item block w-full text-left px-4 py-3 rounded-xl font-medium"
-                                        >
-                                            {item}
-                                        </button>
-                                    )
-                                )}
-
-                                <div className="pt-2 flex flex-col items-center justify-center gap-5">
-                                    <Button
-                                        variant="primary"
-                                        size="md"
-                                        fullWidth
-                                        onClick={modalOpen}
-                                    >
-                                        Contactanos
-                                    </Button>
-                                    <Link href={"/login"} className="w-full">
-                                        <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            className="w-full"
-                                        >
-                                            Inicia sesión
-                                        </Button>
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-            </nav>
-        </>
+            </div>
+
+            {/* Overlay */}
+            <AnimatePresence>
+                {isMenuOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        onClick={closeMenu}
+                        className="fixed top-20 left-0 right-0 bottom-0 bg-black/50 backdrop-blur-sm z-[90] md:hidden"
+                    />
+                )}
+            </AnimatePresence>
+
+            <MenuButtonNav isMenuOpen={isMenuOpen} navLinks={navLinks} scrollToSection={scrollToSection} sendMessage={sendMessage} />
+        </motion.nav>
     );
 };
 

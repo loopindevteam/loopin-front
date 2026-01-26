@@ -20,7 +20,7 @@ export const SimpleChart: React.FC<SimpleChartProps> = ({
 
     return (
         <div className="bg-white rounded-xl p-4 md:p-6 shadow-sm border border-gray-100">
-            <h3 className="text-base md:text-lg font-semibold text-gray-900 mb-3 md:mb-4">{title}</h3>
+            <h3 className="text-base md:text-lg font-semibold text-gray-900 mb-3 md:mb-15">{title}</h3>
 
             <div className="relative w-full" style={{ height: '200px' }}>
                 <div className="flex items-end justify-between h-full pb-10 md:pb-12 space-x-1 md:space-x-2">

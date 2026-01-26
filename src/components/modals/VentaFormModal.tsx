@@ -173,7 +173,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         <>
             {/* Modal principal */}
             <div
-                className={`fixed inset-0 z-9998 flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
+                className={`fixed inset-0 z-[10000] flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
                     } ${isClosing || showConfirmacion ? "backdrop-blur-none bg-black/0 pointer-events-none" : "backdrop-blur-sm bg-black/60"}`}
                 onClick={handleCloseModal}
             >

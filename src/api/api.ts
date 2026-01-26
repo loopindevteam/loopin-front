@@ -55,8 +55,25 @@ export class ApiClient {
             ...options,
         };
 
+        // Log para requests de anular compra
+        if (endpoint.includes('/compras/anular/')) {
+            logger.log('🔴 [ApiClient] request - Endpoint:', endpoint);
+            logger.log('🔴 [ApiClient] request - URL completa:', url);
+            logger.log('🔴 [ApiClient] request - Método:', options.method || 'GET');
+            logger.log('🔴 [ApiClient] request - Token presente:', !!token);
+            logger.log('🔴 [ApiClient] request - Body:', options.body);
+        }
+
         try {
+            if (endpoint.includes('/compras/anular/')) {
+                logger.log('🔴 [ApiClient] Ejecutando fetch...');
+            }
             const response = await fetch(url, config);
+            
+            if (endpoint.includes('/compras/anular/')) {
+                logger.log('🔴 [ApiClient] Response status:', response.status);
+                logger.log('🔴 [ApiClient] Response ok:', response.ok);
+            }
 
             if (!response.ok) {
                 let errorData;
@@ -98,8 +115,15 @@ export class ApiClient {
                 throw error;
             }
 
-            return await response.json();
+            const result = await response.json();
+            if (endpoint.includes('/compras/anular/')) {
+                logger.log('✅ [ApiClient] Response JSON:', result);
+            }
+            return result;
         } catch (error) {
+            if (endpoint.includes('/compras/anular/')) {
+                logger.error('❌ [ApiClient] Error en request:', error);
+            }
             // Si ya es un error que lanzamos arriba, no lo envolvemos
             if (error instanceof Error && (error as any).status) {
                 throw error;

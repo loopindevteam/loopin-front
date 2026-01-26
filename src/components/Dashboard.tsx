@@ -122,7 +122,7 @@ const Dashboard: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                     {/* Compras Card */}
                     <StatCard
-                        title="Compras Últimas 24h"
+                        title="Compras últimas 24h"
                         value={estadisticas.comprasUltimas24h}
                         icon={<ShoppingBag size={24} />}
                         color="bg-[var(--violet)]"
@@ -132,7 +132,7 @@ const Dashboard: React.FC = () => {
 
                     {/* Canjes Card - Horizontal con 3 divisiones */}
                     <StatCardLong
-                        title="Canjes Últimas 24h"
+                        title="Canjes últimas 24h"
                         subtitle="distribución por tipo"
                         icon={<Gift size={24} />}
                         iconColor="bg-[var(--violet)]"
@@ -173,7 +173,7 @@ const Dashboard: React.FC = () => {
                     {/* SimpleChart - Ocupa 3 columnas en desktop, full width en mobile */}
                     <div className="lg:col-span-3">
                         <SimpleChart
-                            title="Ventas de la Última Semana"
+                            title="Ventas de la última semana"
                             data={chartData.ventas}
                             labels={chartData.labels}
                             color="bg-[var(--violet)]"
@@ -184,7 +184,7 @@ const Dashboard: React.FC = () => {
                     {topProductosCanjeados && (
                         <div className="lg:col-span-1 lg:row-span-2 h-full">
                             <AnimatedPieChart
-                                title="Productos Canjeados"
+                                title="Productos canjeados"
                                 subtitle="Top 5 más populares"
                                 animated={true}
                                 data={topProductosCanjeados.map((producto, index) => ({

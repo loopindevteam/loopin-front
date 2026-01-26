@@ -26,6 +26,58 @@ export const formatDateTime = (dateString: string, locale: string = 'es-AR'): st
     }
 };
 
+/**
+ * Formatea una fecha corta (solo fecha, sin hora)
+ * @param dateString - Fecha en formato string
+ * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @returns Fecha formateada como DD/MM/YY
+ */
+export const formatDateShort = (dateString: string, locale: string = 'es-ES'): string => {
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString(locale, {
+            day: '2-digit',
+            month: '2-digit',
+            year: '2-digit'
+        });
+    } catch (error) {
+        return dateString;
+    }
+};
+
+/**
+ * Formatea solo la hora de una fecha
+ * @param dateString - Fecha en formato string
+ * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @returns Hora formateada como HH:MM
+ */
+export const formatTime = (dateString: string, locale: string = 'es-ES'): string => {
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleTimeString(locale, {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch (error) {
+        return '';
+    }
+};
+
+/**
+ * Determina si una transacción es suma o resta de puntos basándose en los saldos
+ * @param saldoAnterior - Saldo anterior de la tarjeta
+ * @param saldoNuevo - Saldo nuevo de la tarjeta
+ * @returns 'suma' si el saldo nuevo es mayor, 'resta' si es menor, 'neutro' si son iguales
+ */
+export const getTipoTransaccion = (saldoAnterior: number, saldoNuevo: number): 'suma' | 'resta' | 'neutro' => {
+    if (saldoNuevo > saldoAnterior) {
+        return 'suma';
+    } else if (saldoNuevo < saldoAnterior) {
+        return 'resta';
+    }
+    return 'neutro';
+};
+
 export const calculateAge = (birthDate: string): number => {
     const today = new Date();
     const birth = new Date(birthDate);
@@ -53,4 +105,22 @@ export const debounce = <T extends (...args: any[]) => any>(
 
 export const cn = (...classes: (string | undefined | null | boolean)[]): string => {
     return classes.filter(Boolean).join(' ');
+};
+
+/**
+ * Enmascara un DNI mostrando solo los últimos 3 dígitos
+ * @param dni - El DNI a enmascarar
+ * @param visibleDigits - Número de dígitos visibles al final (por defecto 3)
+ * @returns El DNI enmascarado con asteriscos
+ * @example maskDNI("12345678") => "*****678"
+ */
+export const maskDNI = (dni: string, visibleDigits: number = 3): string => {
+    if (!dni || dni.length <= visibleDigits) {
+        return dni;
+    }
+    
+    const visiblePart = dni.slice(-visibleDigits);
+    const maskedPart = '*'.repeat(dni.length - visibleDigits);
+    
+    return maskedPart + visiblePart;
 };

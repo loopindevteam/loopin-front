@@ -74,6 +74,7 @@ const Section: React.FC<SectionProps> = ({
                 relative 
                 z-10
                 px-4 sm:px-6 md:px-8 lg:px-0 text-left
+                min-h-screen snap-start
                 ${getBackgroundClasses()} 
                 ${getPaddingClasses()} 
                 ${className}

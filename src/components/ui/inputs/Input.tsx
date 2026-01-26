@@ -2,7 +2,7 @@ import { ReactElement, forwardRef, InputHTMLAttributes, useId } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     icon?: ReactElement;
-    variant?: "default" | "error" | "success" | "outline";
+    variant?: "default" | "error" | "success" | "outline" | "minimal";
     allowOnlyLetters?: boolean;
     allowOnlyNumbers?: boolean;
     label?: string;
@@ -14,7 +14,8 @@ const variantStyles = {
     default: "bg-[var(--violet-50)] focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-[var(--violet)] transition-all duration-200",
     error: "bg-[var(--violet-50)] focus-within:ring-red-300 border-red-500",
     success: "bg-[var(--violet-50)] focus-within:ring-green-300 border-green-500",
-    outline: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-white transition-all duration-200",
+    outline: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet)] hover:bg-[var(--violet)] hover:border-[var(--violet)] transition-all duration-200",
+    minimal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-[var(--violet)] transition-all duration-200",
 };
 
 const disabledStyles = {
@@ -22,6 +23,7 @@ const disabledStyles = {
     error: "bg-gray-100 border-gray-300 cursor-not-allowed",
     success: "bg-gray-100 border-gray-300 cursor-not-allowed",
     outline: "bg-gray-100 border-gray-300 cursor-not-allowed",
+    minimal: "bg-gray-100 border-gray-300 cursor-not-allowed",
 };
 
 const labelColorStyles = {
@@ -34,13 +36,15 @@ const inputTextStyles = {
     default: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
     error: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
     success: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
-    outline: "text-white placeholder:text-white placeholder:opacity-50",
+    outline: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50 group-hover:text-white group-hover:placeholder:text-white",
+    minimal: "text-[var(--black)] placeholder:text-gray-400 placeholder:opacity-50",
     disabled: "text-gray-400 placeholder:text-gray-400 cursor-not-allowed",
 };
 
 const iconStyles = {
     default: "text-[var(--violet)]",
-    outline: "text-[var(--violet-100)]",
+    outline: "text-[var(--violet)] group-hover:text-white",
+    minimal: "text-[var(--violet)]",
     disabled: "text-gray-400",
 };
 
@@ -94,6 +98,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
             
             <div className={`flex items-center rounded-md px-3 py-2 w-full 
                 ${!disabled ? 'focus-within:ring-2' : ''} border 
+                ${variant === 'outline' ? 'group' : ''}
                 ${containerStyles} 
                 ${className}`}>
                 {icon && (
