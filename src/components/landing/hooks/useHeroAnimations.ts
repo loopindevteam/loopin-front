@@ -64,9 +64,14 @@ export const useHeroAnimations = ({
   // Logo anima desde 2.6s y termina ~5s
   // Hero empieza a los 3.2s para tener jerarquía visual armonizada: Navbar → Hero
   useEffect(() => {
+    // En producción, reducir el delay para que sea más rápido
+    const delay = typeof window !== 'undefined' && window.location.hostname !== 'localhost' 
+      ? Math.min(animationDelay, 1500) // Máximo 1.5s en producción
+      : animationDelay;
+    
     const timer = setTimeout(() => {
       setShouldAnimate(true);
-    }, animationDelay);
+    }, delay);
 
     return () => clearTimeout(timer);
   }, [animationDelay]);
@@ -103,10 +108,10 @@ export const useHeroAnimations = ({
   // Variante especial para el h1 (segundo, más destacado)
   const h1Variants: Variants = {
     hidden: { 
-      opacity: 0, 
-      y: 40,
-      scale: 0.95,
-      filter: "blur(10px)"
+      opacity: 0.3, // Visible pero tenue para que siempre se vea
+      y: 20, // Menos movimiento para que sea más sutil
+      scale: 0.98,
+      filter: "blur(4px)" // Menos blur para que sea más visible
     },
     visible: {
       opacity: 1,
@@ -114,9 +119,9 @@ export const useHeroAnimations = ({
       scale: 1,
       filter: "blur(0px)",
       transition: { 
-        duration: 1,
+        duration: 0.8,
         ease: [0.16, 1, 0.3, 1], // easeOutExpo
-        delay: 0.2 // Después del badge
+        delay: 0.1 // Menos delay
       },
     },
   };
@@ -124,16 +129,16 @@ export const useHeroAnimations = ({
   // Variante para el párrafo (tercero)
   const paragraphVariants: Variants = {
     hidden: { 
-      opacity: 0, 
-      y: 25
+      opacity: 0.3, // Visible pero tenue
+      y: 15 // Menos movimiento
     },
     visible: {
       opacity: 1,
       y: 0,
       transition: { 
-        duration: 0.7, 
+        duration: 0.6, 
         ease: [0.16, 1, 0.3, 1],
-        delay: 0.5 // Después del h1
+        delay: 0.2 // Menos delay
       },
     },
   };
@@ -141,18 +146,18 @@ export const useHeroAnimations = ({
   // Variante para el botón (último)
   const buttonVariants: Variants = {
     hidden: { 
-      opacity: 0, 
-      y: 20,
-      scale: 0.95
+      opacity: 0.3, // Visible pero tenue
+      y: 15,
+      scale: 0.98
     },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: { 
-        duration: 0.6, 
+        duration: 0.5, 
         ease: [0.16, 1, 0.3, 1],
-        delay: 0.8 // Último
+        delay: 0.3 // Menos delay
       },
     },
   };

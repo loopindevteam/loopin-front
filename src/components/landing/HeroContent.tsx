@@ -49,6 +49,8 @@ const HeroContent = ({
         variants={h1Variants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, margin: "-50px" }}
         className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
 
       >
@@ -65,6 +67,8 @@ const HeroContent = ({
         variants={paragraphVariants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, margin: "-50px" }}
         className="text-lg text-[var(--gray-600)] mb-0 sm:mb-8 leading-relaxed mx-auto max-w-2xl"
       >
         Convierte cada compra en una próxima visita.
@@ -77,6 +81,8 @@ const HeroContent = ({
         variants={buttonVariants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, margin: "-50px" }}
         className="flex flex-col items-center gap-3 w-full mb-0 sm:mb-4"
       >
         <Button

@@ -41,20 +41,20 @@ const LoyaltySection = () => {
             // Establecer estados iniciales
             if (titleRef.current) {
                 gsap.set(titleRef.current, {
-                    opacity: 0,
-                    y: 40
+                    opacity: 0.3, // Visible pero tenue para que siempre se vea
+                    y: 20 // Menos movimiento para que sea más sutil
                 });
             }
             if (bridgeRef.current) {
                 gsap.set(bridgeRef.current, {
-                    opacity: 0,
-                    y: 20
+                    opacity: 0.3, // Visible pero tenue
+                    y: 15 // Menos movimiento
                 });
             }
             if (!isDesktop && sliderRef.current) {
                 gsap.set(sliderRef.current, {
-                    opacity: 0,
-                    y: 20
+                    opacity: 0.3, // Visible pero tenue
+                    y: 15 // Menos movimiento
                 });
             }
 
@@ -73,8 +73,8 @@ const LoyaltySection = () => {
                 tl.to(titleRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 1,
-                    ease: "power3.out"
+                    duration: 0.8,
+                    ease: "power2.out"
                 }, 0);
             }
 
@@ -119,9 +119,9 @@ const LoyaltySection = () => {
                 tl.to(sliderRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.8,
+                    duration: 0.7,
                     ease: "power2.out"
-                }, 0.5);
+                }, 0.3);
             }
 
             // 4. Bridge Phrase
@@ -129,9 +129,9 @@ const LoyaltySection = () => {
                 tl.to(bridgeRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 1,
+                    duration: 0.7,
                     ease: "power2.out"
-                }, 0.7);
+                }, 0.5);
             }
 
         }, sectionRef);
