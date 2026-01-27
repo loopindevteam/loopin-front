@@ -14,7 +14,7 @@ const LoadingScreen = () => {
 
     return ( 
         <div className="fixed inset-0 w-full h-screen bg-white flex items-center justify-center z-[9999] overflow-hidden">
-            <div className="w-full max-w-2xl px-12 sm:px-16 md:px-20">
+            <div className="w-full max-w-xs sm:max-w-md md:max-w-lg px-12 sm:px-16 md:px-20">
                 <div className="w-full overflow-visible">
                     {shouldRender && (
                         <AnimatedLogo 

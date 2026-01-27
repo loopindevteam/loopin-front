@@ -26,7 +26,10 @@ const CallToAction = () => {
 
     useEffect(() => {
         const ctx = gsap.context(() => {
-            // Establecer estados iniciales
+            // Usar matchMedia para diferentes animaciones en mobile vs desktop
+            const mm = gsap.matchMedia();
+            
+            // Establecer estados iniciales para desktop
             if (imageDesktopRef.current) {
                 gsap.set(imageDesktopRef.current, {
                     opacity: 0,
@@ -34,34 +37,62 @@ const CallToAction = () => {
                 });
             }
 
-            if (titleRef.current) {
-                gsap.set(titleRef.current, {
-                    x: -120,
-                    opacity: 0,
-                    clipPath: "inset(0 100% 0 0)"
-                });
-            }
+            // Desktop: animaciones desde la izquierda
+            mm.add("(min-width: 1024px)", () => {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
+                }
 
-            if (textRef.current) {
-                gsap.set(textRef.current, {
-                    x: -120,
-                    opacity: 0,
-                    clipPath: "inset(0 100% 0 0)"
-                });
-            }
+                if (textRef.current) {
+                    gsap.set(textRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
+                }
 
-            if (buttonsRef.current) {
-                gsap.set(buttonsRef.current, {
-                    x: -120,
-                    opacity: 0,
-                    clipPath: "inset(0 100% 0 0)"
-                });
-            }
+                if (buttonsRef.current) {
+                    gsap.set(buttonsRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
+                }
+            });
+
+            // Mobile: animaciones desde arriba
+            mm.add("(max-width: 1023px)", () => {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+
+                if (textRef.current) {
+                    gsap.set(textRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+
+                if (buttonsRef.current) {
+                    gsap.set(buttonsRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+            });
 
             if (imageMobileRef.current) {
                 gsap.set(imageMobileRef.current, {
-                    y: 80,
-                    opacity: 0
+                    y: 50,
+                    opacity: 0,
+                    scale: 0.95
                 });
             }
 
@@ -70,8 +101,8 @@ const CallToAction = () => {
                 scrollTrigger: {
                     trigger: sectionRef.current,
                     start: "top 85%",
-                    once: true, // Se ejecuta solo una vez
-                    toggleActions: "play none none none" // Play al entrar, no reverse
+                    once: true,
+                    toggleActions: "play none none none"
                 }
             });
 
@@ -85,47 +116,88 @@ const CallToAction = () => {
                 }, 0);
             }
 
-            // Animación del título
-            if (titleRef.current) {
-                mainTimeline.to(titleRef.current, {
-                    x: 0,
-                    opacity: 1,
-                    clipPath: "inset(0 0% 0 0)",
-                    duration: 1.4,
-                    ease: "power3.out"
-                }, 0.3);
-            }
+            // Animaciones desktop (desde la izquierda)
+            mm.add("(min-width: 1024px)", () => {
+                if (titleRef.current) {
+                    mainTimeline.to(titleRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.3);
+                }
 
-            // Animación del texto
-            if (textRef.current) {
-                mainTimeline.to(textRef.current, {
-                    x: 0,
-                    opacity: 1,
-                    clipPath: "inset(0 0% 0 0)",
-                    duration: 1.4,
-                    ease: "power3.out"
-                }, 0.5);
-            }
+                if (textRef.current) {
+                    mainTimeline.to(textRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.5);
+                }
 
-            // Animación de botones
-            if (buttonsRef.current) {
-                mainTimeline.to(buttonsRef.current, {
-                    x: 0,
-                    opacity: 1,
-                    clipPath: "inset(0 0% 0 0)",
-                    duration: 1.4,
-                    ease: "power3.out"
-                }, 0.7);
-            }
+                if (buttonsRef.current) {
+                    mainTimeline.to(buttonsRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.7);
+                }
+            });
 
-            // Animación imagen mobile
+            // Animaciones mobile (desde arriba, jerárquico)
+            mm.add("(max-width: 1023px)", () => {
+                if (titleRef.current) {
+                    mainTimeline.to(titleRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.1);
+                }
+
+                if (textRef.current) {
+                    mainTimeline.to(textRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.3);
+                }
+
+                if (buttonsRef.current) {
+                    mainTimeline.to(buttonsRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.5);
+                }
+            });
+
+            // Animación imagen mobile con efecto flotante
             if (imageMobileRef.current) {
                 mainTimeline.to(imageMobileRef.current, {
                     y: 0,
                     opacity: 1,
-                    duration: 1.5,
+                    scale: 1,
+                    duration: 1.2,
                     ease: "power3.out"
-                }, 0.5);
+                }, 0.7);
+
+                // Efecto flotante continuo después de la animación inicial
+                gsap.to(imageMobileRef.current, {
+                    y: -10,
+                    duration: 2.5,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                    delay: 2
+                });
             }
         }, sectionRef);
 

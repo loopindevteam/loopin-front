@@ -94,7 +94,7 @@ const VisualSquare: React.FC<VisualSquareProps> = ({
                     <div
                         ref={iconRef}
                         className={`
-                            relative z-10 p-6 rounded-2xl
+                            relative z-10 p-3 md:p-6 rounded-2xl
                             ${isViolet
                                 ? "bg-white text-[var(--violet)] shadow-violet-100"
                                 : "bg-white text-[var(--rose)] shadow-rose-100"
@@ -102,7 +102,7 @@ const VisualSquare: React.FC<VisualSquareProps> = ({
                             shadow-xl
                         `}
                     >
-                        {Icon && <Icon size={48} strokeWidth={1.5} />}
+                        {Icon && <Icon className="w-9 h-9 md:w-12 md:h-12" strokeWidth={1.5} />}
                     </div>
                 </>
             )}
@@ -311,7 +311,7 @@ const Beneficios = () => {
 
                                     {/* Text Cell */}
                                     <div className={`benefit-text benefit-cell flex justify-center p-4 md:p-8 ${isEvenRow ? 'md:order-1' : 'md:order-2'}`}>
-                                        <div className={`w-full ${MAX_WIDTH_CLASS} flex flex-col justify-center text-center md:text-left h-full`}>
+                                        <div className={`w-full ${MAX_WIDTH_CLASS} flex flex-col justify-center ${index % 2 === 0 ? 'text-left' : 'text-right'} md:text-left h-full`}>
                                             <h3 className="text-3xl md:text-4xl font-bold text-[var(--black)] mb-6">
                                                 {item.title}
                                             </h3>

@@ -187,7 +187,7 @@ const Footer = () => {
             <div className="border-t border-[var(--violet)]/70">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="text-center">
-                        <p className="text-gray-400">
+                        <p className="text-gray-400 text-xs">
                             © 2025 Loopin. Todos los derechos reservados.
                         </p>
                     </div>

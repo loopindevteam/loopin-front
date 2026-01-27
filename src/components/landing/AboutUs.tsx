@@ -214,7 +214,7 @@ const TeamVisionSection = () => {
                                         duration={2.5}
                                         className="text-4xl sm:text-5xl font-bold text-[var(--violet)] tracking-tight leading-none mb-1"
                                     />
-                                    <span className="text-sm font-medium text-gray-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
                                         {stat.label}
                                     </span>
                                 </div>

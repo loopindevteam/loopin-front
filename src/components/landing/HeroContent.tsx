@@ -49,7 +49,7 @@ const HeroContent = ({
         variants={h1Variants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
-        className="text-4xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
+        className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
 
       >
         Activá el poder de la

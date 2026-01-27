@@ -42,7 +42,7 @@ const Hero = () => {
         />
       </div>
 
-      <div className="relative sm:relative sm:bottom-auto sm:-mt-8">
+      <div className="relative sm:relative sm:-mt-8">
         <PhoneMockup shouldAnimate={shouldAnimate} listVariants={listVariants} />
       </div>
     </Section>
