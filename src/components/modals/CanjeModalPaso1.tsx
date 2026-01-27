@@ -73,19 +73,19 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 
             await onSubmit(data);
             
-        } catch (error: any) {
+        } catch (error: unknown) {
             // Manejar errores específicos del servidor
             let errorMessage = 'Error al validar el código';
             
-            if (error.response?.data?.detail) {
-                // Error del servidor con campo "detail"
-                errorMessage = error.response.data.detail;
-            } else if (error.detail) {
-                // Error directo con campo "detail"
-                errorMessage = error.detail;
-            } else if (error.message) {
-                // Error con mensaje estándar
-                errorMessage = error.message;
+            if (error && typeof error === 'object') {
+                if ('response' in error && error.response && typeof error.response === 'object' && 'data' in error.response) {
+                    const data = error.response.data as { detail?: string };
+                    if (data.detail) errorMessage = data.detail;
+                } else if ('detail' in error && typeof error.detail === 'string') {
+                    errorMessage = error.detail;
+                } else if ('message' in error && typeof error.message === 'string') {
+                    errorMessage = error.message;
+                }
             }
             
             setSubmitError(errorMessage);
@@ -131,7 +131,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                                 PASO 1
                             </span>
                             <h2 className="text-2xl font-bold mt-1">
-                                Verificar Datos de Canje
+                                Verificar datos de canje
                             </h2>
                         </div>
                     </div>
@@ -177,8 +177,8 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 
                         <div className="space-y-4">
                             <Input
-                                label="DNI del Cliente *"
-                                variant="outline"
+                                label="DNI del cliente *"
+                                variant="modal"
                                 {...register('dni')}
                                 error={errors.dni?.message}
                                 placeholder="12345678"
@@ -188,8 +188,8 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                             />
 
                             <Input
-                                label="Código de Canje *"
-                                variant="outline"
+                                label="Código de canje *"
+                                variant="modal"
                                 {...register('codigo')}
                                 error={errors.codigo?.message}
                                 placeholder="ABCD1234 o código escaneado"
@@ -197,8 +197,8 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                             />
 
                             <Input
-                                label="Número de Ticket *"
-                                variant="outline"
+                                label="Número de ticket *"
+                                variant="modal"
                                 {...register('nroTicket')}
                                 error={errors.nroTicket?.message}
                                 placeholder="TK001 o número del ticket"
@@ -206,7 +206,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                             />
                         </div>
 
-                        <div className="mt-6 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-300)]">
+                        <div className="mt-6 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-200)]">
                             <div className="flex items-start gap-3">
                                 <div className="text-[var(--violet-200)]">
                                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -231,14 +231,14 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                     </div>
 
                     {/* Botones */}
-                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-300 ${
+                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-300 ${
                         isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                     }`}>
                         <Button
                             variant="outline"
                             onClick={handleCloseModal}
                             disabled={isSubmitting || isLoading}
-                            className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                            className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                         >
                             Cancelar
                         </Button>
@@ -256,7 +256,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                             ) : (
                                 <div className="flex items-center gap-2">
                                     <Scan size={16} />
-                                    Validar Código
+                                    Validar código
                                 </div>
                             )}
                         </Button>

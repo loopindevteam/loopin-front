@@ -113,7 +113,7 @@ export default function CodigoPromocionalModal() {
                     </div>
 
                     <div
-                        className={`pt-4 mt-2 border-t border-[var(--violet-300)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`pt-4 mt-2 border-t border-[var(--violet-200)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         Presenta este código promocional al gerente o cajero para aplicar la promoción.

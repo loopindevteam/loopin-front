@@ -150,7 +150,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                             <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                 PASO 2
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">Configurar Cupón de Puntos</h2>
+                            <h2 className="text-2xl font-bold mt-1">Configurar cupón de puntos</h2>
                         </div>
                     </div>
 
@@ -209,7 +209,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                             )}
 
                             {/* Información adicional */}
-                            <div className="mt-6 bg-[var(--violet-600)] border border-[var(--violet-300)] rounded-xl p-6">
+                            <div className="mt-6 bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
                                 <div className="flex items-center gap-3 mb-4">
                                     <Coins size={20} className="text-[var(--violet-200)]" />
                                     <h3 className="text-lg font-semibold text-[var(--violet-100)]">
@@ -316,7 +316,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                     <Button
                         variant="outline"
                         onClick={onBack}

@@ -4,6 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import Button from './ui/buttons/Button';
 import { formatDate } from '@/utils/utils';
 import { CanjeUnificado, TipoHistorialCanje } from '@/types/canje';
+import { Coins } from 'lucide-react';
 
 interface CanjeActionsProps {
     canje: CanjeUnificado;
@@ -38,12 +39,12 @@ export const createCanjeColumns = (
                 return (
                     <div className="text-start">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tipo === 'encargado'
-                                ? 'bg-blue-100 text-blue-800'
-                                : tipo === 'promocion'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : tipo === 'puntos'
-                                        ? 'bg-yellow-100 text-yellow-800'
-                                        : 'bg-gray-100 text-gray-800'
+                            ? 'bg-blue-100 text-blue-800'
+                            : tipo === 'promocion'
+                                ? 'bg-purple-100 text-purple-800'
+                                : tipo === 'puntos'
+                                    ? 'bg-yellow-100 text-yellow-800'
+                                    : 'bg-gray-100 text-gray-800'
                             }`}>
                             {tipo === 'encargado' ? (
                                 <>
@@ -195,11 +196,9 @@ export const createCanjeColumns = (
 
                 if (tipo === 'puntos' && puntos) {
                     return (
-                        <div className="text-center">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                </svg>
+                        <div className="text-start">
+                            <span className="inline-flex items-start px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <Coins size={16} />
                                 +{puntos.toLocaleString()}
                             </span>
                         </div>
@@ -208,11 +207,9 @@ export const createCanjeColumns = (
 
                 if (tipo === 'encargado') {
                     return (
-                        <div className="text-center">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                </svg>
+                        <div className="text-start">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 gap-2">
+                                <Coins size={16} />
                                 Canje
                             </span>
                         </div>

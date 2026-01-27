@@ -138,7 +138,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             <Settings size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold">Cambiar Estado</h2>
+                            <h2 className="text-2xl font-bold">Cambiar estado</h2>
                             <p className="text-[var(--violet-100)] text-sm">
                                 Actualizar el estado del cupón
                             </p>
@@ -176,7 +176,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                     {cupon && (
                         <>
                             {/* Información del cupón */}
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-300)] rounded-xl p-6">
+                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
                                 <div className="flex items-center gap-3 mb-4">
                                     <Package size={20} className="text-[var(--violet-200)]" />
                                     <h3 className="text-lg font-semibold text-[var(--violet-100)]">
@@ -237,7 +237,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             </div>
 
                             {/* Estado actual */}
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-300)] rounded-xl p-6">
+                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)] mb-4">
                                     Estado Actual
                                 </h3>
@@ -342,7 +342,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                 {/* Footer */}
                 {estadosValidos.length > 0 && (
                     <div
-                        className={`flex justify-between items-center pt-6 border-t border-[var(--violet-300)] mt-8 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing
+                        className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] mt-8 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-4"
                             }`}

@@ -21,25 +21,30 @@ const Hero = () => {
   };
 
   return (
+    // Hero.tsx
     <Section
       id="inicio"
       variant="transparent"
-      className="pt-20 sm:pt-32 pb-0 overflow-hidden min-h-screen snap-start flex flex-col justify-start relative"
+      className="pt-20 sm:pt-25 pb-0 sm:pb-0 sm:min-h-screen min-h-fit sm:max-h-none relative overflow-hidden"
       padding="none"
     >
       <HeroBackground />
 
-      <HeroContent
-        containerVariants={containerVariants}
-        badgeVariants={badgeVariants}
-        h1Variants={h1Variants}
-        paragraphVariants={paragraphVariants}
-        buttonVariants={buttonVariants}
-        shouldAnimate={shouldAnimate}
-        onContactClick={sendWhatsappMessage}
-      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-full flex flex-col justify-start sm:justify-start relative pb-0 sm:pb-0">
+        <HeroContent
+          containerVariants={containerVariants}
+          badgeVariants={badgeVariants}
+          h1Variants={h1Variants}
+          paragraphVariants={paragraphVariants}
+          buttonVariants={buttonVariants}
+          shouldAnimate={shouldAnimate}
+          onContactClick={sendWhatsappMessage}
+        />
+      </div>
 
-      <PhoneMockup shouldAnimate={shouldAnimate} listVariants={listVariants} />
+      <div className="relative sm:relative sm:bottom-auto sm:-mt-8">
+        <PhoneMockup shouldAnimate={shouldAnimate} listVariants={listVariants} />
+      </div>
     </Section>
   );
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { TrendingUp } from "lucide-react";
 import Button from "./Button";
 
 interface HeroContentProps {
@@ -16,7 +15,6 @@ interface HeroContentProps {
 
 const HeroContent = ({
   containerVariants,
-  badgeVariants,
   h1Variants,
   paragraphVariants,
   buttonVariants,
@@ -25,7 +23,8 @@ const HeroContent = ({
 }: HeroContentProps) => {
   return (
     <motion.div
-      className="container mx-auto z-10 flex flex-col items-center text-center max-w-6xl relative mb-12"
+      className="container mx-auto z-10 flex flex-col items-center text-center max-w-6xl relative pt-4 sm:pt-0 mb-4 sm:mb-12 gap-4 sm:gap-0"
+
       variants={containerVariants}
       initial="hidden"
       animate={shouldAnimate ? "visible" : "hidden"}
@@ -50,7 +49,8 @@ const HeroContent = ({
         variants={h1Variants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
-        className="text-4xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-6 text-[var(--black)] tracking-tight"
+        className="text-4xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
+
       >
         Activá el poder de la
         <span className="block text-[var(--violet)]">
@@ -65,7 +65,7 @@ const HeroContent = ({
         variants={paragraphVariants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
-        className="text-lg text-[var(--gray-600)] mb-8 leading-relaxed mx-auto max-w-2xl"
+        className="text-lg text-[var(--gray-600)] mb-0 sm:mb-8 leading-relaxed mx-auto max-w-2xl"
       >
         Convierte cada compra en una próxima visita.
         <br className="hidden sm:block" />
@@ -73,11 +73,11 @@ const HeroContent = ({
       </motion.p>
 
       {/* 4. Botón - Último */}
-      <motion.div 
+      <motion.div
         variants={buttonVariants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
-        className="flex flex-col items-center gap-3 w-full mb-4"
+        className="flex flex-col items-center gap-3 w-full mb-0 sm:mb-4"
       >
         <Button
           variant="outline-violet"
@@ -93,4 +93,3 @@ const HeroContent = ({
 };
 
 export default HeroContent;
-

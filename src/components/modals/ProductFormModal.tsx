@@ -320,7 +320,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 {isEditing ? 'EDITAR' : 'NUEVO'}
                             </span>
                             <h2 className="text-2xl font-bold mt-1">
-                                {isEditing ? 'Editar Producto' : 'Nuevo Producto'}
+                                {isEditing ? 'Editar producto' : 'Nuevo producto'}
                             </h2>
                             {/* INDICADOR del estado del producto */}
                             {isEditing && (
@@ -351,16 +351,16 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         {/* Información del Producto */}
                         <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <Package size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Información del Producto
+                                    Información del producto
                                 </h3>
                             </div>
 
                             <Input
-                                label="Nombre del Producto *"
-                                variant="outline"
+                                label="Nombre del producto *"
+                                variant="modal"
                                 {...register('pro_nom')}
                                 error={errors.pro_nom?.message}
                                 placeholder="Ingrese el nombre del producto"
@@ -369,7 +369,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
 
 
                             <Select
-                                label="Tipo de Producto *"
+                                label="Tipo de producto *"
                                 icon={<Package size={16} />}
                                 variant="modal"
                                 placeholder="Seleccione un tipo"
@@ -383,8 +383,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 esFisico && (
                                     <>
                                         <Input
-                                            label="Puntos de Canje *"
-                                            variant="outline"
+                                            label="Puntos de canje *"
+                                            variant="modal"
                                             type="number"
                                             {...register('pro_puntos_canje', { valueAsNumber: true })}
                                             error={errors.pro_puntos_canje?.message}
@@ -394,8 +394,8 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                         />
 
                                         <Input
-                                            label="Cantidad en Stock *"
-                                            variant="outline"
+                                            label="Cantidad en stock *"
+                                            variant="modal"
                                             type="number"
                                             {...register('pro_cantidad_disp', { valueAsNumber: true })}
                                             error={errors.pro_cantidad_disp?.message}
@@ -413,7 +413,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                         id="hasCustomTerms"
                                         checked={hasCustomTerms}
                                         onChange={(e) => setHasCustomTerms(e.target.checked)}
-                                        className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-300)] rounded focus:ring-[var(--violet-200)]"
+                                        className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-200)] rounded focus:ring-[var(--violet-200)]"
                                     />
                                     <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
                                         Agregar términos y condiciones personalizados
@@ -423,12 +423,12 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                 {hasCustomTerms && (
                                     <>
                                         <label className="block text-sm font-medium text-[var(--violet-100)]">
-                                            Términos y Condiciones *
+                                            Términos y condiciones *
                                         </label>
                                         <textarea
                                             {...register('pro_tyc')}
                                             placeholder="Describe los términos y condiciones del producto..."
-                                            className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white placeholder-[var(--violet-300)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
+                                            className="w-full px-3 py-2 bg-transparent border border-[var(--violet-200)] rounded-lg text-white placeholder-[var(--violet-200)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
                                             rows={4}
                                         />
                                         {errors.pro_tyc && (
@@ -442,7 +442,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         {/* Configuración e Imagen */}
                         <div className={`space-y-4 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <MapPin size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
                                     Configuración
@@ -463,16 +463,16 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             {/* LÓGICA CONDICIONAL: Solo mostrar estado cuando el producto está inactivo */}
                             {shouldShowEstadoSelect && (
                                 <div className="space-y-2">
-                                    <div className="bg-[var(--violet-600)] border border-[var(--violet-400)] rounded-lg p-3">
+                                    <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-lg p-3">
                                         <div className="flex items-center gap-2 text-yellow-300 mb-2">
                                             <Power size={16} />
-                                            <span className="text-sm font-medium">Cambiar Estado</span>
+                                            <span className="text-sm font-medium">Cambiar estado</span>
                                         </div>
                                         <p className="text-xs text-[var(--violet-200)] mb-3">
                                             Este producto está inactivo. Puedes activarlo seleccionando "Activo".
                                         </p>
                                         <Select
-                                            label="Estado del Producto *"
+                                            label="Estado del producto *"
                                             icon={<Power size={16} />}
                                             variant="modal"
                                             placeholder="Seleccione el estado"
@@ -488,13 +488,13 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-[var(--violet-100)]">
                                     <FileImage size={16} className="inline mr-2" />
-                                    Imagen del Producto {!isEditing && '*'}
+                                    Imagen del producto {!isEditing && '*'}
                                 </label>
                                 <input
                                     type="file"
                                     accept="image/png,image/jpeg,image/jpg"
                                     {...register('foto')}
-                                    className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--violet-200)] file:text-[var(--violet-600)] hover:file:bg-[var(--violet-100)]"
+                                    className="w-full px-3 py-2 bg-transparent border border-[var(--violet-200)] rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--violet-200)] file:text-[var(--violet-600)] hover:file:bg-[var(--violet-100)]"
                                 />
                                 {errors.foto && (
                                     <p className="text-red-300 text-sm">{errors.foto.message as string}</p>
@@ -511,7 +511,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                     <label className="block text-sm font-medium text-[var(--violet-100)]">
                                         Vista previa:
                                     </label>
-                                    <div className="border border-[var(--violet-300)] rounded-lg p-2">
+                                    <div className="border border-[var(--violet-200)] rounded-lg p-2">
                                         <img
                                             src={previewImage}
                                             alt="Preview"
@@ -524,14 +524,14 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                     </div>
 
                     {/* Botones */}
-                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                         }`}>
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleClose}
                             disabled={isSubmitting || isLoading}
-                            className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                            className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                         >
                             Cancelar
                         </Button>
@@ -547,7 +547,7 @@ export const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                                     {isEditing ? 'Actualizando...' : 'Creando...'}
                                 </div>
                             ) : (
-                                isEditing ? 'Actualizar Producto' : 'Crear Producto'
+                                isEditing ? 'Actualizar producto' : 'Crear producto'
                             )}
                         </Button>
                     </div>

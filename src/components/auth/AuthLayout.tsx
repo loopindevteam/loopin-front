@@ -3,6 +3,8 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -27,8 +29,16 @@ export function AuthLayout({
     onBackToHome,
     backgroundVariant = "gradient",
 }: AuthLayoutProps) {
-    // onBackToHome está disponible pero no se usa actualmente en el diseño minimalista
-    void onBackToHome;
+    const router = useRouter();
+    
+    const handleBackToHome = () => {
+        if (onBackToHome) {
+            onBackToHome();
+        } else {
+            router.push('/');
+        }
+    };
+
     const getBackgroundClasses = () => {
         switch (backgroundVariant) {
             case "gradient":
@@ -74,6 +84,17 @@ export function AuthLayout({
                     {/* Body con inputs */}
                     <div className="w-full">
                         {children}
+                    </div>
+
+                    {/* Footer con botón de volver */}
+                    <div className="w-full flex justify-center mt-6">
+                        <button
+                            onClick={handleBackToHome}
+                            className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
+                        >
+                            <ArrowLeft size={14} />
+                            Volver al inicio
+                        </button>
                     </div>
                 </div>
             </div>
@@ -132,6 +153,22 @@ export function AuthLayout({
                         transition={{ duration: 0.4, delay: 0.4 }}
                     >
                         {children}
+                    </motion.div>
+
+                    {/* Footer con botón de volver */}
+                    <motion.div 
+                        className="w-full flex justify-center mt-6"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4, delay: 0.5 }}
+                    >
+                        <button
+                            onClick={handleBackToHome}
+                            className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
+                        >
+                            <ArrowLeft size={14} />
+                            Volver al inicio
+                        </button>
                     </motion.div>
                 </motion.div>
             </div>

@@ -82,7 +82,7 @@ const Footer = () => {
                                     height={120}
                                     src="/logos/logo-white.svg"
                                     alt="Loopin Logo"
-                                    className="h-20 w-auto"
+                                    className="h-10 sm:h-12 md:h-14 w-auto"
                                 />
                             </div>
                             <p className="text-gray-400 mb-8 leading-relaxed max-w-md text-center">
