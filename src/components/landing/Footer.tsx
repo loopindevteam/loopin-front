@@ -186,10 +186,11 @@ const Footer = () => {
             {/* Full width border line */}
             <div className="border-t border-[var(--violet)]/70">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="text-center">
-                        <p className="text-gray-400 text-xs">
+                    <div className="text-center flex flex-col items-center justify-center gap-2">
+                        <p className="text-gray-400 text-xs md:text-sm">
                             © 2025 Loopin. Todos los derechos reservados.
                         </p>
+                        <p className="text-gray-400 text-xs md:text-sm">Powered by <a className="text-[var(--violet)]" href="https://gentiomkt.com" target="_blank" rel="noopener noreferrer">Gentio</a></p>
                     </div>
                 </div>
             </div>

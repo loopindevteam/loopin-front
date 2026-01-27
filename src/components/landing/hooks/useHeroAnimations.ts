@@ -108,10 +108,10 @@ export const useHeroAnimations = ({
   // Variante especial para el h1 (segundo, más destacado)
   const h1Variants: Variants = {
     hidden: { 
-      opacity: 0.3, // Visible pero tenue para que siempre se vea
-      y: 20, // Menos movimiento para que sea más sutil
-      scale: 0.98,
-      filter: "blur(4px)" // Menos blur para que sea más visible
+      opacity: 1, // Completamente visible desde el inicio
+      y: 0, // Sin movimiento para evitar problemas de renderizado en mobile
+      scale: 1,
+      filter: "blur(0px)"
     },
     visible: {
       opacity: 1,
@@ -121,7 +121,7 @@ export const useHeroAnimations = ({
       transition: { 
         duration: 0.8,
         ease: [0.16, 1, 0.3, 1], // easeOutExpo
-        delay: 0.1 // Menos delay
+        delay: 0.1
       },
     },
   };
@@ -129,8 +129,8 @@ export const useHeroAnimations = ({
   // Variante para el párrafo (tercero)
   const paragraphVariants: Variants = {
     hidden: { 
-      opacity: 0.3, // Visible pero tenue
-      y: 15 // Menos movimiento
+      opacity: 1, // Completamente visible desde el inicio
+      y: 0 // Sin movimiento para evitar problemas de renderizado en mobile
     },
     visible: {
       opacity: 1,
@@ -138,7 +138,7 @@ export const useHeroAnimations = ({
       transition: { 
         duration: 0.6, 
         ease: [0.16, 1, 0.3, 1],
-        delay: 0.2 // Menos delay
+        delay: 0.2
       },
     },
   };
@@ -146,9 +146,9 @@ export const useHeroAnimations = ({
   // Variante para el botón (último)
   const buttonVariants: Variants = {
     hidden: { 
-      opacity: 0.3, // Visible pero tenue
-      y: 15,
-      scale: 0.98
+      opacity: 1, // Completamente visible desde el inicio
+      y: 0, // Sin movimiento para evitar problemas de renderizado en mobile
+      scale: 1
     },
     visible: {
       opacity: 1,
@@ -157,7 +157,7 @@ export const useHeroAnimations = ({
       transition: { 
         duration: 0.5, 
         ease: [0.16, 1, 0.3, 1],
-        delay: 0.3 // Menos delay
+        delay: 0.3
       },
     },
   };
