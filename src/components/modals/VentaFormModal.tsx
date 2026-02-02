@@ -258,12 +258,12 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 <button
                                     type="button"
                                     onClick={handleGenerateTicket}
-                                    className="absolute right-3 top-[38px] text-[var(--violet-200)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
+                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
                                     title="Generar ticket aleatorio"
                                 >
                                     <RefreshCw size={20} />
                                 </button>
-                                <p className='text-sm text-[var(--violet-200)]/40'>Podés generar un número de ticker aleatorio</p>
+                                <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticker aleatorio</p>
                             </div>
                             <Input
                                 label="Monto de la Compra *"

@@ -63,12 +63,14 @@ export const useHistorialTarjetaEncargado = (config: UseHistorialTarjetaEncargad
     }, [historial]);
 
     const totalCanjes = useMemo(() => {
-        return historial.filter(item => item.tra_tip_nom === 'CANJE').length;
+        return historial.filter(item =>
+            item.tra_tip_nom?.toLowerCase().includes('canje')
+        ).length;
     }, [historial]);
 
     const totalPuntos = useMemo(() => {
         return historial
-            .filter(item => item.tra_tip_nom === 'PUNTOS')
+            .filter(item => item.his_tar_saldo_nuevo > item.his_tar_saldo_anterior)
             .reduce((total, item) => total + item.his_tar_puntos_trans, 0);
     }, [historial]);
 

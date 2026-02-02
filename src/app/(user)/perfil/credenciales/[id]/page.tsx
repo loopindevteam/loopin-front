@@ -303,6 +303,9 @@ export default function HistorialTarjetaPage() {
                                                     );
                                                     const esSuma = tipoTransaccion === 'suma';
                                                     
+                                                    const puntosMostrar = esSuma
+                                                        ? transaccion.his_tar_puntos_trans
+                                                        : -Math.abs(transaccion.his_tar_puntos_trans);
                                                     return (
                                                         <>
                                                             <div
@@ -310,8 +313,7 @@ export default function HistorialTarjetaPage() {
                                                                     esSuma ? "text-green-600" : "text-red-600"
                                                                 }`}
                                                             >
-                                                                {esSuma ? "+" : ""}
-                                                                {transaccion.his_tar_puntos_trans}
+                                                                {puntosMostrar > 0 ? "+" : ""}{puntosMostrar}
                                                             </div>
                                                             <div className="text-xs text-gray-500">puntos</div>
                                                         </>

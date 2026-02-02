@@ -2,7 +2,7 @@ import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 
 import Button from './ui/buttons/Button';
-import { formatDate } from '@/utils/utils';
+import { formatDate, maskDNI } from '@/utils/utils';
 import { CanjeUnificado, TipoHistorialCanje } from '@/types/canje';
 import { Coins } from 'lucide-react';
 
@@ -39,29 +39,21 @@ export const createCanjeColumns = (
                 return (
                     <div className="text-start">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tipo === 'encargado'
-                            ? 'bg-blue-100 text-blue-800'
+                            ? 'bg-blue-100 text-gray-700'
                             : tipo === 'promocion'
-                                ? 'bg-purple-100 text-purple-800'
+                                ? 'bg-purple-100 text-gray-700'
                                 : tipo === 'puntos'
-                                    ? 'bg-yellow-100 text-yellow-800'
-                                    : 'bg-gray-100 text-gray-800'
+                                    ? 'bg-yellow-100 text-gray-700'
+                                    : 'bg-gray-100 text-gray-700'
                             }`}>
                             {tipo === 'encargado' ? (
-                                <>
-                                    👤 Encargado
-                                </>
+                                <>👤 Encargado</>
                             ) : tipo === 'promocion' ? (
-                                <>
-                                    🎯 Promocional
-                                </>
+                                <>🎯 Promocional</>
                             ) : tipo === 'puntos' ? (
-                                <>
-                                    💰 Puntos
-                                </>
+                                <>💰 Puntos</>
                             ) : (
-                                <>
-                                    📋 Cliente
-                                </>
+                                <>📋 Cliente</>
                             )}
                         </span>
                     </div>
@@ -76,13 +68,13 @@ export const createCanjeColumns = (
                 if (!ticket) {
                     return (
                         <div className="text-start text-gray-400">
-                            <span className="text-sm">-</span>
+                            <span className="text-gray-400 text-xs">-</span>
                         </div>
                     );
                 }
                 return (
-                    <div className="font-mono text-sm">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                    <div className="font-mono text-sm text-gray-500">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
                             📋 {ticket}
                         </span>
                     </div>
@@ -93,11 +85,11 @@ export const createCanjeColumns = (
             accessorKey: 'usu_dni',
             header: 'Cliente',
             cell: ({ row }) => {
-                const dni = row.getValue('usu_dni') as string;
+                const dni = (row.getValue('usu_dni') ?? '') as string;
                 return (
                     <div>
-                        <div className="text-sm font-medium text-[var(--black)]">
-                            DNI: {dni}
+                        <div className="text-gray-700">
+                            DNI: {maskDNI(dni)}
                         </div>
                     </div>
                 );
@@ -113,7 +105,7 @@ export const createCanjeColumns = (
                 if (!producto) {
                     return (
                         <div className="text-start text-gray-400">
-                            <span className="text-sm">
+                            <span className="text-gray-400 text-xs">
                                 {tipo === 'puntos' ? '💰 Cupón de puntos' : '-'}
                             </span>
                         </div>
@@ -122,11 +114,11 @@ export const createCanjeColumns = (
 
                 return (
                     <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span className="text-sm">🍽️</span>
+                        <div className="shrink-0 h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <span className="text-sm text-gray-500">🍽️</span>
                         </div>
                         <div className="ml-3">
-                            <div className="text-sm font-medium text-[var(--black)]">{producto}</div>
+                            <div className="font-medium text-gray-900">{producto}</div>
                         </div>
                     </div>
                 );
@@ -140,13 +132,13 @@ export const createCanjeColumns = (
                 if (!codigo) {
                     return (
                         <div className="text-center text-gray-400">
-                            <span className="text-sm">-</span>
+                            <span className="text-gray-400 text-xs">-</span>
                         </div>
                     );
                 }
                 return (
-                    <div className="font-mono text-sm">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--violet-50)] text-[var(--violet)]">
+                    <div className="font-mono text-sm text-gray-500">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
                             🏷️ {codigo}
                         </span>
                     </div>
@@ -163,16 +155,14 @@ export const createCanjeColumns = (
                 if (!encargado || tipo === 'cliente') {
                     return (
                         <div className="text-start text-gray-400">
-                            <span className="text-sm">-</span>
+                            <span className="text-gray-400 text-xs">-</span>
                         </div>
                     );
                 }
 
                 return (
-                    <div className="text-sm">
-                        <div className="text-[var(--black)] font-medium">
-                            {encargado}
-                        </div>
+                    <div className="font-medium text-gray-900">
+                        {encargado}
                     </div>
                 );
             },
@@ -187,7 +177,7 @@ export const createCanjeColumns = (
                 if (tipo === 'promocion') {
                     return (
                         <div className="text-start">
-                            <span className="text-sm text-purple-600 font-medium">
+                            <span className="text-gray-700">
                                 🎁 Promoción
                             </span>
                         </div>
@@ -197,7 +187,7 @@ export const createCanjeColumns = (
                 if (tipo === 'puntos' && puntos) {
                     return (
                         <div className="text-start">
-                            <span className="inline-flex items-start px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <span className="inline-flex items-start px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-gray-700">
                                 <Coins size={16} />
                                 +{puntos.toLocaleString()}
                             </span>
@@ -208,7 +198,7 @@ export const createCanjeColumns = (
                 if (tipo === 'encargado') {
                     return (
                         <div className="text-start">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 gap-2">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-gray-700 gap-2">
                                 <Coins size={16} />
                                 Canje
                             </span>
@@ -218,7 +208,7 @@ export const createCanjeColumns = (
 
                 return (
                     <div className="text-center text-gray-400">
-                        <span className="text-sm">-</span>
+                        <span className="text-gray-400 text-xs">-</span>
                     </div>
                 );
             },
@@ -229,11 +219,9 @@ export const createCanjeColumns = (
             cell: ({ row }) => {
                 const fecha = row.getValue('fecha_canje') as string;
                 return (
-                    <div className="text-sm">
-                        <div className="text-[var(--black)]">
-                            {formatDate(fecha)}
-                        </div>
-                        <div className="text-xs text-[var(--gray-400)]">
+                    <div>
+                        <div className="text-sm text-gray-900">{formatDate(fecha)}</div>
+                        <div className="text-xs text-gray-500">
                             {new Date(fecha).toLocaleTimeString('es-AR', {
                                 hour: '2-digit',
                                 minute: '2-digit'

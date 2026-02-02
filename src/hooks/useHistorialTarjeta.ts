@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { HistorialItem, TarjetaService } from '../services/tarjeta.service';
 import { URI_API } from "@/data/utils";
+import { getTipoTransaccion } from '@/utils/utils';
 
 export interface UseHistorialTarjetaConfig {
     enabled?: boolean;
@@ -60,14 +61,20 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
         return historial.length > 0 ? historial[0] : null;
     }, [historial]);
 
+    // Canjes = movimientos donde se restan puntos (saldo bajó)
     const totalCanjes = useMemo(() => {
-        return historial.filter(item => item.tra_tip_nom === 'CANJE').length;
+        return historial.filter(
+            item => getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'resta'
+        ).length;
     }, [historial]);
 
+    // Puntos ganados = suma de puntos en movimientos donde el saldo subió
     const totalPuntos = useMemo(() => {
         return historial
-            .filter(item => item.tra_tip_nom === 'PUNTOS')
-            .reduce((total, item) => total + item.his_tar_puntos_trans, 0);
+            .filter(
+                item => getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'suma'
+            )
+            .reduce((total, item) => total + Math.abs(item.his_tar_puntos_trans), 0);
     }, [historial]);
 
     return {

@@ -1,9 +1,10 @@
 "use client";
 
 import React from 'react';
-import { X, AlertTriangle, Check, DollarSign, Receipt, Award } from 'lucide-react';
+import { X, AlertTriangle, Check, DollarSign, Receipt, Award, ArrowLeft } from 'lucide-react';
 import Button from '../ui/buttons/Button';
 import SpinnerLoader from '../ui/SpinerLoader';
+import { maskDNI } from '@/utils/utils';
 
 interface ConfirmacionVentaModalProps {
     isOpen: boolean;
@@ -58,14 +59,14 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     <X size={24} className="hover:rotate-90 transition-transform duration-200" />
                 </button>
 
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-5">
                     {/* Header */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-start gap-3 text-left">
                         <div className="flex-shrink-0">
-                            <AlertTriangle size={32} className="text-[var(--violet-200)]" />
+                            <AlertTriangle size={32} className="text-[var(--violet-100)]" />
                         </div>
                         <span
-                            className={`bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            className={`bg-[var(--violet-200)] text-[var(--violet-100)] px-4 py-1.5 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                                 }`}
                         >
                             CONFIRMAR VENTA
@@ -74,7 +75,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                     {/* Mensaje principal */}
                     <div
-                        className={`text-center text-md text-[var(--violet-100)] transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`text-center text-md text-[var(--violet-100)] px-2 transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         ¿Estás seguro de que deseas registrar esta venta?
@@ -83,61 +84,59 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     {/* Detalles de la venta */}
                     {ventaData && (
                         <div
-                            className={`bg-[var(--violet-600)] rounded-lg p-5 space-y-3 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            className={`bg-[var(--violet-600)] rounded-lg p-5 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                                 }`}
                         >
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-[var(--violet-200)]">
-                                    <Receipt size={18} />
-                                    <span className="text-sm font-medium">DNI Cliente</span>
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between gap-4 py-1">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
+                                        <span className="text-sm font-medium text-[var(--violet-100)]">DNI Cliente</span>
+                                    </div>
+                                    <span className="font-bold text-lg text-white truncate">{maskDNI(ventaData.usu_cli_dni)}</span>
                                 </div>
-                                <span className="font-bold text-lg">{ventaData.usu_cli_dni}</span>
-                            </div>
 
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-[var(--violet-200)]">
-                                    <Receipt size={18} />
-                                    <span className="text-sm font-medium">Nº Ticket</span>
+                                <div className="flex items-center justify-between gap-4 py-1">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
+                                        <span className="text-sm font-medium text-[var(--violet-100)]">Nº Ticket</span>
+                                    </div>
+                                    <span className="font-bold text-lg text-white truncate">{ventaData.com_nro_ticket}</span>
                                 </div>
-                                <span className="font-bold">{ventaData.com_nro_ticket}</span>
-                            </div>
 
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-[var(--violet-200)]">
-                                    <DollarSign size={18} />
-                                    <span className="text-sm font-medium">Monto</span>
+                                <div className="flex items-center justify-between gap-4 py-1">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <DollarSign size={18} className="text-[var(--violet-100)] flex-shrink-0" />
+                                        <span className="text-sm font-medium text-[var(--violet-100)]">Monto</span>
+                                    </div>
+                                    <span className="font-bold text-lg text-white">
+                                        ${ventaData.com_monto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </span>
                                 </div>
-                                <span className="font-bold text-lg">
-                                    ${ventaData.com_monto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                </span>
                             </div>
 
                             {/* Separador */}
-                            <div className="border-t border-[var(--violet-400)] my-2"></div>
+                            <div className="border-t border-[var(--violet-400)] my-4" />
 
                             {/* Relación de conversión */}
                             {ventaData.relacion_puntos && (
-                                <div className="bg-[var(--violet-500)]/50 rounded-lg p-3">
-                                    <div className="text-xs text-[var(--violet-200)] mb-1">
-                                        Relación de conversión
-                                    </div>
-                                    <div className="text-sm text-white font-medium">
+                                <div className="flex items-center justify-between gap-4 py-1 mb-4">
+                                    <span className="text-sm font-medium text-[var(--violet-100)]">Relación de conversión</span>
+                                    <span className="text-sm font-medium text-white">
                                         ${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = 1 punto
-                                    </div>
+                                    </span>
                                 </div>
                             )}
 
-                            {/* Puntos a asignar - destacado */}
-                            <div className="bg-[var(--violet-200)] text-[var(--violet-600)] rounded-lg p-4">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Award size={20} />
-                                        <span className="text-sm font-semibold">Puntos a asignar</span>
-                                    </div>
-                                    <span className="font-black text-2xl">
-                                        {ventaData.puntos_asignar.toLocaleString('es-AR')}
-                                    </span>
+                            {/* Puntos a asignar - misma estructura simétrica */}
+                            <div className="flex items-center justify-between gap-4 bg-[var(--violet-200)]/20 rounded-lg px-4 py-4 border border-[var(--violet-200)]/30">
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <Award size={18} className="text-[var(--violet-100)] flex-shrink-0" />
+                                    <span className="text-sm font-semibold text-[var(--violet-100)]">Puntos a asignar</span>
                                 </div>
+                                <span className="font-black text-2xl text-white">
+                                    {ventaData.puntos_asignar.toLocaleString('es-AR')}
+                                </span>
                             </div>
                         </div>
                     )}
@@ -153,7 +152,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                             </div>
                             <div className="text-left">
                                 <div className="text-sm text-amber-700 leading-relaxed">
-                                    Verifica que el monto y los puntos sean correctos. Esta acción no se puede deshacer.
+                                    Verifica que el monto y los puntos sean correctos.
                                 </div>
                             </div>
                         </div>
@@ -161,14 +160,15 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                     {/* Botones */}
                     <div
-                        className={`flex gap-3 pt-4 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`flex gap-3 pt-2 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <Button
                             onClick={onBack}
                             variant="outline"
-                            className="flex-1 border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                            className="flex-1 flex items-center justify-center gap-2 border-[var(--violet-100)] text-[var(--violet-100)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-100)] hover:text-white"
                         >
+                            <ArrowLeft size={16} className="shrink-0" />
                             Volver
                         </Button>
                         <Button

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '../ui/buttons/Button';
-import { CheckCircle, XCircle, Gift, Star, User, Package, Calendar, Shield } from 'lucide-react';
+import { CheckCircle, Gift, User, Package, Calendar } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import SpinnerLoader from '../ui/SpinerLoader';
@@ -31,10 +31,9 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
         try {
             setSubmitError(null);
             await onConfirmar();
-        } catch (error: any) {
-
+        } catch (err: unknown) {
             let errorMessage = 'Error al confirmar el canje';
-
+            const error = err as { response?: { data?: { detail?: string } }; detail?: string; message?: string };
             if (error.response?.data?.detail) {
                 errorMessage = error.response.data.detail;
             } else if (error.detail) {
@@ -44,7 +43,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
             }
 
             setSubmitError(errorMessage);
-            console.error('Error al confirmar canje:', error);
+            console.error('Error al confirmar canje:', err);
         }
     };
 
@@ -98,8 +97,8 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         : "opacity-0 -translate-y-4"
                         }`}
                 >
-                    <div className="flex items-center gap-3">
-                        <div className="bg-green-200 text-green-800 p-2 rounded-lg">
+                    <div className="flex items-center gap-3 text-left">
+                        <div className="bg-green-200 text-green-800 p-2 rounded-lg flex-shrink-0">
                             <CheckCircle size={24} />
                         </div>
                         <div>
@@ -178,7 +177,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         <div className="flex items-center text-green-800">
                             <CheckCircle size={20} className="mr-3" />
                             <div>
-                                <span className="font-medium">✅ Validación exitosa</span>
+                                <span className="font-medium">Validación exitosa</span>
                                 <p className="text-sm mt-1">{validacion.mensaje}</p>
                             </div>
                         </div>
@@ -341,7 +340,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                                 </svg>
                             </div>
                             <div className="text-sm text-[var(--violet-100)]">
-                                <p className="font-medium mb-1">⚠️ Confirmar Canje:</p>
+                                <p className="font-medium mb-1">Confirmar canje:</p>
                                 <p className="text-xs">
                                     Una vez confirmado, el canje se procesará inmediatamente y
                                     no podrá deshacerse. Asegúrese de que todos los datos sean

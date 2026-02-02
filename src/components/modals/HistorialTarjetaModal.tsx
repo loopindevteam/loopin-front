@@ -31,14 +31,18 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
     });
 
 
-    const getTipoIcon = (tipo: string) => {
-        if (tipo === 'PUNTOS') {
-            return <TrendingUp size={16} className="text-green-300" />;
-        }
-        if (tipo === 'CANJE') {
-            return <TrendingDown size={16} className="text-red-300" />;
-        }
-        return <History size={16} className="text-gray-300" />;
+    const esRestaPuntos = (item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
+        item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
+
+    const esCanje = (item: { tra_tip_nom: string }) =>
+        item.tra_tip_nom?.toLowerCase().includes('canje');
+
+    const mostrarRojo = (item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
+        esRestaPuntos(item) && !esCanje(item);
+
+    const getTipoIcon = (item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) => {
+        if (mostrarRojo(item)) return <TrendingDown size={18} className="text-red-400" />;
+        return <TrendingUp size={18} className="text-green-400" />;
     };
 
     if (!isOpen && !isMounted) return null;
@@ -61,21 +65,21 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${
+                <div className={`flex items-center justify-between mb-5 transition-all duration-500 delay-100 ${
                     isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                 }`}>
                     <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
-                            <CreditCard size={24} />
+                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2.5 rounded-lg">
+                            <CreditCard size={28} />
                         </div>
                         <div>
-                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
+                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1.5 rounded-lg font-bold text-base">
                                 HISTORIAL
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">
+                            <h2 className="text-2xl font-bold mt-1.5">
                                 Historial de Tarjeta
                             </h2>
-                            <p className="text-sm text-[var(--violet-100)] mt-1">
+                            <p className="text-base text-[var(--violet-100)] mt-0.5">
                                 {cliente?.cli_nom} {cliente?.cli_ape}
                             </p>
                         </div>
@@ -96,24 +100,24 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                     isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                 }`}>
                     {/* Estadísticas */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-400)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="bg-[var(--violet-600)] rounded-lg p-3.5 border border-[var(--violet-400)]">
                             <p className="text-2xl font-bold text-[var(--white)]">
                                 {totalTransacciones}
                             </p>
-                            <p className="text-sm text-[var(--violet-100)]">Total Transacciones</p>
+                            <p className="text-base text-[var(--violet-100)]">Total Transacciones</p>
                         </div>
-                        <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-400)]">
-                            <p className="text-2xl font-bold text-green-300">
+                        <div className="bg-[var(--violet-600)] rounded-lg p-3.5 border border-[var(--violet-400)]">
+                            <p className="text-2xl font-bold text-green-400">
                                 {totalPuntos}
                             </p>
-                            <p className="text-sm text-[var(--violet-100)]">Puntos Acumulados</p>
+                            <p className="text-base text-[var(--violet-100)]">Puntos Acumulados</p>
                         </div>
-                        <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-400)]">
-                            <p className="text-2xl font-bold text-red-300">
+                        <div className="bg-[var(--violet-600)] rounded-lg p-3.5 border border-[var(--violet-400)]">
+                            <p className="text-2xl font-bold text-[var(--white)]">
                                 {totalCanjes}
                             </p>
-                            <p className="text-sm text-[var(--violet-100)]">Canjes Realizados</p>
+                            <p className="text-base text-[var(--violet-100)]">Canjes Realizados</p>
                         </div>
                     </div>
 
@@ -156,64 +160,56 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-3 max-h-96 overflow-y-auto">
-                            {historial.map((item, index) => (
+                        <div className="space-y-2.5 max-h-96 overflow-y-auto">
+                            {historial.map((item, index) => {
+                                const esResta = esRestaPuntos(item);
+                                const rojo = mostrarRojo(item);
+                                return (
                                 <div
                                     key={index}
-                                    className="bg-[var(--violet-600)] border border-[var(--violet-400)] rounded-lg p-4 hover:shadow-lg transition-all"
+                                    className="bg-[var(--violet-600)] border border-[var(--violet-400)] rounded-lg p-3.5 hover:shadow-lg transition-all"
                                 >
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-start gap-3 flex-1">
-                                            <div className={`p-2 rounded-lg ${
-                                                item.tra_tip_nom === 'PUNTOS' 
-                                                    ? 'bg-green-500/20 text-green-300' 
-                                                    : item.tra_tip_nom === 'CANJE'
-                                                    ? 'bg-red-500/20 text-red-300'
-                                                    : 'bg-gray-500/20 text-gray-300'
+                                            <div className={`p-2 rounded-lg shrink-0 ${
+                                                rojo ? 'bg-red-500/25 text-red-400' : 'bg-green-500/25 text-green-400'
                                             }`}>
-                                                {getTipoIcon(item.tra_tip_nom)}
+                                                {getTipoIcon(item)}
                                             </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2 mb-2">
-                                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                                        item.tra_tip_nom === 'PUNTOS' 
-                                                            ? 'bg-green-500/20 text-green-300' 
-                                                            : item.tra_tip_nom === 'CANJE'
-                                                            ? 'bg-red-500/20 text-red-300'
-                                                            : 'bg-gray-500/20 text-gray-300'
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2 mb-1.5">
+                                                    <span className={`px-2.5 py-1 rounded-full text-sm font-medium ${
+                                                        rojo ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'
                                                     }`}>
                                                         {item.tra_tip_nom}
                                                     </span>
                                                 </div>
-                                                <div className="flex items-center gap-4 text-sm text-[var(--violet-100)] mb-3">
-                                                    <div className="flex items-center gap-1">
-                                                        <Calendar size={14} />
-                                                        <span>{formatDateTime(item.his_tar_fecha_trans, 'es-ES')}</span>
-                                                    </div>
+                                                <div className="flex items-center gap-2 text-base text-[var(--violet-100)] mb-2">
+                                                    <Calendar size={16} />
+                                                    <span>{formatDateTime(item.his_tar_fecha_trans, 'es-ES')}</span>
                                                 </div>
-                                                <div className="grid grid-cols-3 gap-4 text-xs">
+                                                <div className="grid grid-cols-3 gap-3 text-sm">
                                                     <div>
-                                                        <p className="text-[var(--violet-100)]">Puntos</p>
-                                                        <p className={`font-semibold ${
-                                                            item.his_tar_puntos_trans >= 0 ? 'text-green-300' : 'text-red-300'
-                                                        }`}>
-                                                            {item.his_tar_puntos_trans >= 0 ? '+' : ''}{item.his_tar_puntos_trans}
+                                                        <p className="text-[var(--violet-100)] text-base">Puntos</p>
+                                                        <p className={`font-semibold text-lg ${rojo ? 'text-red-400' : 'text-green-400'}`}>
+                                                            {esResta ? '-' : '+'}{item.his_tar_puntos_trans}
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-[var(--violet-100)]">Saldo Anterior</p>
-                                                        <p className="font-semibold text-[var(--white)]">{item.his_tar_saldo_anterior}</p>
+                                                        <p className="text-[var(--violet-100)] text-base">Saldo Anterior</p>
+                                                        <p className="font-semibold text-[var(--white)] text-base">{item.his_tar_saldo_anterior}</p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-[var(--violet-100)]">Saldo Nuevo</p>
-                                                        <p className="font-semibold text-[var(--white)]">{item.his_tar_saldo_nuevo}</p>
+                                                        <p className="text-[var(--violet-100)] text-base">Saldo Nuevo</p>
+                                                        <p className="font-semibold text-[var(--white)] text-base">{item.his_tar_saldo_nuevo}</p>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>

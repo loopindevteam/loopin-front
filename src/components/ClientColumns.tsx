@@ -1,7 +1,7 @@
 import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { ClienteCompleto } from '../types/clienteCompleto';
-import { formatDate, calculateAge } from '@/utils/utils';
+import { formatDate, calculateAge, maskDNI } from '@/utils/utils';
 import { Eye } from 'lucide-react';
 
 interface CreateClienteColumnsProps {
@@ -39,11 +39,14 @@ export const createClienteColumns = (props?: CreateClienteColumnsProps): ColumnD
         ),
     },
     {
-        accessorKey: "usu_dni",
+        accessorKey: "cli_dni",
         header: "DNI",
-        cell: ({ row }) => (
-            <span className="text-gray-700">{row.getValue("usu_dni")}</span>
-        ),
+        cell: ({ row }) => {
+            const dni = (row.getValue("cli_dni") ?? "") as string;
+            return (
+                <span className="text-gray-700">{maskDNI(dni)}</span>
+            );
+        },
     },
     {
         accessorKey: "cli_fec_nac",

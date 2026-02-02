@@ -44,7 +44,7 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
     },
     {
         accessorKey: 'com_puntos_otorgados',
-        header: 'Puntos Otorgados',
+        header: 'np',
         size: 150,
         cell: ({ row }) => {
             const puntos = row.getValue('com_puntos_otorgados') as number;
@@ -108,7 +108,7 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
 
             return (
                 <div className="text-start">
-                    <span className="text-xs font-mono px-2 py-1 bg-[var(--violet)] rounded">
+                    <span className="text-xs font-mono font-medium px-2 py-1 bg-[var(--violet-50)] text-[var(--violet)] rounded">
                         {ratio}
                     </span>
                 </div>
