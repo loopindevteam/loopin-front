@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { User } from "firebase/auth";
 import toast from "react-hot-toast";
-import { RegisterLayout } from "@/hooks/RegisterLayout";
 import { useRegisterNavigation } from "@/hooks/useRegisterNavigation";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { RegisterStep1FormView } from "./views/RegisterStep1FormView";
@@ -86,16 +85,16 @@ export function RegisterStep1Container() {
     // Renderizar vista de verificación
     if (showVerification && registeredUser) {
         return (
-            <RegisterLayout onGoToLogin={goToLogin} onGoToHome={goToHome}>
-                <RegisterStep1VerificationView
-                    email={userEmail}
-                    isCheckingVerification={verification.isCheckingVerification}
-                    canResendEmail={emailCooldown.canResendEmail}
-                    timeLeft={emailCooldown.timeLeft}
-                    onCheckVerification={handleCheckVerification}
-                    onResendEmail={handleResendEmail}
-                />
-            </RegisterLayout>
+            <RegisterStep1VerificationView
+                email={userEmail}
+                isCheckingVerification={verification.isCheckingVerification}
+                canResendEmail={emailCooldown.canResendEmail}
+                timeLeft={emailCooldown.timeLeft}
+                onCheckVerification={handleCheckVerification}
+                onResendEmail={handleResendEmail}
+                onGoToLogin={goToLogin}
+                onGoToHome={goToHome}
+            />
         );
     }
 

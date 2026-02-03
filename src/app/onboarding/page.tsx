@@ -54,13 +54,11 @@ export default function OnboardingPage() {
             // Formatear fecha de nacimiento
             const fechaNacimiento = new Date(formData.fechaNacimiento).toISOString().split('T')[0];
 
-            // Estructura de datos para la API
+            // Estructura de datos para la API (solo nombre, apellido, dni, nacimiento, username)
             const dataToSave = {
                 usuario: {
                     usu_username: formData.username,
-                    usu_cel: formData.celular || null,
-                    usu_dni: formData.dni,
-                    usu_loc_id: formData.localidad || null
+                    usu_dni: formData.dni
                 },
                 cliente: {
                     cli_nom: formData.nombre,

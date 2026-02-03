@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 interface PieChartData {
     label: string;
@@ -26,10 +26,18 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
     animated = true,
     total = 0
 }) => {
-    const [animatedValues, setAnimatedValues] = useState<number[]>(
-        animated ? data.map(() => 0) : data.map(item => item.value)
+    const safeData = useMemo(
+        () =>
+            Array.isArray(data)
+                ? data.filter((d): d is PieChartData => d != null && typeof d?.color === 'string')
+                : [],
+        [data]
     );
-    const [isHovered, setIsHovered] = useState(false);
+
+    const [animatedValues, setAnimatedValues] = useState<number[]>(() =>
+        animated ? safeData.map(() => 0) : safeData.map(item => (item?.value ?? 0))
+    );
+    const [, setIsHovered] = useState(false);
 
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -38,7 +46,7 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
     // Animación de los valores
     useEffect(() => {
         if (!animated) {
-            setAnimatedValues(data.map(item => item.value));
+            setAnimatedValues(safeData.map(item => item.value));
             return;
         }
 
@@ -52,9 +60,7 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
             // Función de easing suave
             const easeOut = 1 - Math.pow(1 - progress, 3);
 
-            const newValues = data.map(item =>
-                item.value * easeOut
-            );
+            const newValues = safeData.map(item => (item?.value ?? 0) * easeOut);
 
             setAnimatedValues(newValues);
 
@@ -68,11 +74,12 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
         }, 300);
 
         return () => clearTimeout(timeout);
-    }, [data, animated]);
+    }, [animated, safeData]);
 
-    // Calcular los arcos del gráfico
+    // Calcular los arcos del gráfico (iterar sobre safeData para evitar item undefined)
     let currentAngle = -90; // Empezar desde arriba
-    const arcs = animatedValues.map((value, index) => {
+    const arcs = safeData.map((item, index) => {
+        const value = animatedValues[index] ?? item.value ?? 0;
         const percentage = value;
         const strokeDasharray = `${(percentage / 100) * circumference} ${circumference}`;
         const strokeDashoffset = -currentAngle * (circumference / 360);
@@ -80,7 +87,7 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
         const arc = {
             strokeDasharray,
             strokeDashoffset,
-            color: data[index].color,
+            color: item.color,
             percentage: value
         };
 
@@ -167,7 +174,7 @@ export const AnimatedPieChart: React.FC<AnimatedPieChartProps> = ({
 
                 {/* Leyenda */}
                 <div className="space-y-2 md:space-y-4">
-                    {data.map((item, index) => (
+                    {safeData.map((item, index) => (
                         <div key={index}
                             className="flex items-center justify-between p-2 md:p-3 rounded-lg hover:bg-gray-50 
                                        transition-all duration-200 group/item"
