@@ -34,11 +34,9 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
     const esRestaPuntos = (item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
         item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
 
-    const esCanje = (item: { tra_tip_nom: string }) =>
-        item.tra_tip_nom?.toLowerCase().includes('canje');
-
-    const mostrarRojo = (item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
-        esRestaPuntos(item) && !esCanje(item);
+    // Rojo + flecha abajo cuando se pierden puntos (incluye "Canje de cupón" que resta puntos)
+    const mostrarRojo = (item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
+        esRestaPuntos(item);
 
     const getTipoIcon = (item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) => {
         if (mostrarRojo(item)) return <TrendingDown size={18} className="text-red-400" />;

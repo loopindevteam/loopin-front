@@ -17,6 +17,7 @@ export interface UseHistorialTarjetaReturn {
     totalTransacciones: number;
     ultimaTransaccion: HistorialItem | null;
     totalCanjes: number;
+    totalComprasAnuladas: number;
     totalPuntos: number;
 }
 
@@ -61,10 +62,18 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
         return historial.length > 0 ? historial[0] : null;
     }, [historial]);
 
-    // Canjes = movimientos donde se restan puntos (saldo bajó)
+    // Canjes = solo movimientos cuyo tipo es canje y que restan puntos
     const totalCanjes = useMemo(() => {
         return historial.filter(
-            item => getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'resta'
+            item => item.tra_tip_nom.toLowerCase().includes('canje') &&
+                getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'resta'
+        ).length;
+    }, [historial]);
+
+    // Compras anuladas = movimientos de anulación de compra
+    const totalComprasAnuladas = useMemo(() => {
+        return historial.filter(
+            item => item.tra_tip_nom.toLowerCase().includes('compra anulada')
         ).length;
     }, [historial]);
 
@@ -85,6 +94,7 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
         totalTransacciones: historial.length,
         ultimaTransaccion,
         totalCanjes,
+        totalComprasAnuladas,
         totalPuntos
     };
 };

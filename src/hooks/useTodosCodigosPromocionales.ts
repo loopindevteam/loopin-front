@@ -14,10 +14,10 @@ export const useTodosCodigosPromocionales = (enabled: boolean = true) => {
         queryKey: ['todos_codigos_promocionales'],
         queryFn: async () => await cuponService.getTodosCodigosPromocionales(),
         enabled,
-        staleTime: 2 * 60 * 1000,
-        gcTime: 5 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

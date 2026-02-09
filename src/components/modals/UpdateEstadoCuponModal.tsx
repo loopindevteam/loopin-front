@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import Button from '../../components/ui/buttons/Button';
-import { AlertTriangle, Settings, Package, Calendar, Users } from 'lucide-react';
+import { AlertTriangle, Settings, Package } from 'lucide-react';
 import { CuponView } from '@/types/codigos';
 import SpinnerLoader from '../ui/SpinerLoader';
 
@@ -120,7 +120,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
             onClick={onClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
+                className={`relative bg-(--violet) text-(--white) rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
@@ -134,19 +134,19 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                         }`}
                 >
                     <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-3 rounded-lg">
+                        <div className="bg-(--violet-200) text-(--violet-600) p-3 rounded-lg">
                             <Settings size={24} />
                         </div>
                         <div>
                             <h2 className="text-2xl font-bold">Cambiar estado</h2>
-                            <p className="text-[var(--violet-100)] text-sm">
+                            <p className="text-(--violet-100) text-sm">
                                 Actualizar el estado del cupón
                             </p>
                         </div>
                     </div>
 
                     <button
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
+                        className="text-(--white) hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={onClose}
                         disabled={isSubmitting || isLoading}
                     >
@@ -176,24 +176,24 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                     {cupon && (
                         <>
                             {/* Información del cupón */}
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
+                            <div className="bg-(--violet-600) border border-(--violet-200) rounded-xl p-6">
                                 <div className="flex items-center gap-3 mb-4">
-                                    <Package size={20} className="text-[var(--violet-200)]" />
-                                    <h3 className="text-lg font-semibold text-[var(--violet-100)]">
+                                    <Package size={20} className="text-(--violet-200)" />
+                                    <h3 className="text-lg font-semibold text-(--violet-100)">
                                         Información del Cupón
                                     </h3>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                                     <div>
-                                        <span className="text-[var(--violet-300)]">Código:</span>
-                                        <p className="font-bold text-[var(--violet-50)]">
+                                        <span className="text-(--violet-300)">Código:</span>
+                                        <p className="font-bold text-(--violet-50)">
                                             {cupon.codigo_publico}
                                         </p>
                                     </div>
                                     <div>
-                                        <span className="text-[var(--violet-300)]">Tipo:</span>
-                                        <p className="font-bold text-[var(--violet-50)] capitalize">
+                                        <span className="text-(--violet-300)">Tipo:</span>
+                                        <p className="font-bold text-(--violet-50) capitalize">
                                             {cupon.tipo === "promocional"
                                                 ? "🎯 Promocional"
                                                 : "💰 Puntos"}
@@ -201,35 +201,35 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                                     </div>
                                     {cupon.producto_nombre && (
                                         <div>
-                                            <span className="text-[var(--violet-300)]">
+                                            <span className="text-(--violet-300)">
                                                 Producto:
                                             </span>
-                                            <p className="font-bold text-[var(--violet-50)]">
+                                            <p className="font-bold text-(--violet-50)">
                                                 {cupon.producto_nombre}
                                             </p>
                                         </div>
                                     )}
                                     {cupon.cantidad_puntos && (
                                         <div>
-                                            <span className="text-[var(--violet-300)]">
+                                            <span className="text-(--violet-300)">
                                                 Puntos:
                                             </span>
-                                            <p className="font-bold text-[var(--violet-50)]">
+                                            <p className="font-bold text-(--violet-50)">
                                                 {cupon.cantidad_puntos.toLocaleString()}
                                             </p>
                                         </div>
                                     )}
                                     <div>
-                                        <span className="text-[var(--violet-300)]">
+                                        <span className="text-(--violet-300)">
                                             Usos máximos:
                                         </span>
-                                        <p className="font-bold text-[var(--violet-50)]">
+                                        <p className="font-bold text-(--violet-50)">
                                             {cupon.uso_maximo}
                                         </p>
                                     </div>
                                     <div>
-                                        <span className="text-[var(--violet-300)]">Expira:</span>
-                                        <p className="font-bold text-[var(--violet-50)]">
+                                        <span className="text-(--violet-300)">Expira:</span>
+                                        <p className="font-bold text-(--violet-50)">
                                             {new Date(cupon.fecha_expiracion).toLocaleDateString()}
                                         </p>
                                     </div>
@@ -237,8 +237,8 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             </div>
 
                             {/* Estado actual */}
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
-                                <h3 className="text-lg font-semibold text-[var(--violet-100)] mb-4">
+                            <div className="bg-(--violet-600) border border-(--violet-200) rounded-xl p-6">
+                                <h3 className="text-lg font-semibold text-(--violet-100) mb-4">
                                     Estado Actual
                                 </h3>
                                 {estadoActual && (
@@ -268,7 +268,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             {/* Selección de nuevo estado */}
                             {estadosValidos.length > 0 ? (
                                 <div className="space-y-4">
-                                    <h3 className="text-lg font-semibold text-[var(--violet-100)]">
+                                    <h3 className="text-lg font-semibold text-(--violet-100)">
                                         Seleccionar Nuevo Estado
                                     </h3>
                                     <div className="flex gap-4">
@@ -277,7 +277,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                                                 key={estado.id}
                                                 className={`${estado.bgColor
                                                     } border rounded-lg p-4 cursor-pointer transition-all duration-200 hover:shadow-md ${selectedEstado === estado.id
-                                                        ? "ring-2 ring-[var(--violet)] shadow-lg scale-[1.02]"
+                                                        ? "ring-2 ring-(--violet) shadow-lg scale-[1.02]"
                                                         : "hover:scale-[1.01]"
                                                     }`}
                                                 onClick={() => setSelectedEstado(estado.id)}
@@ -298,7 +298,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                                                         </p>
                                                     </div>
                                                     {selectedEstado === estado.id && (
-                                                        <div className="bg-[var(--violet)] text-white rounded-full p-1">
+                                                        <div className="bg-(--violet) text-white rounded-full p-1">
                                                             <svg
                                                                 className="w-4 h-4"
                                                                 fill="none"
@@ -342,7 +342,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                 {/* Footer */}
                 {estadosValidos.length > 0 && (
                     <div
-                        className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] mt-8 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing
+                        className={`flex justify-between items-center pt-6 border-t border-(--violet-200) mt-8 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-4"
                             }`}
@@ -351,7 +351,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             variant="outline"
                             onClick={onClose}
                             disabled={isSubmitting || isLoading}
-                            className="border-gray-300 text-[var(--violet-100)] hover:bg-[var(--violet-500)]"
+                            className="border-gray-300 text-(--violet-100) hover:bg-(--violet-500)"
                         >
                             Cancelar
                         </Button>

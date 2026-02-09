@@ -49,10 +49,10 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
             return await tarjetaService.getTarjetas(activas);
         },
         enabled,
-        staleTime: 1 * 60 * 1000, // 🔥 CAMBIAR: 1 minuto en lugar de 5
-        gcTime: 5 * 60 * 1000,    // 🔥 CAMBIAR: 5 minutos en lugar de 10
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

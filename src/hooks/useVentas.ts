@@ -83,7 +83,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         gcTime: 10 * 60 * 1000, // 10 minutos
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

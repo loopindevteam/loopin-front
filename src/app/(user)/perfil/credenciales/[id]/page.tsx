@@ -32,6 +32,7 @@ export default function HistorialTarjetaPage() {
         totalTransacciones,
         ultimaTransaccion,
         totalCanjes,
+        totalComprasAnuladas,
         totalPuntos
     } = useHistorialTarjeta({
         tarjetaId,
@@ -107,7 +108,7 @@ export default function HistorialTarjetaPage() {
                     </div>
 
                     {/* Estadísticas rápidas - Solo desktop */}
-                    <div className="hidden md:grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+                    <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
                         <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-green-50 to-green-100">
                             <div className="flex items-center justify-center mb-2">
                                 <Activity size={20} className="text-green-600" />
@@ -136,6 +137,14 @@ export default function HistorialTarjetaPage() {
                             <p className="text-red-600 text-sm">Canjes Realizados</p>
                         </div>
 
+                        <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-amber-50 to-amber-100">
+                            <div className="flex items-center justify-center mb-2">
+                                <Activity size={20} className="text-amber-600" />
+                            </div>
+                            <p className="text-2xl font-bold text-amber-700">{totalComprasAnuladas}</p>
+                            <p className="text-amber-600 text-sm">Compras Anuladas</p>
+                        </div>
+
                         <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-purple-50 to-purple-100">
                             <div className="flex items-center justify-center mb-2">
                                 <Wallet size={20} className="text-purple-600" />
@@ -147,7 +156,7 @@ export default function HistorialTarjetaPage() {
                         </div>
                     </div>
 
-                    {/* Estadísticas móvil - Grid 2x2 */}
+                    {/* Estadísticas móvil - Grid 2x2 + Compras anuladas */}
                     <div className="md:hidden grid grid-cols-2 gap-3 mb-6">
                         <div className="border border-[var(--violet-200)] rounded-lg p-3 text-center bg-gradient-to-br from-green-50 to-green-100">
                             <div className="flex items-center justify-center mb-1">
@@ -183,6 +192,14 @@ export default function HistorialTarjetaPage() {
                                 {ultimaTransaccion?.his_tar_saldo_nuevo || 0}
                             </p>
                             <p className="text-purple-600 text-xs">Saldo</p>
+                        </div>
+
+                        <div className="col-span-2 border border-[var(--violet-200)] rounded-lg p-3 text-center bg-gradient-to-br from-amber-50 to-amber-100">
+                            <div className="flex items-center justify-center mb-1">
+                                <Activity size={16} className="text-amber-600" />
+                            </div>
+                            <p className="text-lg font-bold text-amber-700">{totalComprasAnuladas}</p>
+                            <p className="text-amber-600 text-xs">Compras Anuladas</p>
                         </div>
                     </div>
 

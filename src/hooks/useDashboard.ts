@@ -77,7 +77,7 @@ export const useDashboard = (config: UseDashboardConfig = {}): UseDashboardRetur
         gcTime: 5 * 60 * 1000, // 5 minutos de cache
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

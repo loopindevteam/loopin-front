@@ -263,7 +263,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 >
                                     <RefreshCw size={20} />
                                 </button>
-                                <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticker aleatorio</p>
+                                <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticket aleatorio</p>
                             </div>
                             <Input
                                 label="Monto de la Compra *"
