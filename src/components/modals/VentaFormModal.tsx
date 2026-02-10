@@ -13,6 +13,7 @@ import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
 import { RefreshCw } from 'lucide-react'
 import { useSucEncargadoStore } from '@/stores/useSucEncargado';
+import { calcularPuntosOtorgados } from '@/utils/utils';
 
 const compraSchema = z.object({
     usu_cli_dni: z
@@ -88,15 +89,9 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         }
     }, [isOpen, reset]);
 
-    // Cálculo correcto: monto * relación_puntos
-    // Ej: $1000 * 0.001 = 1 punto
-    const calcularPuntos = (monto: number): number => {
-        return Math.floor(monto * relacionPuntos);
-    };
-
     // Primer submit - muestra modal de confirmación
     const handlePrimerSubmit = async (data: FormData) => {
-        const puntosAsignar = calcularPuntos(data.com_monto);
+        const puntosAsignar = calcularPuntosOtorgados(data.com_monto, relacionPuntos);
 
         setVentaDataToConfirm({
             ...data,

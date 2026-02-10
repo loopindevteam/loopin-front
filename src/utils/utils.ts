@@ -124,3 +124,20 @@ export const maskDNI = (dni: string, visibleDigits: number = 3): string => {
     
     return maskedPart + visiblePart;
 };
+
+/**
+ * Calcula puntos a otorgar según fórmula del backend:
+ * resultado_exacto = monto * relacion_puntos
+ * puntos_otorgados = redondeo hacia arriba a 2 decimales (ROUND_CEILING)
+ * Reutilizable en formulario de venta y donde se necesite el mismo criterio.
+ */
+export const calcularPuntosOtorgados = (monto: number, relacionPuntos: number): number => {
+    const resultadoExacto = monto * relacionPuntos;
+    return Math.ceil(resultadoExacto * 100) / 100;
+};
+
+/** Formatea puntos con hasta 2 decimales (es-AR). Maneja null/undefined. */
+export const formatPuntos = (puntos: number | null | undefined): string => {
+    if (puntos == null || Number.isNaN(puntos)) return '0,00';
+    return puntos.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};

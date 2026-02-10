@@ -4,7 +4,7 @@ import React from 'react';
 import { X, AlertTriangle, Check, DollarSign, Receipt, Award, ArrowLeft } from 'lucide-react';
 import Button from '../ui/buttons/Button';
 import SpinnerLoader from '../ui/SpinerLoader';
-import { maskDNI } from '@/utils/utils';
+import { maskDNI, formatPuntos } from '@/utils/utils';
 
 interface ConfirmacionVentaModalProps {
     isOpen: boolean;
@@ -21,8 +21,8 @@ interface ConfirmacionVentaModalProps {
         relacion_puntos?: number;
     } | null;
     isLoading?: boolean;
-
 }
+
 
 export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
     isOpen,
@@ -135,7 +135,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                                     <span className="text-sm font-semibold text-[var(--violet-100)]">Puntos a asignar</span>
                                 </div>
                                 <span className="font-black text-2xl text-white">
-                                    {ventaData.puntos_asignar.toLocaleString('es-AR')}
+                                    {formatPuntos(ventaData.puntos_asignar)}
                                 </span>
                             </div>
                         </div>

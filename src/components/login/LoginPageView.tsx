@@ -68,7 +68,7 @@ export default function LoginPageView({
             <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
                 <div className="flex flex-col items-center gap-4">
                     <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
-                    <p className="text-[var(--violet)] font-semibold">Cargando...</p>
+                    <p className="text-[var(--violet)] font-semibold">Validando autenticación...</p>
                 </div>
             </div>
         );

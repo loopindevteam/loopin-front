@@ -31,6 +31,7 @@ const CanjeActions: React.FC<CanjeActionsProps> = ({ canje, onDelete }) => {
 export const createCanjeColumns = (
     onDelete: (canje: CanjeUnificado) => void
 ): ColumnDef<CanjeUnificado>[] => [
+        /* Borrar columna TIPO en todas las grillas
         {
             accessorKey: 'tipo',
             header: 'Tipo',
@@ -60,6 +61,8 @@ export const createCanjeColumns = (
                 );
             },
         },
+        */
+        /* En grilla de puntos borrar columna TICKET (no incluir cuando tipoVista === 'puntos') */
         {
             accessorKey: 'nro_ticket',
             header: 'Ticket',
@@ -75,7 +78,7 @@ export const createCanjeColumns = (
                 return (
                     <div className="font-mono text-sm text-gray-500">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
-                            📋 {ticket}
+                            {/* En todas las grillas sacar emoji de TICKET y PRODUCTO - 📋 */} {ticket}
                         </span>
                     </div>
                 );
@@ -95,6 +98,7 @@ export const createCanjeColumns = (
                 );
             },
         },
+        /* En grilla de puntos borrar columna PRODUCTO */
         {
             accessorKey: 'producto_nombre',
             header: 'Producto',
@@ -106,7 +110,7 @@ export const createCanjeColumns = (
                     return (
                         <div className="text-start text-gray-400">
                             <span className="text-gray-400 text-xs">
-                                {tipo === 'puntos' ? '💰 Cupón de puntos' : '-'}
+                                {tipo === 'puntos' ? (<>Cupón de puntos</>) : '-'}
                             </span>
                         </div>
                     );
@@ -115,7 +119,7 @@ export const createCanjeColumns = (
                 return (
                     <div className="flex items-center">
                         <div className="shrink-0 h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span className="text-sm text-gray-500">🍽️</span>
+                            <span className="text-sm text-gray-500">{/* 🍽️ - sacar emoji en todas las grillas */}</span>
                         </div>
                         <div className="ml-3">
                             <div className="font-medium text-gray-900">{producto}</div>
@@ -124,6 +128,7 @@ export const createCanjeColumns = (
                 );
             },
         },
+        /* En grilla encargado mostrar el codigo de canje en columna CODIGO (codigo_publico) */
         {
             accessorKey: 'codigo_publico',
             header: 'Código',
@@ -145,6 +150,7 @@ export const createCanjeColumns = (
                 );
             },
         },
+        /* En grilla de puntos borrar columna ENCARGADO */
         {
             accessorKey: 'encargado_nombre',
             header: 'Encargado',
@@ -167,6 +173,7 @@ export const createCanjeColumns = (
                 );
             },
         },
+        /* En grilla encargado promocional y puntos, borrar columna PUNTOS
         {
             accessorKey: 'puntos_trans',
             header: 'Puntos',
@@ -213,6 +220,7 @@ export const createCanjeColumns = (
                 );
             },
         },
+        */
         {
             accessorKey: 'fecha_canje',
             header: 'Fecha',

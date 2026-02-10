@@ -1,6 +1,6 @@
 "use client";
 
-import { User, Hash, Calendar } from "lucide-react";
+import { User, Hash, Calendar, AlertTriangle, X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "@/components/ui/buttons/Button";
@@ -17,6 +17,8 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 export default function OnboardingPage() {
     const { completeOnboarding, token, user } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
+    const [showConfirmacionDni, setShowConfirmacionDni] = useState(false);
+    const [pendingFormData, setPendingFormData] = useState<OnboardingData | null>(null);
 
     const {
         register,
@@ -38,9 +40,9 @@ export default function OnboardingPage() {
     } = useOnboardingHooks({ setValue, watch });
 
     // ============================================================================
-    // HANDLER: Submit del formulario
+    // HANDLER: Submit real (crear usuario + completar onboarding)
     // ============================================================================
-    const onSubmit = async (formData: OnboardingData) => {
+    const submitCrearUsuario = async (formData: OnboardingData) => {
         if (!token || !user) {
             toast.error("Error de sesión. Inicia sesión nuevamente");
             await handleLogout();
@@ -138,6 +140,25 @@ export default function OnboardingPage() {
         }
     };
 
+    // Abrir modal de confirmación de DNI antes de enviar
+    const onSubmit = (formData: OnboardingData) => {
+        setPendingFormData(formData);
+        setShowConfirmacionDni(true);
+    };
+
+    const onConfirmarDni = () => {
+        if (pendingFormData) {
+            setShowConfirmacionDni(false);
+            submitCrearUsuario(pendingFormData);
+            setPendingFormData(null);
+        }
+    };
+
+    const onRevisarDni = () => {
+        setShowConfirmacionDni(false);
+        setPendingFormData(null);
+    };
+
     // ============================================================================
     // RENDERS CONDICIONALES
     // ============================================================================
@@ -198,6 +219,71 @@ export default function OnboardingPage() {
             desktopTitle="¡Último paso!"
             desktopSubtitle="Completá tu perfil para empezar a acumular puntos"
         >
+            {/* Modal confirmación DNI antes de crear usuario */}
+            {showConfirmacionDni && pendingFormData && (
+                <div
+                    className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+                    onClick={onRevisarDni}
+                >
+                    <div
+                        className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 relative border border-gray-100"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={onRevisarDni}
+                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                            aria-label="Cerrar"
+                        >
+                            <X size={20} />
+                        </button>
+                        <div className="flex flex-col items-center text-center gap-4">
+                            <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
+                                <AlertTriangle className="w-6 h-6 text-amber-600" />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-semibold text-gray-900">
+                                    ¿El DNI es correcto?
+                                </h3>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Revisá bien el DNI antes de continuar. No podrás modificarlo después de crear tu perfil.
+                                </p>
+                            </div>
+                            <div className="w-full bg-gray-50 rounded-xl px-4 py-3">
+                                <p className="text-xs text-gray-500 mb-0.5">DNI a registrar</p>
+                                <p className="text-xl font-mono font-semibold text-[var(--violet)]">
+                                    {pendingFormData.dni}
+                                </p>
+                            </div>
+                            <div className="flex gap-3 w-full mt-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    fullWidth
+                                    size="sm"
+                                    rounded="lg"
+                                    onClick={onRevisarDni}
+                                    className="h-11"
+                                >
+                                    Revisar
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="primary"
+                                    fullWidth
+                                    size="sm"
+                                    rounded="lg"
+                                    onClick={onConfirmarDni}
+                                    className="h-11"
+                                >
+                                    Confirmar y continuar
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full">
                 {/* Nombre y Apellido */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
