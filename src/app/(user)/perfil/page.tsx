@@ -1,5 +1,5 @@
 "use client";
-import ConfigMenu from "@/components/ConfigMenu";
+// import ConfigMenu from "@/components/ConfigMenu";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
@@ -8,11 +8,11 @@ import PerfilStaticCard from "@/components/PerfilStaticCard";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
-import { useConfigStore } from "@/stores/useConfigStore";
+// import { useConfigStore } from "@/stores/useConfigStore";
 import { useCanjes } from "@/hooks/useCanjes";
-import { User, Store, Mail, PhoneCall, Ticket, Settings, History, TrendingUp, Gift, WalletCards, UserCheck, MapPin } from "lucide-react";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- usado en bloque ajustes comentado
+import { User, Store, Mail, PhoneCall, Ticket, Settings, History, Gift, WalletCards, UserCheck, MapPin } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
-import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import Button from "@/components/ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
@@ -21,11 +21,12 @@ import { useLocations } from "@/hooks/useLocations";
 import { useMemo } from "react";
 
 export default function Page() {
-    const { toggle } = useConfigStore();
+    // const { toggle } = useConfigStore();
     const { userData: usuario } = useUserProfile();
     const openModal = useModalStore((state) => state.openModal);
     const { getProvinciaById, getLocalidadById } = useLocations();
 
+    /* eslint-disable @typescript-eslint/no-unused-vars -- usados en bloque KPIs comentado */
     const {
         estadisticas,
         loadingCliente,
@@ -35,6 +36,7 @@ export default function Page() {
         tipoVista: 'cliente',
         enabled: true
     });
+    /* eslint-enable @typescript-eslint/no-unused-vars */
 
     const { logout } = useAuth();
 
@@ -71,14 +73,14 @@ export default function Page() {
         }, 1300);
     }
 
-    const totalCanjes = canjesCliente.length;
-    
+    // Para KPIs comentados más abajo
+    const totalCanjes = canjesCliente.length; // eslint-disable-line @typescript-eslint/no-unused-vars
+
     // console.log(usuario);
 
     return (
         <>
-            <ConfigMenu />
-
+            {/* <ConfigMenu /> */}
             {/* VERSIÓN MÓVIL - Funcionalidad completa */}
             <div className="md:hidden">
                 <HeroLayout>
@@ -86,7 +88,7 @@ export default function Page() {
                     <div className="flex items-center justify-between w-full">
                         <BackButton />
                         <span className="flex items-center justify-center gap-2">
-                            <Icon name="settings" onClick={toggle} />
+                            {/* <Icon name="settings" onClick={toggle} /> */}
                             <Icon
                                 name="logout"
                                 onClick={handleLogout}
@@ -105,12 +107,14 @@ export default function Page() {
                                 {usuario.cli_nom} {usuario.cli_ape}
                             </h3>
                         </div>
+                        {/* KPIs comentados
                         <div className="flex items-center gap-1">
                             <h4 className="text-4xl font-bold text-white">
                                 {loadingCliente ? "..." : totalCanjes}
                             </h4>
                             <p className="text-sm text-white/80">canjes totales</p>
                         </div>
+                        */}
                         <Button
                             variant="light"
                             size="md"
@@ -135,7 +139,7 @@ export default function Page() {
                                     Mi Perfil
                                 </h1>
                             </div>
-
+                            {/* Ajustes deshabilitado
                             <div className="flex items-center gap-3">
                                 <button
                                     onClick={toggle}
@@ -144,6 +148,7 @@ export default function Page() {
                                     <Settings size={20} className="text-[var(--violet)]" />
                                 </button>
                             </div>
+                            */}
                         </div>
                     </GradientCard>
 
@@ -172,7 +177,7 @@ export default function Page() {
             {/* Contenido con padding solo en móvil */}
             <MobileLayout>
                 <Section>
-                    {/* Estadísticas de canjes */}
+                    {/* KPIs - Actividad de Canjes (comentado)
                     <div className="mb-6">
                         <h3 className="text-lg font-semibold text-gray-800 mb-4">
                             Actividad de Canjes
@@ -252,6 +257,7 @@ export default function Page() {
                             </div>
                         )}
                     </div>
+                    */}
 
                     {/* Acciones rápidas */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
@@ -265,6 +271,11 @@ export default function Page() {
                             text="Tus comercios"
                             icon={Store}
                             url="/comercios"
+                        />
+                        <PerfilItemCard
+                            text="Ver historial"
+                            icon={History}
+                            url="/perfil/historial-canjes"
                         />
                     </div>
 

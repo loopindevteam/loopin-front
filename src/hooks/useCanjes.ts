@@ -429,6 +429,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                     codigo_publico: '',
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
+                    producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`
                 }))
             ];
@@ -446,6 +447,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                     codigo_publico: canje.cod_prom_publico,
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
+                    producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`
                 }))
             ];

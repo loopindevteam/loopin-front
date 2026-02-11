@@ -1,34 +1,12 @@
 import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 
-import Button from './ui/buttons/Button';
+import { ProductImage } from './ui/ProductImage';
 import { formatDate, maskDNI } from '@/utils/utils';
-import { CanjeUnificado, TipoHistorialCanje } from '@/types/canje';
-import { Coins } from 'lucide-react';
-
-interface CanjeActionsProps {
-    canje: CanjeUnificado;
-    onDelete: (canje: CanjeUnificado) => void;
-}
-
-const CanjeActions: React.FC<CanjeActionsProps> = ({ canje, onDelete }) => {
-    return (
-        <div className="flex items-center space-x-2">
-            <Button
-                size="sm"
-                variant="danger"
-                onClick={() => onDelete(canje)}
-                title="Anular canje"
-            >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-            </Button>
-        </div>
-    );
-};
+import { CanjeUnificado } from '@/types/canje';
 
 export const createCanjeColumns = (
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- usado cuando columna actions esté habilitada
     onDelete: (canje: CanjeUnificado) => void
 ): ColumnDef<CanjeUnificado>[] => [
         /* Borrar columna TIPO en todas las grillas
@@ -118,9 +96,7 @@ export const createCanjeColumns = (
 
                 return (
                     <div className="flex items-center">
-                        <div className="shrink-0 h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span className="text-sm text-gray-500">{/* 🍽️ - sacar emoji en todas las grillas */}</span>
-                        </div>
+                        <ProductImage src={row.original.producto_img} alt={producto} size={32} />
                         <div className="ml-3">
                             <div className="font-medium text-gray-900">{producto}</div>
                         </div>

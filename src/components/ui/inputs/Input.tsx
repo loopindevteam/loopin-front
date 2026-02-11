@@ -1,4 +1,4 @@
-import { ReactElement, forwardRef, InputHTMLAttributes, useId } from "react";
+import { ReactElement, forwardRef, InputHTMLAttributes, useId, useRef, useCallback } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     icon?: ReactElement;
@@ -71,7 +71,27 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
 }, ref) => {
     const generatedId = useId();
     const inputId = id || name || generatedId;
-    
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const setRefs = useCallback(
+        (el: HTMLInputElement | null) => {
+            (inputRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+            if (typeof ref === "function") ref(el);
+            else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = el;
+        },
+        [ref]
+    );
+
+    const handleWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (disabled || !inputRef.current) return;
+        if (e.target === inputRef.current) return;
+        if (type === "date" && typeof inputRef.current.showPicker === "function") {
+            inputRef.current.showPicker();
+        } else {
+            inputRef.current.focus();
+        }
+    };
+
     // Si hay error, usar variant error automáticamente (pero solo si no está disabled)
     const finalVariant = disabled ? "disabled" : (error ? "error" : variant);
     
@@ -101,25 +121,31 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
                 </label>
             )}
             
-            <div className={`flex items-center rounded-md px-3 py-2 w-full 
+            <div
+                role={type === "date" ? "button" : undefined}
+                tabIndex={type === "date" ? -1 : undefined}
+                onClick={handleWrapperClick}
+                className={`flex items-center rounded-md px-3 py-2 w-full 
                 ${!disabled ? 'focus-within:ring-2' : ''} border 
                 ${variant === 'outline' ? 'group' : ''}
+                ${type === "date" && !disabled ? "cursor-pointer" : ""}
                 ${containerStyles} 
-                ${className}`}>
+                ${className}`}
+            >
                 {icon && (
-                    <div className={`w-5 h-5 mr-2 flex items-center justify-center ${iconStyles[disabled ? 'disabled' : (variant === 'outline' ? 'outline' : variant === 'modal' ? 'modal' : 'default')]}`}>
+                    <div className={`w-5 h-5 mr-2 flex items-center justify-center flex-shrink-0 pointer-events-none ${iconStyles[disabled ? 'disabled' : (variant === 'outline' ? 'outline' : variant === 'modal' ? 'modal' : 'default')]}`}>
                         {icon}
                     </div>
                 )}
                 <input
-                    ref={ref}
+                    ref={setRefs}
                     type={type}
                     name={name}
                     id={inputId}
                     placeholder={placeholder}
                     disabled={disabled}
                     onKeyDown={handleKeyDown}
-                    className={`bg-transparent border-none outline-none text-md font-light placeholder:font-normal w-full ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant}`}
+                    className={`bg-transparent border-none outline-none text-md font-light placeholder:font-normal w-full min-w-0 ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
                     {...props}
                 />
             </div>

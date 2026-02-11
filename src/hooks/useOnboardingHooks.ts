@@ -14,8 +14,8 @@ export const onboardingSchema = z.object({
         .min(3, "El username debe tener al menos 3 caracteres")
         .max(20, "El username no puede tener más de 20 caracteres")
         .regex(/^[a-zA-Z0-9_]+$/, "Solo letras, números y guiones bajos"),
-    dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(9, "El DNI no puede tener más de 8 dígitos"),
-    dniConfirmacion: z.string().min(1, "Confirma tu DNI"),
+    dni: z.string().min(7, "El DNI debe tener entre 7 y 8 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
+    dniConfirmacion: z.string().min(1, "Ingresá nuevamente tu DNI"),
     celular: z.string().optional(),
     provincia: z.number().optional(),
     localidad: z.number().optional(),

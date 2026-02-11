@@ -98,6 +98,7 @@ export interface CanjeUnificado {
     codigo_publico: string;
     usu_dni: string;
     producto_nombre?: string;
+    producto_img?: string;
     encargado_nombre?: string;
     puntos_trans?: number;
     saldo_anterior?: number;
@@ -149,7 +150,9 @@ export interface HistorialCanjePuntosResponse {
 
 // Interfaces para historial de cliente
 export interface HistorialCanjeCliente {
-    // Estructura por definir según el endpoint
+    pro_nom?: string;
+    can_nro_ticket?: string;
+    can_fecha_canje: string;
 }
 
 export interface HistorialCanjeClienteResponse {

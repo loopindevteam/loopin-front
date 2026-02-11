@@ -1,7 +1,7 @@
 "use client";
 
 import { User, Hash, Calendar, AlertTriangle, X } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "@/components/ui/buttons/Button";
 import FormInput from "@/components/ui/inputs/FormInput";
@@ -21,7 +21,7 @@ export default function OnboardingPage() {
     const [pendingFormData, setPendingFormData] = useState<OnboardingData | null>(null);
 
     const {
-        register,
+        control,
         handleSubmit,
         formState: { errors, isValid },
         setValue,
@@ -287,65 +287,83 @@ export default function OnboardingPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full">
                 {/* Nombre y Apellido */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <FormInput
-                        {...register("nombre")}
-                        type="text"
-                        placeholder="Tu nombre"
-                        icon={<User size={18} />}
-                        label="Nombre"
-                        error={errors.nombre?.message}
+                    <Controller
+                        control={control}
+                        name="nombre"
+                        render={({ field }) => (
+                            <FormInput
+                                {...field}
+                                type="text"
+                                placeholder="Tu nombre"
+                                icon={<User size={18} />}
+                                label="Nombre"
+                                error={errors.nombre?.message}
+                            />
+                        )}
                     />
-                    <FormInput
-                        {...register("apellido")}
-                        type="text"
-                        placeholder="Tu apellido"
-                        icon={<User size={18} />}
-                        label="Apellido"
-                        error={errors.apellido?.message}
+                    <Controller
+                        control={control}
+                        name="apellido"
+                        render={({ field }) => (
+                            <FormInput
+                                {...field}
+                                type="text"
+                                placeholder="Tu apellido"
+                                icon={<User size={18} />}
+                                label="Apellido"
+                                error={errors.apellido?.message}
+                            />
+                        )}
                     />
                 </div>
 
                 {/* DNI, Confirmar DNI y Fecha */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <FormInput
-                        {...register("dni")}
-                        type="text"
-                        placeholder="12345678"
-                        icon={<Hash size={18} />}
-                        label="DNI"
-                        error={errors.dni?.message}
+                    <Controller
+                        control={control}
+                        name="dni"
+                        render={({ field }) => (
+                            <FormInput
+                                {...field}
+                                type="text"
+                                placeholder="12345678"
+                                icon={<Hash size={18} />}
+                                label="DNI"
+                                error={errors.dni?.message}
+                            />
+                        )}
                     />
-                    <FormInput
-                        {...register("dniConfirmacion")}
-                        type="text"
-                        placeholder="12345678"
-                        icon={<Hash size={18} />}
-                        label="Confirmar DNI"
-                        error={errors.dniConfirmacion?.message}
+                    <Controller
+                        control={control}
+                        name="dniConfirmacion"
+                        render={({ field }) => (
+                            <FormInput
+                                {...field}
+                                type="text"
+                                placeholder="12345678"
+                                icon={<Hash size={18} />}
+                                label="Confirmar DNI"
+                                error={errors.dniConfirmacion?.message}
+                            />
+                        )}
                     />
                 </div>
-                <FormInput
-                    {...register("fechaNacimiento")}
-                    type="date"
-                    icon={<Calendar size={18} />}
-                    label="Fecha nac."
-                    error={errors.fechaNacimiento?.message}
+                <Controller
+                    control={control}
+                    name="fechaNacimiento"
+                    render={({ field }) => (
+                        <FormInput
+                            {...field}
+                            type="date"
+                            icon={<Calendar size={18} />}
+                            label="Fecha nac."
+                            error={errors.fechaNacimiento?.message}
+                        />
+                    )}
                 />
 
                 {/* Botones */}
                 <div className="flex flex-col md:flex-row gap-2 mt-2">
-                    <Button
-                        type="button"
-                        onClick={handleLogout}
-                        variant="outline"
-                        fullWidth
-                        size="sm"
-                        rounded="lg"
-                        disabled={isLoading}
-                        className="h-12"
-                    >
-                        <span className="text-sm">Cerrar sesión</span>
-                    </Button>
                     <Button
                         type="submit"
                         variant="primary"
@@ -363,6 +381,18 @@ export default function OnboardingPage() {
                         ) : (
                             <span className="text-sm">Completar perfil</span>
                         )}
+                    </Button>
+                    <Button
+                        type="button"
+                        onClick={handleLogout}
+                        variant="outline"
+                        fullWidth
+                        size="sm"
+                        rounded="lg"
+                        disabled={isLoading}
+                        className="h-12"
+                    >
+                        <span className="text-sm">Salir</span>
                     </Button>
                 </div>
             </form>

@@ -6,6 +6,7 @@ import Button from '@/components/ui/buttons/Button';
 import Input from './ui/inputs/Input';
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 import { X, Gift, CheckCircle, AlertCircle, Award } from 'lucide-react';
+import type { CanjeResponse } from '@/types/canje';
 
 interface CanjeSuccessResponse {
     mensaje: string;
@@ -51,9 +52,9 @@ const CuponPuntosModal = () => {
         try {
             const response = await canjearCodigoPuntos({
                 cod_pun_publico: codigo.trim()
-            });
+            }) as CanjeResponse;
 
-            setSuccessData(response.data);
+            setSuccessData((response.data as CanjeSuccessResponse | undefined) ?? null);
             setShowSuccess(true);
             setErrorMessage('');
         } catch (error: any) {
