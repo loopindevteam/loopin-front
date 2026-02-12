@@ -236,8 +236,8 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
     };
 
     const columns = React.useMemo(
-        () => createCanjeColumns(handleDelete),
-        []
+        () => createCanjeColumns(handleDelete, tipoVista),
+        [tipoVista]
     );
 
     React.useEffect(() => {

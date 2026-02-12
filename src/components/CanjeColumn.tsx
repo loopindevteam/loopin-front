@@ -3,65 +3,61 @@ import { ColumnDef } from '@tanstack/react-table';
 
 import { ProductImage } from './ui/ProductImage';
 import { formatDate, maskDNI } from '@/utils/utils';
-import { CanjeUnificado } from '@/types/canje';
+import { CanjeUnificado, TipoHistorialCanje } from '@/types/canje';
+
+const colTicket: ColumnDef<CanjeUnificado> = {
+    accessorKey: 'nro_ticket',
+    header: 'Ticket',
+    cell: ({ row }) => {
+        const ticket = row.getValue('nro_ticket') as string;
+        if (!ticket) {
+            return (
+                <div className="text-start text-gray-400">
+                    <span className="text-gray-400 text-xs">-</span>
+                </div>
+            );
+        }
+        return (
+            <div className="font-mono text-sm text-gray-500">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
+                    {ticket}
+                </span>
+            </div>
+        );
+    },
+};
+
+const colEncargado: ColumnDef<CanjeUnificado> = {
+    accessorKey: 'encargado_nombre',
+    header: 'Encargado',
+    cell: ({ row }) => {
+        const encargado = row.getValue('encargado_nombre') as string;
+        const tipo = row.original.tipo;
+
+        if (!encargado || tipo === 'cliente') {
+            return (
+                <div className="text-start text-gray-400">
+                    <span className="text-gray-400 text-xs">-</span>
+                </div>
+            );
+        }
+
+        return (
+            <div className="font-medium text-gray-900">
+                {encargado}
+            </div>
+        );
+    },
+};
 
 export const createCanjeColumns = (
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- usado cuando columna actions esté habilitada
-    onDelete: (canje: CanjeUnificado) => void
-): ColumnDef<CanjeUnificado>[] => [
-        /* Borrar columna TIPO en todas las grillas
-        {
-            accessorKey: 'tipo',
-            header: 'Tipo',
-            cell: ({ row }) => {
-                const tipo = row.getValue('tipo') as TipoHistorialCanje;
-                return (
-                    <div className="text-start">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tipo === 'encargado'
-                            ? 'bg-blue-100 text-gray-700'
-                            : tipo === 'promocion'
-                                ? 'bg-purple-100 text-gray-700'
-                                : tipo === 'puntos'
-                                    ? 'bg-yellow-100 text-gray-700'
-                                    : 'bg-gray-100 text-gray-700'
-                            }`}>
-                            {tipo === 'encargado' ? (
-                                <>👤 Encargado</>
-                            ) : tipo === 'promocion' ? (
-                                <>🎯 Promocional</>
-                            ) : tipo === 'puntos' ? (
-                                <>💰 Puntos</>
-                            ) : (
-                                <>📋 Cliente</>
-                            )}
-                        </span>
-                    </div>
-                );
-            },
-        },
-        */
-        /* En grilla de puntos borrar columna TICKET (no incluir cuando tipoVista === 'puntos') */
-        {
-            accessorKey: 'nro_ticket',
-            header: 'Ticket',
-            cell: ({ row }) => {
-                const ticket = row.getValue('nro_ticket') as string;
-                if (!ticket) {
-                    return (
-                        <div className="text-start text-gray-400">
-                            <span className="text-gray-400 text-xs">-</span>
-                        </div>
-                    );
-                }
-                return (
-                    <div className="font-mono text-sm text-gray-500">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
-                            {/* En todas las grillas sacar emoji de TICKET y PRODUCTO - 📋 */} {ticket}
-                        </span>
-                    </div>
-                );
-            },
-        },
+    onDelete: (canje: CanjeUnificado) => void,
+    tipoVista?: TipoHistorialCanje
+): ColumnDef<CanjeUnificado>[] => {
+    const esVistaPuntos = tipoVista === 'puntos';
+    return [
+        ...(esVistaPuntos ? [] : [colTicket]),
         {
             accessorKey: 'usu_dni',
             header: 'Cliente',
@@ -126,29 +122,7 @@ export const createCanjeColumns = (
                 );
             },
         },
-        /* En grilla de puntos borrar columna ENCARGADO */
-        {
-            accessorKey: 'encargado_nombre',
-            header: 'Encargado',
-            cell: ({ row }) => {
-                const encargado = row.getValue('encargado_nombre') as string;
-                const tipo = row.original.tipo;
-
-                if (!encargado || tipo === 'cliente') {
-                    return (
-                        <div className="text-start text-gray-400">
-                            <span className="text-gray-400 text-xs">-</span>
-                        </div>
-                    );
-                }
-
-                return (
-                    <div className="font-medium text-gray-900">
-                        {encargado}
-                    </div>
-                );
-            },
-        },
+        ...(esVistaPuntos ? [] : [colEncargado]),
         /* En grilla encargado promocional y puntos, borrar columna PUNTOS
         {
             accessorKey: 'puntos_trans',
@@ -215,15 +189,5 @@ export const createCanjeColumns = (
                 );
             },
         },
-        // {
-        //     id: 'actions',
-        //     header: 'Acciones',
-        //     size: 100,
-        //     cell: ({ row }) => (
-        //         <CanjeActions
-        //             canje={row.original}
-        //             onDelete={onDelete}
-        //         />
-        //     ),
-        // },
     ];
+};

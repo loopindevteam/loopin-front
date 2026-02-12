@@ -135,7 +135,7 @@ export class CanjeService {
                     tipo: 'encargado' as const,
                     fecha_canje: canje.can_fecha_canje,
                     nro_ticket: canje.can_nro_ticket,
-                    codigo_publico: '', // No viene en la respuesta
+                    codigo_publico: canje.cod_publico ?? '',
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`

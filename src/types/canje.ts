@@ -113,6 +113,7 @@ export interface HistorialCanjeEncargado {
     es_nom: string;
     es_ape: string;
     pro_nom: string;
+    cod_publico?: string;
 }
 
 export interface HistorialCanjeEncargadoResponse {

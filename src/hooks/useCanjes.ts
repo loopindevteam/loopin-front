@@ -426,7 +426,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                     tipo: 'encargado' as const,
                     fecha_canje: canje.can_fecha_canje,
                     nro_ticket: canje.can_nro_ticket,
-                    codigo_publico: '',
+                    codigo_publico: canje.cod_publico ?? '',
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
                     producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
