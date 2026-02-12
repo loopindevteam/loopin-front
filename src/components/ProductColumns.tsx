@@ -2,6 +2,7 @@ import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { Product } from '../types/product';
 import Button from './ui/buttons/Button';
+import { ProductImage } from './ui/ProductImage';
 import { CategoriaProducto } from '@/types/CategoriaProducto';
 import { CheckCircle, XCircle } from 'lucide-react';
 
@@ -60,32 +61,9 @@ export const createProductoColumns = (
             header: 'Producto',
             cell: ({ row }) => {
                 const nombre = row.getValue('pro_nom') as string;
-                const imagen = row.original.pro_url_foto;
-
-                // Imagen placeholder en base64 (nunca falla)
-                const placeholderImage = "data:image/svg+xml;base64," + btoa(`
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="40" height="40" fill="#f3f4f6" rx="8"/>
-                <path d="M16 18a2 2 0 0 1 4 0v4a2 2 0 0 1-4 0v-4zM22 18a2 2 0 0 1 4 0v4a2 2 0 0 1-4 0v-4z" fill="#9ca3af"/>
-                <path d="M14 26h12v2H14v-2z" fill="#9ca3af"/>
-            </svg>
-        `);
-
                 return (
                     <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10">
-                            <img
-                                className="h-10 w-10 rounded-lg object-cover border border-gray-200"
-                                src={imagen || placeholderImage}
-                                alt={nombre}
-                                onError={(e) => {
-                                    // Solo cambiar si no es ya el placeholder
-                                    if ((e.target as HTMLImageElement).src !== placeholderImage) {
-                                        (e.target as HTMLImageElement).src = placeholderImage;
-                                    }
-                                }}
-                            />
-                        </div>
+                        <ProductImage src={row.original.pro_url_foto} alt={nombre} size={40} />
                         <div className="ml-4">
                             <div className="text-sm font-medium text-[var(--black)]">{nombre}</div>
                             <div className="text-sm text-[var(--gray-400)]">ID: {row.original.pro_id}</div>

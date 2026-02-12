@@ -1,107 +1,78 @@
 import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 
-import Button from './ui/buttons/Button';
-import { formatDate } from '@/utils/utils';
+import { ProductImage } from './ui/ProductImage';
+import { formatDate, maskDNI } from '@/utils/utils';
 import { CanjeUnificado, TipoHistorialCanje } from '@/types/canje';
 
-interface CanjeActionsProps {
-    canje: CanjeUnificado;
-    onDelete: (canje: CanjeUnificado) => void;
-}
+const colTicket: ColumnDef<CanjeUnificado> = {
+    accessorKey: 'nro_ticket',
+    header: 'Ticket',
+    cell: ({ row }) => {
+        const ticket = row.getValue('nro_ticket') as string;
+        if (!ticket) {
+            return (
+                <div className="text-start text-gray-400">
+                    <span className="text-gray-400 text-xs">-</span>
+                </div>
+            );
+        }
+        return (
+            <div className="font-mono text-sm text-gray-500">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
+                    {ticket}
+                </span>
+            </div>
+        );
+    },
+};
 
-const CanjeActions: React.FC<CanjeActionsProps> = ({ canje, onDelete }) => {
-    return (
-        <div className="flex items-center space-x-2">
-            <Button
-                size="sm"
-                variant="danger"
-                onClick={() => onDelete(canje)}
-                title="Anular canje"
-            >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-            </Button>
-        </div>
-    );
+const colEncargado: ColumnDef<CanjeUnificado> = {
+    accessorKey: 'encargado_nombre',
+    header: 'Encargado',
+    cell: ({ row }) => {
+        const encargado = row.getValue('encargado_nombre') as string;
+        const tipo = row.original.tipo;
+
+        if (!encargado || tipo === 'cliente') {
+            return (
+                <div className="text-start text-gray-400">
+                    <span className="text-gray-400 text-xs">-</span>
+                </div>
+            );
+        }
+
+        return (
+            <div className="font-medium text-gray-900">
+                {encargado}
+            </div>
+        );
+    },
 };
 
 export const createCanjeColumns = (
-    onDelete: (canje: CanjeUnificado) => void
-): ColumnDef<CanjeUnificado>[] => [
-        {
-            accessorKey: 'tipo',
-            header: 'Tipo',
-            cell: ({ row }) => {
-                const tipo = row.getValue('tipo') as TipoHistorialCanje;
-                return (
-                    <div className="text-start">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tipo === 'encargado'
-                                ? 'bg-blue-100 text-blue-800'
-                                : tipo === 'promocion'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : tipo === 'puntos'
-                                        ? 'bg-yellow-100 text-yellow-800'
-                                        : 'bg-gray-100 text-gray-800'
-                            }`}>
-                            {tipo === 'encargado' ? (
-                                <>
-                                    👤 Encargado
-                                </>
-                            ) : tipo === 'promocion' ? (
-                                <>
-                                    🎯 Promocional
-                                </>
-                            ) : tipo === 'puntos' ? (
-                                <>
-                                    💰 Puntos
-                                </>
-                            ) : (
-                                <>
-                                    📋 Cliente
-                                </>
-                            )}
-                        </span>
-                    </div>
-                );
-            },
-        },
-        {
-            accessorKey: 'nro_ticket',
-            header: 'Ticket',
-            cell: ({ row }) => {
-                const ticket = row.getValue('nro_ticket') as string;
-                if (!ticket) {
-                    return (
-                        <div className="text-start text-gray-400">
-                            <span className="text-sm">-</span>
-                        </div>
-                    );
-                }
-                return (
-                    <div className="font-mono text-sm">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                            📋 {ticket}
-                        </span>
-                    </div>
-                );
-            },
-        },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- usado cuando columna actions esté habilitada
+    onDelete: (canje: CanjeUnificado) => void,
+    tipoVista?: TipoHistorialCanje
+): ColumnDef<CanjeUnificado>[] => {
+    const esVistaPuntos = tipoVista === 'puntos';
+    return [
+        ...(esVistaPuntos ? [] : [colTicket]),
         {
             accessorKey: 'usu_dni',
             header: 'Cliente',
             cell: ({ row }) => {
-                const dni = row.getValue('usu_dni') as string;
+                const dni = (row.getValue('usu_dni') ?? '') as string;
                 return (
                     <div>
-                        <div className="text-sm font-medium text-[var(--black)]">
-                            DNI: {dni}
+                        <div className="text-gray-700">
+                            DNI: {maskDNI(dni)}
                         </div>
                     </div>
                 );
             },
         },
+        /* En grilla de puntos borrar columna PRODUCTO */
         {
             accessorKey: 'producto_nombre',
             header: 'Producto',
@@ -112,8 +83,8 @@ export const createCanjeColumns = (
                 if (!producto) {
                     return (
                         <div className="text-start text-gray-400">
-                            <span className="text-sm">
-                                {tipo === 'puntos' ? '💰 Cupón de puntos' : '-'}
+                            <span className="text-gray-400 text-xs">
+                                {tipo === 'puntos' ? (<>Cupón de puntos</>) : '-'}
                             </span>
                         </div>
                     );
@@ -121,16 +92,15 @@ export const createCanjeColumns = (
 
                 return (
                     <div className="flex items-center">
-                        <div className="flex-shrink-0 h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span className="text-sm">🍽️</span>
-                        </div>
+                        <ProductImage src={row.original.producto_img} alt={producto} size={32} />
                         <div className="ml-3">
-                            <div className="text-sm font-medium text-[var(--black)]">{producto}</div>
+                            <div className="font-medium text-gray-900">{producto}</div>
                         </div>
                     </div>
                 );
             },
         },
+        /* En grilla encargado mostrar el codigo de canje en columna CODIGO (codigo_publico) */
         {
             accessorKey: 'codigo_publico',
             header: 'Código',
@@ -139,43 +109,21 @@ export const createCanjeColumns = (
                 if (!codigo) {
                     return (
                         <div className="text-center text-gray-400">
-                            <span className="text-sm">-</span>
+                            <span className="text-gray-400 text-xs">-</span>
                         </div>
                     );
                 }
                 return (
-                    <div className="font-mono text-sm">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--violet-50)] text-[var(--violet)]">
+                    <div className="font-mono text-sm text-gray-500">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
                             🏷️ {codigo}
                         </span>
                     </div>
                 );
             },
         },
-        {
-            accessorKey: 'encargado_nombre',
-            header: 'Encargado',
-            cell: ({ row }) => {
-                const encargado = row.getValue('encargado_nombre') as string;
-                const tipo = row.original.tipo;
-
-                if (!encargado || tipo === 'cliente') {
-                    return (
-                        <div className="text-start text-gray-400">
-                            <span className="text-sm">-</span>
-                        </div>
-                    );
-                }
-
-                return (
-                    <div className="text-sm">
-                        <div className="text-[var(--black)] font-medium">
-                            {encargado}
-                        </div>
-                    </div>
-                );
-            },
-        },
+        ...(esVistaPuntos ? [] : [colEncargado]),
+        /* En grilla encargado promocional y puntos, borrar columna PUNTOS
         {
             accessorKey: 'puntos_trans',
             header: 'Puntos',
@@ -186,7 +134,7 @@ export const createCanjeColumns = (
                 if (tipo === 'promocion') {
                     return (
                         <div className="text-start">
-                            <span className="text-sm text-purple-600 font-medium">
+                            <span className="text-gray-700">
                                 🎁 Promoción
                             </span>
                         </div>
@@ -195,11 +143,9 @@ export const createCanjeColumns = (
 
                 if (tipo === 'puntos' && puntos) {
                     return (
-                        <div className="text-center">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                </svg>
+                        <div className="text-start">
+                            <span className="inline-flex items-start px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-gray-700">
+                                <Coins size={16} />
                                 +{puntos.toLocaleString()}
                             </span>
                         </div>
@@ -208,11 +154,9 @@ export const createCanjeColumns = (
 
                 if (tipo === 'encargado') {
                     return (
-                        <div className="text-center">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                </svg>
+                        <div className="text-start">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-gray-700 gap-2">
+                                <Coins size={16} />
                                 Canje
                             </span>
                         </div>
@@ -221,22 +165,21 @@ export const createCanjeColumns = (
 
                 return (
                     <div className="text-center text-gray-400">
-                        <span className="text-sm">-</span>
+                        <span className="text-gray-400 text-xs">-</span>
                     </div>
                 );
             },
         },
+        */
         {
             accessorKey: 'fecha_canje',
             header: 'Fecha',
             cell: ({ row }) => {
                 const fecha = row.getValue('fecha_canje') as string;
                 return (
-                    <div className="text-sm">
-                        <div className="text-[var(--black)]">
-                            {formatDate(fecha)}
-                        </div>
-                        <div className="text-xs text-[var(--gray-400)]">
+                    <div>
+                        <div className="text-sm text-gray-900">{formatDate(fecha)}</div>
+                        <div className="text-xs text-gray-500">
                             {new Date(fecha).toLocaleTimeString('es-AR', {
                                 hour: '2-digit',
                                 minute: '2-digit'
@@ -246,15 +189,5 @@ export const createCanjeColumns = (
                 );
             },
         },
-        // {
-        //     id: 'actions',
-        //     header: 'Acciones',
-        //     size: 100,
-        //     cell: ({ row }) => (
-        //         <CanjeActions
-        //             canje={row.original}
-        //             onDelete={onDelete}
-        //         />
-        //     ),
-        // },
     ];
+};

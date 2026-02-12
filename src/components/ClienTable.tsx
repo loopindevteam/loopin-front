@@ -1,9 +1,11 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { DataTable } from './table/DataTable';
 import { TableFilters } from './table/TableFilters';
 import { useClientes, UseClientesConfig } from '../hooks/useClientes';
-import { createClienteColumns } from './ClientColumns'; 
+import { createClienteColumns } from './ClientColumns';
+import { HistorialTarjetaModal } from './modals/HistorialTarjetaModal';
+import { ClienteCompleto } from '../types/clienteCompleto';
 import toast from 'react-hot-toast';
 
 interface ClienteTableProps extends UseClientesConfig {
@@ -15,6 +17,8 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
     ...clientesConfig
 }) => {
     const [mostrarActivos, setMostrarActivos] = useState(true);
+    const [selectedCliente, setSelectedCliente] = useState<ClienteCompleto | null>(null);
+    const [isHistorialModalOpen, setIsHistorialModalOpen] = useState(false);
     
     const {
         tableConfig,
@@ -25,10 +29,20 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         refresh
     } = useClientes({ ...clientesConfig, activos: mostrarActivos });
 
-    // Crear columnas sin callbacks de edición/eliminación (solo lectura)
+    // Handler para ver historial
+    const handleViewHistorial = useCallback((cliente: ClienteCompleto) => {
+        if (!cliente.tar_id) {
+            toast.error('Este cliente no tiene tarjeta asociada');
+            return;
+        }
+        setSelectedCliente(cliente);
+        setIsHistorialModalOpen(true);
+    }, []);
+
+    // Crear columnas con callback para ver historial
     const columns = React.useMemo(
-        () => createClienteColumns(),
-        []
+        () => createClienteColumns({ onViewHistorial: handleViewHistorial }),
+        [handleViewHistorial]
     );
 
     const handleRefresh = async () => {
@@ -96,6 +110,16 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                 onSortingChange={setSorting}
                 emptyMessage="No hay clientes registrados"
                 className="rounded-t-none"
+            />
+
+            {/* Modal de Historial de Tarjeta */}
+            <HistorialTarjetaModal
+                isOpen={isHistorialModalOpen}
+                onClose={() => {
+                    setIsHistorialModalOpen(false);
+                    setSelectedCliente(null);
+                }}
+                cliente={selectedCliente}
             />
         </div>
     );

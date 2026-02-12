@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '../ui/buttons/Button';
-import { CheckCircle, XCircle, Gift, Star, User, Package, Calendar, Shield } from 'lucide-react';
+import { CheckCircle, Gift, User, Package, Calendar } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import SpinnerLoader from '../ui/SpinerLoader';
@@ -31,10 +31,9 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
         try {
             setSubmitError(null);
             await onConfirmar();
-        } catch (error: any) {
-
+        } catch (err: unknown) {
             let errorMessage = 'Error al confirmar el canje';
-
+            const error = err as { response?: { data?: { detail?: string } }; detail?: string; message?: string };
             if (error.response?.data?.detail) {
                 errorMessage = error.response.data.detail;
             } else if (error.detail) {
@@ -44,7 +43,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
             }
 
             setSubmitError(errorMessage);
-            console.error('Error al confirmar canje:', error);
+            console.error('Error al confirmar canje:', err);
         }
     };
 
@@ -98,15 +97,15 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         : "opacity-0 -translate-y-4"
                         }`}
                 >
-                    <div className="flex items-center gap-3">
-                        <div className="bg-green-200 text-green-800 p-2 rounded-lg">
+                    <div className="flex items-center gap-3 text-left">
+                        <div className="bg-green-200 text-green-800 p-2 rounded-lg flex-shrink-0">
                             <CheckCircle size={24} />
                         </div>
                         <div>
                             <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                 PASO 2
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">Confirmar Canje</h2>
+                            <h2 className="text-2xl font-bold mt-1">Confirmar canje</h2>
                             <p className="text-[var(--violet-200)] text-sm mt-1">
                                 {esCodigoCliente ? "Canje por Puntos" : "Canje Promocional"}
                             </p>
@@ -178,7 +177,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                         <div className="flex items-center text-green-800">
                             <CheckCircle size={20} className="mr-3" />
                             <div>
-                                <span className="font-medium">✅ Validación exitosa</span>
+                                <span className="font-medium">Validación exitosa</span>
                                 <p className="text-sm mt-1">{validacion.mensaje}</p>
                             </div>
                         </div>
@@ -192,7 +191,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                                 : "opacity-0 -translate-y-4"
                                 }`}
                         >
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3 mb-4">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3 mb-4">
                                 <User size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
                                     Datos del cliente
@@ -200,7 +199,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                             </div>
 
                             <div className="space-y-3">
-                                <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-300)]  min-h-[110px] flex items-center">
+                                <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-200)]  min-h-[110px] flex items-center">
                                     <div className="flex items-center gap-3">
                                         <User size={40} className="text-[var(--violet-200)]" />
                                         <div>
@@ -245,7 +244,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                                 : "opacity-0 -translate-y-4"
                                 }`}
                         >
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3 mb-4">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3 mb-4">
                                 <Package size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
                                     {esCodigoPromocion ? "Promoción" : "Producto a Canjear"}
@@ -253,7 +252,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                             </div>
 
                             <div className="space-y-3">
-                                <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-300)] min-h-[110px] flex items-center">
+                                <div className="bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-200)] min-h-[110px] flex items-center">
                                     <div className="flex items-center gap-3">
                                         <Package size={40} className="text-[var(--violet-200)]" />
                                         <div>
@@ -321,7 +320,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
 
                     {/* Información adicional */}
                     <div
-                        className={`bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-300)] transition-all duration-500 delay-350 ${isMounted && !isClosing
+                        className={`bg-[var(--violet-600)] rounded-lg p-4 border border-[var(--violet-200)] transition-all duration-500 delay-350 ${isMounted && !isClosing
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 -translate-y-4"
                             }`}
@@ -341,7 +340,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                                 </svg>
                             </div>
                             <div className="text-sm text-[var(--violet-100)]">
-                                <p className="font-medium mb-1">⚠️ Confirmar Canje:</p>
+                                <p className="font-medium mb-1">Confirmar canje:</p>
                                 <p className="text-xs">
                                     Una vez confirmado, el canje se procesará inmediatamente y
                                     no podrá deshacerse. Asegúrese de que todos los datos sean
@@ -353,7 +352,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
 
                     {/* Botones */}
                     <div
-                        className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing
+                        className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 -translate-y-4"
                             }`}
@@ -362,7 +361,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                             variant="outline"
                             onClick={handleCloseModal}
                             disabled={isLoading}
-                            className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                            className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                         >
                             Cancelar
                         </Button>

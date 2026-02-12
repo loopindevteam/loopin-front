@@ -13,7 +13,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     options: SelectOption[];
     placeholder?: string;
     icon?: ReactElement;
-    variant?: 'default' | 'modal' | 'input' | 'desktop';
+    variant?: 'default' | 'modal' | 'input' | 'desktop' | 'outline';
     onCustomChange?: (value: string | number) => void;
 }
 
@@ -76,6 +76,24 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                 arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet-200)] z-10",
                 select: `w-full bg-transparent border-none outline-none text-lg font-light text-[var(--violet)] py-2 appearance-none ${icon ? 'pl-10' : 'pl-3'} pr-10 ${props.disabled ? "cursor-not-allowed" : ""}`,
                 option: "text-gray-700 font-light",
+                placeholderOption: "text-[var(--violet-200)] font-light",
+                error: "mt-1 text-sm text-red-300",
+                helpText: "mt-1 text-sm text-gray-500",
+            };
+        }
+
+        if (variant === 'outline') {
+            return {
+                container: "w-full",
+                label: "block text-sm font-medium mb-2 text-[var(--black)]",
+                selectWrapper: `relative flex items-center rounded-md w-full focus-within:ring-2 border transition-all duration-200 group ${error
+                    ? "bg-transparent focus-within:ring-red-300 border-red-500"
+                    : "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet)] hover:bg-[var(--violet)] hover:border-[var(--violet)]"
+                    } ${props.disabled ? "opacity-50 cursor-not-allowed" : ""}`,
+                iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet)] group-hover:text-white z-10",
+                arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet)] group-hover:text-white z-10",
+                select: `w-full bg-transparent border-none outline-none text-sm font-light text-[var(--violet)] group-hover:text-white py-2 appearance-none ${icon ? 'pl-10' : 'pl-3'} pr-10 ${props.disabled ? "cursor-not-allowed" : ""}`,
+                option: "text-gray-700 font-light bg-white",
                 placeholderOption: "text-[var(--violet-200)] font-light",
                 error: "mt-1 text-sm text-red-300",
                 helpText: "mt-1 text-sm text-gray-500",

@@ -173,7 +173,7 @@ export const RecentSales: React.FC<RecentSalesProps> = ({
         <div className="bg-white rounded-xl p-4 md:p-6 shadow-sm border border-[var(--gray-100)]">
             {/* Header */}
             <div className="flex items-center justify-between mb-3 md:mb-4">
-                <h3 className="text-base md:text-lg font-semibold text-[var(--black)]">Canjes Recientes</h3>
+                <h3 className="text-base md:text-lg font-semibold text-[var(--black)]">Canjes recientes</h3>
                 {/* <button
                     onClick={onViewAll}
                     className="text-[var(--violet)] hover:text-[var(--violet-200)] text-sm font-medium"

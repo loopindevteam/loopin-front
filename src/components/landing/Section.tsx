@@ -21,6 +21,7 @@ const Section: React.FC<SectionProps> = ({
     className = '',
     padding = 'lg'
 }) => {
+    
     const getBackgroundClasses = () => {
         switch (variant) {
             case 'gradient':
@@ -70,14 +71,16 @@ const Section: React.FC<SectionProps> = ({
     return (
         <section
             id={id}
-            className={`
-                relative 
-                z-10
-                px-4 sm:px-6 md:px-8 lg:px-0 text-left
-                ${getBackgroundClasses()} 
-                ${getPaddingClasses()} 
-                ${className}
-            `}
+// Section.tsx - cambiar min-h-screen por responsive
+className={`
+    relative 
+    z-10
+    px-4 sm:px-6 md:px-8 lg:px-0 text-left
+    min-h-0 sm:min-h-screen snap-start 
+    ${getBackgroundClasses()} 
+    ${getPaddingClasses()} 
+    ${className}
+`}
         >
             <div className={`max-w-7xl mx-auto ${getContainerPadding()}`}>
                 <div className="text-start

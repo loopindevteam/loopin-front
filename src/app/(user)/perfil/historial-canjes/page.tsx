@@ -8,6 +8,7 @@ import { useCanjes } from "@/hooks/useCanjes";
 import { History, Calendar, Ticket, Search } from "lucide-react";
 import Input from '@/components/ui/inputs/Input';
 import HeroLayout from '@/components/layouts/HeroLayout';
+import { formatDateTime } from '@/utils/utils';
 
 export default function HistorialCanjesPage() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -27,20 +28,6 @@ export default function HistorialCanjesPage() {
         canje.can_nro_ticket?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const formatearFecha = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return fecha;
-        }
-    };
 
     return (
         <>
@@ -192,7 +179,7 @@ export default function HistorialCanjesPage() {
                                                     <div className="flex items-center gap-1">
                                                         <Calendar size={14} />
                                                         <span>
-                                                            {formatearFecha(canje.can_fecha_canje)}
+                                                            {formatDateTime(canje.can_fecha_canje, 'es-ES')}
                                                         </span>
                                                     </div>
                                                     <div className="flex items-center gap-1">

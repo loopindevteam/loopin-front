@@ -45,7 +45,7 @@ export const useCategorias = (): UseCategoriesReturn => {
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -68,7 +68,7 @@ export const useCategorias = (): UseCategoriesReturn => {
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

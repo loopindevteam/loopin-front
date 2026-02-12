@@ -152,7 +152,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         gcTime: 10 * 60 * 1000, // 10 minutos
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -170,7 +170,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

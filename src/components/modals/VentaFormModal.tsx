@@ -13,6 +13,7 @@ import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
 import { RefreshCw } from 'lucide-react'
 import { useSucEncargadoStore } from '@/stores/useSucEncargado';
+import { calcularPuntosOtorgados } from '@/utils/utils';
 
 const compraSchema = z.object({
     usu_cli_dni: z
@@ -88,15 +89,9 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         }
     }, [isOpen, reset]);
 
-    // Cálculo correcto: monto * relación_puntos
-    // Ej: $1000 * 0.001 = 1 punto
-    const calcularPuntos = (monto: number): number => {
-        return Math.floor(monto * relacionPuntos);
-    };
-
     // Primer submit - muestra modal de confirmación
     const handlePrimerSubmit = async (data: FormData) => {
-        const puntosAsignar = calcularPuntos(data.com_monto);
+        const puntosAsignar = calcularPuntosOtorgados(data.com_monto, relacionPuntos);
 
         setVentaDataToConfirm({
             ...data,
@@ -173,7 +168,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         <>
             {/* Modal principal */}
             <div
-                className={`fixed inset-0 z-9998 flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
+                className={`fixed inset-0 z-[10000] flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
                     } ${isClosing || showConfirmacion ? "backdrop-blur-none bg-black/0 pointer-events-none" : "backdrop-blur-sm bg-black/60"}`}
                 onClick={handleCloseModal}
             >
@@ -192,11 +187,11 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 <Receipt size={24} />
                             </div>
                             <div>
-                                <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
+                                {/* <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                     NUEVA
-                                </span>
+                                </span> */}
                                 <h2 className="text-2xl font-bold mt-1">
-                                    Registrar Compra
+                                    Registrar compra
                                 </h2>
                             </div>
                         </div>
@@ -228,7 +223,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                     <div className="space-y-6">
                         <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <Receipt size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
                                     Datos de la Compra
@@ -237,7 +232,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 
                             <Input
                                 label="DNI del Cliente *"
-                                variant="outline"
+                                variant="modal"
                                 {...register('usu_cli_dni')}
                                 error={errors.usu_cli_dni?.message}
                                 placeholder="12345678"
@@ -249,7 +244,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                             <div className="relative">
                                 <Input
                                     label="Número de Ticket *"
-                                    variant="outline"
+                                    variant="modal"
                                     {...register('com_nro_ticket')}
                                     error={errors.com_nro_ticket?.message}
                                     placeholder="T-123456"
@@ -258,16 +253,16 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 <button
                                     type="button"
                                     onClick={handleGenerateTicket}
-                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-100)] hover:scale-110 transition-all active:scale-90"
+                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
                                     title="Generar ticket aleatorio"
                                 >
                                     <RefreshCw size={20} />
                                 </button>
-                                <p className='text-sm text-[var(--violet-100)]/40'>Podés generar un número de ticker aleatorio</p>
+                                <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticket aleatorio</p>
                             </div>
                             <Input
                                 label="Monto de la Compra *"
-                                variant="outline"
+                                variant="modal"
                                 type="number"
                                 step="0.01"
                                 {...register('com_monto', { valueAsNumber: true })}
@@ -278,13 +273,13 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                         </div>
 
                         {/* Botones */}
-                        <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
                             <Button
                                 variant="outline"
                                 onClick={handleCloseModal}
                                 disabled={isSubmitting || isLoading}
-                                className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
+                                className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                             >
                                 Cancelar
                             </Button>

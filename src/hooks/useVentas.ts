@@ -1,13 +1,14 @@
 "use client";
-import { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { VentaService } from '../services/venta.service';
 import { URI_API } from "@/data/utils";
+import { logger } from '@/utils/logger';
 import {
     Compra,
-    ComprasHistorialResponse,
     CompraFormData,
-    CompraAltaResponse
+    CompraAltaResponse,
+    CompraAnularResponse
 } from '../types/venta';
 
 export interface UseVentasConfig {
@@ -29,12 +30,14 @@ export interface UseVentasReturn {
 
     // Acciones CRUD
     createVenta: (data: CompraFormData) => Promise<CompraAltaResponse>;
+    anularVenta: (idCompra: number) => Promise<CompraAnularResponse>;
 
     // Refresh
-    refresh: () => Promise<any>;
+    refresh: () => Promise<void>;
 
     // Estados de mutaciones
     isCreating: boolean;
+    isAnulando: boolean;
 
     // Servicio para uso externo
     ventaService: VentaService;
@@ -80,12 +83,23 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         gcTime: 10 * 60 * 1000, // 10 minutos
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
     // Datos sin filtrar
-    const allCompras = responseCompras?.compras || [];
+    const allCompras = useMemo(() => {
+        return responseCompras?.compras || [];
+    }, [responseCompras?.compras]);
+    
+    // Log para verificar estructura de datos
+    React.useEffect(() => {
+        if (allCompras.length > 0) {
+            logger.log('🔴 [useVentas] Datos recibidos de API - primera compra:', allCompras[0]);
+            logger.log('🔴 [useVentas] Tiene com_id?', 'com_id' in (allCompras[0] || {}));
+            logger.log('🔴 [useVentas] Tiene id_compra?', 'id_compra' in (allCompras[0] || {}));
+        }
+    }, [allCompras]);
 
     // Estado de error
     const error = useMemo(() => {
@@ -113,7 +127,30 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
                 queryKey: ['compras-historial']
             });
         },
-        onError: (error: any) => {
+        onError: (error: unknown) => {
+            // El error ya viene correctamente del ApiClient, no transformar
+            throw error;
+        }
+    });
+
+    // Mutación para anular compra
+    const anularCompraMutation = useMutation({
+        mutationFn: async (idCompra: number): Promise<CompraAnularResponse> => {
+            logger.log('🔴 [useVentas] anularCompraMutation - ID recibido:', idCompra);
+            logger.log('🔴 [useVentas] Llamando a ventaService.anularVenta');
+            const result = await ventaService.anularVenta(idCompra);
+            logger.log('✅ [useVentas] Resultado de anularVenta:', result);
+            return result;
+        },
+        onSuccess: (data, idCompra) => {
+            logger.log('✅ [useVentas] onSuccess - Invalidando queries para ID:', idCompra);
+            // Invalidar y refetch la query del historial después de anular
+            queryClient.invalidateQueries({
+                queryKey: ['compras-historial']
+            });
+        },
+        onError: (error: unknown, idCompra) => {
+            logger.error('❌ [useVentas] onError - Error en mutación para ID:', idCompra, error);
             // El error ya viene correctamente del ApiClient, no transformar
             throw error;
         }
@@ -124,12 +161,20 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         return await createCompraMutation.mutateAsync(data);
     }, [createCompraMutation]);
 
+    // Función para anular venta
+    const anularVenta = useCallback(async (idCompra: number): Promise<CompraAnularResponse> => {
+        logger.log('🔴 [useVentas] anularVenta callback - ID recibido:', idCompra);
+        logger.log('🔴 [useVentas] Llamando a anularCompraMutation.mutateAsync');
+        const result = await anularCompraMutation.mutateAsync(idCompra);
+        logger.log('✅ [useVentas] anularVenta callback - Resultado:', result);
+        return result;
+    }, [anularCompraMutation]);
+
     // Función de refresh
-    const refresh = useCallback(async () => {
+    const refresh = useCallback(async (): Promise<void> => {
         setIsRefreshing(true);
         await refetch();
         setIsRefreshing(false);
-        return;
     }, [refetch]);
 
     // Función para buscar compra por ticket
@@ -152,8 +197,10 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         loading,
         error,
         createVenta,
+        anularVenta,
         refresh,
         isCreating: createCompraMutation.isPending,
+        isAnulando: anularCompraMutation.isPending,
         ventaService,
         getCompraByTicket,
         comprasTotales,

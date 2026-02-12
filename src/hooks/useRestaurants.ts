@@ -14,7 +14,7 @@ export const useRestaurants = () => {
                 setRestaurants(data);
 
             } catch (error) {
-                setError("Hubo un error al cargar los restaurantes.");
+                setError("Hubo un error al cargar los comercios.");
             } finally {
                 setLoading(false);
             }

@@ -28,10 +28,10 @@ export const useCodigoGenerado = (
         queryKey: ['codigos', 'activos'],
         queryFn: async () => await cuponService.getCodigosActivos(),
         enabled: tipo === 'activos' || tipo === 'ambos',
-        staleTime: 2 * 60 * 1000,
-        gcTime: 5 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -44,9 +44,10 @@ export const useCodigoGenerado = (
         queryKey: ['codigos', 'inactivos'],
         queryFn: async () => await cuponService.getCodigosInactivos(),
         enabled: tipo === 'inactivos' || tipo === 'ambos',
-        staleTime: 2 * 60 * 1000,
-        gcTime: 5 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
+        refetchOnMount: false,
     });
 
     // 🆕 Query para códigos promocionales por negocio y sucursal
@@ -64,10 +65,10 @@ export const useCodigoGenerado = (
             return await cuponService.getCodigosPromocionPorNegocioSucursal(neg_id, suc_id);
         },
         enabled: enableCodigosPromocionales && !!neg_id && !!suc_id,
-        staleTime: 2 * 60 * 1000,
-        gcTime: 5 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

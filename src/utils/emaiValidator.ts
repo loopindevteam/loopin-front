@@ -5,7 +5,7 @@ const PUBLIC_EMAIL_DOMAINS = [
     "yahoo.com",
     "icloud.com",
     "live.com",
-    "msn.com"
+    "msn.com",
 ];
 
 const DISPOSABLE_DOMAINS = [
@@ -43,13 +43,13 @@ export const validateEmailDomain = (email: string): {
     }
 
     // Verificar si es un dominio público válido
-    if (!PUBLIC_EMAIL_DOMAINS.includes(domain)) {
-        return {
-            isValid: false,
-            error: 'Proveedores permitidos: Gmail, Outlook, Hotmail, Yahoo, iCloud, Live, MSN',
-            domain
-        };
-    }
+    // if (!PUBLIC_EMAIL_DOMAINS.includes(domain)) {
+    //     return {
+    //         isValid: false,
+    //         error: 'Proveedores permitidos: Gmail, Outlook, Hotmail, Yahoo, iCloud, Live, MSN',
+    //         domain
+    //     };
+    // }
 
     return { isValid: true, domain };
 };

@@ -32,7 +32,7 @@ const SideBarStep2 = ({ data }: SideBarStep2Props) => {
                 <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
                         <div className="text-2xl font-bold">500+</div>
-                        <div className="text-sm opacity-80">Restaurantes</div>
+                        <div className="text-sm opacity-80">Comercios</div>
                     </div>
                     <div>
                         <div className="text-2xl font-bold">10K+</div>

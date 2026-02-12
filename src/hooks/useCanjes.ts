@@ -12,6 +12,11 @@ import {
 import {
     CanjeUnificado,
     TipoHistorialCanje,
+    HistorialCanjeEncargado,
+    HistorialCanjePromocion,
+    HistorialCanjePuntos,
+    HistorialCanjeCliente,
+    HistorialTarjeta,
     CanjearCodigoClienteRequest,
     CanjearCodigoPromocionRequest,
     CanjearCodigoPuntosRequest,
@@ -34,11 +39,11 @@ export interface UseCanjesReturn {
     tableConfig: TableConfig<CanjeUnificado>;
 
     // Datos originales
-    canjesEncargado: any[];
-    canjesPromocion: any[];
-    canjesPuntos: any[];
-    canjesCliente: any[];
-    historialTarjeta: any[];
+    canjesEncargado: HistorialCanjeEncargado[];
+    canjesPromocion: HistorialCanjePromocion[];
+    canjesPuntos: HistorialCanjePuntos[];
+    canjesCliente: HistorialCanjeCliente[];
+    historialTarjeta: HistorialTarjeta[];
     canjesUnificados: CanjeUnificado[];
 
     // Estados de carga principales
@@ -91,7 +96,7 @@ export interface UseCanjesReturn {
     // Acciones de canje
     canjearCodigoCliente: (data: CanjearCodigoClienteRequest) => Promise<void>;
     canjearCodigoPromocion: (data: CanjearCodigoPromocionRequest) => Promise<void>;
-    canjearCodigoPuntos: (data: CanjearCodigoPuntosRequest) => Promise<any>;
+    canjearCodigoPuntos: (data: CanjearCodigoPuntosRequest) => Promise<unknown>;
 
 
     // Estados de mutaciones de canje
@@ -102,12 +107,12 @@ export interface UseCanjesReturn {
 
     // =================== REFRESH ===================
     // Refresh functions
-    refreshEncargado: () => Promise<any>;
-    refreshPromocion: () => Promise<any>;
-    refreshPuntos: () => Promise<any>;
-    refreshCliente: () => Promise<any>;
-    refreshTarjeta: () => Promise<any>;
-    refreshAll: () => Promise<any>;
+    refreshEncargado: () => Promise<unknown>;
+    refreshPromocion: () => Promise<unknown>;
+    refreshPuntos: () => Promise<unknown>;
+    refreshCliente: () => Promise<unknown>;
+    refreshTarjeta: () => Promise<unknown>;
+    refreshAll: () => Promise<unknown>;
     isRefreshing: boolean;
 
     // =================== UTILIDADES ===================
@@ -175,7 +180,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -193,7 +198,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -211,7 +216,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -229,7 +234,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -247,7 +252,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         gcTime: 10 * 60 * 1000,
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 
@@ -262,9 +267,10 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             setDatosValidacionCliente(data);
             setDatosValidacionPromocion(null); // Limpiar la otra validación
         },
-        onError: (error: any) => {
+        onError: (error: unknown) => {
             setDatosValidacionCliente(null);
-            throw new Error(error.message || 'Error al validar código de cliente');
+            const message = error instanceof Error ? error.message : 'Error al validar código de cliente';
+            throw new Error(message);
         }
     });
 
@@ -277,9 +283,10 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             setDatosValidacionPromocion(data);
             setDatosValidacionCliente(null); // Limpiar la otra validación
         },
-        onError: (error: any) => {
+        onError: (error: unknown) => {
             setDatosValidacionPromocion(null);
-            throw new Error(error.message || 'Error al validar código promocional');
+            const message = error instanceof Error ? error.message : 'Error al validar código promocional';
+            throw new Error(message);
         }
     });
 
@@ -299,8 +306,9 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             }
             setDatosValidacionCliente(null);
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al canjear código de cliente');
+        onError: (error: unknown) => {
+            const message = error instanceof Error ? error.message : 'Error al canjear código de cliente';
+            throw new Error(message);
         }
     });
 
@@ -315,8 +323,9 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             }
             setDatosValidacionPromocion(null);
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al canjear código promocional');
+        onError: (error: unknown) => {
+            const message = error instanceof Error ? error.message : 'Error al canjear código promocional';
+            throw new Error(message);
         }
     });
 
@@ -331,19 +340,35 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                 queryClient.invalidateQueries({ queryKey: ['historial-tarjeta', tarjetaId] });
             }
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al canjear código de puntos');
+        onError: (error: unknown) => {
+            const message = error instanceof Error ? error.message : 'Error al canjear código de puntos';
+            throw new Error(message);
         }
     });
 
     // =================== DATOS COMPUTADOS ===================
 
-    // Datos de canjes
-    const canjesEncargado = responseEncargado?.historial_canjes || [];
-    const canjesPromocion = responsePromocion?.historial_canjes || [];
-    const canjesPuntos = responsePuntos?.historial_canjes || [];
-    const canjesCliente = responseCliente?.historial_canjes || [];
-    const historialTarjeta = responseTarjeta?.historial_tarjeta || [];
+    // Datos de canjes (useMemo para referencias estables y evitar re-renders)
+    const canjesEncargado = useMemo(
+        () => responseEncargado?.historial_canjes || [],
+        [responseEncargado?.historial_canjes]
+    );
+    const canjesPromocion = useMemo(
+        () => responsePromocion?.historial_canjes || [],
+        [responsePromocion?.historial_canjes]
+    );
+    const canjesPuntos = useMemo(
+        () => responsePuntos?.historial_canjes || [],
+        [responsePuntos?.historial_canjes]
+    );
+    const canjesCliente = useMemo(
+        () => responseCliente?.historial_canjes || [],
+        [responseCliente?.historial_canjes]
+    );
+    const historialTarjeta = useMemo(
+        () => responseTarjeta?.historial_tarjeta || [],
+        [responseTarjeta?.historial_tarjeta]
+    );
 
     // Estados computados de loading
     const loading = useMemo(() =>
@@ -365,8 +390,12 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     const isValidandoCliente = validacionClienteMutation.isPending;
     const isValidandoPromocion = validacionPromocionMutation.isPending;
     const isValidando = isValidandoCliente || isValidandoPromocion;
-    const errorValidacionCliente = validacionClienteMutation.error?.message || null;
-    const errorValidacionPromocion = validacionPromocionMutation.error?.message || null;
+    const errorValidacionCliente = validacionClienteMutation.error instanceof Error
+        ? validacionClienteMutation.error.message
+        : null;
+    const errorValidacionPromocion = validacionPromocionMutation.error instanceof Error
+        ? validacionPromocionMutation.error.message
+        : null;
 
     // Estados de canje
     const isCanjeandoCliente = canjeClienteMutation.isPending;
@@ -397,9 +426,10 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                     tipo: 'encargado' as const,
                     fecha_canje: canje.can_fecha_canje,
                     nro_ticket: canje.can_nro_ticket,
-                    codigo_publico: '',
+                    codigo_publico: canje.cod_publico ?? '',
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
+                    producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`
                 }))
             ];
@@ -417,6 +447,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
                     codigo_publico: canje.cod_prom_publico,
                     usu_dni: canje.usu_dni,
                     producto_nombre: canje.pro_nom,
+                    producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`
                 }))
             ];
@@ -593,7 +624,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     }, [refetchTarjeta]);
 
     const refreshAll = useCallback(async () => {
-        const refreshPromises: Promise<any>[] = [];
+        const refreshPromises: Promise<unknown>[] = [];
         setIsRefreshing(true);
         // Solo refrescar las queries que están habilitadas según el tipoVista actual
         if (tipoVista === 'encargado') {

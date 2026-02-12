@@ -77,7 +77,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                             <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                 PASO 1
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">Tipo de Cupón</h2>
+                            <h2 className="text-2xl font-bold mt-1">Tipo de cupón</h2>
                         </div>
                     </div>
 
@@ -173,7 +173,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                     </div>
 
                     {/* Info adicional */}
-                    <div className="mt-8 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-300)]">
+                    <div className="mt-8 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-200)]">
                         <div className="flex items-start gap-3">
                             <div className="text-[var(--violet-200)]">
                                 <svg

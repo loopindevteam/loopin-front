@@ -199,7 +199,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                             <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                 PASO 3
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">Configurar Cupón Promocional</h2>
+                            <h2 className="text-2xl font-bold mt-1">Configurar cupón promocional</h2>
                         </div>
                     </div>
 
@@ -219,11 +219,11 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 p-2">
                         {/* Información del producto seleccionado */}
                         <div className={`transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-300)] rounded-xl p-6">
+                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
                                 <div className="flex items-center gap-3 mb-4">
                                     <Package size={20} className="text-[var(--violet-200)]" />
                                     <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                        Producto Seleccionado
+                                        Producto seleccionado
                                     </h3>
                                 </div>
 
@@ -363,7 +363,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                                             id="hasCustomTerms"
                                             checked={hasCustomTerms}
                                             onChange={(e) => setHasCustomTerms(e.target.checked)}
-                                            className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-300)] rounded focus:ring-[var(--violet-200)]"
+                                            className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-200)] rounded focus:ring-[var(--violet-200)]"
                                         />
                                         <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
                                             Agregar términos y condiciones personalizados
@@ -378,7 +378,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                                             <textarea
                                                 {...register('cod_prom_tyc')}
                                                 placeholder="Describe los términos y condiciones del cupón..."
-                                                className="w-full px-3 py-2 bg-transparent border border-[var(--violet-300)] rounded-lg text-white placeholder-[var(--violet-300)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
+                                                className="w-full px-3 py-2 bg-transparent border border-[var(--violet-200)] rounded-lg text-white placeholder-[var(--violet-200)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
                                                 rows={4}
                                             />
                                             {errors.cod_prom_tyc && (
@@ -400,7 +400,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                 </div>
 
                 {/* Footer */}
-                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                     <Button
                         variant="outline"
                         onClick={onBack}

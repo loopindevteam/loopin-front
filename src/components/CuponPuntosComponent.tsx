@@ -6,8 +6,7 @@ import Button from '@/components/ui/buttons/Button';
 import Input from './ui/inputs/Input';
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 import { X, Gift, CheckCircle, AlertCircle, Award } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from "next/navigation";
+import type { CanjeResponse } from '@/types/canje';
 
 interface CanjeSuccessResponse {
     mensaje: string;
@@ -16,7 +15,6 @@ interface CanjeSuccessResponse {
 }
 
 const CuponPuntosModal = () => {
-    const pathname = usePathname();
     const [codigo, setCodigo] = useState('');
     const [showSuccess, setShowSuccess] = useState(false);
     const [successData, setSuccessData] = useState<CanjeSuccessResponse | null>(null);
@@ -54,9 +52,9 @@ const CuponPuntosModal = () => {
         try {
             const response = await canjearCodigoPuntos({
                 cod_pun_publico: codigo.trim()
-            });
+            }) as CanjeResponse;
 
-            setSuccessData(response.data);
+            setSuccessData((response.data as CanjeSuccessResponse | undefined) ?? null);
             setShowSuccess(true);
             setErrorMessage('');
         } catch (error: any) {
@@ -106,7 +104,7 @@ const CuponPuntosModal = () => {
                         <p className="text-gray-600">
                             Ingresa tu código para sumar puntos a tu tarjeta
                         </p>
-                        {
+                        {/* {
                             !showSuccess &&
                             <p className="text-red-400 text-sm">
                                 Recordá adherirte al comercio en la sección{" "}
@@ -120,7 +118,7 @@ const CuponPuntosModal = () => {
                                 </Link>{" "}
                                 para poder canjear el código
                             </p>
-                        }
+                        } */}
                     </div>
 
                     {/* Formulario */}

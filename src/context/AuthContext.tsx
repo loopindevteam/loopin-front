@@ -250,16 +250,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(userCredential.user);
 
-            // ✅ DESPUÉS DEL PROCESAMIENTO, VERIFICAR SI ESTÁ AUTENTICADO Y REDIRIGIR
+            // ✅ DESPUÉS DEL PROCESAMIENTO, REDIRIGIR SEGÚN ESTADO
             const finalUserRole = store.getRole();
             if (finalUserRole) {
                 logger.log(`🎯 Redirigiendo usuario ${finalUserRole}`);
-                // Aquí puedes agregar la lógica de redirección según el rol
                 if (finalUserRole === 'cliente') {
                     router.push('/home');
                 } else if (finalUserRole === 'encargado') {
                     router.push('/res/dashboard');
                 }
+            } else if (store.needsOnboarding()) {
+                logger.log("🎯 Redirigiendo a onboarding");
+                router.push('/onboarding');
             }
 
             const userExistsResponse = await validateUser(token);
@@ -303,16 +305,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(result.user);
 
-            // ✅ DESPUÉS DEL PROCESAMIENTO, VERIFICAR SI ESTÁ AUTENTICADO Y REDIRIGIR
+            // ✅ DESPUÉS DEL PROCESAMIENTO, REDIRIGIR SEGÚN ESTADO
             const finalUserRole = store.getRole();
             if (finalUserRole) {
                 logger.log(`🎯 Redirigiendo usuario Google ${finalUserRole}`);
-                // Aquí puedes agregar la lógica de redirección según el rol
                 if (finalUserRole === 'cliente') {
                     router.push('/home');
                 } else if (finalUserRole === 'encargado') {
                     router.push('/res/dashboard');
                 }
+            } else if (store.needsOnboarding()) {
+                logger.log("🎯 Redirigiendo a onboarding");
+                router.push('/onboarding');
             }
 
             // Contabilizar login

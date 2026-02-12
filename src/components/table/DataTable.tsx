@@ -102,7 +102,7 @@ export function DataTable<TData>({
     return (
         <div className={cn("bg-white rounded-lg border border-gray-200 overflow-hidden", className)}>
             {/* Tabla */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto -mx-1 sm:mx-0">
                 <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-100">
                         {table.getHeaderGroups().map((headerGroup) => (
@@ -110,7 +110,7 @@ export function DataTable<TData>({
                                 {headerGroup.headers.map((header) => (
                                     <th
                                         key={header.id}
-                                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                        className="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
                                         {header.isPlaceholder ? null : (
                                             <div
@@ -120,14 +120,14 @@ export function DataTable<TData>({
                                                 )}
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
-                                                <span>
+                                                <span className="truncate">
                                                     {flexRender(header.column.columnDef.header, header.getContext())}
                                                 </span>
                                                 {header.column.getCanSort() && (
-                                                    <span className="flex flex-col">
+                                                    <span className="flex flex-col flex-shrink-0">
                                                         <svg
                                                             className={cn(
-                                                                "w-3 h-3 -mb-1",
+                                                                "w-2.5 h-2.5 sm:w-3 sm:h-3 -mb-0.5 sm:-mb-1",
                                                                 header.column.getIsSorted() === 'asc' ? 'text-violet' : 'text-gray-300'
                                                             )}
                                                             fill="currentColor"
@@ -137,7 +137,7 @@ export function DataTable<TData>({
                                                         </svg>
                                                         <svg
                                                             className={cn(
-                                                                "w-3 h-3 -mt-1",
+                                                                "w-2.5 h-2.5 sm:w-3 sm:h-3 -mt-0.5 sm:-mt-1",
                                                                 header.column.getIsSorted() === 'desc' ? 'text-violet' : 'text-gray-300'
                                                             )}
                                                             fill="currentColor"
@@ -157,10 +157,10 @@ export function DataTable<TData>({
                     <tbody className="bg-white divide-y divide-gray-200">
                         {loading ? (
                             <tr>
-                                <td colSpan={columns.length} className="px-6 py-12 text-center">
+                                <td colSpan={columns.length} className="px-3 sm:px-6 py-8 sm:py-12 text-center">
                                     <div className="flex items-center justify-center">
-                                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-violet"></div>
-                                        <span className="ml-2 text-sm text-gray-400">Cargando...</span>
+                                        <div className="animate-spin rounded-full h-5 w-5 sm:h-6 sm:w-6 border-b-2 border-violet"></div>
+                                        <span className="ml-2 text-xs sm:text-sm text-gray-400">Cargando...</span>
                                     </div>
                                 </td>
                             </tr>
@@ -171,7 +171,7 @@ export function DataTable<TData>({
                                     className="hover:bg-gray-50 transition-colors"
                                 >
                                     {row.getVisibleCells().map((cell) => (
-                                        <td key={cell.id} className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
+                                        <td key={cell.id} className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-foreground">
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </td>
                                     ))}
@@ -179,12 +179,12 @@ export function DataTable<TData>({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={columns.length} className="px-6 py-12 text-center">
+                                <td colSpan={columns.length} className="px-3 sm:px-6 py-8 sm:py-12 text-center">
                                     <div className="text-gray-600">
-                                        <svg className="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                         </svg>
-                                        <p className="text-sm font-medium text-gray-400">{emptyMessage}</p>
+                                        <p className="text-xs sm:text-sm font-medium text-gray-400">{emptyMessage}</p>
                                     </div>
                                 </td>
                             </tr>

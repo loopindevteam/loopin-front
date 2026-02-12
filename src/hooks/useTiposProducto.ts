@@ -31,10 +31,10 @@ export const useTiposProducto = (): UseTiposProductoReturn => {
                 throw new Error('Estructura de respuesta no válida');
             }
         },
-        staleTime: 5 * 60 * 1000, // 5 minutos
-        gcTime: 10 * 60 * 1000, // 10 minutos
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
         retry: 2,
-        refetchOnMount: true,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
     });
 

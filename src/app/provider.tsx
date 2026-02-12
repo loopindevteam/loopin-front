@@ -12,6 +12,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 gcTime: 10 * 60 * 1000, // 10 minutos en cache
                 retry: 2,
                 refetchOnWindowFocus: false,
+                refetchOnMount: false, // Usar cache local; refetch manual o por invalidateQueries
             },
         },
     }));

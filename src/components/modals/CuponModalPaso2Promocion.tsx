@@ -121,7 +121,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                                 PASO 2 - PROMOCIÓN
                             </span>
                             <h2 className="text-2xl font-bold mt-1">
-                                Crear Cupón de Promoción
+                                Crear cupón de promoción
                             </h2>
                         </div>
                     </div>
@@ -143,10 +143,10 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                         {/* Configuración del Producto */}
                         <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <Package size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Producto y Descuento
+                                    Producto y descuento
                                 </h3>
                             </div>
 
@@ -185,7 +185,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
 
                             <Input
                                 label="Descuento (%)*"
-                                variant="outline"
+                                variant="modal"
                                 type="number"
                                 min="1"
                                 max="100"
@@ -258,22 +258,22 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                         {/* Configuración del Cupón */}
                         <div className={`space-y-4 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-300)] pb-3">
+                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <Calendar size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Configuración del Cupón
+                                    Configuración del cupón
                                 </h3>
                             </div>
 
                             {/* Código */}
                             <div>
                                 <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                    Código del Cupón *
+                                    Código del cupón *
                                 </label>
                                 <div className="flex gap-2">
                                     <div className="flex-1">
                                         <Input
-                                            variant="outline"
+                                            variant="modal"
                                             {...register('cod_prom_publico')}
                                             error={errors.cod_prom_publico?.message}
                                             placeholder="DESCUENTO20"
@@ -284,7 +284,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                                         variant="outline"
                                         onClick={handleGenerateCode}
                                         disabled={isGeneratingCode}
-                                        className="border-[var(--violet-300)] text-[var(--violet-200)] hover:bg-[var(--violet-600)]"
+                                        className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)]"
                                     >
                                         {isGeneratingCode ? (
                                             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[var(--violet-200)]"></div>
@@ -296,8 +296,8 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                             </div>
 
                             <Input
-                                label="Fecha de Expiración *"
-                                variant="outline"
+                                label="Fecha de expiración *"
+                                variant="modal"
                                 type="datetime-local"
                                 {...register('cod_prom_fecha_expiracion')}
                                 error={errors.cod_prom_fecha_expiracion?.message}
@@ -305,8 +305,8 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                             />
 
                             <Input
-                                label="Usos Máximos *"
-                                variant="outline"
+                                label="Usos máximos *"
+                                variant="modal"
                                 type="number"
                                 min="1"
                                 max="10000"
@@ -337,7 +337,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                     </div>
 
                     {/* Botones */}
-                    <div className={`flex justify-between pt-6 border-t border-[var(--violet-300)] transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                    <div className={`flex justify-between pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                         }`}>
                         <Button
                             variant="light"
@@ -370,7 +370,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                                 ) : (
                                     <>
                                         <Percent size={16} className="mr-2" />
-                                        Crear Cupón Promoción
+                                        Crear cupón promoción
                                     </>
                                 )}
                             </Button>

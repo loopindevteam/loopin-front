@@ -41,9 +41,10 @@ export const useSucursales = (config: UseSucursalesConfig = {}): UseSucursalesRe
         queryKey: ['sucursales'],
         queryFn: () => sucursalService.getSucursales(),
         enabled,
-        staleTime: 5 * 60 * 1000,
+        staleTime: 15 * 60 * 1000, // 15 min - datos estables; usar cache, invalidar tras actualizar foto
         gcTime: 10 * 60 * 1000,
         retry: 2,
+        refetchOnMount: false,
     });
 
     const sucursales = response?.sucursales || [];
@@ -119,9 +120,10 @@ export const useSucursalesCliente = (config: UseSucursalesConfig = {}): UseSucur
         queryKey: ['sucursales-cliente'],
         queryFn: () => sucursalService.getByCliente(),
         enabled,
-        staleTime: 5 * 60 * 1000,
+        staleTime: 15 * 60 * 1000, // 15 min - usar cache; invalidar tras adhesión/cambios
         gcTime: 10 * 60 * 1000,
         retry: 2,
+        refetchOnMount: false,
     });
 
     const sucursales = response?.sucursales || [];
@@ -199,5 +201,6 @@ export const useSucursal = (id: number, enabled: boolean = true) => {
         enabled: enabled && !!id,
         staleTime: 10 * 60 * 1000,
         gcTime: 15 * 60 * 1000,
+        refetchOnMount: false,
     });
 };

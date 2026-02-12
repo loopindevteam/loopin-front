@@ -1,22 +1,21 @@
-import { Instagram } from "lucide-react";
-import { useNavigation } from "../landing/hooks/useNavigation";
-import Image from "next/image";
+"use client";
 
-// TikTok icon component since it's not in lucide-react
-const TikTokIcon = ({ size = 20 }) => (
-    <svg 
-        width={size} 
-        height={size} 
-        viewBox="0 0 24 24" 
-        fill="white" 
-        xmlns="http://www.w3.org/2000/svg"
-    >
-        <path d="M19.321 5.562a5.124 5.124 0 0 1-.443-.258 6.228 6.228 0 0 1-1.137-.966c-.849-.849-1.419-1.893-1.509-3.049h-3.51v13.331c0 2.013-1.637 3.65-3.65 3.65s-3.65-1.637-3.65-3.65 1.637-3.65 3.65-3.65c.337 0 .662.046.972.132v-3.562a7.199 7.199 0 0 0-.972-.066C5.561 7.474 2.25 10.785 2.25 14.896S5.561 22.319 9.072 22.319s6.822-3.311 6.822-7.423V9.53a9.567 9.567 0 0 0 5.556 1.775V7.793c-1.044 0-2.024-.35-2.798-.934-.563-.424-1.033-.95-1.331-1.544z"/>
-    </svg>
-);
+import { Instagram } from "lucide-react";
+// import { useNavigation } from "../landing/hooks/useNavigation";
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+// import { navLinks } from "@/utils/navbar.utils";
+import { FaTiktok } from "react-icons/fa";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Register ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
 
 const Footer = () => {
-    const { scrollToSection } = useNavigation();
+    // const { scrollToSection } = useNavigation();
+
+    const iconRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
     const socialLinks = [
         {
@@ -25,58 +24,135 @@ const Footer = () => {
             label: "Instagram"
         },
         {
-            Icon: TikTokIcon,
-            href: "https://tiktok.com/@loopin_app", 
+            Icon: FaTiktok,
+            href: "https://tiktok.com/@loopin_app",
             label: "TikTok"
         }
     ];
+
+    useEffect(() => {
+        const validRefs = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
+        
+        if (validRefs.length > 0) {
+            const ctx = gsap.context(() => {
+                // Establecer estado inicial
+                gsap.set(validRefs, {
+                    opacity: 0,
+                    y: 20,
+                    scale: 0.85,
+                    filter: "blur(6px)",
+                });
+
+                // Timeline con animación única al entrar en viewport
+                const mainTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: validRefs[0],
+                        start: "top 85%",
+                        once: true, // Se ejecuta solo una vez
+                        toggleActions: "play none none none" // Play al entrar, no reverse
+                    }
+                });
+
+                // Animación hacia estado visible
+                mainTimeline.to(validRefs, {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    filter: "blur(0px)",
+                    duration: 1,
+                    stagger: 0.12,
+                    ease: "power3.out"
+                }, 0);
+            });
+
+            return () => ctx.revert();
+        }
+    }, []);
+    
 
     return (
         <footer className="relative bg-[var(--black)] z-10" id="contacto">
             <div className="py-20 px-4 sm:px-6 md:px-8 lg:px-0">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid md:grid-cols-4 gap-12">
-                        <div className="col-span-2">
-                            <div className="flex items-center mb-6">
+                    <div className="flex flex-col items-center justify-center gap-12">
+                        <div className="flex items-center justify-center flex-col">
+                            <div className="mb-6">
                                 <Image
                                     width={120}
-                                    height={40}
+                                    height={120}
                                     src="/logos/logo-white.svg"
                                     alt="Loopin Logo"
-                                    className="h-10 w-auto"
+                                    className="h-10 sm:h-12 md:h-14 w-auto"
                                 />
                             </div>
-                            <p className="text-gray-400 mb-8 leading-relaxed max-w-md">
+                            <p className="text-gray-400 mb-8 leading-relaxed max-w-md text-center">
                                 La plataforma que conecta comercios con clientes a través de un sistema de puntos inteligente que premia la lealtad.
                             </p>
                             <div className="flex space-x-6">
                                 {socialLinks.map(({ Icon, href, label }, index) => (
-                                    <a
-                                        key={index}
-                                        href={href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="w-12 h-12 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] rounded-xl flex items-center justify-center hover:scale-110 transition-transform duration-300 shadow-lg"
-                                        aria-label={label}
-                                    >
-                                        <Icon className="text-white" size={20} />
-                                    </a>
+                                <a
+                                    key={index}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    ref={(el) => {
+                                        if (el) {
+                                            iconRefs.current[index] = el;
+                                        }
+                                    }}
+                                    aria-label={label}
+                                    className="
+                                        group relative w-12 h-12 rounded-xl
+                                        flex items-center justify-center
+
+                                        bg-gradient-to-br
+                                        from-violet-500/20 via-violet-400/10 to-rose-400/20
+
+                                        backdrop-blur-md
+                                        border border-white/20
+
+                                        shadow-[0_8px_30px_-10px_rgba(124,58,237,0.45)]
+
+                                        transition-all duration-300 ease-out
+                                        hover:scale-110
+                                        hover:shadow-[0_18px_45px_-10px_rgba(236,72,153,0.45)]
+                                        
+                                        opacity-100
+                                    "
+                                >
+                                    {/* Glow suave */}
+                                    <span
+                                        className="
+                                            pointer-events-none absolute inset-0 rounded-xl
+                                            bg-gradient-to-br from-violet-400/30 to-rose-400/30
+                                            opacity-0 blur-xl
+                                            transition-opacity duration-300
+                                            group-hover:opacity-100
+                                        "
+                                    />
+
+                                    {/* Icono */}
+                                    <Icon
+                                        size={20}
+                                        className="relative z-10 text-white drop-shadow-sm"
+                                    />
+                                </a>
                                 ))}
                             </div>
                         </div>
 
-                        <div>
+                        {/* <div>
                             <h4 className="font-bold text-white mb-6 text-lg">
                                 Enlaces rápidos
                             </h4>
                             <ul className="space-y-4">
-                                {["Inicio", "Qué hacemos", "Beneficios", "Nosotros"].map((item) => (
-                                    <li key={item}>
+                                {navLinks.map((item) => (
+                                    <li key={item.sectionId}>
                                         <button
-                                            onClick={() => scrollToSection(item.toLowerCase().replace(" ", "-").replace("é", "e"))}
+                                            onClick={() => scrollToSection(item.sectionId)}
                                             className="text-gray-400 hover:text-white transition-colors duration-300 text-left"
                                         >
-                                            {item}
+                                            {item.label}
                                         </button>
                                     </li>
                                 ))}
@@ -102,18 +178,19 @@ const Footer = () => {
                                     </a>
                                 </li>
                             </ul>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>
 
             {/* Full width border line */}
-            <div className="border-t border-[var(--violet)]">
+            <div className="border-t border-[var(--violet)]/70">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="text-center">
-                        <p className="text-gray-400">
-                            © 2025 Loopin. Todos los derechos reservados. Hecho con ❤️ en Córdoba, Argentina.
+                    <div className="text-center flex flex-col items-center justify-center gap-2">
+                        <p className="text-gray-400 text-xs md:text-sm">
+                            © 2025 Loopin. Todos los derechos reservados.
                         </p>
+                        <p className="text-gray-400 text-xs md:text-sm">Powered by <a className="text-[var(--violet)]" href="https://gentiomkt.com" target="_blank" rel="noopener noreferrer">Gentio</a></p>
                     </div>
                 </div>
             </div>

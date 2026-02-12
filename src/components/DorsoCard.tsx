@@ -1,6 +1,5 @@
 import { useHistorialTarjeta } from "@/hooks/useHistorialTarjeta";
 import { Calendar, Eye, MoreHorizontal, TrendingDown, TrendingUp } from "lucide-react";
-import Button from "./ui/buttons/Button";
 import Link from "next/link";
 
 interface DorsoCardProps {
@@ -79,40 +78,44 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                     </div>
                 ) : (
                     <>
-                        {historialLimitado.map((item, index) => (
-                            <div key={index} className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
-                                <div className="flex items-center justify-between mb-1">
-                                    <div className="flex items-center gap-2">
-                                        {item.tra_tip_nom === 'PUNTOS' ? (
-                                            <TrendingUp size={16} className="text-green-300" />
-                                        ) : (
-                                            <TrendingDown size={16} className="text-red-300" />
-                                        )}
-                                        <span className="text-white font-medium text-sm">
-                                            {item.tra_tip_nom}
+                        {historialLimitado.map((item, index) => {
+                            const esResta = item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
+                            const puntosMostrar = esResta ? -Math.abs(item.his_tar_puntos_trans) : Math.abs(item.his_tar_puntos_trans);
+                            const clasePuntos = esResta ? 'text-red-300' : 'text-green-300';
+                            return (
+                                <div key={index} className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <div className="flex items-center gap-2">
+                                            {esResta ? (
+                                                <TrendingDown size={16} className="text-red-300" />
+                                            ) : (
+                                                <TrendingUp size={16} className="text-green-300" />
+                                            )}
+                                            <span className="text-white font-medium text-sm">
+                                                {item.tra_tip_nom}
+                                            </span>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-xs text-white/60">
+                                                {formatearFecha(item.his_tar_fecha_trans)}
+                                            </p>
+                                            <p className="text-xs text-white/60">
+                                                {formatearHora(item.his_tar_fecha_trans)}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                        <span className={`font-bold text-sm ${clasePuntos}`}>
+                                            {puntosMostrar > 0 ? '+' : ''}{puntosMostrar}
+                                        </span>
+                                        <span className="text-white/80 text-xs">
+                                            Saldo: {item.his_tar_saldo_nuevo}
                                         </span>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-xs text-white/60">
-                                            {formatearFecha(item.his_tar_fecha_trans)}
-                                        </p>
-                                        <p className="text-xs text-white/60">
-                                            {formatearHora(item.his_tar_fecha_trans)}
-                                        </p>
-                                    </div>
                                 </div>
-
-                                <div className="flex items-center justify-between">
-                                    <span className={`font-bold text-sm ${item.his_tar_puntos_trans > 0 ? 'text-green-300' : 'text-red-300'
-                                        }`}>
-                                        {item.his_tar_puntos_trans > 0 ? '+' : ''}{item.his_tar_puntos_trans}
-                                    </span>
-                                    <span className="text-white/80 text-xs">
-                                        Saldo: {item.his_tar_saldo_nuevo}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </>
                 )}
             </div>

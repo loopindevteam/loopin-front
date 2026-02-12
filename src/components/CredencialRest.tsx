@@ -12,7 +12,10 @@ interface TarjetasProps {
 }
 
 export default function CredencialRest({ tarjeta, cliente }: TarjetasProps) {
-    const { tar_puntos_disponibles, tar_fecha_emision, tar_nro, tar_id } = tarjeta;
+    const [isFlipping, setIsFlipping] = useState(false);
+    const [revealed, setRevealed] = useState(true);
+
+    const { tar_puntos_disponibles, tar_fecha_emision, tar_nro, tar_id } = tarjeta || {};
 
     if (!tarjeta || !cliente) {
         return (
@@ -21,8 +24,6 @@ export default function CredencialRest({ tarjeta, cliente }: TarjetasProps) {
             </div>
         );
     }
-    const [isFlipping, setIsFlipping] = useState(false);
-    const [revealed, setRevealed] = useState(true);
 
     const toggleRevealed = () => {
         if (isFlipping) return;

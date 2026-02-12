@@ -1,34 +1,207 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useRef, useEffect } from "react";
 import Image from "next/image";
 import Section from "./Section";
 import Button from "../landing/Button";
 import { ChevronDown, Mail } from "lucide-react";
 import useWhp from "./hooks/useWhp";
 import { useRouter } from "next/navigation";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-interface CallToActionProps {
-    onContactClick: () => void;
-}
+// Register ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
 
-const CallToAction = ({ onContactClick }: CallToActionProps) => {
+const CallToAction = () => {
     const router = useRouter();
     const { sendMessage } = useWhp({ message: "Hola! Quisiera agendar una demo." });
-    const [isVisible, setIsVisible] = useState(false);
+    
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const titleRef = useRef<HTMLHeadingElement>(null);
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const buttonsRef = useRef<HTMLDivElement>(null);
+    const imageDesktopRef = useRef<HTMLDivElement>(null);
+    const imageMobileRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
+        const ctx = gsap.context(() => {
+            // Usar matchMedia para diferentes animaciones en mobile vs desktop
+            const mm = gsap.matchMedia();
+            
+            // Establecer estados iniciales para desktop
+            if (imageDesktopRef.current) {
+                gsap.set(imageDesktopRef.current, {
+                    opacity: 0,
+                    scale: 0.95
+                });
+            }
+
+            // Desktop: animaciones desde la izquierda
+            mm.add("(min-width: 1024px)", () => {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
                 }
-            },
-            { threshold: 0.3 }
-        );
 
-        const element = document.getElementById('cta-section');
-        if (element) observer.observe(element);
+                if (textRef.current) {
+                    gsap.set(textRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
+                }
 
-        return () => observer.disconnect();
+                if (buttonsRef.current) {
+                    gsap.set(buttonsRef.current, {
+                        x: -120,
+                        opacity: 0,
+                        clipPath: "inset(0 100% 0 0)"
+                    });
+                }
+            });
+
+            // Mobile: animaciones desde arriba
+            mm.add("(max-width: 1023px)", () => {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+
+                if (textRef.current) {
+                    gsap.set(textRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+
+                if (buttonsRef.current) {
+                    gsap.set(buttonsRef.current, {
+                        y: -30,
+                        opacity: 0
+                    });
+                }
+            });
+
+            if (imageMobileRef.current) {
+                gsap.set(imageMobileRef.current, {
+                    y: 50,
+                    opacity: 0,
+                    scale: 0.95
+                });
+            }
+
+            // Timeline principal con animación única al entrar en viewport
+            const mainTimeline = gsap.timeline({
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: "top 85%",
+                    once: true,
+                    toggleActions: "play none none none"
+                }
+            });
+
+            // Animación imagen desktop
+            if (imageDesktopRef.current) {
+                mainTimeline.to(imageDesktopRef.current, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.2,
+                    ease: "power3.out"
+                }, 0);
+            }
+
+            // Animaciones desktop (desde la izquierda)
+            mm.add("(min-width: 1024px)", () => {
+                if (titleRef.current) {
+                    mainTimeline.to(titleRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.3);
+                }
+
+                if (textRef.current) {
+                    mainTimeline.to(textRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.5);
+                }
+
+                if (buttonsRef.current) {
+                    mainTimeline.to(buttonsRef.current, {
+                        x: 0,
+                        opacity: 1,
+                        clipPath: "inset(0 0% 0 0)",
+                        duration: 1.4,
+                        ease: "power3.out"
+                    }, 0.7);
+                }
+            });
+
+            // Animaciones mobile (desde arriba, jerárquico)
+            mm.add("(max-width: 1023px)", () => {
+                if (titleRef.current) {
+                    mainTimeline.to(titleRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.1);
+                }
+
+                if (textRef.current) {
+                    mainTimeline.to(textRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.3);
+                }
+
+                if (buttonsRef.current) {
+                    mainTimeline.to(buttonsRef.current, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.8,
+                        ease: "power2.out"
+                    }, 0.5);
+                }
+            });
+
+            // Animación imagen mobile con efecto flotante
+            if (imageMobileRef.current) {
+                mainTimeline.to(imageMobileRef.current, {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.2,
+                    ease: "power3.out"
+                }, 0.7);
+
+                // Efecto flotante continuo después de la animación inicial
+                gsap.to(imageMobileRef.current, {
+                    y: -10,
+                    duration: 2.5,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                    delay: 2
+                });
+            }
+        }, sectionRef);
+
+        return () => ctx.revert();
     }, []);
 
     const modalOpen = () => {
@@ -40,160 +213,95 @@ const CallToAction = ({ onContactClick }: CallToActionProps) => {
     };
 
     return (
-        <>
-            <style jsx>{`
-                .cta-button-secondary {
-                    transition: all 0.3s ease;
-                }
-                .cta-button-secondary:hover {
-                    background-color: white;
-                    color: var(--violet);
-                }
+        <Section 
+            id="cta-section" 
+            variant="transparent" 
+            className="relative overflow-x-hidden overflow-y-visible min-h-screen flex items-center"
+            padding="lg"
+        >
+            {/* Background moderno con gradientes y profundidad */}
+            <div className="absolute inset-0 bg-[var(--violet)]"></div>
+            
+            {/* Capas de profundidad con blur */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                {/* Gradiente radial superior izquierda */}
+                <div 
+                    className="absolute top-0 left-0 w-[60%] h-[60%] blur-3xl"
+                    style={{
+                        background: 'radial-gradient(circle, rgba(232, 228, 255, 0.3) 0%, transparent 70%)'
+                    }}
+                ></div>
                 
-                @keyframes fadeInUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(30px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
+                {/* Gradiente radial inferior derecha */}
+                <div 
+                    className="absolute bottom-0 right-0 w-[70%] h-[70%] blur-3xl"
+                    style={{
+                        background: 'radial-gradient(circle, rgba(248, 165, 178, 0.4) 0%, transparent 70%)'
+                    }}
+                ></div>
                 
-                @keyframes fadeInLeft {
-                    from {
-                        opacity: 0;
-                        transform: translateX(-30px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateX(0);
-                    }
-                }
-                
-                @keyframes fadeInRight {
-                    from {
-                        opacity: 0;
-                        transform: translateX(30px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateX(0);
-                    }
-                }
-                
-                @keyframes scaleIn {
-                    from {
-                        opacity: 0;
-                        transform: scale(0.9);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: scale(1);
-                    }
-                }
-                
-                @keyframes float {
-                    0%, 100% { transform: translateY(0px); }
-                    50% { transform: translateY(-20px); }
-                }
-                
-                @keyframes float-delayed {
-                    0%, 100% { transform: translateY(0px); }
-                    50% { transform: translateY(-15px); }
-                }
-                
-                .animate-float {
-                    animation: float 6s ease-in-out infinite;
-                }
-                
-                .animate-float-delayed {
-                    animation: float-delayed 8s ease-in-out infinite;
-                    animation-delay: 2s;
-                }
-                
-                .animate-on-scroll {
-                    opacity: 0;
-                    transform: translateY(30px);
-                    transition: all 0.8s ease-out;
-                }
-                
-                .animate-on-scroll.visible {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-                
-                .animate-on-scroll-left {
-                    opacity: 0;
-                    transform: translateX(-30px);
-                    transition: all 0.8s ease-out;
-                }
-                
-                .animate-on-scroll-left.visible {
-                    opacity: 1;
-                    transform: translateX(0);
-                }
-                
-                .animate-on-scroll-right {
-                    opacity: 0;
-                    transform: translateX(30px);
-                    transition: all 0.8s ease-out;
-                }
-                
-                .animate-on-scroll-right.visible {
-                    opacity: 1;
-                    transform: translateX(0);
-                }
-                
-                .animate-scale {
-                    opacity: 0;
-                    transform: scale(0.9);
-                    transition: all 1s ease-out;
-                }
-                
-                .animate-scale.visible {
-                    opacity: 1;
-                    transform: scale(1);
-                }
-            `}</style>
+                {/* Efectos de luz sutiles */}
+                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-[100px]"></div>
+                <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[var(--rose-100)]/10 rounded-full blur-[80px]"></div>
+            </div>
 
-            <Section id="cta-section" variant="transparent" className="overflow-hidden">
-                {/* Custom background */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[var(--violet)] to-[var(--rose)]"></div>
-                <div className="absolute inset-0">
-                    <div className="absolute top-0 left-0 w-full h-full opacity-10">
-                        <div className="absolute top-10 left-10 w-64 h-64 bg-white rounded-full blur-3xl animate-float"></div>
-                        <div className="absolute bottom-10 right-10 w-80 h-80 bg-[var(--rose-100)] rounded-full blur-3xl animate-float-delayed"></div>
+            {/* Contenedor principal */}
+            <div ref={sectionRef} className="relative z-10 w-full">
+                {/* Layout: Mobile First (columna única) → Desktop (2 columnas compactas) */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+                    
+                    {/* Columna izquierda - Imagen Desktop (centrada en ambos ejes) */}
+                    <div className="order-1 lg:order-1 hidden lg:flex items-center justify-center h-full min-h-[500px] lg:min-h-[600px] xl:min-h-[700px] overflow-visible">
+                        <div 
+                            ref={imageDesktopRef}
+                            className="flex items-center justify-center w-full h-full"
+                        >
+                            {/* Imagen centrada en ambos ejes */}
+                            <Image
+                                src="/imgs/mockup-cta.png"
+                                alt="Loopin Dashboard"
+                                width={1200}
+                                height={800}
+                                className="w-full h-auto max-h-[90vh] object-contain"
+                                priority
+                                style={{
+                                    maxHeight: "90vh",
+                                    height: "auto",
+                                }}
+                            />
+                        </div>
                     </div>
-                </div>
 
-                {/* Layout responsive optimizado - 3 columnas */}
-                <div className="grid lg:grid-cols-2 gap-2 items-center h-full w-full">
-                    {/* Columna izquierda - Contenido (2 columnas de 3) */}
-                    <div className="relative z-10 text-left flex flex-col justify-center lg:col-span-1 col-span-3">
-                        <h2 className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-8 leading-tight animate-on-scroll-left ${isVisible ? 'visible' : ''}`}
-                            style={{ transitionDelay: '0.1s' }}>
+                    {/* Columna derecha - Contenido (texto + botones) - Emerge desde la imagen */}
+                    <div className="relative z-20 flex flex-col justify-center text-left order-1 lg:order-2 overflow-hidden">
+                        <h2 
+                            ref={titleRef}
+                            className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 md:mb-8 leading-tight"
+                        >
                             Sumate a la nueva forma
                             <br />
-                            de <span className="text-[var(--rose-100)]">fidelizar</span>
+                            de <span className="text-[var(--rose-100)]">fidelizar clientes</span>
                         </h2>
                         
-                        <p className={`text-xl text-white/90 mb-10 leading-relaxed animate-on-scroll-left ${isVisible ? 'visible' : ''}`}
-                           style={{ transitionDelay: '0.3s' }}>
-                            Convertí cada compra en un motivo para volver. <br />
-                            <strong>Clientes más felices, comercios que crecen.</strong>
+                        <p 
+                            ref={textRef}
+                            className="text-lg md:text-xl text-white/90 mb-8 md:mb-10 leading-relaxed"
+                        >
+                            Convertí cada compra en un motivo para volver. Clientes más felices, más crecimiento para tu comercio<br />
+                            <strong>más crecimiento para tu comercio</strong>
                         </p>
 
-                        {/* Botones CTA - Estructura idéntica al Hero */}
-                        <div className={`flex flex-col sm:flex-row gap-2 sm:gap-3 md:gap-4 animate-on-scroll-left ${isVisible ? 'visible' : ''}`}
-                             style={{ transitionDelay: '0.5s' }}>
+                        {/* Botones CTA */}
+                        <div 
+                            ref={buttonsRef}
+                            className="flex flex-col sm:flex-row gap-3 sm:gap-4"
+                        >
                             <Button
                                 variant="white"
                                 size="md"
                                 icon={ChevronDown}
                                 iconPosition="right"
-                                className="group w-full sm:w-auto"
+                                className="w-full sm:w-auto"
                                 onClick={empezarAhora}
                             >
                                 Empezar ahora
@@ -211,29 +319,28 @@ const CallToAction = ({ onContactClick }: CallToActionProps) => {
                         </div>
                     </div>
 
-                    {/* Columna derecha - Imagen (1 columna de 3, solo desktop) */}
-                    <div className="relative items-center justify-center h-full flex col-span-3 lg:col-span-1">
-                        <div className={`relative animate-scale ${isVisible ? 'visible' : ''}`}
-                             style={{ transitionDelay: '0.7s' }}>
-                            {/* Mockup glow effect */}
-                            <div className="absolute inset-0 bg-white/20 rounded-3xl blur-3xl transform scale-110"></div>
+
+                    {/* Imagen Mobile (centrada, sin cortes) */}
+                    <div className="relative order-2 lg:hidden flex items-center justify-center w-full py-8">
+                        <div 
+                            ref={imageMobileRef}
+                            className="relative w-full max-w-md mx-auto"
+                        >
                             <Image
-                                width={700}
-                                height={450}
-                                src="/imgs/Mockups 2.png"
-                                alt="Loopin Dashboard"
-                                className="relative mx-auto w-full max-w-[800px] sm:max-w-[550px] md:max-w-[700px] xl:max-w-[750px] 2xl:max-w-[800px] rounded-3xl hover:scale-105 transition-transform duration-700"
-                                style={{
-                                    maxHeight: "calc(100vh - 140px)",
-                                    height: "auto",
-                                }}
+                                src="/imgs/mockup-cta-mobile.png"
+                                alt="Loopin Dashboard Mobile"
+                                width={600}
+                                height={800}
+                                className="relative w-full h-auto object-contain"
+                                priority
                             />
                         </div>
                     </div>
                 </div>
-            </Section>
-        </>
-    )
-}
+            </div>
+
+        </Section>
+    );
+};
 
 export default CallToAction;

@@ -14,11 +14,11 @@ import {
     TrendingDown,
     CreditCard,
     Activity,
-    BarChart3,
     Wallet
 } from "lucide-react";
 import Input from '@/components/ui/inputs/Input';
 import HeroLayout from '@/components/layouts/HeroLayout';
+import { formatDateTime, formatDateShort, formatTime, getTipoTransaccion } from '@/utils/utils';
 
 export default function HistorialTarjetaPage() {
     const params = useParams();
@@ -32,6 +32,7 @@ export default function HistorialTarjetaPage() {
         totalTransacciones,
         ultimaTransaccion,
         totalCanjes,
+        totalComprasAnuladas,
         totalPuntos
     } = useHistorialTarjeta({
         tarjetaId,
@@ -42,46 +43,6 @@ export default function HistorialTarjetaPage() {
     const historialFiltrado = historial.filter(transaccion =>
         transaccion.tra_tip_nom.toLowerCase().includes(searchTerm.toLowerCase())
     );
-
-    const formatearFecha = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return fecha;
-        }
-    };
-
-    const formatearFechaCorta = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: '2-digit'
-            });
-        } catch (error) {
-            return fecha;
-        }
-    };
-
-    const formatearHora = (fecha: string) => {
-        try {
-            const date = new Date(fecha);
-            return date.toLocaleTimeString('es-ES', {
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return '';
-        }
-    };
 
     return (
         <>
@@ -147,7 +108,7 @@ export default function HistorialTarjetaPage() {
                     </div>
 
                     {/* Estadísticas rápidas - Solo desktop */}
-                    <div className="hidden md:grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+                    <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
                         <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-green-50 to-green-100">
                             <div className="flex items-center justify-center mb-2">
                                 <Activity size={20} className="text-green-600" />
@@ -176,6 +137,14 @@ export default function HistorialTarjetaPage() {
                             <p className="text-red-600 text-sm">Canjes Realizados</p>
                         </div>
 
+                        <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-amber-50 to-amber-100">
+                            <div className="flex items-center justify-center mb-2">
+                                <Activity size={20} className="text-amber-600" />
+                            </div>
+                            <p className="text-2xl font-bold text-amber-700">{totalComprasAnuladas}</p>
+                            <p className="text-amber-600 text-sm">Compras Anuladas</p>
+                        </div>
+
                         <div className="border border-[var(--violet-200)] rounded-lg p-4 text-center bg-gradient-to-br from-purple-50 to-purple-100">
                             <div className="flex items-center justify-center mb-2">
                                 <Wallet size={20} className="text-purple-600" />
@@ -187,7 +156,7 @@ export default function HistorialTarjetaPage() {
                         </div>
                     </div>
 
-                    {/* Estadísticas móvil - Grid 2x2 */}
+                    {/* Estadísticas móvil - Grid 2x2 + Compras anuladas */}
                     <div className="md:hidden grid grid-cols-2 gap-3 mb-6">
                         <div className="border border-[var(--violet-200)] rounded-lg p-3 text-center bg-gradient-to-br from-green-50 to-green-100">
                             <div className="flex items-center justify-center mb-1">
@@ -223,6 +192,14 @@ export default function HistorialTarjetaPage() {
                                 {ultimaTransaccion?.his_tar_saldo_nuevo || 0}
                             </p>
                             <p className="text-purple-600 text-xs">Saldo</p>
+                        </div>
+
+                        <div className="col-span-2 border border-[var(--violet-200)] rounded-lg p-3 text-center bg-gradient-to-br from-amber-50 to-amber-100">
+                            <div className="flex items-center justify-center mb-1">
+                                <Activity size={16} className="text-amber-600" />
+                            </div>
+                            <p className="text-lg font-bold text-amber-700">{totalComprasAnuladas}</p>
+                            <p className="text-amber-600 text-xs">Compras Anuladas</p>
                         </div>
                     </div>
 
@@ -273,7 +250,7 @@ export default function HistorialTarjetaPage() {
                     ) : (
                         <div className="space-y-4">
                             <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                                Movimientos de la Tarjeta ({historialFiltrado.length})
+                                Movimientos de la tarjeta ({historialFiltrado.length})
                             </h3>
 
                             {/* Lista de transacciones */}
@@ -285,24 +262,33 @@ export default function HistorialTarjetaPage() {
                                     >
                                         <div className="flex items-start justify-between w-full mb-3">
                                             <div className="flex items-center gap-3">
-                                                <div
-                                                    className={`p-2 rounded-full ${transaccion.tra_tip_nom === "PUNTOS"
-                                                        ? "bg-green-100"
-                                                        : "bg-red-100"
-                                                        }`}
-                                                >
-                                                    {transaccion.tra_tip_nom === "PUNTOS" ? (
-                                                        <TrendingUp
-                                                            size={18}
-                                                            className="text-green-600"
-                                                        />
-                                                    ) : (
-                                                        <TrendingDown
-                                                            size={18}
-                                                            className="text-red-600"
-                                                        />
-                                                    )}
-                                                </div>
+                                                {(() => {
+                                                    const tipoTransaccion = getTipoTransaccion(
+                                                        transaccion.his_tar_saldo_anterior,
+                                                        transaccion.his_tar_saldo_nuevo
+                                                    );
+                                                    const esSuma = tipoTransaccion === 'suma';
+                                                    
+                                                    return (
+                                                        <div
+                                                            className={`p-2 rounded-full ${
+                                                                esSuma ? "bg-green-100" : "bg-red-100"
+                                                            }`}
+                                                        >
+                                                            {esSuma ? (
+                                                                <TrendingUp
+                                                                    size={18}
+                                                                    className="text-green-600"
+                                                                />
+                                                            ) : (
+                                                                <TrendingDown
+                                                                    size={18}
+                                                                    className="text-red-600"
+                                                                />
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
                                                 <div>
                                                     <h4 className="font-semibold text-gray-800">
                                                         {transaccion.tra_tip_nom}
@@ -310,15 +296,16 @@ export default function HistorialTarjetaPage() {
                                                     <div className="flex items-center gap-2 text-sm text-gray-600">
                                                         <Calendar size={14} />
                                                         <span className="md:hidden">
-                                                            {formatearFechaCorta(
+                                                            {formatDateShort(
                                                                 transaccion.his_tar_fecha_trans
                                                             )}{" "}
                                                             •{" "}
-                                                            {formatearHora(transaccion.his_tar_fecha_trans)}
+                                                            {formatTime(transaccion.his_tar_fecha_trans)}
                                                         </span>
                                                         <span className="hidden md:inline">
-                                                            {formatearFecha(
-                                                                transaccion.his_tar_fecha_trans
+                                                            {formatDateTime(
+                                                                transaccion.his_tar_fecha_trans,
+                                                                'es-ES'
                                                             )}
                                                         </span>
                                                     </div>
@@ -326,16 +313,29 @@ export default function HistorialTarjetaPage() {
                                             </div>
 
                                             <div className="text-right">
-                                                <div
-                                                    className={`text-lg font-bold ${transaccion.his_tar_puntos_trans > 0
-                                                        ? "text-green-600"
-                                                        : "text-red-600"
-                                                        }`}
-                                                >
-                                                    {transaccion.his_tar_puntos_trans > 0 ? "+" : ""}
-                                                    {transaccion.his_tar_puntos_trans}
-                                                </div>
-                                                <div className="text-xs text-gray-500">puntos</div>
+                                                {(() => {
+                                                    const tipoTransaccion = getTipoTransaccion(
+                                                        transaccion.his_tar_saldo_anterior,
+                                                        transaccion.his_tar_saldo_nuevo
+                                                    );
+                                                    const esSuma = tipoTransaccion === 'suma';
+                                                    
+                                                    const puntosMostrar = esSuma
+                                                        ? transaccion.his_tar_puntos_trans
+                                                        : -Math.abs(transaccion.his_tar_puntos_trans);
+                                                    return (
+                                                        <>
+                                                            <div
+                                                                className={`text-lg font-bold ${
+                                                                    esSuma ? "text-green-600" : "text-red-600"
+                                                                }`}
+                                                            >
+                                                                {puntosMostrar > 0 ? "+" : ""}{puntosMostrar}
+                                                            </div>
+                                                            <div className="text-xs text-gray-500">puntos</div>
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
                                         </div>
 

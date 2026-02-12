@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { HistorialItem, TarjetaService } from '../services/tarjeta.service';
 import { URI_API } from "@/data/utils";
+import { getTipoTransaccion } from '@/utils/utils';
 
 export interface UseHistorialTarjetaConfig {
     enabled?: boolean;
@@ -16,6 +17,7 @@ export interface UseHistorialTarjetaReturn {
     totalTransacciones: number;
     ultimaTransaccion: HistorialItem | null;
     totalCanjes: number;
+    totalComprasAnuladas: number;
     totalPuntos: number;
 }
 
@@ -60,14 +62,28 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
         return historial.length > 0 ? historial[0] : null;
     }, [historial]);
 
+    // Canjes = solo movimientos cuyo tipo es canje y que restan puntos
     const totalCanjes = useMemo(() => {
-        return historial.filter(item => item.tra_tip_nom === 'CANJE').length;
+        return historial.filter(
+            item => item.tra_tip_nom.toLowerCase().includes('canje') &&
+                getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'resta'
+        ).length;
     }, [historial]);
 
+    // Compras anuladas = movimientos de anulación de compra
+    const totalComprasAnuladas = useMemo(() => {
+        return historial.filter(
+            item => item.tra_tip_nom.toLowerCase().includes('compra anulada')
+        ).length;
+    }, [historial]);
+
+    // Puntos ganados = suma de puntos en movimientos donde el saldo subió
     const totalPuntos = useMemo(() => {
         return historial
-            .filter(item => item.tra_tip_nom === 'PUNTOS')
-            .reduce((total, item) => total + item.his_tar_puntos_trans, 0);
+            .filter(
+                item => getTipoTransaccion(item.his_tar_saldo_anterior, item.his_tar_saldo_nuevo) === 'suma'
+            )
+            .reduce((total, item) => total + Math.abs(item.his_tar_puntos_trans), 0);
     }, [historial]);
 
     return {
@@ -78,6 +94,7 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
         totalTransacciones: historial.length,
         ultimaTransaccion,
         totalCanjes,
+        totalComprasAnuladas,
         totalPuntos
     };
 };

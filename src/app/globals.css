@@ -100,47 +100,88 @@ body {
   }
 }
 
-/* Desactivar estilos de autocompletado en inputs */
+/* Desactivar estilos de autocompletado en inputs y forzar colores uniformes */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-    -webkit-box-shadow: inset 0 0 0px 1000px transparent !important;
-    -webkit-text-fill-color: inherit !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--violet-50) inset !important;
+    -webkit-text-fill-color: var(--violet) !important;
     background-color: transparent !important;
     transition: background-color 5000s ease-in-out 0s !important;
 }
 
-/* Para inputs con variant outline */
-.input-outline:-webkit-autofill,
-.input-outline:-webkit-autofill:hover,
-.input-outline:-webkit-autofill:focus,
-.input-outline:-webkit-autofill:active {
-    -webkit-text-fill-color: white !important;
-}
-
-/* Para inputs con variant default */
+/* Variante default: texto violeta */
 .input-default:-webkit-autofill,
 .input-default:-webkit-autofill:hover,
 .input-default:-webkit-autofill:focus,
 .input-default:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--violet-50) inset !important;
     -webkit-text-fill-color: var(--violet) !important;
 }
 
-/* Para inputs con variant error */
+/* Variante error: texto violeta */
 .input-error:-webkit-autofill,
 .input-error:-webkit-autofill:hover,
 .input-error:-webkit-autofill:focus,
 .input-error:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--violet-50) inset !important;
     -webkit-text-fill-color: var(--violet) !important;
 }
 
-/* Para inputs con variant success */
+/* Variante success: texto violeta */
 .input-success:-webkit-autofill,
 .input-success:-webkit-autofill:hover,
 .input-success:-webkit-autofill:focus,
 .input-success:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--violet-50) inset !important;
     -webkit-text-fill-color: var(--violet) !important;
+}
+
+/* Variante outline: texto violeta, fondo transparente */
+.input-outline:-webkit-autofill,
+.input-outline:-webkit-autofill:hover,
+.input-outline:-webkit-autofill:focus,
+.input-outline:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: var(--violet) !important;
+}
+
+/* Variante minimal: texto negro */
+.input-minimal:-webkit-autofill,
+.input-minimal:-webkit-autofill:hover,
+.input-minimal:-webkit-autofill:focus,
+.input-minimal:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: var(--black) !important;
+}
+
+/* Variante modal: texto blanco */
+.input-modal:-webkit-autofill,
+.input-modal:-webkit-autofill:hover,
+.input-modal:-webkit-autofill:focus,
+.input-modal:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+/* FormInput: mismo comportamiento que Input, sin bg violet en autofill */
+.input-form:-webkit-autofill,
+.input-form:-webkit-autofill:hover,
+.input-form:-webkit-autofill:focus,
+.input-form:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: var(--violet) !important;
+}
+
+/* Ocultar icono nativo del date picker cuando FormInput tiene icon personalizado */
+.form-input-date-hide-native-icon::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    position: absolute;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
 }
 
 .animate-marquee {
@@ -1071,4 +1112,19 @@ module.exports = {
 
 .tilted-image:hover {
     transform: rotate(0deg) translateY(-8px);
+}
+
+/* Slider infinito para logos en mobile */
+@keyframes slide-infinite {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-25%);
+  }
+}
+
+.animate-slide-infinite {
+  animation: slide-infinite 40s linear infinite;
+  will-change: transform;
 }

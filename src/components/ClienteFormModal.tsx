@@ -80,6 +80,7 @@ export const ClienteFormModal: React.FC<ClienteFormModalProps> = ({
     cliente,
     isLoading = false,
     localidades = [],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- reservado para selector de tipo
     tiposUsuario = []
 }) => {
     const isEditing = !!cliente;
@@ -120,10 +121,10 @@ export const ClienteFormModal: React.FC<ClienteFormModalProps> = ({
         if (isOpen && cliente) {
             setValue('cli_nom', cliente.cli_nom);
             setValue('cli_ape', cliente.cli_ape);
-            setValue('cli_fec_nac', formatDateForInput(cliente.cli_fec_nac));
-            setValue('usu_mail', cliente.usu_mail);
-            setValue('usu_cel', cliente.usu_cel);
-            setValue('usu_dni', cliente.usu_dni);
+            setValue('cli_fec_nac', formatDateForInput(cliente.cli_fec_nac ?? ''));
+            setValue('usu_mail', cliente.usu_mail ?? '');
+            setValue('usu_cel', cliente.usu_cel ?? '');
+            setValue('usu_dni', cliente.usu_dni ?? '');
             // setValue('usu_loc_id', cliente.usu_loc_id);
             // setValue('tip_id', cliente.tip_id);
         } else if (isOpen && !cliente) {

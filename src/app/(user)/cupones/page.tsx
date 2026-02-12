@@ -51,7 +51,7 @@ export default function Cupones() {
                                     Tus Beneficios
                                 </h2>
                                 <p className="text-gray-600 text-sm">
-                                    Descubre y utiliza cupones exclusivos en tus restaurantes favoritos
+                                    Descubre y utiliza cupones exclusivos en tus comercios favoritos
                                 </p>
                             </div>
                             {/* <div className="flex items-center gap-4">

@@ -448,7 +448,7 @@ export default function Hero() {
                                 <div className="mb-4">
                                     <h2 className="text-[var(--violet)] text-xl font-bold mb-2 flex items-center gap-2">
                                         <Store size={24} />
-                                        Seleccionar Comercio
+                                        Seleccionar comercio
                                     </h2>
                                     <p className="text-gray-600 text-sm">
                                         Elige el comercio donde quieres acumular puntos
