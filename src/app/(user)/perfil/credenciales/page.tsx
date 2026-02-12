@@ -60,7 +60,7 @@ export default function Page() {
                             No hay credenciales disponibles
                         </h3>
                         <p className="text-gray-500 text-sm max-w-md">
-                            No tienes credenciales de restaurantes asociadas a tu cuenta.
+                            No tienes credenciales de comercios asociadas a tu cuenta.
                         </p>
                     </div>
                 </MobileLayout>

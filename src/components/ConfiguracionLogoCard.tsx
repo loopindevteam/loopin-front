@@ -103,7 +103,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                         {logoUrl ? (
                             <SafeImage
                                 src={logoUrl}
-                                alt="Logo del restaurante"
+                                alt="Logo del Comercio"
                                 className="object-contain max-w-[100px] max-h-[120px]"
                                 width={120}
                                 height={100}

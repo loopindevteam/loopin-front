@@ -31,7 +31,7 @@ export const ConfiguracionGaleriaCard: React.FC<ConfiguracionGaleriaCardProps> =
                 </div>
                 <div className="flex-1">
                     <h3 className="text-lg font-semibold text-gray-900">
-                        Galería del Restaurante
+                        Galería del comercio
                     </h3>
                     <p className="text-sm text-gray-500">
                         Imágenes de tu local (máximo {maxImagenes})

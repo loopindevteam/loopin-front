@@ -82,7 +82,7 @@ const ManagerSidebar = () => {
     const managerData = {
         name: nombreCompleto || "Cargando...",
         restaurant: {
-            name: comercioData?.suc_nom || "Cargando restaurante...",
+            name: comercioData?.suc_nom || "Cargando comercio...",
             logo: comercioData?.suc_url_foto,
             address: comercioData?.suc_dir || "Cargando dirección...",
             rating: 4.8,

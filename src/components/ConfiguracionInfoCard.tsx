@@ -34,14 +34,14 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     {isEditing ? (
                         <Input
                             type="text"
-                            label="Nombre del Restaurante"
+                            label="Nombre del Comercio"
                             defaultValue={data.suc_nom}
                             disabled
                         />
                     ) : (
                         <Input
                             type="text"
-                            label="Nombre del Restaurante"
+                            label="Nombre del Comercio"
                             value={data.suc_nom}
                             disabled
                             readOnly

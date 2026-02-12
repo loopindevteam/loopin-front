@@ -90,7 +90,7 @@ function DefaultSidebarContent() {
                         ¡Unite a Loopin!
                     </h1>
                     <p className="text-xl opacity-90 leading-relaxed">
-                        Registrate y empezá a acumular puntos desde tu primera compra en restaurantes adheridos.
+                        Registrate y empezá a acumular puntos desde tu primera compra en comercios adheridos.
                     </p>
                 </div>
 
