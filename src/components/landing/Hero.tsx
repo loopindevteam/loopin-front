@@ -8,9 +8,7 @@ import HeroContent from "./HeroContent";
 import PhoneMockup from "./PhoneMockup";
 
 const Hero = () => {
-  const { sendMessage } = useWhp({
-    message: "Hola, me gustaría empezar a fidelizar mis clientes con Loopin!",
-  });
+  const { sendMessage } = useWhp();
 
   const { shouldAnimate, containerVariants, badgeVariants, h1Variants, paragraphVariants, buttonVariants, listVariants } = useHeroAnimations({
     animationDelay: 3200, // Empieza después del Navbar (2.4s + 0.6s duración = 3.0s) + 0.2s de margen
@@ -25,7 +23,7 @@ const Hero = () => {
     <Section
       id="inicio"
       variant="transparent"
-      className="pt-20 sm:pt-25 pb-0 sm:pb-0 sm:min-h-screen min-h-fit sm:max-h-none relative overflow-hidden"
+      className="pt-20 sm:pt-25 pb-0 sm:pb-0 min-h-screen sm:max-h-none relative overflow-hidden"
       padding="none"
     >
       <HeroBackground />

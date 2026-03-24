@@ -4,8 +4,9 @@ import Hero from "../components/landing/Hero";
 import LoyaltySection from "../components/landing/LoyaltySection";
 import VisualComparisonSection from "../components/landing/VisualComparisonSection";
 import About from "../components/landing/About";
-import Beneficios from "../components/landing/Beneficios";
-import AboutUs from "../components/landing/AboutUs";
+import Beneficios from "@/components/landing/Beneficios";
+import CtaSumarComercio from "@/components/landing/CtaSumarComercio";
+import AboutUs from "@/components/landing/AboutUs";
 import CallToAction from "../components/landing/CallToAction";
 import Footer from "../components/landing/Footer";
 import Animated from "../components/landing/Animated";
@@ -31,6 +32,7 @@ export default function Home() {
         <About />
         {/* <VideoSection/> */}
         <Beneficios />
+        <CtaSumarComercio />
         <AboutUs />
         <CallToAction/>
         <Footer />

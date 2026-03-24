@@ -48,9 +48,9 @@ export function RegisterStep1FormView({
     return (
         <AuthLayout
             mobileTitle="Crear cuenta"
-            mobileSubtitle="Ingresa tu email y contraseña"
+            mobileSubtitle="Registrate con Google en segundos"
             desktopTitle="Crear cuenta"
-            desktopSubtitle="Ingresa tu email y contraseña"
+            desktopSubtitle="Registrate con Google en segundos"
             onBackToHome={onGoToHome}
         >
             {/* Form - Solo botones e inputs, sin títulos */}

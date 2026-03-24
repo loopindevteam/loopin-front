@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FileWarning, EyeOff, XCircle, CheckCircle2, XCircle as XCircleIcon, LucideIcon } from "lucide-react";
+import { FileWarning, XCircle, CheckCircle2, XCircle as XCircleIcon, LucideIcon } from "lucide-react";
 
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
@@ -38,12 +38,12 @@ const VisualComparisonSection = () => {
             description: "No sabés quién vuelve ni qué compra tu cliente.",
             reverse: true // Esta es la del medio, con efecto permanente
         },
-        {
-            icon: EyeOff,
-            title: "Gestión a ciegas",
-            description: "Imposible medir el retorno de la inversión.",
-            reverse: false
-        }
+        // {
+        //     icon: EyeOff,
+        //     title: "Gestión a ciegas",
+        //     description: "Imposible medir el retorno de la inversión.",
+        //     reverse: false
+        // }
     ];
 
     useEffect(() => {
@@ -180,15 +180,15 @@ const VisualComparisonSection = () => {
 
                 </div>
 
-                {/* --- Features Text (Subordinate) --- */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12 w-full max-w-5xl px-4 mt-6">
+                {/* --- Features Text (Subordinate) — 2 cols, ancho por card --- */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6 w-full max-w-3xl mx-auto px-4 mt-6 justify-items-stretch">
                     {featureCards.map((card, index) => {
                         const Icon = card.icon;
                         const isReversed = card.reverse;
                         
                         return (
-                            <div key={index} ref={addToFeaturesRef} className="flex flex-col items-center text-center">
-                                <div className={`group w-full max-w-xs flex flex-col items-center text-center px-4 py-4 rounded-xl transition-all duration-300 ease-out ${
+                            <div key={index} ref={addToFeaturesRef} className="flex flex-col items-center text-center min-w-0">
+                                <div className={`group w-full max-w-md flex flex-col items-center text-center px-6 py-5 rounded-2xl transition-all duration-300 ease-out ${
                                     isReversed 
                                         ? 'scale-[1.04] bg-[var(--violet)]/5 shadow-sm' 
                                         : 'md:hover:scale-[1.04] md:hover:bg-[var(--violet)]/5 md:hover:shadow-sm'
@@ -198,12 +198,12 @@ const VisualComparisonSection = () => {
                                             ? 'text-[var(--violet)] scale-110 -translate-y-0.5'
                                             : 'text-[var(--gray-600)] md:group-hover:text-[var(--violet)] md:group-hover:scale-110 md:group-hover:-translate-y-0.5'
                                     }`}>
-                                        <Icon size={24} strokeWidth={1.5} />
+                                        <Icon size={28} strokeWidth={1.5} />
                                     </div>
-                                    <h4 className="text-base font-bold text-[var(--black)] mb-1">
+                                    <h4 className="text-lg font-bold text-[var(--black)] mb-2">
                                         {card.title}
                                     </h4>
-                                    <p className="text-sm text-[var(--gray-500)] max-w-[220px] leading-relaxed">
+                                    <p className="text-[15px] text-[var(--gray-500)] max-w-[300px] leading-relaxed">
                                         {card.description}
                                     </p>
                                 </div>

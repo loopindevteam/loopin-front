@@ -5,11 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Users, Star, Gift, ArrowRight, Settings } from "lucide-react";
 import Button from "./Button";
+import useWhp from "./hooks/useWhp";
 
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 const About = () => {
+    const { sendMessage } = useWhp();
     const sectionRef = useRef<HTMLDivElement>(null);
     const step0Ref = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -245,6 +247,7 @@ const About = () => {
                         icon={ArrowRight}
                         iconPosition="right"
                         className="!bg-[var(--violet)] !bg-none hover:bg-[var(--violet)]/90 text-white shadow-xl shadow-[var(--violet)]/25 !border-none"
+                        onClick={() => sendMessage()}
                     >
                         Empezar ahora
                     </Button>

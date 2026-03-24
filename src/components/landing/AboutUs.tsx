@@ -199,7 +199,7 @@ const TeamVisionSection = () => {
                                 Somos un equipo multidisciplinario de 10 profesionales apasionados por la tecnología y el marketing, unidos por una misión clara: <span className="text-gray-900 font-medium">ayudar a los comercios a crecer</span>.
                             </p>
                             <p>
-                                Analizamos durante meses el comportamiento de negocios de todos los tamaños para entender qué los hace destacar y cómo pueden fidelizar mejor a sus clientes. Así nació <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--violet)] to-[var(--violet-600)] font-semibold">Loopin</span>: una plataforma única en Argentina, pensada para potenciar tus ventas.
+                                Analizamos durante meses el comportamiento de negocios de todos los tamaños para entender qué los hace destacar y cómo pueden fidelizar mejor a sus clientes. Así nació <span className="text-[var(--violet)] font-semibold">Loopin</span>: una plataforma única en Argentina, pensada para potenciar tus ventas.
                             </p>
                         </div>
                     </div>

@@ -15,7 +15,7 @@ import MenuButtonNav from "./MenuButtonNav";
 
 const Navbar = () => {
     const { scrollToSection, isScrolled, isMenuOpen, toggleMenu, closeMenu } = useNavigation();
-    const { sendMessage } = useWhp({ message: "Hola, me gustaría saber más sobre Loopin y sus beneficios!" });
+    const { sendMessage } = useWhp();
 
     const { shouldAnimate, showNav, handleAnimationComplete } = useAnimatedLogo({
         animationDelay: 2600, // Esperar a que el LoadingScreen desaparezca (2500ms) + un pequeño delay

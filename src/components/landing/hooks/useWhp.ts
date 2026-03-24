@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 
 interface WhpProps {
-    message: string;
+    message?: string;
     number?: string;
 }
 
@@ -12,7 +12,11 @@ interface UseWhpReturn {
     success: boolean;
 }
 
-const useWhp = ({ message, number = "5493512100595" }: WhpProps): UseWhpReturn => {
+const WHATSAPP_PHONE = "5493512100595";
+const WHATSAPP_DEFAULT_MESSAGE = "Quiero sumar Loopin App a mi comercio";
+
+const useWhp = (props: WhpProps = {}): UseWhpReturn => {
+    const { message = WHATSAPP_DEFAULT_MESSAGE, number = WHATSAPP_PHONE } = props;
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
@@ -23,26 +27,14 @@ const useWhp = ({ message, number = "5493512100595" }: WhpProps): UseWhpReturn =
             setError(null);
             setSuccess(false);
 
-            // Limpiar y formatear el número
-            const cleanNumber = number.replace(/\D/g, ''); // Remover todo lo que no sea dígito
-            
-            // Validar que el mensaje no esté vacío
-            if (!message.trim()) {
-                throw new Error('El mensaje no puede estar vacío');
-            }
+            const cleanNumber = number.replace(/\D/g, '');
+            const text = (message || WHATSAPP_DEFAULT_MESSAGE).trim();
+            if (!text) throw new Error('El mensaje no puede estar vacío');
+            if (!cleanNumber || cleanNumber.length < 10) throw new Error('Número de teléfono inválido');
 
-            // Validar que el número tenga el formato correcto
-            if (!cleanNumber || cleanNumber.length < 10) {
-                throw new Error('Número de teléfono inválido');
-            }
+            const encodedMessage = encodeURIComponent(text);
+            const whatsappURL = `https://api.whatsapp.com/send/?phone=${cleanNumber}&text=${encodedMessage}&type=phone_number&app_absent=0`;
 
-            // Codificar el mensaje para URL
-            const encodedMessage = encodeURIComponent(message.trim());
-            
-            // Construir la URL de WhatsApp
-            const whatsappURL = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
-            
-            // Abrir WhatsApp en una nueva ventana/pestaña
             window.open(whatsappURL, '_blank', 'noopener,noreferrer');
             
             setSuccess(true);

@@ -1128,3 +1128,17 @@ module.exports = {
   animation: slide-infinite 40s linear infinite;
   will-change: transform;
 }
+
+/* Gradiente animado colores Google (Azul #4285F4, Rojo #EA4335, Amarillo #FBBC05, Verde #34A853) */
+@keyframes googleGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-google-gradient {
+  animation: googleGradient 6s ease infinite;
+}

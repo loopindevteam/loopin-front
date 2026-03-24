@@ -12,8 +12,10 @@ interface WhatsAppFloatProps {
     autoShowDelay?: number;
 }
 
+const WHATSAPP_MESSAGE = "Quiero sumar Loopin App a mi comercio";
+
 const WhatsAppFloat = ({
-    message = "¡Hola! Me interesa conocer más sobre Loopin.",
+    message = WHATSAPP_MESSAGE,
     number = "5493512100595",
     position = 'bottom-right',
     showTooltip = true,

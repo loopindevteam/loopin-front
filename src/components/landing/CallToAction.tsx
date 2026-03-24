@@ -15,7 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CallToAction = () => {
     const router = useRouter();
-    const { sendMessage } = useWhp({ message: "Hola! Quisiera agendar una demo." });
+    const { sendMessage } = useWhp();
     
     const sectionRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
