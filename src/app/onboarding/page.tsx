@@ -86,6 +86,7 @@ export default function OnboardingPage() {
                 // Resetear campos que pueden estar duplicados
                 if (errorMessage.toLowerCase().includes('dni')) {
                     setValue("dni", "", { shouldValidate: false });
+                    setValue("dniConfirmacion", "", { shouldValidate: false });
                 }
                 if (errorMessage.toLowerCase().includes('username') || errorMessage.toLowerCase().includes('usuario')) {
                     setValue("username", "", { shouldValidate: false });
@@ -130,6 +131,7 @@ export default function OnboardingPage() {
             // Resetear campos en caso de error general
             if (generalErrorMessage.toLowerCase().includes('dni')) {
                 setValue("dni", "", { shouldValidate: false });
+                setValue("dniConfirmacion", "", { shouldValidate: false });
             }
             if (generalErrorMessage.toLowerCase().includes('username') || generalErrorMessage.toLowerCase().includes('usuario')) {
                 setValue("username", "", { shouldValidate: false });

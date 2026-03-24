@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
@@ -53,8 +53,6 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
         isLoading: locationsLoading,
     } = useLocationForm();
 
-    const [usernameGenerated, setUsernameGenerated] = useState(false);
-
     // Watch para generar username automático
     const nombre = watch("nombre");
     const apellido = watch("apellido");
@@ -93,27 +91,32 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
     }, [logout]);
 
     // ============================================================================
-    // EFFECT: Generar username automático
+    // EFFECT: Generar username automático (siempre válido para schema)
     // ============================================================================
     useEffect(() => {
-        const currentUsername = watch("username");
+        const timer = setTimeout(() => {
+            if (!nombre || !apellido) {
+                setValue("username", "", { shouldValidate: true });
+                return;
+            }
 
-        if (nombre && apellido && (!usernameGenerated || !currentUsername)) {
-            const timer = setTimeout(() => {
-                const baseUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
-                const randomNumbers = Math.floor(Math.random() * 900) + 100;
-                const autoUsername = `${baseUsername}${randomNumbers}`;
-                setValue("username", autoUsername, { shouldValidate: true });
-                setUsernameGenerated(true);
-            }, 1000);
+            const normalizedBase = `${nombre}${apellido}`
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/\s+/g, "")
+                .replace(/[^a-z0-9_]/g, "");
 
-            return () => clearTimeout(timer);
-        }
+            const suffix = String(Math.floor(Math.random() * 900) + 100);
+            const maxBaseLength = 20 - suffix.length;
+            const safeBase = (normalizedBase || "user").slice(0, maxBaseLength);
+            const autoUsername = `${safeBase}${suffix}`;
 
-        if (!currentUsername && usernameGenerated) {
-            setUsernameGenerated(false);
-        }
-    }, [nombre, apellido, usernameGenerated, setValue, watch]);
+            setValue("username", autoUsername, { shouldValidate: true });
+        }, 250);
+
+        return () => clearTimeout(timer);
+    }, [nombre, apellido, setValue]);
 
     // ============================================================================
     // EFFECT: Validar acceso a onboarding
