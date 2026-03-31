@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useClientes } from '@/hooks/useClientes';
 import { useProductos } from '@/hooks/useProductos';
 import { useUserProfile } from '@/hooks/userProfile';
-import { useComercioData, useComercioEncargado } from '@/hooks/useComercioEncargado';
+import { useComercioData } from '@/hooks/useComercioEncargado';
 import { useVentas } from '@/hooks/useVentas';
 import { useCanjes } from '@/hooks/useCanjes';
 import toast from 'react-hot-toast';
@@ -37,6 +37,27 @@ const ManagerSidebar = () => {
 
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
+
+    const managerName =
+        profileLoading && !nombreCompleto.trim()
+            ? "Cargando..."
+            : nombreCompleto.trim() || "Usuario";
+
+    const restaurantName =
+        comercioDataLoading && !comercioData
+            ? "Cargando comercio..."
+            : comercioData
+              ? (comercioData.suc_nom?.trim() || "Sin nombre")
+              : "No disponible";
+
+    const restaurantAddress =
+        comercioDataLoading && !comercioData
+            ? "Cargando dirección..."
+            : comercioData
+              ? (comercioData.suc_dir?.trim() || "Sin dirección")
+              : "No disponible";
+
+    const restaurantInitial = (restaurantName || "?").slice(0, 1);
     const { isExpanded, toggleSidebar, setIsExpanded } = useSidebar();
 
     // Cerrar sidebar por defecto en mobile
@@ -80,13 +101,13 @@ const ManagerSidebar = () => {
     })
 
     const managerData = {
-        name: nombreCompleto || "Cargando...",
+        name: managerName,
         restaurant: {
-            name: comercioData?.suc_nom || "Cargando comercio...",
+            name: restaurantName,
             logo: comercioData?.suc_url_foto,
-            address: comercioData?.suc_dir || "Cargando dirección...",
+            address: restaurantAddress,
             rating: 4.8,
-            tel: comercioData?.suc_cel || "---",
+            tel: comercioData?.suc_cel?.trim() || "—",
             category: "Comercio argentino"
         },
         stats: {
@@ -187,7 +208,7 @@ const ManagerSidebar = () => {
                                         alt={managerData.restaurant.name}
                                         width={64}
                                         height={64}
-                                        fallbackText={managerData.restaurant.name.slice(0, 1)}
+                                        fallbackText={restaurantInitial}
                                     />
                                 }
                             </div>
@@ -259,7 +280,7 @@ const ManagerSidebar = () => {
                                     alt={managerData.restaurant.name}
                                     width={64}
                                     height={64}
-                                    fallbackText={managerData.restaurant.name.slice(0, 1)}
+                                    fallbackText={restaurantInitial}
                                 />
                             }
                         </div>

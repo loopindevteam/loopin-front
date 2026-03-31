@@ -21,14 +21,14 @@ export default function CardCuponContainer({ tipo = 'activos' }: CardCuponContai
             : "No tenés cupones utilizados aún.";
 
         return (
-            <div className="w-full text-start text-gray-500">
+            <div className="w-full text-start text-sm text-gray-500">
                 {mensaje}
             </div>
         );
     }
 
     return (
-        <div className="flex w-full pt-2 pb-2 gap-4 overflow-hidden overflow-x-auto">
+        <div className="flex w-full gap-3 overflow-hidden overflow-x-auto pb-1.5 pt-1.5">
             {[...codigos].reverse().map((codigo, index) => (
                 <CuponCard codigo={codigo} key={index} tipo={tipo}/>
             ))}

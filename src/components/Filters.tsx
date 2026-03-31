@@ -39,22 +39,24 @@ export default function Filters() {
 
     return (
         <div className="w-full">
-            <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex w-full items-center justify-between gap-1.5 sm:gap-2">
                 {/* Input de búsqueda - toma más espacio en desktop */}
-                <div className="flex-1 sm:flex-1">
+                <div className="min-w-0 flex-1 sm:flex-1">
                     <Input
                         name="buscar"
-                        placeholder="Busque un producto aquí"
-                        icon={<Search />}
+                        placeholder="Buscar producto…"
+                        icon={<Search className="size-4 shrink-0" />}
                         value={searchTerm}
                         onChange={handleChange}
                         allowOnlyLetters
+                        compact
                     />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5">
                     {/* Botón de ordenamiento por puntos */}
                     <button
+                        type="button"
                         onClick={togglePointsSort}
                         title={
                             pointsSortOrder === 'asc'
@@ -66,6 +68,7 @@ export default function Filters() {
                     >
                         <Icon
                             name={getSortIcon()}
+                            size="sm"
                             backgroundColor={pointsSortOrder !== 'none' ? "var(--rose)" : "var(--violet-50)"}
                             iconColor="var(--white)"
                             onClick={togglePointsSort}
@@ -74,11 +77,13 @@ export default function Filters() {
 
                     {/* Botón de filtros avanzados / limpiar filtros */}
                     <button
+                        type="button"
                         onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
                         title={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
                     >
                         <Icon
                             name={showAdvancedFilters ? "check" : "funnel"}
+                            size="sm"
                             backgroundColor={showAdvancedFilters ? "var(--rose)" : "var(--violet-200)"}
                             iconColor="var(--white)"
                             onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
@@ -89,19 +94,19 @@ export default function Filters() {
 
             {/* NUEVO: Panel de filtros avanzados (expandible) */}
             {showAdvancedFilters && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
-                    <div className="flex flex-wrap gap-4 items-center">
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-gray-700">Filtros activos:</span>
+                <div className="mt-2 rounded-lg border bg-gray-50 p-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-medium text-gray-700 sm:text-xs">Filtros activos:</span>
 
                             {searchTerm && (
-                                <span className="px-2 py-1 bg-rose-100 text-rose-700 rounded-full text-xs">
+                                <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-700 sm:text-xs">
                                     Búsqueda: "{searchTerm}"
                                 </span>
                             )}
 
                             {pointsSortOrder !== 'none' && (
-                                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">
+                                <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] text-blue-700 sm:text-xs">
                                     Puntos: {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}
                                 </span>
                             )}

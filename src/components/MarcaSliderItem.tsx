@@ -56,16 +56,16 @@ export const MarcaSliderItem = ({ marca, className = '' }: MarcaSliderItemProps)
 
     return (
         <Link
-            className={`w-30 flex-shrink-0 px-2 ${className}`}
+            className={`w-24 flex-shrink-0 px-1.5 sm:w-28 sm:px-2 ${className}`}
             href={`/comercios/${marca.suc_nom}`}
         >
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 flex items-center justify-center shadow-sm border border-white/60 hover:shadow-md hover:border-[var(--rose)] transition-all duration-200 min-h-[6rem]">
+            <div className="flex min-h-[4.5rem] items-center justify-center rounded-lg border border-white/60 bg-white/90 p-2 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[var(--rose)] hover:shadow-md sm:min-h-[5rem] sm:p-2.5">
                 {hasValidImage ? (
                     // Mostrar imagen cuando es válida
                     <Image
                         src={marca.suc_url_foto}
                         alt={marca.suc_nom}
-                        className="w-full h-auto min-h-20 object-contain transition-opacity duration-200"
+                        className="h-auto min-h-14 w-full object-contain transition-opacity duration-200 sm:min-h-16"
                         width={200}
                         height={200}
                         onError={() => setImageError(true)}
@@ -74,10 +74,10 @@ export const MarcaSliderItem = ({ marca, className = '' }: MarcaSliderItemProps)
                 ) : (
                     // Mostrar siglas como fallback
                     <div 
-                        className="flex items-center justify-center w-full h-20 rounded-md"
+                        className="flex h-14 w-full items-center justify-center rounded-md sm:h-16"
                         style={{ backgroundColor }}
                     >
-                        <span className="font-bold text-white text-2xl tracking-wider">
+                        <span className="text-lg font-bold tracking-wider text-white sm:text-xl">
                             {getSiglas(marca.suc_nom)}
                         </span>
                     </div>

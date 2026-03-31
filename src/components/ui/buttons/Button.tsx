@@ -1,7 +1,8 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: "primary" | "secondary" | "outline" | "danger" | "success" | "light" | "promocion" | "puntos" | "warning" | "link" | "glass" | "glass-danger";
+    /** Acción secundaria en modales violeta: borde fino, sin relleno llamativo (Cancelar / Volver). */
+    variant?: "primary" | "secondary" | "outline" | "danger" | "success" | "light" | "promocion" | "puntos" | "warning" | "link" | "glass" | "glass-danger" | "modalQuiet";
     fullWidth?: boolean;
     rounded?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
     size?: "sm" | "md" | "lg";
@@ -30,6 +31,9 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     link: "bg-transparent text-[var(--violet)] border border-transparent hover:bg-transparent hover:text-[var(--violet-100)]",
     glass: "bg-white/10 text-white border border-white/10 hover:bg-white/20 backdrop-blur-sm",
     "glass-danger": "bg-red-500/20 text-white border border-red-300/20 hover:bg-red-500/30 backdrop-blur-sm",
+    /** Menos peso visual que `light` / `glass`: solo contorno sobre fondo violeta */
+    modalQuiet:
+        "bg-transparent font-normal text-white/75 border border-white/30 shadow-none hover:bg-white/[0.07] hover:border-white/45 hover:text-white",
 };
 
 const sizeClasses: Record<"sm" | "md" | "lg", string> = {

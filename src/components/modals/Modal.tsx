@@ -42,19 +42,20 @@ export const Modal: React.FC<ModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-999 overflow-y-auto">
-            <div className="flex min-h-full items-center justify-center p-4">
+            <div className="flex min-h-full items-center justify-center p-3 sm:p-4">
                 <div
                     className="fixed inset-0 bg-opacity-25 transition-opacity"
                     onClick={onClose}
                 />
                 <div className={`
           relative bg-[var(--violet-100)] rounded-lg shadow-xl
-          w-full ${sizeClasses[size]}
+          w-full max-h-[min(90dvh,100vh)] overflow-y-auto
+          ${sizeClasses[size]}
           transform transition-all
         `}>
                     {title && (
-                        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                            <h3 className="text-lg font-semibold text-[var(--black)]">{title}</h3>
+                        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 gap-2">
+                            <h3 className="text-base sm:text-lg font-semibold text-[var(--black)] min-w-0 pr-2">{title}</h3>
                             <button
                                 onClick={onClose}
                                 className="text-gray-400 hover:text-gray-600 focus:outline-none"
@@ -65,7 +66,7 @@ export const Modal: React.FC<ModalProps> = ({
                             </button>
                         </div>
                     )}
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6">
                         {children}
                     </div>
                 </div>

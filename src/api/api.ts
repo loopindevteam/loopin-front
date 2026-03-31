@@ -13,6 +13,9 @@ export class ApiClient {
     // 🔥 MÉTODO MEJORADO para obtener el token
     private async getAuthToken(): Promise<string | null> {
         try {
+            // Esperar a que Firebase restaure la sesión persistida (evita 401 en cold reload)
+            await auth.authStateReady();
+
             // Prioridad 1: Intentar obtener token del usuario actual de Firebase
             const user = auth.currentUser;
             if (user) {
@@ -88,9 +91,14 @@ export class ApiClient {
 
                 // Manejar errores de autenticación específicamente
                 if (response.status === 401) {
-                    const error = new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+                    const detail =
+                        typeof errorData?.detail === 'string' ? errorData.detail : undefined;
+                    const error = new Error(
+                        detail || 'No autorizado. Por favor, inicia sesión nuevamente.'
+                    );
                     (error as any).status = 401;
                     (error as any).data = errorData;
+                    if (detail) (error as any).detail = detail;
                     throw error;
                 }
 
@@ -163,9 +171,14 @@ export class ApiClient {
                 }
 
                 if (response.status === 401) {
-                    const error = new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+                    const detail =
+                        typeof errorData?.detail === 'string' ? errorData.detail : undefined;
+                    const error = new Error(
+                        detail || 'No autorizado. Por favor, inicia sesión nuevamente.'
+                    );
                     (error as any).status = 401;
                     (error as any).data = errorData;
+                    if (detail) (error as any).detail = detail;
                     throw error;
                 }
 

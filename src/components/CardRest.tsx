@@ -33,24 +33,24 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
 
     return (
         <Link href={createRestaurantUrl(suc_nom)}
-            className="flex items-center gap-4 justify-between bg-[var(--violet-50)] rounded-lg px-5 py-6 w-full hover:scale-105 transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] mt-6"
+            className="flex items-center gap-3 md:gap-4 justify-between bg-[var(--violet-50)] rounded-lg px-4 py-4 md:px-5 md:py-5 w-full hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)]"
         >
-            <div className="flex items-center gap-4 flex-1 min-w-0">
+            <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
                 <SafeImage
                     src={isValidSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
                     alt="pizza"
-                    className="w-30 h-20 object-contain flex-shrink-0 bg-white rounded-lg p-2 shadow-sm border border-gray-100"
+                    className="h-[4.25rem] w-[5.25rem] sm:h-[4.5rem] sm:w-24 md:h-20 md:w-[120px] object-contain shrink-0 bg-white rounded-lg p-1.5 sm:p-2 md:p-2 shadow-sm border border-gray-100"
                     width={120}
                     height={80}
                     fallbackText={suc_nom}
                 />
                 <div className="flex flex-col items-start justify-center text-[var(--black)] min-w-0 flex-1">
-                    <h4 className="font-semibold text-lg truncate w-full">{suc_nom}</h4>
+                    <h4 className="font-semibold text-base md:text-lg leading-snug line-clamp-2 break-words w-full">{suc_nom}</h4>
                     {/* <p className="text-sm text-gray-600 truncate w-full">{category}</p> */}
                 </div>
             </div>
 
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
                 <Icon
                     name={selected ? "check" : "plus"}
                     iconColor={selected ? "var(--success)" : "white"}

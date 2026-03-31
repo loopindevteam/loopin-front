@@ -79,11 +79,11 @@ export default function PuntosCounter({
                 exit={{ opacity: 0, y: -60 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
             >
-                <h4 className="text-white text-2xl font-bold mt-4 flex items-center gap-2">
-                    <StarIcon className='w-4 h-4 text-yellow-300' />
+                <h4 className="mt-3 flex items-center gap-2 text-lg font-bold text-white">
+                    <StarIcon className="h-3.5 w-3.5 text-yellow-300" />
                     <span>{points}</span> puntos
                 </h4>
-                <p className="text-white/90 text-sm">
+                <p className="text-xs text-white/90">
                     en {restauranteSeleccionado?.suc_nom}
                 </p>
             </motion.div>
@@ -94,16 +94,16 @@ export default function PuntosCounter({
     if (variant === 'desktop') {
         return (
             <motion.div
-                className={`bg-[var(--violet-50)] text-[var(--violet)] rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 ${className}`}
+                className={`rounded-xl bg-[var(--violet-50)] p-4 text-[var(--violet)] shadow-lg transition-all duration-200 hover:shadow-xl ${className}`}
                 whileHover={{ y: -2 }}
             >
-                <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-[var(--violet-200)] rounded-lg flex items-center justify-center">
-                        <Star className="w-6 h-6 text-white" fill="currentColor" />
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--violet-200)]">
+                        <Star className="h-5 w-5 text-white" fill="currentColor" />
                     </div>
                     <div>
-                        <h3 className="text-2xl font-bold">{points}</h3>
-                        <p className="text-[var(--violet-200)] text-sm">Puntos disponibles</p>
+                        <h3 className="text-xl font-bold">{points}</h3>
+                        <p className="text-xs text-[var(--violet-200)]">Puntos disponibles</p>
                     </div>
                 </div>
             </motion.div>

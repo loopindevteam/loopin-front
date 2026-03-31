@@ -11,17 +11,17 @@ interface PerfilItemCardProps {
 export default function PerfilItemCard({ text, icon: Icon, url }: PerfilItemCardProps) {
     return (
         <Link
-            className="flex items-center justify-between bg-[var(--violet-50)] border border-[var(--violet-200)] p-4 rounded-lg transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-xl hover:-translate-y-1 group"
+            className="flex items-center justify-between bg-[var(--violet-50)] border border-[var(--violet-200)] p-3 md:p-4 rounded-lg transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-md md:hover:shadow-xl hover:-translate-y-0.5 md:hover:-translate-y-1 group gap-2"
             href={url}
         >
-            <span className="p-3 text-[var(--white)] flex justify-center items-center rounded-full bg-[var(--violet)] text-md transition-colors duration-300 group-hover:bg-[var(--violet-100)] group-hover:text-[var(--violet)]">
-                <Icon />
+            <span className="p-2 md:p-2.5 text-[var(--white)] flex shrink-0 justify-center items-center rounded-full bg-[var(--violet)] transition-colors duration-300 group-hover:bg-[var(--violet-100)] group-hover:text-[var(--violet)]">
+                <Icon className="size-[18px] md:size-5" strokeWidth={2} />
             </span>
-            <h2 className="text-lg font-medium text-[var(--violet)] text-start w-full ml-10 transition-colors duration-300 group-hover:text-[var(--violet)]">
+            <h2 className="text-sm md:text-base font-medium text-[var(--violet)] text-start w-full min-w-0 ml-2 md:ml-5 transition-colors duration-300 group-hover:text-[var(--violet)]">
                 {text}
             </h2>
-            <span className="text-[var(--violet)] transition-transform duration-300 group-hover:rotate-12">
-                <MoveUpRight />
+            <span className="text-[var(--violet)] shrink-0 transition-transform duration-300 group-hover:rotate-12">
+                <MoveUpRight className="size-[18px] md:size-5" strokeWidth={2} />
             </span>
         </Link>
     );

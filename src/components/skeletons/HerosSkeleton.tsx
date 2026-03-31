@@ -101,7 +101,7 @@ export default function HeroSkeleton({
                                 transition={{ duration: 0.5, delay: 0.4 }}
                             >
                                 <h3 className="text-[var(--white)] text-lg font-bold mb-4 text-shadow-lg">
-                                    Marcas asociadas
+                                    Comercios registrados
                                 </h3>
                                 <div className="relative w-full overflow-hidden">
                                     <div className="flex space-x-4">
@@ -168,7 +168,7 @@ export default function HeroSkeleton({
                             >
                                 <div className="mb-4">
                                     <h3 className="text-[var(--violet)] text-xl font-bold mb-2">
-                                        Marcas asociadas
+                                        Comercios registrados
                                     </h3>
                                     <p className="text-gray-600 text-sm">
                                         Estas son todas las marcas que participan en nuestro programa de fidelidad

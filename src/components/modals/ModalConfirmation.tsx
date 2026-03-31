@@ -17,7 +17,7 @@ export default function ModalConfirmation({ children }: ModalConfirmationProps) 
 
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, closeModal);
 
-    if (!isOpen && !isClosing) return null;
+    if (!isOpen && !isMounted) return null;
 
     return (
         <ModalShell

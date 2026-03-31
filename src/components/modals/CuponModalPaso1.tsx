@@ -36,15 +36,11 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${effectiveIsClosing
-                    ? "backdrop-blur-none bg-black/0"
-                    : "backdrop-blur-sm bg-black/60"
-                }`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={onClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}

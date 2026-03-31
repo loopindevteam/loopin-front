@@ -9,14 +9,14 @@ export function useAnimatedModal(isOpen: boolean, onClose: () => void, duration 
             setIsMounted(true);
             setIsClosing(false);
         } else if (isMounted && !isClosing) {
-            // Iniciar animación de cierre cuando isOpen se vuelve false
             setIsClosing(true);
-            setTimeout(() => {
+            window.setTimeout(() => {
                 setIsMounted(false);
                 setIsClosing(false);
             }, duration);
         }
-    }, [isOpen, isMounted, isClosing]);
+        // No cleanup del timeout: al pasar isClosing a true el efecto se re-ejecuta y limpiar el timer impediría desmontar.
+    }, [isOpen, isMounted, isClosing, duration]);
 
     const handleClose = () => {
         if (!isClosing) {
@@ -24,5 +24,7 @@ export function useAnimatedModal(isOpen: boolean, onClose: () => void, duration 
         }
     };
 
-    return { isMounted, isClosing, handleClose };
+    const isVisible = isMounted && !isClosing;
+
+    return { isMounted, isClosing, handleClose, isVisible };
 }

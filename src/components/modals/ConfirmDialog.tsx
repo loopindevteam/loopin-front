@@ -24,7 +24,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     cancelText = 'Cancelar',
     variant = 'danger'
 }) => {
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
     const [isDeleting, setIsDeleting] = useState(false);
 
     React.useEffect(() => {
@@ -64,12 +64,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={handleClose}
         >
             <div
-                className={`relative bg-[var(--white)] rounded-2xl p-6 w-[95%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
@@ -114,15 +113,17 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     </p>
 
                     {/* Botones */}
-                    <div className={`flex gap-3 justify-center transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                    <div className={`flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3 transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                         }`}>
-                        <Button variant="outline" onClick={handleClose}>
+                        <Button variant="outline" onClick={handleClose} fullWidth className="sm:w-auto sm:min-w-[7rem]">
                             {cancelText}
                         </Button>
                         <Button
                             variant={variant === 'danger' ? 'danger' : variant === 'warning' ? 'warning' : 'primary'}
                             onClick={handleConfirm}
                             disabled={isDeleting}
+                            fullWidth
+                            className="sm:w-auto sm:min-w-[7rem]"
                         >
                             {isDeleting ? "Procesando..." : confirmText}
                         </Button>

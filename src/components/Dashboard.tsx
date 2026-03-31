@@ -1,20 +1,37 @@
 "use client";
 
 import React from 'react';
+import { RefreshCcw } from 'lucide-react';
+/* --- VIEJOS IMPORTS COMENTADOS ---
 import { ShoppingBag, Gift } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { StatCardLong } from './StatCardLong';
 import { SimpleChart } from './SimpleChart';
 import { RecentSales } from './RecentSales';
 import { useDashboard } from '@/hooks/useDashboard';
-import { formatFullDate } from '@/utils/formatters';
 import { StatCardsSkeleton } from './skeletons/Dashboard/StatCardsSkeleton';
 import { SimpleChartsSkeleton } from './skeletons/Dashboard/SimpleChartSkeleton';
 import { RecentSalesSkeleton } from './skeletons/Dashboard/RecentSalesSkeleton';
 import { NotificationCenterSkeleton } from './skeletons/Dashboard/NotificationCenterSkeleton';
 import { AnimatedPieChart } from './PieChart';
+----------------------------------- */
+import { formatFullDate } from '@/utils/formatters';
+
+import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
+import { DashboardDateRange } from './dashboard/DashboardDateRange';
+import { DashboardHeroMetrics } from './dashboard/DashboardHeroMetrics';
+import { DashboardSecondaryMetrics } from './dashboard/DashboardSecondaryMetrics';
+import { DashboardTopClientes } from './dashboard/DashboardTopClientes';
+import { DashboardDistribucionVisitas } from './dashboard/DashboardDistribucionVisitas';
+import {
+    DashboardDateRangeSkeleton,
+    DashboardHeroSkeleton,
+    DashboardTrioSkeleton,
+    DashboardSplitSkeleton
+} from './dashboard/skeletons';
 
 const Dashboard: React.FC = () => {
+    /* --- VIEJO HOOK COMENTADO ---
     const {
         dashboardData,
         canjesClientesRecientes,
@@ -29,213 +46,123 @@ const Dashboard: React.FC = () => {
         autoRefresh: true,
         refreshInterval: 30000 // 30 segundos
     });
+    ...
+    */
 
-    const handleViewAllSales = () => {
-        // Aquí iría la navegación a la página de ventas
-    };
-
-    const generateChartData = () => {
-        // Crear array de los últimos 7 días
-        const days = [];
-        const today = new Date();
-
-        for (let i = 6; i >= 0; i--) {
-            const date = new Date(today);
-            date.setDate(today.getDate() - i);
-            days.push(date);
-        }
-
-        // 🆕 NUEVO: Usar datos reales de cantidad_compras_u7dias en lugar de calcular manualmente
-        const ventasPorDia = days.map(day => {
-            const dayString = day.toISOString().split('T')[0]; // Formato YYYY-MM-DD
-
-            // Buscar en los datos del endpoint si hay compras para este día
-            const dataDelDia = dashboardData?.cantidad_compras_u7dias?.find(
-                item => item.fecha === dayString
-            );
-
-            return dataDelDia ? dataDelDia.cantidad_compras : 0;
-        });
-
-        // Labels de los días
-        const labels = days.map(day => {
-            return day.toLocaleDateString('es-AR', { weekday: 'short' });
-        });
-
-        return {
-            ventas: ventasPorDia,
-            labels: labels
-        };
-    };
-
-    const chartData = generateChartData();
-
-    if (error) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <div className="text-center">
-                    <p className="text-[var(--rose)] font-medium mb-2">Error al cargar el dashboard</p>
-                    <button
-                        onClick={refresh}
-                        className="bg-[var(--violet)] text-white px-4 py-2 rounded-lg hover:bg-[var(--violet-200)] transition-colors"
-                    >
-                        Reintentar
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
-    const totalCanjes = topProductosCanjeados.reduce((sum, producto) => sum + producto.cantidad_canjes, 0);
+    const {
+        range,
+        setRange,
+        dateMetrics,
+        historical,
+        recurrentesPct,
+        loadingDates,
+        loadingHistorical,
+        errorDates,
+        errorHistorical,
+        refetchDates,
+        refetchHistorical
+    } = useDashboardMetrics();
 
     return (
-        <div className="space-y-4 md:space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-0">
+        <div className="flex flex-col gap-3 md:gap-4 w-full h-full flex-1 overflow-hidden px-4 md:px-6 py-4 md:py-6">
+            {/* Header / Top Bar */}
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 flex-shrink-0">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-bold text-[var(--violet)]">
+                    <h1 className="text-3xl lg:text-3xl font-bold text-[var(--violet)] tracking-tight">
                         Dashboard
                     </h1>
-                    <p className="text-sm md:text-base text-[var(--violet-200)] mt-1">
-                        Resumen de hoy - {formatFullDate(new Date())}
+                    <p className="text-sm font-medium text-[var(--gray-600)] mt-1">
+                        Resumen general {formatFullDate(new Date()) && `- ${formatFullDate(new Date())}`}
                     </p>
                 </div>
-                {/* <div className="flex items-center space-x-3">
-                    <Button onClick={refresh} disabled={loading} variant="primary">
-                        {loading ? "Actualizando..." : "Actualizar"}
-                    </Button>
-                </div> */}
+                
+                {/* Date Filter */}
+                <div className="flex items-center gap-3 w-full md:w-auto mt-2 md:mt-0">
+                    {loadingDates ? (
+                        <DashboardDateRangeSkeleton />
+                    ) : (
+                        <DashboardDateRange 
+                            range={range} 
+                            setRange={setRange} 
+                            errorDates={errorDates} 
+                        />
+                    )}
+                </div>
             </div>
 
-            {/* Loading State */}
+            {/* Error States Master */}
+            {(errorDates || errorHistorical) && (
+                <div className="bg-[var(--error-50)] border border-[var(--error-100)] rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 flex-shrink-0">
+                    <p className="text-sm text-[var(--error)] font-medium">
+                        Hubo un problema al cargar algunos datos recientes o históricos.
+                    </p>
+                    <button 
+                        onClick={() => {
+                            if (errorDates) refetchDates();
+                            if (errorHistorical) refetchHistorical();
+                        }}
+                        className="bg-[var(--error)] hover:bg-[var(--error-400)] text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 flex-shrink-0"
+                    >
+                        <RefreshCcw size={16} /> Reintentar
+                    </button>
+                </div>
+            )}
+
+            {/* Fila Hero */}
+            <div className="flex-[1.8] flex flex-col justify-stretch min-h-0">
+                {loadingDates ? (
+                    <DashboardHeroSkeleton />
+                ) : dateMetrics ? (
+                    <DashboardHeroMetrics 
+                        montoGenerado={dateMetrics.monto.monto_generado}
+                        montoRecurrentes={dateMetrics.montoRecurrentes.monto_recurrentes}
+                        recurrentesPct={recurrentesPct}
+                    />
+                ) : null}
+            </div>
+
+            {/* Segunda Fila - Métricas Secundarias */}
+            <div className="flex-[1] flex flex-col justify-stretch min-h-0">
+                {loadingHistorical || loadingDates ? (
+                    <DashboardTrioSkeleton />
+                ) : (historical && dateMetrics) ? (
+                    <DashboardSecondaryMetrics 
+                        retencionPct={historical.retencion.tasa_retencion}
+                        clientesRetenidos={historical.retencion.clientes_recurrentes}
+                        totalClientes={historical.retencion.total_clientes}
+                        tasaCanje={dateMetrics.tasaCanje.tasa_canje}
+                        puntosEmitidos={dateMetrics.tasaCanje.puntos_emitidos}
+                        puntosCanjeados={dateMetrics.tasaCanje.puntos_canjeados}
+                        frecuenciaDias={historical.frecuencia.frecuencia_compra_dias}
+                    />
+                ) : null}
+             </div>
+
+            {/* Tercera Fila - Top Clientes y Distribución */}
+            <div className="flex-[1.5] flex flex-col justify-stretch min-h-0">
+                {loadingDates ? (
+                    <DashboardSplitSkeleton />
+                ) : dateMetrics ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+                        <DashboardTopClientes 
+                            clientes={dateMetrics.topClientes.top_clientes} 
+                        />
+                        <DashboardDistribucionVisitas 
+                            distribucion={dateMetrics.distribucion.distribucion_visitas} 
+                        />
+                    </div>
+                ) : null}
+            </div>
+            
+            {/* BLOQUE VIEJO COMENTADO 
+            {error && (
+                ... vieja ui de error
+            )}
             {loading && (
-                <>
-                    <StatCardsSkeleton />
-                    <SimpleChartsSkeleton />
-                    <RecentSalesSkeleton />
-                    <NotificationCenterSkeleton />
-                </>
+                ...
             )}
-
-            {/* Stats Cards */}
-            {!loading && dashboardData && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-                    {/* Compras Card */}
-                    <StatCard
-                        title="Compras últimas 24h"
-                        value={estadisticas.comprasUltimas24h}
-                        icon={<ShoppingBag size={24} />}
-                        color="bg-[var(--violet)]"
-                        subtitle="compras recientes"
-                        animated={true}
-                    />
-
-                    {/* Canjes Card - Horizontal con 3 divisiones */}
-                    <StatCardLong
-                        title="Canjes últimas 24h"
-                        subtitle="distribución por tipo"
-                        icon={<Gift size={24} />}
-                        iconColor="bg-[var(--violet)]"
-                        animated={true}
-                        items={[
-                            {
-                                label: "Clientes",
-                                value: Number(dashboardData.cantidad_canjes_clientes_u24hs.cantidad_canjes),
-                                colorClass: "bg-[var(--violet)]",
-                                bgClass: "bg-[var(--violet-0)]",
-                                borderClass: "border border-[var(--violet-50)]",
-                                textClass: "text-[var(--violet)]",
-                            },
-                            {
-                                label: "Promociones",
-                                value: Number(dashboardData.cantidad_canjes_promociones_u24hs.cantidad_canjes),
-                                colorClass: "bg-[var(--rose)]",
-                                bgClass: "bg-[var(--rose-50)]/20",
-                                borderClass: "border border-[var(--rose-50)]",
-                                textClass: "text-[var(--rose)]",
-                            },
-                            {
-                                label: "Puntos",
-                                value: Number(dashboardData.cantidad_canjes_puntos_u24hs.cantidad_canjes),
-                                colorClass: "bg-[var(--skyblue)]",
-                                bgClass: "bg-[var(--skyblue)]/10",
-                                borderClass: "border border-[var(--skyblue)]/30",
-                                textClass: "text-[var(--skyblue)]",
-                            },
-                        ]}
-                    />
-                </div>
-            )}
-
-            {/* Charts and Tables - Grid Unificado */}
-            {!loading && (
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
-                    {/* SimpleChart - Ocupa 3 columnas en desktop, full width en mobile */}
-                    <div className="lg:col-span-3">
-                        <SimpleChart
-                            title="Ventas de la última semana"
-                            data={chartData.ventas}
-                            labels={chartData.labels}
-                            color="bg-[var(--violet)]"
-                        />
-                    </div>
-
-                    {/* AnimatedPieChart - Ocupa 1 columna y 2 filas en desktop, full width en mobile */}
-                    {topProductosCanjeados && (
-                        <div className="lg:col-span-1 lg:row-span-2 h-full">
-                            <AnimatedPieChart
-                                title="Productos canjeados"
-                                subtitle="Top 5 más populares"
-                                animated={true}
-                                data={topProductosCanjeados.map((producto, index) => ({
-                                    label: producto.pro_nom,
-                                    value: (producto.cantidad_canjes / totalCanjes) * 100,
-                                    color:
-                                        index === 0
-                                            ? "var(--violet)"
-                                            : index === 1
-                                                ? "var(--rose)"
-                                                : index === 2
-                                                    ? "var(--skyblue)"
-                                                    : "#6b7280",
-                                    bgColor:
-                                        index === 0
-                                            ? "var(--violet-0)"
-                                            : index === 1
-                                                ? "var(--rose-50)"
-                                                : index === 2
-                                                    ? "var(--skyblue)/10"
-                                                    : "#f3f4f6",
-                                }))}
-                                total={totalCanjes}
-                            />
-                        </div>
-                    )}
-
-                    {/* RecentSales - Ocupa 3 columnas en desktop, full width en mobile */}
-                    <div className="lg:col-span-3">
-                        <RecentSales
-                            canjesClientes={canjesClientesRecientes}
-                            canjesPromociones={canjesPromocionesRecientes}
-                            canjesPuntos={canjesPuntosRecientes}
-                            onViewAll={handleViewAllSales}
-                        />
-                    </div>
-
-                    {/* TopProducts - Ocupa 1 columna */}
-                    {/* <div className="lg:col-span-1 h-full">
-                        <TopProducts
-                            products={topProductosCanjeados.map((producto) => ({
-                                id: producto.pro_id.toString(),
-                                nombre: producto.pro_nom,
-                                cantidad: producto.cantidad_canjes,
-                                monto: 0,
-                                categoria: producto.cat_tip_nom,
-                            }))}
-                        />
-                    </div> */}
-                </div>
-            )}
+            ...
+            */}
         </div>
     );
 };

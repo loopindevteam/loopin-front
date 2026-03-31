@@ -74,7 +74,7 @@ export default function Page() {
             <MobileLayout>
                 <Section>
                     {filteredRestaurantes.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-4 w-full">
+                        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3 w-full">
                             {filteredRestaurantes.map((rest) => (
                                 <CardRest
                                     key={rest.suc_id - rest.neg_id}

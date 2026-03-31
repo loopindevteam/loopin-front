@@ -146,8 +146,7 @@ export const ClienteFormModal: React.FC<ClienteFormModalProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={handleClose}
         >
             <div

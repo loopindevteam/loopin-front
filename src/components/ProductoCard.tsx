@@ -9,12 +9,14 @@ export interface ProductoCardProps {
     producto: Product;
     onSelect: (producto: Product) => void;
     isSelected?: boolean;
+    className?: string;
 }
 
 export const ProductoCard: React.FC<ProductoCardProps> = ({
     producto,
     onSelect,
-    isSelected = false
+    isSelected = false,
+    className = ''
 }) => {
     const handleClick = () => {
         onSelect(producto);
@@ -25,11 +27,11 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({
             className={`relative cursor-pointer transition-all duration-200 hover:scale-102 ${isSelected
                     ? "rounded-lg ring-[var(--rose)] shadow-lg"
                     : "hover:shadow-md"
-                }`}
+                } ${className}`}
             onClick={handleClick}
         >
             <div
-                className={`bg-white rounded-xl border-2 p-4 h-full ${isSelected
+                className={`bg-white rounded-xl border-2 p-4 h-full min-h-0 flex flex-col ${isSelected
                         ? "border-[var(--rose)] bg-[var(--rose)]"
                         : "border-gray-200 hover:border-[var(--rose)]"
                     }`}
@@ -68,7 +70,7 @@ export const ProductoCard: React.FC<ProductoCardProps> = ({
                 </div>
 
                 {/* Información del producto */}
-                <div className="space-y-2">
+                <div className="space-y-2 shrink-0">
                     <h3
                         className={`font-semibold text-sm leading-tight line-clamp-2 ${isSelected ? "text-[var(--rose)]" : "text-gray-800"
                             }`}

@@ -10,9 +10,12 @@ export interface CuponModalStep2ProductosProps {
     isOpen: boolean;
     onClose: () => void;
     onBack: () => void;
-    onNext: (productoId: number) => void;
+    onNext: (producto: Product) => void;
     productos: Product[];
     isLoading?: boolean;
+    stepBadge?: string;
+    stepSubtitle?: string;
+    emptyListHint?: string;
 }
 
 export interface CuponModalStep3PromocionProps {
@@ -22,15 +25,24 @@ export interface CuponModalStep3PromocionProps {
     onSubmit: (data: CreateCuponPromocionFormData) => Promise<void>;
     productoSeleccionado: Product | null;
     isLoading?: boolean;
+    stepBadge?: string;
 }
 
 // Formulario final para crear cupón promocional
 export interface CreateCuponPromocionFormData {
     pro_id: number;
-    cod_prom_publico: string;
+    cod_prom_nom: string;
+    cod_prom_desc: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
+    cod_prom_tyc?: string;
 }
 
 // Estados del modal
-export type CuponModalState = 'none' | 'step1' | 'step2-productos' | 'step3-promocion' | 'step3-puntos';
+export type CuponModalState =
+    | 'none'
+    | 'step1'
+    | 'step2-promo-tipo'
+    | 'step2-productos'
+    | 'step3-promocion'
+    | 'step2-puntos';

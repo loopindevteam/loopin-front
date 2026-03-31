@@ -17,14 +17,13 @@ export const useUserProfile = () => {
 
     // 🔧 Función para obtener el nombre completo
     const getNombreCompleto = () => {
-        // Buscar en cliente o en usuario según la estructura
         const nombre = userProfile?.cliente?.cli_nom || userData?.cli_nom;
         const apellido = userProfile?.cliente?.cli_ape || userData?.cli_ape;
-        
-        if (nombre && apellido) {
-            return `${nombre} ${apellido}`;
+        const parts = [nombre?.trim(), apellido?.trim()].filter(Boolean) as string[];
+        if (parts.length > 0) {
+            return parts.join(" ");
         }
-        return userData?.usu_username || "";
+        return userData?.usu_username?.trim() || "";
     };
 
     // 🔧 Función para formatear fecha

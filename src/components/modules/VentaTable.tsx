@@ -1,13 +1,13 @@
 "use client";
 import React, { useState, useCallback } from 'react';
 import { DataTable } from '../table/DataTable';
-import { TableFilters } from '../table/TableFilters';
+import { TableFilters, RefreshToolbarButton } from '../table/TableFilters';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import Button from '../ui/buttons/Button';
 import { useVentas, UseVentasConfig } from '../../hooks/useVentas';
 import { CompraFormData } from '../../types/venta';
 import { VentaFormModalContainer } from '../modals/VentaFormModal';
 import { createCompraColumns } from '../VentaColumns';
-import { Toaster } from 'react-hot-toast';
 import { useToast } from '@/hooks/useToast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ConfirmDialog } from '../modals/ConfirmDialog';
@@ -23,7 +23,18 @@ export const VentaTable: React.FC<VentaTableProps> = ({
 }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { compras, loading, error: hookError, createVenta, anularVenta, refresh, isCreating, comprasTotales, setSearch } = useVentas(ventasConfig);
+    const {
+        compras,
+        loading,
+        error: hookError,
+        createVenta,
+        anularVenta,
+        refresh,
+        isCreating,
+        comprasTotales,
+        setSearch,
+        isRefreshing,
+    } = useVentas(ventasConfig);
     const { showToast } = useToast();
 
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -75,7 +86,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
     const handleRefresh = async () => {
         try {
             await refresh();
-            showToast('Datos actualizados', 'success', 100);
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success', 100);
         } catch {
             showToast('Error al actualizar datos', 'error', 100);
         }
@@ -157,27 +168,32 @@ export const VentaTable: React.FC<VentaTableProps> = ({
         <div className={className}>
             {/* Encabezado */}
             <div className="bg-white rounded-t-lg border border-gray-200 border-b-0">
-                <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Historial de ventas
-                            </h2>
-                            <p className="text-sm text-[var(--violet-200)] mt-1">
-                                Administra las ventas y otorgamiento de puntos
-                                {comprasTotales > 0 && (
-                                    <span className="ml-2 text-[var(--violet)]">
-                                        ({comprasTotales} compras registradas)
-                                    </span>
-                                )}
-                            </p>
+                <div className="p-4 sm:p-6 border-b border-gray-200">
+                    <div className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-semibold text-[var(--violet)]">
+                            Historial de ventas
+                        </h2>
+                        <p className="hidden md:block text-sm text-[var(--violet-200)]">
+                            Administra las ventas y otorgamiento de puntos
+                            {comprasTotales > 0 && (
+                                <span className="ml-2 text-[var(--violet)]">
+                                    ({comprasTotales} compras registradas)
+                                </span>
+                            )}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <Button
+                                onClick={handleCreate}
+                                className="flex shrink-0 items-center justify-center px-3 sm:px-4"
+                                aria-label="Registrar venta"
+                            >
+                                <svg className="h-4 w-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span className="hidden sm:inline">Registrar venta</span>
+                            </Button>
+                            <RefreshToolbarButton onClick={() => void handleRefresh()} />
                         </div>
-                        <Button onClick={handleCreate} className='flex items-center'>
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            Registrar venta
-                        </Button>
                     </div>
                 </div>
 
@@ -187,7 +203,6 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                         setSearchValue(value);
                         setSearch(value);
                     }}
-                    onRefresh={handleRefresh}
                     placeHolder="Buscar por ticket o monto..."
                 />
             </div>
@@ -212,7 +227,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
             <DataTable
                 columns={columns}
                 data={compras}
-                loading={loading}
+                loading={loading || isRefreshing}
                 error={hookError}
                 pagination={{
                     page: 1,
@@ -248,8 +263,6 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 variant="danger"
             />
 
-            {/* Toast notifications */}
-            <Toaster />
         </div>
     );
 };

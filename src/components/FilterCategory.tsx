@@ -61,9 +61,9 @@ export default function FilterCategory() {
 
     if (isLoadingRubros) {
         return (
-            <div className="w-full flex flex-col gap-4">
+            <div className="flex w-full flex-col gap-2.5">
                 <div className="w-full">
-                    <div className="h-12 bg-gray-200 rounded-lg animate-pulse" />
+                    <div className="h-9 animate-pulse rounded-lg bg-gray-200" />
                 </div>
                 <Filters />
             </div>
@@ -77,11 +77,12 @@ export default function FilterCategory() {
         ];
 
         return (
-            <div className="w-full flex flex-col gap-4">
+            <div className="flex w-full flex-col gap-2.5">
                 <Select
                     options={defaultOptions}
                     placeholder="Seleccionar categoría"
                     variant="desktop"
+                    compact
                     value={0}
                     onCustomChange={handleCategoryChange}
                 />
@@ -91,13 +92,14 @@ export default function FilterCategory() {
     }
 
     return (
-        <div className="w-full flex flex-col gap-4">
+        <div className="flex w-full flex-col gap-2.5">
             {/* Select para categorías - Mobile y Desktop */}
             <div className="w-full">
                 <Select
                     options={selectOptions}
                     placeholder="Seleccionar categoría"
                     variant="desktop"
+                    compact
                     value={selectedValue}
                     onCustomChange={handleCategoryChange}
                 />
@@ -105,8 +107,8 @@ export default function FilterCategory() {
 
             {/* Label de ordenamiento activo */}
             {pointsSortOrder !== 'none' && (
-                <div className="w-full px-3 py-2 rounded-lg" style={{ backgroundColor: 'var(--violet-50)', border: '1px solid var(--violet-100)' }}>
-                    <p className="text-sm font-medium" style={{ color: 'var(--violet)' }}>
+                <div className="w-full rounded-md px-2 py-1" style={{ backgroundColor: 'var(--violet-50)', border: '1px solid var(--violet-100)' }}>
+                    <p className="text-[11px] font-medium leading-snug sm:text-xs" style={{ color: 'var(--violet)' }}>
                         Ordenado por puntos: <span className="font-semibold">
                             {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}
                         </span>

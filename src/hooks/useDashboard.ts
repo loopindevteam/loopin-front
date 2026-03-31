@@ -1,8 +1,8 @@
 "use client";
-import { useState, useCallback, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { DashboardService } from '@/services/dashboard.service';
-import { URI_API } from "@/data/utils";
+// import { URI_API } from "@/data/utils";
 import { DashboardData } from '@/types/dashboard';
 
 export interface UseDashboardConfig {
@@ -49,20 +49,16 @@ export interface UseDashboardReturn {
 
 export const useDashboard = (config: UseDashboardConfig = {}): UseDashboardReturn => {
     const {
-        apiBaseURL,
+        // apiBaseURL,
         enabled = true,
         autoRefresh = false,
         refreshInterval = 30000, // 30 segundos por defecto
     } = config;
 
-    const queryClient = useQueryClient();
+    // const queryClient = useQueryClient();
 
     // Instancia del servicio
-    const dashboardService = useMemo(() =>
-        new DashboardService(apiBaseURL || URI_API),
-        [apiBaseURL]
-    );
-
+    const dashboardService = new DashboardService();
     // Query principal para obtener datos del dashboard
     const {
         data: dashboardData,

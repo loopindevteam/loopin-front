@@ -12,6 +12,8 @@ interface IconProps {
     iconColor?: string;
     onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
     filled?: boolean;
+    /** Botón más chico (toolbar de filtros, etc.) */
+    size?: "default" | "sm";
 }
 
 export default function Icon({
@@ -19,7 +21,8 @@ export default function Icon({
     backgroundColor = "var(--color-principal)",
     iconColor = "white",
     onClick,
-    filled
+    filled,
+    size = "default",
 }: IconProps) {
 
     const iconProps = {
@@ -48,9 +51,12 @@ export default function Icon({
         idCard: <IdCard {...iconProps} />,
     };
 
+    const sizeClass =
+        size === "sm" ? "rounded-md p-1.5 [&_svg]:size-[15px]" : "rounded-lg p-2";
+
     return (
         <div
-            className="rounded-lg p-2 transition-all duration-200 cursor-pointer"
+            className={`${sizeClass} cursor-pointer transition-all duration-200`}
             style={{
                 backgroundColor,
                 border: `1px solid ${backgroundColor}`,

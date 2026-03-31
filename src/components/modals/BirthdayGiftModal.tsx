@@ -14,11 +14,10 @@ export default function BirthdayGiftModal() {
     const isBirthdayModalOpen = useModalStore((state) => state.modalType === "birthday-gift");
     const closeBirthdayModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isBirthdayModalOpen, closeBirthdayModal, 800);
+    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isBirthdayModalOpen, closeBirthdayModal, 800);
 
     const [giftOpened, setGiftOpened] = useState(false);
     const [showConfetti, setShowConfetti] = useState(false);
-    const [showCoupons, setShowCoupons] = useState(false);
 
     // 🎂 Hook para cupones de cumpleaños
     const {
@@ -41,7 +40,6 @@ export default function BirthdayGiftModal() {
         if (isBirthdayModalOpen) {
             setGiftOpened(false);
             setShowConfetti(false);
-            setShowCoupons(false);
             // Recargar cupones cuando se abre el modal
             cargarCuponesCumpleanos();
         }
@@ -52,11 +50,7 @@ export default function BirthdayGiftModal() {
         setShowConfetti(true);
     };
 
-    const handleOpenComplete = () => {
-        setShowCoupons(true);
-    };
-
-if (!isMounted) return null;
+    if (!isMounted) return null;
 
     const getBirthdayMessage = () => {
         if (loadingCumpleanos) {
@@ -98,8 +92,7 @@ if (!isMounted) return null;
         <AnimatePresence>
             {(
                 <div
-                    className={`fixed inset-0 z-9999 flex items-start justify-center transition-all duration-500 ${isMounted ? "opacity-100" : "opacity-0"
-                        } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-md bg-black/60"}`}
+                    className={`fixed inset-0 z-9999 flex items-start justify-center backdrop-blur-md bg-black/60 transition-opacity duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                     onClick={handleClose}
                 >
                     {/* Confetti súper mejorado */}
@@ -267,7 +260,7 @@ if (!isMounted) return null;
                                             >
                                                 <SuperAnimatedGift
                                                     isOpening={giftOpened}
-                                                    onOpenComplete={handleOpenComplete}
+                                                    onOpenComplete={() => {}}
                                                 />
                                                 <motion.p
                                                     className="text-center text-gray-600 font-medium"

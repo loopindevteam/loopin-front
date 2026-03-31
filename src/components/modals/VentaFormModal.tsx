@@ -53,7 +53,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
     onSubmit,
     isLoading = false
 }) => {
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const { suc } = useSucEncargadoStore();
     const relacionPuntos = parseFloat(suc?.suc_relacion_puntos?.toString() || "0.001");
@@ -168,12 +168,13 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         <>
             {/* Modal principal */}
             <div
-                className={`fixed inset-0 z-[10000] flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
-                    } ${isClosing || showConfirmacion ? "backdrop-blur-none bg-black/0 pointer-events-none" : "backdrop-blur-sm bg-black/60"}`}
+                className={`fixed inset-0 z-[10000] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
+                    isVisible && !showConfirmacion ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
                 onClick={handleCloseModal}
             >
                 <div
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing && !showConfirmacion
+                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing && !showConfirmacion
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                         }`}
@@ -276,10 +277,9 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                         <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}>
                             <Button
-                                variant="outline"
+                                variant="modalQuiet"
                                 onClick={handleCloseModal}
                                 disabled={isSubmitting || isLoading}
-                                className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
                             >
                                 Cancelar
                             </Button>

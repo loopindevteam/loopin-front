@@ -6,102 +6,115 @@ import { getComecioByEncargado } from "@/api/restaurantesFetch";
 import { Sucursal, ComercioEncargadoResponse } from "@/types/sucursal";
 import { logger } from "@/utils/logger";
 
-const COMERCIO_STORAGE_KEY = 'comercio_encargado_data';
-const COMERCIO_LOADED_EVENT = 'comercio_loaded';
+const COMERCIO_STORAGE_KEY = "comercio_encargado_data";
+export const COMERCIO_LOADED_EVENT = "comercio_loaded";
 
-export const useComercioEncargado = () => {
+/** Una sola petición en vuelo para varias instancias del hook */
+let sharedFetch: Promise<Sucursal | null> | null = null;
+
+function fetchComercioSucursal(token: string): Promise<Sucursal | null> {
+    if (!sharedFetch) {
+        sharedFetch = (async () => {
+            try {
+                const data: ComercioEncargadoResponse = await getComecioByEncargado(token);
+                localStorage.setItem(COMERCIO_STORAGE_KEY, JSON.stringify(data));
+                window.dispatchEvent(
+                    new CustomEvent(COMERCIO_LOADED_EVENT, { detail: data })
+                );
+                logger.log("✅ Datos del comercio guardados y evento disparado");
+                return data.sucursal;
+            } catch (error: unknown) {
+                logger.error("❌ Error obteniendo datos del comercio:", error);
+                throw error;
+            } finally {
+                sharedFetch = null;
+            }
+        })();
+    }
+    return sharedFetch;
+}
+
+function readComercioFromStorage(): Sucursal | null {
+    try {
+        const storedData = localStorage.getItem(COMERCIO_STORAGE_KEY);
+        if (!storedData) return null;
+        const parsedData: ComercioEncargadoResponse = JSON.parse(storedData);
+        return parsedData.sucursal ?? null;
+    } catch (error) {
+        logger.error("❌ Error cargando datos del comercio:", error);
+        localStorage.removeItem(COMERCIO_STORAGE_KEY);
+        return null;
+    }
+}
+
+export const useComercioData = () => {
     const { isAuthenticated, userRole, token } = useAuth();
-    const [loading, setLoading] = useState(false);
+    const [comercioData, setComercioData] = useState<Sucursal | null>(null);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (isAuthenticated && userRole === 'encargado' && token) {
-            const fetchComercioData = async () => {
-                setLoading(true);
+        let cancelled = false;
+
+        const applySucursal = (s: Sucursal | null) => {
+            if (!cancelled) {
+                setComercioData(s);
+                setLoading(false);
                 setError(null);
-                
-                try {
-                    const data: ComercioEncargadoResponse = await getComecioByEncargado(token);
-                    localStorage.setItem(COMERCIO_STORAGE_KEY, JSON.stringify(data));
-                    
-                    // Disparar evento personalizado para notificar que los datos están listos
-                    window.dispatchEvent(new CustomEvent(COMERCIO_LOADED_EVENT, { 
-                        detail: data 
-                    }));
-                    
-                    logger.log('✅ Datos del comercio guardados y evento disparado');
-                } catch (error: any) {
-                    logger.error('❌ Error obteniendo datos del comercio:', error);
-                    setError(error.message || 'Error al obtener datos del comercio');
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            fetchComercioData();
-        }
-    }, [isAuthenticated, userRole, token]);
-
-    return {
-        loading,
-        error
-    };
-};
-
-export const useComercioData = () => {
-    const [comercioData, setComercioData] = useState<Sucursal | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        // Función para cargar datos desde localStorage
-        const loadFromStorage = () => {
-            try {
-                const storedData = localStorage.getItem(COMERCIO_STORAGE_KEY);
-                
-                if (storedData) {
-                    const parsedData: ComercioEncargadoResponse = JSON.parse(storedData);
-                    setComercioData(parsedData.sucursal);
-                    setLoading(false);
-                    logger.log('✅ Comercio cargado desde localStorage:', parsedData.sucursal);
-                    return true;
-                }
-                return false;
-            } catch (error) {
-                logger.error('❌ Error cargando datos del comercio:', error);
-                localStorage.removeItem(COMERCIO_STORAGE_KEY);
-                return false;
             }
         };
 
-        // Intentar cargar desde localStorage primero
-        const loaded = loadFromStorage();
-        
-        // Si no hay datos en localStorage, esperar el evento
-        if (!loaded) {
-            logger.log('⏳ Esperando datos del comercio...');
+        const fromStorage = readComercioFromStorage();
+        if (fromStorage) {
+            applySucursal(fromStorage);
         }
 
-        // Escuchar el evento personalizado cuando se cargan los datos
-        const handleComercioLoaded = (e: CustomEvent) => {
-            logger.log('🔄 Evento de comercio recibido');
-            const data = e.detail as ComercioEncargadoResponse;
-            setComercioData(data.sucursal);
-            setLoading(false);
+        const handleComercioLoaded = (e: Event) => {
+            const data = (e as CustomEvent<ComercioEncargadoResponse>).detail;
+            if (data?.sucursal) {
+                applySucursal(data.sucursal);
+            }
         };
 
-        window.addEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded as EventListener);
-        
+        window.addEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded);
+
+        const needsFetch =
+            !fromStorage &&
+            isAuthenticated &&
+            userRole === "encargado" &&
+            !!token;
+
+        if (needsFetch) {
+            setLoading(true);
+            setError(null);
+            fetchComercioSucursal(token!)
+                .then((s) => {
+                    if (!cancelled) applySucursal(s);
+                })
+                .catch((err: unknown) => {
+                    if (!cancelled) {
+                        setComercioData(null);
+                        setLoading(false);
+                        setError(err instanceof Error ? err.message : "Error al cargar el comercio");
+                    }
+                });
+        } else if (!fromStorage) {
+            setLoading(false);
+        }
+
         return () => {
-            window.removeEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded as EventListener);
+            cancelled = true;
+            window.removeEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded);
         };
-    }, []);
+    }, [isAuthenticated, userRole, token]);
 
     return {
         comercioData,
         loading,
+        error,
         clearComercioData: () => {
             localStorage.removeItem(COMERCIO_STORAGE_KEY);
             setComercioData(null);
-        }
+        },
     };
 };

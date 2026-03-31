@@ -92,6 +92,17 @@ export default function Hero() {
 
     const sucursalesSlider: Sucursal[] = useSucursalesSlider(sucursalesTotales, 15000);
 
+    /** Pocas o ninguna sucursal adherida: copy que incentiva explorar y adherirse (opción A). */
+    const mostrarCopyExplorar = useMemo(
+        () => !sucursalesLoading && sucursales.length <= 1,
+        [sucursalesLoading, sucursales.length]
+    );
+
+    const tituloBloqueMarcas = mostrarCopyExplorar ? "Explorá comercios" : "Comercios registrados";
+    const descripcionBloqueMarcas = mostrarCopyExplorar
+        ? "Adherite para ver ofertas pensadas para vos y sumar puntos donde más te gusta."
+        : "Estas son todas las marcas que participan en nuestro programa de fidelidad";
+
     const tarjetaActual = useMemo(() => {
         const tarjeta = restauranteSeleccionado
             ? getTarjetaBySucursal(restauranteSeleccionado.suc_id, restauranteSeleccionado.neg_id)
@@ -205,7 +216,7 @@ export default function Hero() {
     return (
         <>
             {/* VERSIÓN MÓVIL */}
-            <div className="md:hidden mb-5">
+            <div className="mb-4 md:hidden">
                 <AnimatePresence>
                     {loadedSections.restaurantHeader &&
                         restauranteSeleccionado &&
@@ -217,8 +228,8 @@ export default function Hero() {
                                 exit={{ opacity: 0, y: -40 }}
                                 transition={ANIMATION_CONFIG.transition}
                             >
-                                <h4 className="text-white text-2xl font-bold mt-4 flex items-center gap-2">
-                                    <StarIcon className="w-4 h-4 text-yellow-300" />
+                                <h4 className="mt-3 flex items-center gap-2 text-lg font-bold text-white">
+                                    <StarIcon className="h-3.5 w-3.5 text-yellow-300" />
                                     <PuntosCounter
                                         tarjetaActual={tarjetaActual}
                                         restauranteSeleccionado={restauranteSeleccionado}
@@ -226,7 +237,7 @@ export default function Hero() {
                                         {(points) => <span>{points} puntos</span>}
                                     </PuntosCounter>
                                 </h4>
-                                <p className="text-white/90 text-sm">
+                                <p className="text-xs text-white/90">
                                     en {restauranteSeleccionado.suc_nom}
                                 </p>
                             </motion.div>
@@ -249,17 +260,17 @@ export default function Hero() {
                                         <motion.img
                                             src="/user-default.webp"
                                             alt="perfil del usuario"
-                                            className="size-15 rounded-full bg-[var(--violet-100)] p-2"
+                                            className="size-12 rounded-full bg-[var(--violet-100)] p-1.5 sm:size-14 sm:p-2"
                                             initial={{ scale: 0.8, opacity: 0 }}
                                             animate={{ scale: 1, opacity: 1 }}
                                             transition={{ duration: 0.4 }}
                                         />
                                         <div className="flex flex-col items-start justify-center">
-                                            <p className="text-[var(--violet-100)] text-sm">
+                                            <p className="text-xs text-[var(--violet-100)]">
                                                 ¡Bienvenido
                                             </p>
                                             <motion.h1
-                                                className="text-[var(--white)] text-2xl font-bold"
+                                                className="text-xl font-bold text-[var(--white)] sm:text-2xl"
                                                 initial={{ opacity: 0, x: -20 }}
                                                 animate={{ opacity: 1, x: 0 }}
                                                 transition={{ duration: 0.5, delay: 0.2 }}
@@ -270,10 +281,10 @@ export default function Hero() {
                                     </div>
                                 ) : (
                                     <>
-                                        <SkeletonBox className="size-15" rounded="rounded-full" />
+                                        <SkeletonBox className="size-12" rounded="rounded-full" />
                                         <div className="flex flex-col gap-1">
-                                            <SkeletonBox className="w-20 h-4" />
-                                            <SkeletonBox className="w-32 h-6" />
+                                            <SkeletonBox className="h-3 w-16" />
+                                            <SkeletonBox className="h-5 w-28" />
                                         </div>
                                     </>
                                 )}
@@ -310,12 +321,21 @@ export default function Hero() {
 
                     {/* Sección de marcas */}
                     <motion.div
-                        className="flex items-start justify-between w-full flex-col gap-5"
+                        className="flex w-full flex-col items-start justify-between gap-4"
                         {...createStaggeredVariant(1)}
                     >
                         {loadedSections.brands ? (
                             <>
-                                <TextShadow>Marcas asociadas</TextShadow>
+                                {mostrarCopyExplorar ? (
+                                    <div className="flex w-full flex-col gap-1">
+                                        <TextShadow>{tituloBloqueMarcas}</TextShadow>
+                                        <p className="max-w-md text-sm leading-snug text-white/85">
+                                            {descripcionBloqueMarcas}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <TextShadow>{tituloBloqueMarcas}</TextShadow>
+                                )}
                                 <div className="relative w-full overflow-hidden">
                                     <motion.div
                                         className="flex animate-marquee whitespace-nowrap"
@@ -334,13 +354,13 @@ export default function Hero() {
                             </>
                         ) : (
                             <>
-                                <SkeletonBox className="w-40 h-6" />
+                                <SkeletonBox className="h-5 w-32" />
                                 <div className="relative w-full overflow-hidden">
-                                    <div className="flex space-x-4">
+                                    <div className="flex space-x-3">
                                         {[...Array(4)].map((_, i) => (
                                             <SkeletonBox
                                                 key={i}
-                                                className="w-20 h-12 flex-shrink-0"
+                                                className="h-10 w-16 flex-shrink-0"
                                                 rounded="rounded-xl"
                                             />
                                         ))}
@@ -357,7 +377,7 @@ export default function Hero() {
                                 label="Seleccione un comercio"
                                 name="restaurante"
                                 options={restaurantData}
-                                icon={<Store size={20} />}
+                                icon={<Store size={18} />}
                                 placeholder="Seleccionar comercio"
                                 value={
                                     restauranteSeleccionado
@@ -385,7 +405,7 @@ export default function Hero() {
             {/* VERSIÓN ESCRITORIO */}
             <div className="hidden md:block">
                 <motion.div
-                    className="space-y-6"
+                    className="space-y-4"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.4 }}
@@ -395,20 +415,19 @@ export default function Hero() {
                         <GradientCard delay={0}>
                             {loadedSections.brands ? (
                                 <>
-                                    <div className="mb-4">
-                                        <h3 className="text-[var(--violet)] text-xl font-bold mb-2">
-                                            Marcas asociadas
+                                    <div className="mb-3">
+                                        <h3 className="mb-1 text-base font-bold text-[var(--violet)] sm:text-lg">
+                                            {tituloBloqueMarcas}
                                         </h3>
-                                        <p className="text-gray-600 text-sm">
-                                            Estas son todas las marcas que participan en nuestro
-                                            programa de fidelidad
+                                        <p className="text-xs text-gray-600 sm:text-sm">
+                                            {descripcionBloqueMarcas}
                                         </p>
                                     </div>
 
                                     <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
 
-                                    <div className="mt-4 text-center">
-                                        <p className="text-gray-600 text-sm">
+                                    <div className="mt-3 text-center">
+                                        <p className="text-xs text-gray-600 sm:text-sm">
                                             {Math.floor(sucursalesSlider.length / 2)} comercios
                                             disponibles
                                         </p>
@@ -416,26 +435,26 @@ export default function Hero() {
                                 </>
                             ) : (
                                 <>
-                                    <div className="mb-4">
-                                        <SkeletonBox className="w-48 h-6 mb-2" />
-                                        <SkeletonBox className="w-full h-4" />
+                                    <div className="mb-3">
+                                        <SkeletonBox className="mb-1.5 h-5 w-40" />
+                                        <SkeletonBox className="h-3 w-full" />
                                     </div>
 
-                                    <div className="relative w-full overflow-hidden rounded-xl bg-white/70 p-4 border border-white/60">
-                                        <div className="flex space-x-4">
+                                    <div className="relative w-full overflow-hidden rounded-xl border border-white/60 bg-white/70 p-3">
+                                        <div className="flex space-x-3">
                                             {[...Array(6)].map((_, i) => (
-                                                <div key={i} className="w-40 flex-shrink-0 px-4">
-                                                    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                                                        <SkeletonBox className="w-full h-8" />
+                                                <div key={i} className="w-32 flex-shrink-0 px-2 sm:w-36 sm:px-3">
+                                                    <div className="rounded-xl border border-gray-100 bg-white p-2 shadow-sm">
+                                                        <SkeletonBox className="h-6 w-full" />
                                                     </div>
-                                                    <SkeletonBox className="w-full h-3 mt-2" />
+                                                    <SkeletonBox className="mt-1.5 h-2.5 w-full" />
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
 
-                                    <div className="mt-4 text-center">
-                                        <SkeletonBox className="w-32 h-4 mx-auto" />
+                                    <div className="mt-3 text-center">
+                                        <SkeletonBox className="mx-auto h-3 w-28" />
                                     </div>
                                 </>
                             )}
@@ -445,23 +464,23 @@ export default function Hero() {
                     {loadedSections.select && (
                         <motion.div {...createStaggeredVariant(1)}>
                             <GradientCard delay={0}>
-                                <div className="mb-4">
-                                    <h2 className="text-[var(--violet)] text-xl font-bold mb-2 flex items-center gap-2">
-                                        <Store size={24} />
+                                <div className="mb-3">
+                                    <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-[var(--violet)] sm:text-lg">
+                                        <Store size={20} className="shrink-0" />
                                         Seleccionar comercio
                                     </h2>
-                                    <p className="text-gray-600 text-sm">
+                                    <p className="text-xs text-gray-600 sm:text-sm">
                                         Elige el comercio donde quieres acumular puntos
                                     </p>
                                 </div>
 
-                                <div className="bg-white/70 rounded-xl p-4 border border-white/60">
+                                <div className="rounded-xl border border-white/60 bg-white/70 p-3">
                                     {loadedSections.select ? (
                                         <Select
                                             label="Seleccione un comercio"
                                             name="restaurante"
                                             options={restaurantData}
-                                            icon={<Store size={20} />}
+                                            icon={<Store size={18} />}
                                             placeholder="Seleccionar comercio"
                                             value={
                                                 restauranteSeleccionado
@@ -490,7 +509,7 @@ export default function Hero() {
                         restauranteSeleccionado &&
                         tarjetaActual && (
                             <motion.div
-                                className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4"
+                                className="grid grid-cols-1 gap-3 pb-3 md:grid-cols-3"
                                 {...createStaggeredVariant(2)}
                             >
                                 <motion.div
@@ -507,21 +526,21 @@ export default function Hero() {
                                 </motion.div>
 
                                 <motion.div
-                                    className="bg-[var(--violet-50)] text-[var(--violet)] rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200"
+                                    className="rounded-xl bg-[var(--violet-50)] p-4 text-[var(--violet)] shadow-lg transition-all duration-200 hover:shadow-xl"
                                     whileHover={{
                                         y: -2,
                                         transition: { duration: 0.2 },
                                     }}
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 bg-[var(--violet)] rounded-lg flex items-center justify-center">
-                                            <MapPin className="w-6 h-6 text-white" />
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--violet)]">
+                                            <MapPin className="h-5 w-5 text-white" />
                                         </div>
-                                        <div className="flex-1">
-                                            <h3 className="text-lg font-bold truncate">
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="truncate text-base font-bold">
                                                 {restauranteSeleccionado.suc_nom}
                                             </h3>
-                                            <p className="text-[var(--violet-200)] text-sm">
+                                            <p className="text-xs text-[var(--violet-200)]">
                                                 Comercio activo
                                             </p>
                                         </div>
@@ -529,21 +548,21 @@ export default function Hero() {
                                 </motion.div>
 
                                 <motion.div
-                                    className="bg-[var(--violet-50)] text-[var(--violet)] rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200"
+                                    className="rounded-xl bg-[var(--violet-50)] p-4 text-[var(--violet)] shadow-lg transition-all duration-200 hover:shadow-xl"
                                     whileHover={{
                                         y: -2,
                                         transition: { duration: 0.2 },
                                     }}
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 bg-[var(--violet-200)] rounded-lg flex items-center justify-center">
-                                            <Users className="w-6 h-6 text-white" />
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--violet-200)]">
+                                            <Users className="h-5 w-5 text-white" />
                                         </div>
                                         <div>
-                                            <h3 className="text-2xl font-bold">
+                                            <h3 className="text-xl font-bold">
                                                 {sucursales.length}
                                             </h3>
-                                            <p className="text-[var(--violet-200)] text-sm">
+                                            <p className="text-xs text-[var(--violet-200)]">
                                                 Comercios disponibles
                                             </p>
                                         </div>

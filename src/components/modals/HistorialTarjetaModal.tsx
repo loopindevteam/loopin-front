@@ -47,15 +47,13 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
 
     return (
         <div
-            className={`fixed inset-0 z-9996 flex items-center justify-center transition-all duration-300 ${
-                isMounted ? "opacity-100" : "opacity-0"
-            } ${
-                isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"
+            className={`fixed inset-0 z-9996 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
+                isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
             onClick={handleClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${
                     isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"

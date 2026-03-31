@@ -96,14 +96,14 @@ export default function Page() {
                             />
                         </span>
                     </div>
-                    <div className="flex items-center flex-col gap-4 w-full">
+                    <div className="flex items-center flex-col gap-3 w-full">
                         <img
                             src="/user-default.webp"
                             alt=""
-                            className="h-20 w-20 rounded-full bg-[var(--violet-100)] object-cover p-2"
+                            className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-[var(--violet-100)] object-cover p-1.5 sm:p-2"
                         />
-                        <div className="flex flex-col items-center justify-center">
-                            <h3 className="text-3xl font-medium text-white text-center">
+                        <div className="flex flex-col items-center justify-center px-1">
+                            <h3 className="text-xl sm:text-2xl md:text-3xl font-medium text-white text-center leading-tight">
                                 {usuario.cli_nom} {usuario.cli_ape}
                             </h3>
                         </div>
@@ -117,10 +117,11 @@ export default function Page() {
                         */}
                         <Button
                             variant="light"
-                            size="md"
+                            size="sm"
+                            className="md:text-base md:px-4 md:py-2"
                             onClick={handleOpenCuponModal}
                         >
-                            <Ticket size={24} />
+                            <Ticket className="size-5 md:size-6 shrink-0" />
                             Tengo un código!
                         </Button>
                     </div>
@@ -154,18 +155,18 @@ export default function Page() {
 
                     {/* Información del usuario */}
                     <GradientCard delay={0.1}>
-                        <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-4 md:gap-6">
                             <img
                                 src="/user-default.webp"
                                 alt="Perfil"
-                                className="h-24 w-24 rounded-full bg-white/70 object-cover p-3 border border-white/60"
+                                className="h-20 w-20 md:h-24 md:w-24 rounded-full bg-white/70 object-cover p-2.5 md:p-3 border border-white/60"
                             />
-                            <div className="flex-1">
-                                <h2 className="text-[var(--violet)] text-2xl font-medium mb-2">
+                            <div className="flex-1 min-w-0">
+                                <h2 className="text-[var(--violet)] text-xl md:text-2xl font-medium mb-2">
                                     {usuario.cli_nom} {usuario.cli_ape}
                                 </h2>
-                                <Button variant="light" size="md" className="" onClick={handleOpenCuponModal}>
-                                    <Ticket size={24} />
+                                <Button variant="light" size="sm" className="md:text-base md:px-4 md:py-2" onClick={handleOpenCuponModal}>
+                                    <Ticket className="size-5 md:size-6 shrink-0" />
                                     Tengo un código!
                                 </Button>
                             </div>
@@ -260,7 +261,7 @@ export default function Page() {
                     */}
 
                     {/* Acciones rápidas */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
                         <PerfilItemCard text="Tus cupones" icon={Ticket} url="/cupones" />
                         <PerfilItemCard
                             text="Credenciales"
@@ -280,11 +281,11 @@ export default function Page() {
                     </div>
 
                     {/* Información personal */}
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4 hidden md:block">
+                    <div className="space-y-3 md:space-y-4">
+                        <h3 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4 hidden md:block">
                             Información personal
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                             <PerfilStaticCard
                                 label="Username"
                                 value={usuario.usu_username}

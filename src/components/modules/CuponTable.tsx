@@ -1,7 +1,8 @@
 "use client";
 import React, { useState } from 'react';
 import { DataTable } from '../../components/table/DataTable';
-import { TableFilters } from '../../components/table/TableFilters';
+import { TableFilters, RefreshToolbarButton } from '../../components/table/TableFilters';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import Button from '../../components/ui/buttons/Button';
 import { ConfirmDialog } from '../../components/modals/ConfirmDialog';
 import { Select } from '../ui/inputs/Select';
@@ -124,7 +125,8 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         try {
             const requestData: CreateCuponPromocionRequest = {
                 pro_id: data.pro_id,
-                cod_prom_publico: data.cod_prom_publico,
+                cod_prom_nom: data.cod_prom_nom,
+                cod_prom_desc: data.cod_prom_desc,
                 cod_prom_fecha_expiracion: data.cod_prom_fecha_expiracion,
                 cod_prom_uso_max: data.cod_prom_uso_max,
                 cod_prom_tyc: data.cod_prom_tyc
@@ -139,7 +141,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
             // Toast con delay para que aparezca después del modal
             showToast(
-                `Cupón promocional "${data.cod_prom_publico}" creado exitosamente`,
+                'Cupón promocional creado exitosamente',
                 'success',
                 400
             );
@@ -283,19 +285,23 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         setSelectedCupon(null);
     };
 
-    const handleRefresh = () => {
-        switch (tipoVista) {
-            case 'promocional':
-                refreshPromocionales();
-                break;
-            case 'puntos':
-                refreshPuntos();
-                break;
-            default:
-                refreshAll();
-                break;
+    const handleRefresh = async () => {
+        try {
+            switch (tipoVista) {
+                case 'promocional':
+                    await refreshPromocionales();
+                    break;
+                case 'puntos':
+                    await refreshPuntos();
+                    break;
+                default:
+                    await refreshAll();
+                    break;
+            }
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
+        } catch {
+            showToast('Error al actualizar datos', 'error');
         }
-        showToast('Datos actualizados', 'success', 100);
     };
 
     const handleEstadoChange = (nuevoEstado: string | number) => {
@@ -330,61 +336,90 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         <div className={className}>
             {/* Encabezado con filtros */}
             <div className="bg-white rounded-t-lg border border-gray-200 border-b-0">
-                <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Gestión de Cupones
-                            </h2>
-                            <p className="text-sm text-[var(--violet-200)] mt-1">
-                                Crea y administra cupones de promoción y puntos - {getEstadoLabel(getEstadoActual())}
-                            </p>
+                <div className="p-4 sm:p-6 border-b border-gray-200">
+                    <div className="mb-4 space-y-2">
+                        <h2 className="text-base sm:text-lg font-semibold text-[var(--violet)]">
+                            Gestión de Cupones
+                        </h2>
+                        <p className="hidden md:block text-sm text-[var(--violet-200)]">
+                            Crea y administra cupones de promoción y puntos - {getEstadoLabel(getEstadoActual())}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <Button
+                                onClick={handleNuevoCupon}
+                                className="flex shrink-0 items-center justify-center px-3 sm:px-4"
+                                disabled={isCreating}
+                                aria-busy={isCreating}
+                                aria-label={isCreating ? 'Creando cupón' : 'Nuevo cupón'}
+                            >
+                                {isCreating ? (
+                                    <svg className="h-4 w-4 animate-spin sm:mr-2" fill="none" viewBox="0 0 24 24" aria-hidden>
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                    </svg>
+                                ) : (
+                                    <svg className="h-4 w-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                )}
+                                <span className="hidden sm:inline">{isCreating ? 'Creando...' : 'Nuevo Cupón'}</span>
+                            </Button>
+                            <RefreshToolbarButton onClick={handleRefresh} />
                         </div>
-                        <Button
-                            onClick={handleNuevoCupon}
-                            className='flex items-center'
-                            disabled={isCreating}
-                        >
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            {isCreating ? 'Creando...' : 'Nuevo Cupón'}
-                        </Button>
                     </div>
 
                     {/* Filtros de tipo de cupón */}
                     <div className="flex flex-col space-y-4">
-                        <div className="flex space-x-2">
+                        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
                             {(['todos', 'promocional', 'puntos'] as TipoCuponView[]).map((tipo) => (
                                 <button
                                     key={tipo}
+                                    type="button"
                                     onClick={() => setTipoVista(tipo)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tipoVista === tipo
+                                    title={
+                                        tipo === 'todos'
+                                            ? 'Todos los cupones'
+                                            : tipo === 'promocional'
+                                              ? 'Cupones promocionales'
+                                              : 'Cupones de puntos'
+                                    }
+                                    className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${tipoVista === tipo
                                         ? 'bg-[var(--violet)] text-white'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                         }`}
                                 >
-                                    {tipo === 'todos' && '📋 Todos'}
-                                    {tipo === 'promocional' && '🎯 Promocionales'}
-                                    {tipo === 'puntos' && '💰 Puntos'}
-                                    {tipo !== 'todos' && (
-                                        <span className="ml-1 text-xs">
-                                            ({tipo === 'promocional'
-                                                ? cuponesUnificados.filter(c => c.tipo === 'promocional').length
-                                                : cuponesUnificados.filter(c => c.tipo === 'puntos').length
-                                            })
-                                        </span>
-                                    )}
                                     {tipo === 'todos' && (
-                                        <span className="ml-1 text-xs">({cuponesUnificados.length})</span>
+                                        <>
+                                            <span aria-hidden>📋</span>
+                                            <span className="hidden sm:inline"> Todos</span>
+                                            <span className="ml-1 text-xs">({cuponesUnificados.length})</span>
+                                        </>
+                                    )}
+                                    {tipo === 'promocional' && (
+                                        <>
+                                            <span aria-hidden>🎯</span>
+                                            <span className="hidden sm:inline"> Promocionales</span>
+                                            <span className="ml-1 text-xs">
+                                                ({cuponesUnificados.filter(c => c.tipo === 'promocional').length})
+                                            </span>
+                                        </>
+                                    )}
+                                    {tipo === 'puntos' && (
+                                        <>
+                                            <span aria-hidden>💰</span>
+                                            <span className="hidden sm:inline"> Puntos</span>
+                                            <span className="ml-1 text-xs">
+                                                ({cuponesUnificados.filter(c => c.tipo === 'puntos').length})
+                                            </span>
+                                        </>
                                     )}
                                 </button>
                             ))}
                         </div>
 
                         {/* Filtro de estado */}
-                        <div className="flex items-center space-x-4">
-                            <div className="w-64">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                            <div className="w-full sm:w-64">
                                 <Select
                                     variant="desktop"
                                     options={ESTADO_OPTIONS}
@@ -395,9 +430,9 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                             </div>
 
                             {tipoVista === 'todos' && estadoPromocional !== estadoPuntos && (
-                                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                                <div className="flex flex-col gap-1 text-xs sm:text-sm text-gray-600 sm:flex-row sm:items-center sm:gap-2">
                                     <span>Promocionales: {getEstadoLabel(estadoPromocional)}</span>
-                                    <span>•</span>
+                                    <span className="hidden sm:inline">•</span>
                                     <span>Puntos: {getEstadoLabel(estadoPuntos)}</span>
                                 </div>
                             )}
@@ -408,7 +443,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={handleRefresh}
                 />
             </div>
 

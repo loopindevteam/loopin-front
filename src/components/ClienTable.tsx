@@ -1,12 +1,14 @@
 "use client";
 import React, { useState, useCallback } from 'react';
 import { DataTable } from './table/DataTable';
-import { TableFilters } from './table/TableFilters';
+import { TableFilters, RefreshToolbarButton } from './table/TableFilters';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import { useClientes, UseClientesConfig } from '../hooks/useClientes';
 import { createClienteColumns } from './ClientColumns';
 import { HistorialTarjetaModal } from './modals/HistorialTarjetaModal';
 import { ClienteCompleto } from '../types/clienteCompleto';
 import toast from 'react-hot-toast';
+import { useToast } from '@/hooks/useToast';
 
 interface ClienteTableProps extends UseClientesConfig {
     className?: string;
@@ -29,6 +31,8 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         refresh
     } = useClientes({ ...clientesConfig, activos: mostrarActivos });
 
+    const { showToast } = useToast();
+
     // Handler para ver historial
     const handleViewHistorial = useCallback((cliente: ClienteCompleto) => {
         if (!cliente.tar_id) {
@@ -46,45 +50,60 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
     );
 
     const handleRefresh = async () => {
-        toast.success("Clientes actualizados con éxito");
-        await refresh();
+        try {
+            await refresh();
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
+        } catch {
+            showToast('Error al actualizar datos', 'error');
+        }
     };
 
     return (
         <div className={className}>
             {/* Encabezado con filtros */}
             <div className="bg-white rounded-t-lg border border-gray-200 border-b-0">
-                <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Gestión de Clientes
-                            </h2>
-                            <p className="text-sm text-[var(--violet-200)] mt-1">
-                                Consulta la información de tus clientes {mostrarActivos ? 'activos' : 'inactivos'}
-                            </p>
+                <div className="p-4 sm:p-6 border-b border-gray-200">
+                    <div className="mb-4 space-y-2">
+                        <h2 className="text-base sm:text-lg font-semibold text-[var(--violet)]">
+                            Gestión de Clientes
+                        </h2>
+                        <p className="hidden md:block text-sm text-[var(--violet-200)]">
+                            Consulta la información de tus clientes {mostrarActivos ? 'activos' : 'inactivos'}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <RefreshToolbarButton onClick={handleRefresh} />
                         </div>
                     </div>
 
                     {/* Filtros de estado de clientes */}
-                    <div className="flex space-x-2">
+                    <div className="flex gap-2 overflow-x-auto pb-1">
                         <button
+                            type="button"
                             onClick={() => setMostrarActivos(true)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mostrarActivos
+                            aria-pressed={mostrarActivos}
+                            title="Clientes activos"
+                            aria-label="Ver clientes activos"
+                            className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${mostrarActivos
                                 ? 'bg-[var(--violet)] text-white'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                             }`}
                         >
-                            🟢 Activos
+                            <span aria-hidden>🟢</span>
+                            <span className="hidden sm:inline"> Activos</span>
                         </button>
                         <button
+                            type="button"
                             onClick={() => setMostrarActivos(false)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${!mostrarActivos
+                            aria-pressed={!mostrarActivos}
+                            title="Clientes inactivos"
+                            aria-label="Ver clientes inactivos"
+                            className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${!mostrarActivos
                                 ? 'bg-[var(--violet)] text-white'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                             }`}
                         >
-                            🔴 Inactivos
+                            <span aria-hidden>🔴</span>
+                            <span className="hidden sm:inline"> Inactivos</span>
                         </button>
                     </div>
                 </div>
@@ -92,7 +111,6 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={handleRefresh}
                     placeHolder="Buscar cliente..."
                 />
             </div>

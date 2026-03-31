@@ -8,7 +8,6 @@ import OffMainContainer from "@/components/OffMainContainer";
 import ProductsContainer from "@/components/ProductsContainer";
 import Section from "@/components/Section";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
-import CuponPuntosComponent from "@/components/CuponPuntosComponent";
 
 
 export default function Page() {
@@ -38,8 +37,6 @@ export default function Page() {
         <Section>
           <ProductsContainer />
         </Section>
-
-        <CuponPuntosComponent />
       </MobileLayout>
     </>
   );

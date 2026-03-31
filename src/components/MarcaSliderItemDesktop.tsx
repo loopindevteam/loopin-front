@@ -10,7 +10,7 @@ interface MarcaSliderItemDesktopProps {
 
 export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesktopProps) => {
     return (
-        <div className="relative w-full overflow-hidden rounded-xl bg-white/70 p-4 border border-white/60">
+        <div className="relative w-full overflow-hidden rounded-xl border border-white/60 bg-white/70 p-3">
             <motion.div
                 className="flex animate-marquee whitespace-nowrap"
                 initial={{ opacity: 0 }}
@@ -67,14 +67,14 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
 
     return (
         <motion.div
-            className="w-40 flex-shrink-0 px-4"
+            className="w-32 flex-shrink-0 px-2 sm:w-36 sm:px-3"
             whileHover={{
                 scale: 1.02,
                 transition: { duration: 0.2 },
             }}
         >
             <Link 
-                className="bg-white rounded-xl p-4 flex items-center justify-center shadow-sm border border-gray-100 hover:shadow-md hover:border-[var(--violet-200)] transition-all duration-200 h-16 overflow-hidden" 
+                className="flex h-12 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-sm transition-all duration-200 hover:border-[var(--violet-200)] hover:shadow-md sm:h-14" 
                 href={`/comercios/${sucursal.suc_nom}`}
             >
                 {hasValidImage ? (
@@ -83,24 +83,24 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                             src={sucursal.suc_url_foto}
                             alt={sucursal.suc_nom}
                             className="max-w-full max-h-full object-contain"
-                            width={120}
-                            height={48}
+                            width={96}
+                            height={40}
                             onError={() => setImageError(true)}
                             priority={false}
                         />
                     </div>
                 ) : (
                     <div 
-                        className="flex items-center justify-center w-full h-8 rounded-md"
+                        className="flex h-7 w-full items-center justify-center rounded-md"
                         style={{ backgroundColor }}
                     >
-                        <span className="font-bold text-white text-lg tracking-wider">
+                        <span className="text-sm font-bold tracking-wider text-white sm:text-base">
                             {getSiglas(sucursal.suc_nom)}
                         </span>
                     </div>
                 )}
             </Link>
-            <p className="text-gray-600 text-xs text-center mt-2 truncate">
+            <p className="mt-1 truncate text-center text-[10px] text-gray-600 sm:text-xs">
                 {sucursal.suc_nom}
             </p>
         </motion.div>

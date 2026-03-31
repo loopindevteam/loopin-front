@@ -133,11 +133,11 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"} ${effectiveIsClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={onClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-5xl max-h-[93vh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -318,10 +318,10 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 {/* Footer */}
                 <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                     <Button
-                        variant="outline"
+                        variant="modalQuiet"
                         onClick={onBack}
                         disabled={isSubmitting || isLoading}
-                        className="flex items-center border-gray-300 text-[var(--violet-100)] hover:bg-[var(--violet-500)]"
+                        className="flex items-center"
                     >
                         <ArrowLeft size={16} className="mr-2" />
                         Volver
@@ -329,10 +329,9 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
 
                     <div className="flex items-center gap-3">
                         <Button
-                            variant="outline"
+                            variant="modalQuiet"
                             onClick={onClose}
                             disabled={isSubmitting || isLoading}
-                            className="border-gray-300 text-[var(--violet-100)] hover:bg-[var(--violet-500)]"
                         >
                             Cancelar
                         </Button>

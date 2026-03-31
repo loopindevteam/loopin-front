@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
 import { CuponPromocionFormData } from '../../types/codigos';
-import { Percent, Package, Calendar, Users, Shuffle } from 'lucide-react';
+import { Percent, Package, Calendar, Users } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 
 const promocionSchema = z.object({
     pro_id: z.number().min(1, 'Debe seleccionar un producto'),
     neg_id: z.number().min(1, 'Debe seleccionar un negocio'),
     suc_id: z.number().min(1, 'Debe seleccionar una sucursal'),
-    cod_prom_publico: z.string().min(1, 'El código es requerido').max(20, 'Máximo 20 caracteres'),
     cod_prom_fecha_expiracion: z.string().min(1, 'La fecha de expiración es requerida'),
     cod_prom_usu_max: z.number().min(1, 'Debe permitir al menos 1 uso').max(10000, 'Máximo 10,000 usos'),
     descuento_porcentaje: z.number().min(1, 'El descuento debe ser mayor a 0%').max(100, 'El descuento no puede exceder 100%')
@@ -25,25 +24,20 @@ interface CuponModalPaso2PromocionProps {
     onClose: () => void;
     onBack: () => void;
     onSubmit: (data: CuponPromocionFormData) => Promise<void>;
-    onGenerateCode: () => Promise<string>;
     productos?: Array<{ value: number; label: string }>;
     negocios?: Array<{ value: number; label: string }>;
     sucursales?: Array<{ value: number; label: string }>;
     isLoading?: boolean;
-    isGeneratingCode?: boolean;
 }
 
 export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> = ({
     isOpen,
     onClose,
-    onBack,
     onSubmit,
-    onGenerateCode,
     productos = [],
     negocios = [],
     sucursales = [],
-    isLoading = false,
-    isGeneratingCode = false
+    isLoading = false
 }) => {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
 
@@ -51,27 +45,41 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-        reset,
-        setValue,
-        watch
+        reset
     } = useForm<FormData>({
         resolver: zodResolver(promocionSchema),
         defaultValues: {
             pro_id: 0,
             neg_id: 0,
             suc_id: 0,
-            cod_prom_publico: '',
             cod_prom_fecha_expiracion: '',
             cod_prom_usu_max: 100,
             descuento_porcentaje: 10
         }
     });
 
-    const codigoValue = watch('cod_prom_publico');
+    // React.useEffect(() => {
+    //     if (isOpen) {
+    //         reset();
+    //     }
+    // }, [isOpen, reset]);
 
     React.useEffect(() => {
         if (isOpen) {
-            reset();
+            const fechaExpiracion = new Date();
+            fechaExpiracion.setDate(fechaExpiracion.getDate() + 30)
+
+            const pad = (n: number) => String(n).padStart(2, '0');
+            const localDateTime = `${fechaExpiracion.getFullYear()}-${pad(fechaExpiracion.getMonth() + 1)}-${pad(fechaExpiracion.getDate())}T${pad(fechaExpiracion.getHours())}:${pad(fechaExpiracion.getMinutes())}`;
+
+            reset({
+                pro_id: 0,
+                neg_id: 0,
+                suc_id: 0,
+                cod_prom_fecha_expiracion: localDateTime,
+                cod_prom_usu_max: 100,
+                descuento_porcentaje: 10
+            });
         }
     }, [isOpen, reset]);
 
@@ -85,25 +93,15 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
         }
     };
 
-    const handleGenerateCode = async () => {
-        try {
-            const codigo = await onGenerateCode();
-            setValue('cod_prom_publico', codigo);
-        } catch (error) {
-            console.error('Error al generar código:', error);
-        }
-    };
-
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={handleClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-5xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-5xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}
@@ -265,36 +263,6 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                                 </h3>
                             </div>
 
-                            {/* Código */}
-                            <div>
-                                <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                    Código del cupón *
-                                </label>
-                                <div className="flex gap-2">
-                                    <div className="flex-1">
-                                        <Input
-                                            variant="modal"
-                                            {...register('cod_prom_publico')}
-                                            error={errors.cod_prom_publico?.message}
-                                            placeholder="DESCUENTO20"
-                                            className="uppercase"
-                                        />
-                                    </div>
-                                    <Button
-                                        variant="outline"
-                                        onClick={handleGenerateCode}
-                                        disabled={isGeneratingCode}
-                                        className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)]"
-                                    >
-                                        {isGeneratingCode ? (
-                                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[var(--violet-200)]"></div>
-                                        ) : (
-                                            <Shuffle size={16} />
-                                        )}
-                                    </Button>
-                                </div>
-                            </div>
-
                             <Input
                                 label="Fecha de expiración *"
                                 variant="modal"
@@ -317,22 +285,6 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                                 allowOnlyNumbers={true}
                             />
 
-                            {/* Preview del cupón */}
-                            {codigoValue && (
-                                <div className="mt-6 p-4 bg-orange-100 border border-orange-200 rounded-lg">
-                                    <h4 className="font-bold text-orange-800 mb-2">Vista previa del cupón:</h4>
-                                    <div className="bg-white rounded-lg p-3 border-2 border-dashed border-orange-400">
-                                        <div className="text-center">
-                                            <div className="text-lg font-bold text-orange-600">
-                                                🎯 {codigoValue}
-                                            </div>
-                                            <div className="text-sm text-orange-700 mt-1">
-                                                Cupón de promoción
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
                         </div>
                     </div>
 
@@ -340,7 +292,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
                     <div className={`flex justify-between pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                         }`}>
                         <Button
-                            variant="light"
+                            variant="modalQuiet"
                             onClick={handleClose}
                             disabled={isSubmitting || isLoading}
                         >
@@ -349,7 +301,7 @@ export const CuponModalPaso2Promocion: React.FC<CuponModalPaso2PromocionProps> =
 
                         <div className="flex items-center gap-3">
                             <Button
-                                variant="light"
+                                variant="modalQuiet"
                                 onClick={handleClose}
                                 disabled={isSubmitting || isLoading}
                             >

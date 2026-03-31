@@ -626,30 +626,26 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     const refreshAll = useCallback(async () => {
         const refreshPromises: Promise<unknown>[] = [];
         setIsRefreshing(true);
-        // Solo refrescar las queries que están habilitadas según el tipoVista actual
-        if (tipoVista === 'encargado') {
-            refreshPromises.push(refetchEncargado());
+        try {
+            if (tipoVista === 'encargado') {
+                refreshPromises.push(refetchEncargado());
+            }
+            if (tipoVista === 'promocion') {
+                refreshPromises.push(refetchPromocion());
+            }
+            if (tipoVista === 'puntos') {
+                refreshPromises.push(refetchPuntos());
+            }
+            if (tipoVista === 'cliente') {
+                refreshPromises.push(refetchCliente());
+            }
+            if (tarjetaId) {
+                refreshPromises.push(refetchTarjeta());
+            }
+            await Promise.all(refreshPromises);
+        } finally {
+            setIsRefreshing(false);
         }
-
-        if (tipoVista === 'promocion') {
-            refreshPromises.push(refetchPromocion());
-        }
-
-        if (tipoVista === 'puntos') {
-            refreshPromises.push(refetchPuntos());
-        }
-
-        if (tipoVista === 'cliente') {
-            refreshPromises.push(refetchCliente());
-        }
-
-        // Solo refrescar historial de tarjeta si hay tarjetaId
-        if (tarjetaId) {
-            refreshPromises.push(refetchTarjeta());
-        }
-        setIsRefreshing(false);
-
-        return await Promise.all(refreshPromises);
     }, [refetchEncargado, refetchPromocion, refetchPuntos, refetchCliente, refetchTarjeta, tarjetaId, tipoVista]);
 
     // Función para buscar canje por ID

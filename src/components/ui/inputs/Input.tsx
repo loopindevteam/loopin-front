@@ -8,6 +8,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     label?: string;
     error?: string;
     helpText?: string;
+    /** Altura y texto más chicos (p. ej. barra de búsqueda en filtros) */
+    compact?: boolean;
 }
 
 const variantStyles = {
@@ -36,12 +38,12 @@ const labelColorStyles = {
 };
 
 const inputTextStyles = {
-    default: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
-    error: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
-    success: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50",
-    outline: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-50 group-hover:text-white group-hover:placeholder:text-white",
-    minimal: "text-[var(--black)] placeholder:text-gray-400 placeholder:opacity-50",
-    modal: "text-white placeholder:text-[var(--violet-200)] placeholder:opacity-50",
+    default: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68]",
+    error: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68]",
+    success: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68]",
+    outline: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68] group-hover:text-white group-hover:placeholder:text-white group-hover:placeholder:opacity-90",
+    minimal: "text-[var(--black)] placeholder:text-gray-500 placeholder:opacity-80",
+    modal: "text-white placeholder:text-[var(--violet-100)] placeholder:opacity-[0.82]",
     disabled: "text-gray-400 placeholder:text-gray-400 cursor-not-allowed",
 };
 
@@ -49,7 +51,8 @@ const iconStyles = {
     default: "text-[var(--violet)]",
     outline: "text-[var(--violet)] group-hover:text-white",
     minimal: "text-[var(--violet)]",
-    modal: "text-[var(--violet-200)]",
+    /** Modal violeta: icono claro y un poco más grande para buen contraste */
+    modal: "text-white opacity-95 [&_svg]:size-[18px] [&_svg]:shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]",
     disabled: "text-gray-400",
 };
 
@@ -60,6 +63,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
     icon,
     variant = "default",
     className = "",
+    compact = false,
     allowOnlyLetters = false,
     allowOnlyNumbers = false,
     label,
@@ -116,7 +120,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
     return (
         <div className="w-full">
             {label && (
-                <label htmlFor={inputId} className={`block text-sm font-light mb-2 ${labelColorStyles[finalLabelColor]}`}>
+                <label htmlFor={inputId} className={`mb-2 block font-light ${compact ? "text-xs" : "text-sm"} ${labelColorStyles[finalLabelColor]}`}>
                     {label}
                 </label>
             )}
@@ -125,15 +129,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
                 role={type === "date" ? "button" : undefined}
                 tabIndex={type === "date" ? -1 : undefined}
                 onClick={handleWrapperClick}
-                className={`flex items-center rounded-md px-3 py-2 w-full 
-                ${!disabled ? 'focus-within:ring-2' : ''} border 
+                className={`flex w-full items-center rounded-md border ${compact ? "px-2.5 py-1.5" : "px-3 py-2"}
+                ${!disabled ? 'focus-within:ring-2' : ''} 
                 ${variant === 'outline' ? 'group' : ''}
                 ${type === "date" && !disabled ? "cursor-pointer" : ""}
                 ${containerStyles} 
                 ${className}`}
             >
                 {icon && (
-                    <div className={`w-5 h-5 mr-2 flex items-center justify-center flex-shrink-0 pointer-events-none ${iconStyles[disabled ? 'disabled' : (variant === 'outline' ? 'outline' : variant === 'modal' ? 'modal' : 'default')]}`}>
+                    <div
+                        className={`${variant === "modal" ? "mr-2.5 h-6 w-6" : compact ? "mr-1.5 h-4 w-4 [&_svg]:size-4" : "mr-2 h-5 w-5"} flex flex-shrink-0 items-center justify-center pointer-events-none ${iconStyles[disabled ? "disabled" : variant === "outline" ? "outline" : variant === "modal" ? "modal" : "default"]}`}
+                    >
                         {icon}
                     </div>
                 )}
@@ -145,7 +151,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
                     placeholder={placeholder}
                     disabled={disabled}
                     onKeyDown={handleKeyDown}
-                    className={`bg-transparent border-none outline-none text-md font-light placeholder:font-normal w-full min-w-0 ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
+                    className={`min-w-0 w-full border-none bg-transparent font-light outline-none placeholder:font-normal ${compact ? "text-sm" : "text-md"} ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
                     {...props}
                 />
             </div>

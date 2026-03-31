@@ -1,7 +1,8 @@
 "use client";
 import React, { useState, useCallback } from 'react';
 import { DataTable } from '../table/DataTable';
-import { TableFilters } from '../../components/table/TableFilters';
+import { TableFilters, RefreshToolbarButton } from '../../components/table/TableFilters';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import Button from '../../components/ui/buttons/Button';
 import { ConfirmDialog } from '../../components/modals/ConfirmDialog';
 import { useProductos, UseProductosConfig, ProductoUpdateData } from '../../hooks/useProductos';
@@ -11,7 +12,7 @@ import { createProductoColumns } from '../ProductColumns';
 import ErrorMessage from '../ui/ErrorMessage';
 import { useCategorias } from '@/hooks/useCategoria';
 import { logger } from '@/utils/logger';
-import toast from 'react-hot-toast';
+import { useToast } from '@/hooks/useToast';
 
 interface ProductoTableProps extends UseProductosConfig {
     className?: string;
@@ -41,6 +42,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
     const [error, setError] = useState<string | null>(null);
 
     const { categorias } = useCategorias();
+    const { showToast } = useToast();
 
     const handleCreate = () => {
         logger.log('🆕 Iniciando creación de producto');
@@ -66,7 +68,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             pro_nom: string;
             pro_puntos_canje: number;
             pro_cantidad_disp: number;
-            cat_tip_id: number;
             pro_tip_id: number;
             pro_tyc: string;
             pro_activo: number;
@@ -94,9 +95,21 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
 
                 logger.log('Updating product with object:', data);
 
-                if (!data.data || !data.data.pro_nom || !data.data.pro_puntos_canje ||
-                    data.data.pro_cantidad_disp === undefined || !data.data.cat_tip_id ||
-                    !data.data.pro_tip_id || !data.data.pro_tyc) {
+                const d = data.data;
+                // No usar !pro_puntos_canje: en productos no físicos el valor es 0 y es válido
+                const puntosOk = d != null && typeof d.pro_puntos_canje === 'number' && !Number.isNaN(d.pro_puntos_canje);
+                const cantOk =
+                    d != null && typeof d.pro_cantidad_disp === 'number' && !Number.isNaN(d.pro_cantidad_disp);
+                const tipOk = d != null && typeof d.pro_tip_id === 'number' && d.pro_tip_id >= 1;
+                const tycOk = d != null && d.pro_tyc !== undefined && d.pro_tyc !== null;
+                if (
+                    !d ||
+                    !String(d.pro_nom ?? '').trim() ||
+                    !puntosOk ||
+                    !cantOk ||
+                    !tipOk ||
+                    !tycOk
+                ) {
                     throw new Error('Faltan campos obligatorios para la actualización');
                 }
 
@@ -106,7 +119,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                         pro_nom: data.data.pro_nom,
                         pro_puntos_canje: data.data.pro_puntos_canje,
                         pro_cantidad_disp: data.data.pro_cantidad_disp,
-                        cat_tip_id: data.data.cat_tip_id,
                         pro_tip_id: data.data.pro_tip_id,
                         pro_tyc: data.data.pro_tyc,
                         pro_activo: proActivo,
@@ -164,8 +176,12 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
     );
 
     const handleRefresh = async () => {
-        toast.success("Productos actualizados con éxito");
-        await refresh();
+        try {
+            await refresh();
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
+        } catch {
+            showToast('Error al actualizar datos', 'error');
+        }
     };
     
 
@@ -173,29 +189,33 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         <div className={className}>
             {/* Encabezado con filtros */}
             <div className="bg-white rounded-t-lg border border-gray-200 border-b-0">
-                <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Gestión de Productos
-                            </h2>
-                            <p className="text-sm text-[var(--violet-200)] mt-1">
-                                Administra el catálogo de productos de tu sucursal
-                            </p>
+                <div className="p-4 sm:p-6 border-b border-gray-200">
+                    <div className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-semibold text-[var(--violet)]">
+                            Gestión de Productos
+                        </h2>
+                        <p className="hidden md:block text-sm text-[var(--violet-200)]">
+                            Administra el catálogo de productos de tu sucursal
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <Button
+                                onClick={handleCreate}
+                                className="flex shrink-0 items-center justify-center px-3 sm:px-4"
+                                aria-label="Nuevo producto"
+                            >
+                                <svg className="h-4 w-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span className="hidden sm:inline">Nuevo Producto</span>
+                            </Button>
+                            <RefreshToolbarButton onClick={handleRefresh} />
                         </div>
-                        <Button onClick={handleCreate} className='flex items-center'>
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            Nuevo Producto
-                        </Button>
                     </div>
                 </div>
 
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={handleRefresh}
                     placeHolder="Buscar producto..."
                 />
             </div>

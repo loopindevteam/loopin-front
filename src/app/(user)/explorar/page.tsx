@@ -86,7 +86,7 @@ export default function Page() {
             <HeroRest title="Comercios disponibles" />
             <MobileLayout>
                 <Section>
-                    <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-4 w-full">
+                    <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3 w-full">
                         {sucursalesFiltradas.length > 0 ? (
                             sucursalesFiltradas.map((sucursal) => (
                                 <CardRest

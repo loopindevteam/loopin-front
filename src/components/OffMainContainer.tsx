@@ -1,6 +1,8 @@
-import MainOff from "./MainOff";
-import MainOffSkeleton from "./skeletons/MainOffSkeleton";
+import Product from "./Product";
+import ProductPromocionalSkeleton from "./skeletons/ProductPromocionalSkeleton";
+import { promoSliderTrackClass, promoSlideClass } from "./promoSliderClasses";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
+import { useTodosCodigosPromocionales } from "@/hooks/useTodosCodigosPromocionales";
 
 interface OffMainContainerProps {
     neg_id: number;
@@ -20,29 +22,51 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
         true
     );
 
-    if (loadingPromocionales) {
-        return <MainOffSkeleton />;
-    }
+    const shouldLoadPublicos = !loadingPromocionales && codigosPromocionales.length === 0;
+    const {
+        codigosPromocionales: codigosPublicos,
+        loading: loadingPublicos,
+        error: errorPublicos,
+    } = useTodosCodigosPromocionales(shouldLoadPublicos);
 
-    if (errorPromocionales) {
+    const usandoFallbackPublicos = shouldLoadPublicos;
+    const codigosParaMostrar = usandoFallbackPublicos ? codigosPublicos : codigosPromocionales;
+    const isLoading = loadingPromocionales || (usandoFallbackPublicos && loadingPublicos);
+    const error = errorPromocionales || (usandoFallbackPublicos ? errorPublicos : null);
+
+    if (isLoading) {
         return (
-            <div className="flex items-start justify-start w-full">
-                <p className="text-red-500 text-start">Error al cargar códigos promocionales: {errorPromocionales}</p>
+            <div className="w-full min-w-0">
+                <div className={promoSliderTrackClass}>
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className={promoSlideClass}>
+                            <ProductPromocionalSkeleton />
+                        </div>
+                    ))}
+                </div>
             </div>
         );
     }
 
-    if (codigosPromocionales.length === 0) {
+    if (error) {
         return (
-            <div className="flex items-start justify-start w-full pb-2 flex-col space-y-2">
-                <p className="text-gray-500">No hay cupones promocionales disponibles</p>
+            <div className="flex items-start justify-start w-full">
+                <p className="text-start text-sm text-red-500">Error al cargar códigos promocionales: {error}</p>
+            </div>
+        );
+    }
+
+    if (codigosParaMostrar.length === 0) {
+        return (
+            <div className="flex w-full flex-col items-start justify-start space-y-1.5 pb-2">
+                <p className="text-sm text-gray-500">No hay cupones promocionales disponibles</p>
                 <a
                     href="/promociones"
-                    className="text-[var(--violet-200)] hover:text-[var(--violet)] transition-colors border-b border-[var(--violet-100)] hover:border-[var(--violet)] font-semibold inline-flex items-center gap-1 group"
+                    className="inline-flex items-center gap-1 border-b border-[var(--violet-100)] text-sm font-semibold text-[var(--violet-200)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)] group"
                 >
                     Ver todas las promociones
                     <svg
-                        className="w-4 h-4 transition-transform group-hover:translate-x-1"
+                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -55,15 +79,22 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
     }
 
     return (
-        <div className="flex items-start justify-start w-full gap-4 overflow-x-auto pt-2 pb-2 snap-x snap-mandatory scrollbar-hide">
-            {codigosPromocionales.map((codigoPromocional, index) => (
-                <div 
-                    key={`${codigoPromocional.cod_prom_publico}-${index}`} 
-                    className="flex-shrink-0 w-full md:w-[500px] lg:w-[600px] snap-center"
-                >
-                    <MainOff codigoPromocional={codigoPromocional} />
-                </div>
-            ))}
+        <div className="w-full min-w-0 space-y-2">
+            {usandoFallbackPublicos && (
+                <p className="text-sm text-gray-600">
+                    No encontramos ofertas para este comercio. Estas podrian ser para vos.
+                </p>
+            )}
+            <div className={promoSliderTrackClass}>
+                {codigosParaMostrar.map((codigoPromocional, index) => (
+                    <div
+                        key={`${codigoPromocional.cod_prom_publico}-${index}`}
+                        className={promoSlideClass}
+                    >
+                        <Product variant="promocional" codigoPromocional={codigoPromocional} />
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }

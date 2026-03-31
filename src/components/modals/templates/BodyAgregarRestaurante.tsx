@@ -78,7 +78,7 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
                 </p>
             )}
 
-            <div className="flex gap-4 pt-4 w-full">
+            <div className="mx-auto flex w-full flex-row items-stretch gap-3 pt-4">
                 <Button
                     variant="danger"
                     className="w-full"

@@ -17,12 +17,12 @@ export default function ConfirmacionCuponModal() {
     const isConfirmacionModalOpen = useModalStore((state) => state.modalType === "confirmacion-cupon");
     const closeConfirmacionModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isConfirmacionModalOpen, closeConfirmacionModal);
+    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isConfirmacionModalOpen, closeConfirmacionModal);
 
     // 🚨 AÑADIR: Hook solo para limpiar códigos previos
     const { limpiarCodigo } = useCodigoGenerado(null, 'activos', undefined, undefined, false, false);
 
-    if (!isConfirmacionModalOpen) return null;
+    if (!isConfirmacionModalOpen && !isMounted) return null;
 
     const closeAndClearModal = () => {
         handleClose();
@@ -38,15 +38,11 @@ export default function ConfirmacionCuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing
-                    ? "backdrop-blur-none bg-black/0"
-                    : "backdrop-blur-sm bg-black/60"
-                }`}
+            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={closeAndClearModal}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}

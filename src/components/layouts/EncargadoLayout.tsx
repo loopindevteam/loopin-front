@@ -1,14 +1,10 @@
 "use client";
 
-import { useSidebar } from "@/context/SideBarContext"; 
-import { useComercioEncargado } from "@/hooks/useComercioEncargado";
+import { useSidebar } from "@/context/SideBarContext";
 import { Menu } from "lucide-react";
 
 export default function EncargadoLayout({ children }: { children: React.ReactNode }) {
     const { isExpanded, toggleSidebar } = useSidebar();
-    
-    // Este hook dispara el fetch de los datos del comercio
-    useComercioEncargado();
 
     return (
         <main className={`ml-0 min-h-screen bg-[var(--violet-50)] transition-all duration-300 w-full ${isExpanded ? 'md:ml-80 md:w-[calc(100vw-320px)]' : 'md:ml-20 md:w-[calc(100vw-80px)]'}`}>

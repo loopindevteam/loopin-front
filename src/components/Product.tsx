@@ -1,18 +1,141 @@
 import { Product as ProductType } from "@/types/product";
+import { CodigoPromocional } from "@/types/codigos";
 import Button from "./ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
+import { useCodigoPromocionalStore } from "@/stores/useCodigoPromocionalState";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { useState } from "react";
 
-interface ProductProps {
+type ProductProps =
+    | {
+          variant?: "producto";
+          product: ProductType;
+          puntos: number;
+          hasRestaurantSelected?: boolean;
+      }
+    | {
+          variant: "promocional";
+          codigoPromocional: CodigoPromocional;
+      };
+
+export default function Product(props: ProductProps) {
+    const isPromo = props.variant === "promocional";
+
+    if (isPromo) {
+        return <ProductPromocional codigoPromocional={props.codigoPromocional} />;
+    }
+
+    return (
+        <ProductCanje
+            product={props.product}
+            puntos={props.puntos}
+            hasRestaurantSelected={props.hasRestaurantSelected}
+        />
+    );
+}
+
+function ProductPromocional({ codigoPromocional }: { codigoPromocional: CodigoPromocional }) {
+    const { pro_nom, pro_url_foto, suc_nom, cod_prom_desc } = codigoPromocional;
+    const [imageError, setImageError] = useState(false);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+
+    const openModal = useModalStore((state) => state.openModal);
+    const setCodigoPromocional = useCodigoPromocionalStore((state) => state.setCodigoPromocional);
+
+    const handleVerDetalles = () => {
+        setCodigoPromocional(codigoPromocional);
+        openModal("codigoPromocional");
+    };
+
+    const isValidSrc = (src: string | null | undefined): boolean => {
+        if (!src || typeof src !== "string") return false;
+        const trimmed = src.trim();
+        return trimmed.startsWith("/") || trimmed.startsWith("http://") || trimmed.startsWith("https://");
+    };
+
+    const getImageSrc = (): string => {
+        if (imageError && imageSrc) return imageSrc;
+        if (!imageError && isValidSrc(pro_url_foto)) {
+            return pro_url_foto;
+        }
+        return "/placeholder.jpg";
+    };
+
+    const handleImageError = () => {
+        if (!imageError) {
+            setImageError(true);
+            setImageSrc("/placeholder.jpg");
+        }
+    };
+
+    const promoBadgeClass =
+        "max-w-[min(100%,8rem)] rounded-md px-2 py-1 text-[10px] sm:text-xs font-extrabold leading-none shadow-md ring-1 ring-white/40 bg-gradient-to-br from-[var(--rose)] to-[var(--rose-400)] text-white";
+
+    return (
+        <div className="flex h-full w-full flex-col gap-2.5 rounded-xl bg-[var(--white-100)] p-3 shadow-md ring-1 ring-[var(--rose)]/15 sm:gap-3 sm:rounded-2xl sm:p-4">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-50 sm:aspect-[5/4]">
+                <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-1.5">
+                    <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
+                        {suc_nom}
+                    </span>
+                </div>
+
+                {cod_prom_desc != null && String(cod_prom_desc).trim() !== "" && (
+                    <div className="absolute right-2 top-2 z-10 flex max-w-[calc(100%-5rem)] justify-end">
+                        <span className={`${promoBadgeClass} text-center tracking-tight`}>
+                            {String(cod_prom_desc).trim()}
+                        </span>
+                    </div>
+                )}
+
+                {imageError && imageSrc === "/placeholder.jpg" ? (
+                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                        <span className="text-sm text-gray-400">Sin imagen</span>
+                    </div>
+                ) : (
+                    <Image
+                        src={getImageSrc()}
+                        alt={pro_nom || "Promoción"}
+                        className="h-full w-full object-cover"
+                        width={2000}
+                        height={2000}
+                        unoptimized={pro_url_foto?.includes("firebasestorage.googleapis.com")}
+                        onError={handleImageError}
+                        onLoad={() => {
+                            if (imageError) setImageError(false);
+                        }}
+                    />
+                )}
+            </div>
+
+            <h3 className="line-clamp-2 min-h-9 w-full shrink-0 px-0.5 text-center text-sm font-bold leading-tight text-[var(--black)] sm:min-h-10 sm:text-base">
+                {pro_nom}
+            </h3>
+
+            <Button
+                variant="primary"
+                fullWidth
+                size="sm"
+                className="!px-3 !py-1.5 !text-[11px] w-full shrink-0 whitespace-nowrap rounded-md bg-[var(--violet)] text-center font-medium text-white sm:!py-2 sm:!text-xs"
+                onClick={handleVerDetalles}
+            >
+                Ver detalles
+            </Button>
+        </div>
+    );
+}
+
+function ProductCanje({
+    product,
+    puntos,
+    hasRestaurantSelected,
+}: {
     product: ProductType;
     puntos: number;
     hasRestaurantSelected?: boolean;
-}
-
-export default function Product({ product, puntos, hasRestaurantSelected }: ProductProps) {
+}) {
     const { pro_nom, pro_puntos_canje, suc_nom } = product;
     const [imageError, setImageError] = useState(false);
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -34,53 +157,64 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
     };
 
     const alcanza = puntos >= pro_puntos_canje;
-    const puntosRestantes = Math.abs(puntos - pro_puntos_canje);
+    const puntosRestantes = Math.max(0, pro_puntos_canje - puntos);
 
     const isValidSrc = (src: string | null | undefined): boolean => {
-        if (!src || typeof src !== 'string') return false;
+        if (!src || typeof src !== "string") return false;
         const trimmed = src.trim();
         return trimmed.startsWith("/") || trimmed.startsWith("http://") || trimmed.startsWith("https://");
     };
 
-    // Determinar la URL de la imagen
     const getImageSrc = (): string => {
-        // Si hay un error y se estableció un src alternativo, usarlo
         if (imageError && imageSrc) return imageSrc;
-        // Si no hay error, usar la URL original
         if (!imageError && isValidSrc(product.pro_url_foto)) {
             return product.pro_url_foto;
         }
-        // Fallback a placeholder
         return "/placeholder.jpg";
     };
 
     const handleImageError = () => {
         if (!imageError) {
             setImageError(true);
-            // Intentar con placeholder si la imagen original falla
             setImageSrc("/placeholder.jpg");
         }
     };
 
-    return (
-        <div className="w-full h-full flex flex-col items-center rounded-lg sm:rounded-2xl shadow-md bg-[var(--white-100)] p-2 sm:p-4 gap-1.5 sm:gap-3">
-            <span className="text-[10px] sm:text-xs font-semibold text-[var(--violet)] bg-[var(--violet-100)] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md -mt-1 flex-shrink-0">
-                {suc_nom}
-            </span>
+    const puntosBadgeClass =
+        "max-w-[min(100%,15rem)] rounded-md px-2 py-1 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30";
 
-            <div className="w-full min-h-[250px] sm:min-h-[150px] aspect-[3/3] flex items-center justify-center overflow-hidden rounded-lg bg-gray-50">
+    return (
+        <div className="flex h-full w-full flex-col gap-2.5 rounded-xl bg-[var(--white-100)] p-3 shadow-md sm:gap-3 sm:rounded-2xl sm:p-4">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-50 sm:aspect-[5/4]">
+                <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
+                    <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
+                        {suc_nom}
+                    </span>
+                    <div className="flex flex-col items-start gap-1">
+                        <span className={`${puntosBadgeClass} bg-emerald-500 text-white`}>
+                            {pro_puntos_canje} Puntos
+                        </span>
+                        {hasRestaurantSelected && !alcanza && (
+                            <span className="max-w-[min(100%,15rem)] rounded-md bg-rose-600/95 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-white shadow-md ring-1 ring-white/25 sm:text-[10px]">
+                                <span className="sm:hidden">Faltan {puntosRestantes}</span>
+                                <span className="hidden sm:inline">Faltan {puntosRestantes} para canjear</span>
+                            </span>
+                        )}
+                    </div>
+                </div>
+
                 {imageError && imageSrc === "/placeholder.jpg" ? (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                        <span className="text-gray-400 text-sm">Sin imagen</span>
+                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                        <span className="text-sm text-gray-400">Sin imagen</span>
                     </div>
                 ) : (
                     <Image
                         src={getImageSrc()}
                         alt={pro_nom || "Producto"}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                         width={2000}
                         height={2000}
-                        unoptimized={product.pro_url_foto?.includes('firebasestorage.googleapis.com')}
+                        unoptimized={product.pro_url_foto?.includes("firebasestorage.googleapis.com")}
                         onError={handleImageError}
                         onLoad={() => {
                             if (imageError) setImageError(false);
@@ -89,46 +223,15 @@ export default function Product({ product, puntos, hasRestaurantSelected }: Prod
                 )}
             </div>
 
-            <h3 className="font-bold text-[var(--black)] text-center text-sm sm:text-xl leading-tight flex items-center justify-center px-1 break-words w-full flex-shrink-0">
+            <h3 className="line-clamp-2 min-h-9 w-full shrink-0 px-0.5 text-center text-sm font-bold leading-tight text-[var(--black)] sm:min-h-10 sm:text-base">
                 {pro_nom}
             </h3>
-
-            {hasRestaurantSelected ? (
-                <div className="w-full flex flex-col items-center rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-center text-[var(--white)] gap-1 sm:gap-2 flex-shrink-0">
-                    <div className="flex items-center gap-2">
-                        <p
-                            className="text-sm sm:text-xl font-bold leading-tight"
-                            style={{ color: alcanza ? "var(--violet-200)" : "var(--rose)" }}
-                        >
-                            {pro_puntos_canje} puntos
-                        </p>
-                    </div>
-                    <p
-                        className="text-xs sm:text-md leading-tight"
-                        style={{ color: alcanza ? "var(--violet-200)" : "var(--rose)" }}
-                    >
-                        Te {alcanza ? "quedarán" : "faltan"}{" "}
-                        <span className="font-semibold">{puntosRestantes} puntos</span>{" "}
-                        {alcanza ? "después del canje" : "para realizar el canje"}
-                    </p>
-                </div>
-            ) : (
-                // Mostrar solo el costo del producto
-                <div className="w-full flex flex-col items-center rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-center text-[var(--white)] gap-1 sm:gap-2 bg-[var(--violet-50)] flex-shrink-0">
-                    <p className="text-sm sm:text-xl font-extrabold leading-tight text-[var(--violet)]">
-                        {pro_puntos_canje}
-                    </p>
-                    <p className="text-xs sm:text-md leading-tight text-[var(--violet)]">
-                        Puntos para canjear
-                    </p>
-                </div>
-            )}
 
             <Button
                 variant="primary"
                 fullWidth
-                size="lg"
-                className="w-full py-2 sm:py-3 px-2 sm:px-4 bg-[var(--violet)] text-white text-center rounded-lg font-medium text-xs sm:text-base flex-shrink-0"
+                size="sm"
+                className="!px-3 !py-1.5 !text-[11px] w-full shrink-0 whitespace-nowrap rounded-md bg-[var(--violet)] text-center font-medium text-white sm:!py-2 sm:!text-xs"
                 disabled={!alcanza || !hasRestaurantSelected}
                 onClick={() => handleOpenModal(product)}
             >

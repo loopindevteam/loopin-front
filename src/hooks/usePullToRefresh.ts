@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 
 interface UsePullToRefreshOptions {
     threshold?: number;
@@ -38,7 +39,7 @@ export const usePullToRefresh = ({
                 queryClient.invalidateQueries({ queryKey: ['cupones'] }),
             ]);
 
-            toast.success('Datos actualizados', {
+            toast.success(TABLE_REFRESH_SUCCESS_TOAST, {
                 duration: 2000,
                 icon: '🔄'
             });

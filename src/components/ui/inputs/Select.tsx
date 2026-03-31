@@ -15,6 +15,8 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
     icon?: ReactElement;
     variant?: 'default' | 'modal' | 'input' | 'desktop' | 'outline';
     onCustomChange?: (value: string | number) => void;
+    /** Padding y tipografía más chicos (p. ej. filtros de productos) */
+    compact?: boolean;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
@@ -26,6 +28,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
     icon,
     variant = 'default',
     className = '',
+    compact = false,
     id,
     onChange,
     onCustomChange,
@@ -101,6 +104,23 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
         }
 
         if (variant === 'desktop') {
+            if (compact) {
+                return {
+                    container: "flex w-full flex-col gap-1",
+                    label: "text-xs font-medium text-gray-600",
+                    selectWrapper: "relative w-full",
+                    iconContainer: "absolute inset-y-0 left-0 z-10 flex items-center pl-2.5 pointer-events-none text-[var(--violet-200)]",
+                    arrowContainer: "absolute inset-y-0 right-0 z-10 flex items-center pr-2 pointer-events-none text-[var(--violet-200)]",
+                    select: `w-full appearance-none rounded-md border bg-white text-xs font-light text-gray-700 transition-all duration-200 focus:border-[var(--violet-200)] focus:outline-none focus:ring-2 focus:ring-[var(--violet-200)] ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
+                        ? "border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]"
+                        : "border-[var(--violet-100)] hover:border-[var(--violet-200)]"
+                        } ${props.disabled ? "cursor-not-allowed bg-gray-100 opacity-50" : ""}`,
+                    option: "text-gray-700 font-light",
+                    placeholderOption: "text-gray-500",
+                    error: "mt-1 text-xs text-[var(--rose)]",
+                    helpText: "mt-1 text-xs text-gray-400",
+                };
+            }
             return {
                 container: "flex w-full flex-col gap-2",
                 label: "text-sm font-medium text-gray-600",
@@ -180,7 +200,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
 
                 {/* Flecha siempre a la derecha */}
                 <div className={styles.arrowContainer}>
-                    <ArrowDown className="w-4 h-4" />
+                    <ArrowDown className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
                 </div>
             </div>
 

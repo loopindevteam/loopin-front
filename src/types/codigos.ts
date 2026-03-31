@@ -91,6 +91,9 @@ export interface ValidacionCodigo {
 // Tipos unificados para manejo
 export type TipoCupon = 'promocion' | 'puntos';
 
+/** Subtipo al crear cupón promoción: cumpleaños solo productos regalo; descuento excluye regalo */
+export type PromocionSubtipo = 'cumpleanos' | 'descuento';
+
 export interface CuponUnificado {
     id: number;
     tipo: TipoCupon;
@@ -123,7 +126,6 @@ export interface CuponPromocionFormData {
     pro_id: number;
     neg_id: number;
     suc_id: number;
-    cod_prom_publico: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_usu_max: number;
     descuento_porcentaje: number;
@@ -180,6 +182,9 @@ export interface CodigoCliente {
 export interface CodigoPromocional {
     cod_prom_id?: number;
     cod_prom_publico: string;
+    /** Texto del beneficio (ej. "20%", "3x2") para mostrar en cards */
+    cod_prom_desc?: string | null;
+    cod_prom_nom?: string | null;
     cod_prom_fecha_emision: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
@@ -187,8 +192,8 @@ export interface CodigoPromocional {
     est_cod_nom: string;
     pro_url_foto: string;
     suc_nom: string;
-    pro_tyc: string
-    cod_prom_tyc: string;
+    pro_tyc: string;
+    cod_prom_tyc: string | null;
 }
 
 export interface CodigoPuntos {
@@ -287,7 +292,8 @@ export interface UseCuponesReturn {
 
 export interface CreateCuponPromocionRequest {
     pro_id: number;
-    cod_prom_publico: string;
+    cod_prom_nom: string;
+    cod_prom_desc: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
     cod_prom_tyc: string;

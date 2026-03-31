@@ -1,0 +1,130 @@
+import React from "react";
+import { motion } from "framer-motion";
+import { Activity, Gift, Clock, AlertCircle } from "lucide-react";
+
+interface Props {
+    retencionPct: number;
+    clientesRetenidos: number;
+    totalClientes: number;
+    tasaCanje: number;
+    puntosEmitidos: number;
+    puntosCanjeados: number;
+    frecuenciaDias: number | null;
+}
+
+export const DashboardSecondaryMetrics: React.FC<Props> = ({
+    retencionPct,
+    clientesRetenidos,
+    totalClientes,
+    tasaCanje,
+    puntosEmitidos,
+    puntosCanjeados,
+    frecuenciaDias
+}) => {
+    const formatNumber = (n: number) => new Intl.NumberFormat("es-AR").format(Math.round(n));
+
+    // Animación de contenedores
+    const container = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: { staggerChildren: 0.1, delayChildren: 0.2 }
+        }
+    };
+    const item = {
+        hidden: { opacity: 0, y: 15 },
+        show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 280, damping: 24 } }
+    };
+
+    return (
+        <motion.div 
+            variants={container} 
+            initial="hidden" 
+            animate="show" 
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 h-full"
+        >
+            {/* A: Retención */}
+            <motion.div variants={item} className="p-6 bg-white rounded-[1.25rem] border border-[var(--violet-0)] flex items-center gap-5 relative overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                {/* Gauge ligero */}
+                <div className="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
+                    <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                        <path
+                            className="text-[var(--violet-0)]"
+                            strokeWidth="3.5"
+                            stroke="currentColor"
+                            fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path
+                            className="text-[var(--violet)] transition-all duration-1000 ease-out"
+                            strokeWidth="3.5"
+                            strokeDasharray={`${retencionPct || 0}, 100`}
+                            stroke="currentColor"
+                            fill="none"
+                            strokeLinecap="round"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                    </svg>
+                    <span className="absolute text-sm font-bold text-[var(--violet)]">
+                        {Math.round(retencionPct || 0)}%
+                    </span>
+                </div>
+                <div>
+                    <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5 mb-1">
+                        <Activity size={16} /> Retención
+                    </h3>
+                    <p className="text-xs text-black leading-snug font-medium">
+                        <span className="font-bold text-black">{formatNumber(clientesRetenidos || 0)}</span> de <span className="font-bold text-black">{formatNumber(totalClientes || 0)}</span> clientes<br/>volvieron
+                    </p>
+                </div>
+            </motion.div>
+
+            {/* B: Tasa Canje */}
+            <motion.div variants={item} className="p-6 bg-white rounded-[1.25rem] border border-[var(--skyblue)]/30 flex flex-col justify-center relative shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex justify-between items-end mb-2.5">
+                    <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5">
+                        <Gift size={16} className="text-[var(--skyblue)]" /> 
+                        Tasa de Canje
+                    </h3>
+                    <span className="text-xl font-black text-[var(--skyblue)] leading-none">{tasaCanje?.toFixed(1) || "0.0"}%</span>
+                </div>
+                <div className="h-2.5 w-full bg-[var(--skyblue)]/10 rounded-full overflow-hidden mb-2">
+                    <div 
+                        className="h-full bg-[var(--skyblue)] rounded-full transition-all duration-1000 ease-out" 
+                        style={{ width: `${Math.min(tasaCanje || 0, 100)}%` }}
+                    />
+                </div>
+                <p className="text-[11px] text-black flex justify-between font-bold">
+                    <span>{formatNumber(puntosCanjeados || 0)} canjeados</span>
+                    <span>{formatNumber(puntosEmitidos || 0)} emit.</span>
+                </p>
+            </motion.div>
+
+            {/* C: Frecuencia */}
+            <motion.div variants={item} className="p-6 bg-gradient-to-br from-white to-[var(--rose-50)]/10 rounded-[1.25rem] border border-[var(--rose-50)]/50 relative shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                <div>
+                    <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5 mb-1.5">
+                        <Clock size={16} className="text-[var(--rose)]" /> Frecuencia de Compra
+                    </h3>
+                    {frecuenciaDias !== null ? (
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-3xl font-black text-[var(--violet)] leading-none tracking-tight">
+                                {frecuenciaDias.toFixed(1)}
+                            </span>
+                            <span className="text-sm font-semibold text-[var(--violet)]">días prom.</span>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-black mt-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-fit">
+                            <AlertCircle size={14} /> Sin datos suficientes
+                        </div>
+                    )}
+                </div>
+                {frecuenciaDias !== null && (
+                    <div className="w-12 h-12 rounded-full bg-[var(--rose-50)]/30 flex items-center justify-center flex-shrink-0 text-[var(--rose)]">
+                        <Activity size={22} />
+                    </div>
+                )}
+            </motion.div>
+        </motion.div>
+    );
+};

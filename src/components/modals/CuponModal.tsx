@@ -18,7 +18,7 @@ export default function CuponModal() {
     const isCuponModalOpen = useModalStore((state) => state.modalType === "cupon");
     const closeCuponModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isCuponModalOpen, closeCuponModal);
+    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isCuponModalOpen, closeCuponModal);
 
     // 🚨 CAMBIO CLAVE: autoGenerate: false, usar generarCodigoManual
     const {
@@ -58,7 +58,7 @@ export default function CuponModal() {
         }
     }, [isCuponModalOpen, producto?.pro_id, codigoResponse]); // ← SIN generarCodigoManual en deps
 
-    if (!isCuponModalOpen) return null;
+    if (!isCuponModalOpen && !isMounted) return null;
 
     const closeAndClearCuponModal = () => {
         handleClose();
@@ -72,15 +72,11 @@ export default function CuponModal() {
     if (loadingGeneracion || !codigoResponse) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                    } ${isClosing
-                        ? "backdrop-blur-none bg-black/0"
-                        : "backdrop-blur-sm bg-black/60"
-                    }`}
+                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 onClick={closeAndClearCuponModal}
             >
                 <div
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
                         }`}
@@ -99,12 +95,11 @@ export default function CuponModal() {
     if (errorGeneracion) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                    } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 onClick={closeAndClearCuponModal}
             >
                 <div
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
                         }`}
@@ -143,12 +138,11 @@ export default function CuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
+            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={closeAndClearCuponModal}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}

@@ -38,15 +38,11 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-[10001] flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing
-                    ? "backdrop-blur-none bg-black/0"
-                    : "backdrop-blur-sm bg-black/60"
-                }`}
+            className={`fixed inset-0 z-[10001] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             onClick={onClose}
         >
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}
@@ -165,8 +161,8 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     >
                         <Button
                             onClick={onBack}
-                            variant="outline"
-                            className="flex-1 flex items-center justify-center gap-2 border-[var(--violet-100)] text-[var(--violet-100)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-100)] hover:text-white"
+                            variant="modalQuiet"
+                            className="flex-1 flex items-center justify-center gap-2"
                         >
                             <ArrowLeft size={16} className="shrink-0" />
                             Volver

@@ -1,7 +1,8 @@
 "use client";
 import React, { useState } from 'react';
 import { DataTable } from '../table/DataTable';
-import { TableFilters } from '../table/TableFilters';
+import { TableFilters, RefreshToolbarButton } from '../table/TableFilters';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import Button from '../ui/buttons/Button';
 import { ConfirmDialog } from '../modals/ConfirmDialog';
 import { useCanjes, UseCanjesConfig } from '../../hooks/useCanjes';
@@ -134,9 +135,13 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
         setSelectedCanje(null);
     };
 
-    const handleRefresh = () => {
-        refreshAll();
-        showToast('Datos actualizados correctamente', 'success');
+    const handleRefresh = async () => {
+        try {
+            await refreshAll();
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
+        } catch {
+            showToast('Error al actualizar datos', 'error');
+        }
     };
 
     // Handler para el paso 1 - Validación
@@ -256,42 +261,58 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
         <div className={className}>
             {/* Encabezado con filtros */}
             <div className="bg-white rounded-t-lg border border-gray-200 border-b-0">
-                <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--violet)]">
-                                Gestión de Canjes
-                            </h2>
-                            <p className="text-sm text-[var(--violet-200)] mt-1">
-                                Administra los canjes de productos y promociones - {getTipoVistaLabel(tipoVista)}
-                            </p>
+                <div className="p-4 sm:p-6 border-b border-gray-200">
+                    <div className="mb-4 space-y-2">
+                        <h2 className="text-base sm:text-lg font-semibold text-[var(--violet)]">
+                            Gestión de Canjes
+                        </h2>
+                        <p className="hidden md:block text-sm text-[var(--violet-200)]">
+                            Administra los canjes de productos y promociones - {getTipoVistaLabel(tipoVista)}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <Button
+                                onClick={handleNuevoCanje}
+                                className="flex shrink-0 items-center justify-center px-3 sm:px-4"
+                                disabled={isCanjeing || isValidando}
+                                aria-busy={isCanjeing || isValidando}
+                                aria-label={
+                                    isCanjeing ? 'Procesando canje' : isValidando ? 'Validando' : 'Nuevo canje'
+                                }
+                            >
+                                {isCanjeing || isValidando ? (
+                                    <svg className="h-4 w-4 animate-spin sm:mr-2" fill="none" viewBox="0 0 24 24" aria-hidden>
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                    </svg>
+                                ) : (
+                                    <svg className="h-4 w-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                )}
+                                <span className="hidden sm:inline">
+                                    {isCanjeing ? 'Canjeando...' : isValidando ? 'Validando...' : 'Nuevo Canje'}
+                                </span>
+                            </Button>
+                            <RefreshToolbarButton onClick={handleRefresh} />
                         </div>
-                        <Button
-                            onClick={handleNuevoCanje}
-                            className='flex items-center'
-                            disabled={isCanjeing || isValidando}
-                        >
-                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                            </svg>
-                            {isCanjeing ? 'Canjeando...' : isValidando ? 'Validando...' : 'Nuevo Canje'}
-                        </Button>
                     </div>
 
                     {/* Filtros de tipo de vista */}
                     <div className="flex flex-col space-y-4">
-                        <div className="flex space-x-2 overflow-x-auto pb-2">
+                        <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
                             {TIPO_VISTA_OPTIONS.map((option) => (
                                 <button
                                     key={option.value}
+                                    type="button"
                                     onClick={() => setTipoVista(option.value as TipoHistorialCanje)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${tipoVista === option.value
+                                    className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${tipoVista === option.value
                                         ? 'bg-[var(--violet)] text-white'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                         }`}
                                     title={option.description}
                                 >
-                                    {option.label}
+                                    <span aria-hidden>{option.label.split(' ')[0]}</span>
+                                    <span className="hidden sm:inline"> {option.label.slice(option.label.indexOf(' ') + 1)}</span>
                                     {tipoVista === option.value && (
                                         <span className="ml-1 text-xs">
                                             ({estadisticas[`canjes${option.value.charAt(0).toUpperCase() + option.value.slice(1)}` as keyof typeof estadisticas] || 0})
@@ -302,21 +323,23 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
                         </div>
 
                         {/* Estadísticas rápidas */}
-                        <div className="flex items-center space-x-6 text-sm text-gray-600">
-                            <div className="flex items-center space-x-1">
-                                <span className="font-medium">Total:</span>
+                        <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs sm:gap-x-6 sm:text-sm text-gray-600">
+                            <div className="flex items-center gap-1 min-w-0">
+                                <span className="font-medium shrink-0">Total:</span>
                                 <span className="bg-gray-100 px-2 py-1 rounded">{estadisticas.totalCanjes}</span>
                             </div>
-                            <div className="flex items-center space-x-1">
-                                <span className="font-medium">Encargado:</span>
+                            <div className="flex items-center gap-1 min-w-0">
+                                <span className="font-medium shrink-0 sm:hidden">Enc.:</span>
+                                <span className="font-medium shrink-0 hidden sm:inline">Encargado:</span>
                                 <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded">{estadisticas.canjesEncargado}</span>
                             </div>
-                            <div className="flex items-center space-x-1">
-                                <span className="font-medium">Promocionales:</span>
+                            <div className="flex items-center gap-1 min-w-0">
+                                <span className="font-medium shrink-0 sm:hidden">Promo.:</span>
+                                <span className="font-medium shrink-0 hidden sm:inline">Promocionales:</span>
                                 <span className="bg-green-100 text-green-800 px-2 py-1 rounded">{estadisticas.canjesPromocion}</span>
                             </div>
-                            <div className="flex items-center space-x-1">
-                                <span className="font-medium">Puntos:</span>
+                            <div className="flex items-center gap-1 min-w-0">
+                                <span className="font-medium shrink-0">Puntos:</span>
                                 <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">{estadisticas.canjesPuntos}</span>
                             </div>
                         </div>
@@ -326,7 +349,6 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
                 <TableFilters
                     searchValue={tableConfig.filters.search || ''}
                     onSearchChange={setSearch}
-                    onRefresh={handleRefresh}
                 />
             </div>
 

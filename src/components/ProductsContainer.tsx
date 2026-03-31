@@ -1,6 +1,5 @@
 import Product from "./Product";
 import Button from "./ui/buttons/Button";
-import { Product as ProductoType } from "@/types/product";
 import { useSelectedRestaurant } from "@/hooks/useSelectedRestaurant";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { useProductos } from "@/hooks/useProductos";
@@ -9,6 +8,7 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
 import { useQueryClient } from "@tanstack/react-query";
+import { SearchX } from "lucide-react";
 
 const INITIAL_PRODUCTS_COUNT = 8;
 const LOAD_MORE_COUNT = 8;
@@ -82,9 +82,9 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                 queryKey: ['productos']
             });
         }
-    }, [restauranteSeleccionado?.suc_id, queryClient]);
+    }, [restauranteSeleccionado, queryClient]);
 
-    const getPuntosForProduct = (product: ProductoType) => {
+    const getPuntosForProduct = () => {
         // 🔥 PRIORIZAR TARJETA DE LA PÁGINA ACTUAL sobre la del store
         if (sucursalId && negocioId) {
             const tarjetaPaginaActual = getTarjetaBySucursal(sucursalId, negocioId);
@@ -150,22 +150,22 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
             if (searchTerm || selectedCategoryId || pointsSortOrder !== 'none') {
                 return (
                     <div className="col-span-full flex flex-col items-center justify-center py-12">
-                        <div className="text-6xl mb-4">🔍</div>
+                        <SearchX size={48} className="mx-auto text-[var(--rose)] mb-4" />
                         <p className="text-center text-[var(--rose)] font-medium text-lg">
                             No se encontraron productos con los filtros aplicados
                         </p>
                         <div className="text-center text-gray-500 mt-2 space-y-1">
                             {searchTerm && (
-                                <p>Búsqueda: "{searchTerm}"</p>
+                                <p>Búsqueda: &quot;{searchTerm}&quot;</p>
                             )}
-                            {selectedCategoryId && (
-                                <p>Categoría seleccionada</p>
-                            )}
+                                {/* {selectedCategoryId && (
+                                    <p>Categoría seleccionada</p>
+                                )} */}
                             {pointsSortOrder !== 'none' && (
                                 <p>Ordenado por puntos: {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}</p>
                             )}
                         </div>
-                        <p className="text-center text-gray-500 mt-3">
+                        <p className="text-center text-gray-500">
                             Probá con otros términos o quita algunos filtros
                         </p>
                     </div>
@@ -195,7 +195,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
             <Product
                 key={product.pro_id}
                 product={product}
-                puntos={getPuntosForProduct(product)}
+                puntos={getPuntosForProduct()}
                 hasRestaurantSelected={!!restauranteSeleccionado || !!tarjetaActual}
             />
         ));
@@ -207,27 +207,27 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
         }
 
         return (
-            <div className="col-span-full flex flex-col items-center gap-4 py-8">
+            <div className="col-span-full flex flex-col items-center gap-3 py-5">
                 {/* Información de productos mostrados */}
-                <div className="text-center text-gray-600">
+                <div className="text-center text-xs text-gray-600 sm:text-sm">
                     <span className="font-medium">
                         Mostrando {visibleProducts.length} de {totalProducts} productos
                     </span>
                 </div>
 
                 {/* Botones de control */}
-                <div className="flex gap-3">
+                <div className="flex gap-2">
                     {hasMore && (
                         <Button
                             variant="outline"
-                            size="md"
+                            size="sm"
                             rounded="lg"
                             onClick={handleLoadMore}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
                         >
                             <span>Ver más</span>
                             <svg
-                                className="w-4 h-4"
+                                className="h-3.5 w-3.5"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -245,14 +245,14 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                     {canShowLess && (
                         <Button
                             variant="outline"
-                            size="md"
+                            size="sm"
                             rounded="lg"
                             onClick={handleShowLess}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
                         >
                             <span>Ver menos</span>
                             <svg
-                                className="w-4 h-4"
+                                className="h-3.5 w-3.5"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -270,10 +270,10 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
                 {/* Barra de progreso visual (opcional) */}
                 {totalProducts > INITIAL_PRODUCTS_COUNT && (
-                    <div className="w-full max-w-xs">
-                        <div className="bg-gray-200 rounded-full h-2">
+                    <div className="w-full max-w-[14rem]">
+                        <div className="h-1.5 rounded-full bg-gray-200">
                             <div
-                                className="bg-[var(--violet)] h-2 rounded-full transition-all duration-300"
+                                className="h-1.5 rounded-full bg-[var(--violet)] transition-all duration-300"
                                 style={{
                                     width: `${(visibleProducts.length / totalProducts) * 100}%`
                                 }}
@@ -305,7 +305,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
     //! REVISAR
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4 w-full items-stretch">
+        <div className="grid w-full grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 items-stretch">
             {renderProducts()}
             {renderPaginationControls()}
         </div>
