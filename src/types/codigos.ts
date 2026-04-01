@@ -293,6 +293,8 @@ export interface UseCuponesReturn {
 export interface CreateCuponPromocionRequest {
     pro_id: number;
     cod_prom_nom: string;
+    /** Código visible; el back lo exige — mismo valor que `cod_prom_nom` si no hay otro criterio */
+    cod_prom_publico: string;
     cod_prom_desc: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;

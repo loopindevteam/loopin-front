@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { DataTable } from '../../components/table/DataTable';
 import { TableFilters, RefreshToolbarButton } from '../../components/table/TableFilters';
 import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
@@ -7,21 +7,28 @@ import Button from '../../components/ui/buttons/Button';
 import { ConfirmDialog } from '../../components/modals/ConfirmDialog';
 import { Select } from '../ui/inputs/Select';
 import { useCupones } from '../../hooks/useCupones';
-import { CuponView, TipoCupon, TipoCuponView, UseCuponesConfig } from '../../types/codigos';
+import { CuponView, PromocionSubtipo, TipoCupon, TipoCuponView, UseCuponesConfig } from '../../types/codigos';
 import { CreateCuponPromocionRequest, CreateCuponPuntosRequest } from '../../types/codigos';
 import { createCuponColumns } from '../CuponColumns';
 import { CuponModalStep1 } from '../modals/CuponModalPaso1';
+import { CuponModalStep2PromocionTipo } from '../modals/CuponModalStep2PromocionTipo';
 import { CuponModalStep2Productos } from '../modals/CuponModalStep2Productos';
 import { CuponModalStep3Promocion, CreateCuponPromocionFormData } from '../modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData, CuponModalStep2Puntos } from '../modals/CuponModalPaso2Puntos';
 import { UpdateEstadoCuponModal } from '../modals/UpdateEstadoCuponModal';
-import { Product } from '@/types/product';
+import { Product, isProductoTipoCumpleanos } from '@/types/product';
 import { useProductos } from '@/hooks/useProductos';
 import { useToast } from '@/hooks/useToast';
 import { Toaster } from 'react-hot-toast';
 import { logger } from '@/utils/logger';
 
-type CuponModalState = 'none' | 'step1' | 'step2-productos' | 'step3-promocion' | 'step2-puntos';
+type CuponModalState =
+    | 'none'
+    | 'step1'
+    | 'step2-promo-tipo'
+    | 'step2-productos'
+    | 'step3-promocion'
+    | 'step2-puntos';
 
 interface CuponTableProps extends UseCuponesConfig {
     className?: string;
@@ -82,7 +89,31 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
     // Estados para el flujo paso a paso
     const [currentModal, setCurrentModal] = useState<CuponModalState>('none');
+    const [promocionSubtipo, setPromocionSubtipo] = useState<PromocionSubtipo | null>(null);
     const [selectedProducto, setSelectedProducto] = useState<Product | null>(null);
+
+    const productosParaPromocion = useMemo(() => {
+        const data = productosTable.data;
+        if (!promocionSubtipo) return data;
+        if (promocionSubtipo === 'cumpleanos') {
+            return data.filter(isProductoTipoCumpleanos);
+        }
+        return data.filter((p) => !isProductoTipoCumpleanos(p));
+    }, [productosTable.data, promocionSubtipo]);
+
+    const promocionProductosStepSubtitle =
+        promocionSubtipo === 'cumpleanos'
+            ? 'Solo productos tipo regalo (cumpleaños). Elegí uno para el cupón.'
+            : promocionSubtipo === 'descuento'
+              ? 'Productos con descuento (se excluyen los solo regalo). Elegí uno.'
+              : undefined;
+
+    const promocionProductosEmptyHint =
+        promocionSubtipo === 'cumpleanos'
+            ? 'No hay productos regalo en esta sucursal. Creá uno o revisá el catálogo.'
+            : promocionSubtipo === 'descuento'
+              ? 'No hay productos disponibles para descuento en esta sucursal.'
+              : undefined;
 
     // Estados para otros modales
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -96,19 +127,37 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
     const handleNuevoCupon = () => {
         setCurrentModal('step1');
+        setPromocionSubtipo(null);
         setSelectedProducto(null);
     };
 
     const handleSelectTipoCupon = (tipo: TipoCupon) => {
         if (tipo === 'promocion') {
-            setCurrentModal('step2-productos');
+            setCurrentModal('step2-promo-tipo');
         } else {
             setCurrentModal('step2-puntos');
         }
     };
 
+    const handleSelectPromocionSubtipo = (subtipo: PromocionSubtipo) => {
+        setPromocionSubtipo(subtipo);
+        setCurrentModal('step2-productos');
+    };
+
+    const handleBackFromPromoTipoToStep1 = () => {
+        setCurrentModal('step1');
+        setPromocionSubtipo(null);
+        setSelectedProducto(null);
+    };
+
     const handleBackToStep1 = () => {
         setCurrentModal('step1');
+        setPromocionSubtipo(null);
+        setSelectedProducto(null);
+    };
+
+    const handleBackFromProductosToPromoTipo = () => {
+        setCurrentModal('step2-promo-tipo');
         setSelectedProducto(null);
     };
 
@@ -126,6 +175,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
             const requestData: CreateCuponPromocionRequest = {
                 pro_id: data.pro_id,
                 cod_prom_nom: data.cod_prom_nom,
+                cod_prom_publico: data.cod_prom_nom,
                 cod_prom_desc: data.cod_prom_desc,
                 cod_prom_fecha_expiracion: data.cod_prom_fecha_expiracion,
                 cod_prom_uso_max: data.cod_prom_uso_max,
@@ -137,6 +187,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
             // Cerrar modal
             setCurrentModal('none');
+            setPromocionSubtipo(null);
             setSelectedProducto(null);
 
             // Toast con delay para que aparezca después del modal
@@ -190,6 +241,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
     const handleCloseAllModals = () => {
         setCurrentModal('none');
+        setPromocionSubtipo(null);
         setSelectedProducto(null);
     };
 
@@ -486,13 +538,23 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSelectTipo={handleSelectTipoCupon}
             />
 
+            <CuponModalStep2PromocionTipo
+                isOpen={currentModal === 'step2-promo-tipo'}
+                onClose={handleCloseAllModals}
+                onBack={handleBackFromPromoTipoToStep1}
+                onSelectSubtipo={handleSelectPromocionSubtipo}
+            />
+
             <CuponModalStep2Productos
                 isOpen={currentModal === 'step2-productos'}
                 onClose={handleCloseAllModals}
-                onBack={handleBackToStep1}
+                onBack={handleBackFromProductosToPromoTipo}
                 onNext={handleSelectProducto}
-                productos={productosTable.data}
-                isLoading={loadingProductos}
+                productos={productosParaPromocion}
+                isLoading={loadingProductos || productosTable.loading}
+                stepBadge="PASO 3"
+                stepSubtitle={promocionProductosStepSubtitle}
+                emptyListHint={promocionProductosEmptyHint}
             />
 
             <CuponModalStep3Promocion
@@ -502,6 +564,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSubmit={handleSubmitPromocion}
                 productoSeleccionado={selectedProducto}
                 isLoading={isCreating}
+                stepBadge="PASO 4"
             />
 
             <CuponModalStep2Puntos

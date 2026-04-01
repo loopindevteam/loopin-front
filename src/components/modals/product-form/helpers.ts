@@ -36,7 +36,8 @@ export const buildCreatePayload = (data: ProductFormValues, finalTerms: string):
 export const buildUpdatePayload = (
     data: ProductFormValues,
     finalTerms: string,
-    currentActivo: number
+    currentActivo: number,
+    catTipId: number
 ): ProductUpdatePayload => {
     const esFisico = isProductoFisico(data.pro_tip_id);
     const hasNewPhoto = data.foto && data.foto.length > 0;
@@ -45,6 +46,7 @@ export const buildUpdatePayload = (
         data: {
             pro_nom: data.pro_nom,
             pro_tip_id: data.pro_tip_id,
+            cat_tip_id: catTipId,
             pro_tyc: finalTerms,
             pro_activo: currentActivo === 1 ? 1 : data.pro_activo,
             pro_puntos_canje: esFisico ? (data.pro_puntos_canje ?? 0) : 0,

@@ -1166,7 +1166,7 @@ module.exports = {
 .cupon-modal-benefit-switch {
   display: inline-flex;
   align-items: stretch;
-  gap: 2px;
+  gap: 5px;
   padding: 3px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.12);

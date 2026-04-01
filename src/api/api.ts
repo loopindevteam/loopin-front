@@ -3,6 +3,55 @@ import { logger } from '@/utils/logger';
 
 const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL || '';
 
+/** Convierte `detail` de FastAPI (string | array de validación | objeto) en texto legible para toasts y Error.message */
+function formatHttpErrorMessage(
+    errorData: { detail?: unknown; message?: string },
+    status: number,
+    fallback: string
+): string {
+    const detail = errorData.detail;
+
+    if (detail !== undefined && detail !== null) {
+        if (typeof detail === 'string' && detail.trim()) {
+            return detail;
+        }
+        if (Array.isArray(detail) && detail.length > 0) {
+            const parts = detail.map((item: unknown) => {
+                if (item && typeof item === 'object' && 'msg' in item) {
+                    const o = item as { msg?: string; loc?: unknown[] };
+                    const loc = Array.isArray(o.loc)
+                        ? o.loc.filter((x) => x !== 'body').join(' › ')
+                        : '';
+                    const m = o.msg ?? '';
+                    return loc ? `${loc}: ${m}` : m;
+                }
+                if (typeof item === 'string') return item;
+                try {
+                    return JSON.stringify(item);
+                } catch {
+                    return String(item);
+                }
+            });
+            const joined = parts.filter(Boolean).join('; ');
+            if (joined) return joined;
+        } else if (typeof detail === 'object') {
+            try {
+                return JSON.stringify(detail);
+            } catch {
+                return fallback;
+            }
+        } else if (String(detail).trim()) {
+            return String(detail);
+        }
+    }
+
+    if (errorData.message && typeof errorData.message === 'string' && errorData.message.trim()) {
+        return errorData.message;
+    }
+
+    return fallback || `HTTP error! status: ${status}`;
+}
+
 export class ApiClient {
     private baseURL: string;
 
@@ -103,15 +152,22 @@ export class ApiClient {
                 }
 
                 if (response.status === 403) {
-                    const errorMessage = errorData.detail || errorData.message || 'No tienes permisos para realizar esta acción.';
+                    const errorMessage = formatHttpErrorMessage(
+                        errorData,
+                        response.status,
+                        'No tienes permisos para realizar esta acción.'
+                    );
                     const error = new Error(errorMessage);
                     (error as any).status = 403;
                     (error as any).data = errorData;
                     throw error;
                 }
 
-                // Para otros errores, usar el detail del servidor si existe
-                const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
+                const errorMessage = formatHttpErrorMessage(
+                    errorData,
+                    response.status,
+                    `HTTP error! status: ${response.status}`
+                );
                 const error = new Error(errorMessage);
 
                 // Preservar información adicional del error
@@ -183,14 +239,22 @@ export class ApiClient {
                 }
 
                 if (response.status === 403) {
-                    const errorMessage = errorData.detail || errorData.message || 'No tienes permisos para realizar esta acción.';
+                    const errorMessage = formatHttpErrorMessage(
+                        errorData,
+                        response.status,
+                        'No tienes permisos para realizar esta acción.'
+                    );
                     const error = new Error(errorMessage);
                     (error as any).status = 403;
                     (error as any).data = errorData;
                     throw error;
                 }
 
-                const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
+                const errorMessage = formatHttpErrorMessage(
+                    errorData,
+                    response.status,
+                    `HTTP error! status: ${response.status}`
+                );
                 const error = new Error(errorMessage);
 
                 (error as any).status = response.status;

@@ -13,6 +13,7 @@ export interface ProductUpdatePayload {
     data: {
         pro_nom: string;
         pro_tip_id: number;
+        cat_tip_id: number;
         pro_tyc: string;
         pro_activo: number;
         pro_puntos_canje: number;

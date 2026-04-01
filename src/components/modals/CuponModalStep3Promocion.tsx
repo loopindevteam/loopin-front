@@ -7,7 +7,7 @@ import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
 import { Users, ArrowLeft, Percent, Gift } from 'lucide-react';
-import { Product } from '@/types/product';
+import { Product, isProductoTipoCumpleanos } from '@/types/product';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { cn } from '@/utils/utils';
 
@@ -72,6 +72,12 @@ function defaultExpiryLocalPlusDays(days: number): string {
     const d = new Date();
     d.setDate(d.getDate() + days);
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+/** Solo cupones cumpleaños / regalo: 31 dic del año en curso (hora local). */
+function defaultExpiryDec31SameYearLocal(): string {
+    const y = new Date().getFullYear();
+    return `${y}-12-31T23:59`;
 }
 
 export interface CreateCuponPromocionFormData {
@@ -144,10 +150,14 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             setBundleChoice('2x1');
             setBundleNx1Str('2');
             setBenefitError(null);
-            setValue('cod_prom_fecha_expiracion', defaultExpiryLocalPlusDays(30));
+            const expiryDefault =
+                productoSeleccionado && isProductoTipoCumpleanos(productoSeleccionado)
+                    ? defaultExpiryDec31SameYearLocal()
+                    : defaultExpiryLocalPlusDays(30);
+            setValue('cod_prom_fecha_expiracion', expiryDefault);
             setValue('cod_prom_uso_max', 100);
         }
-    }, [isOpen, reset, setValue]);
+    }, [isOpen, reset, setValue, productoSeleccionado]);
 
     React.useEffect(() => {
         if (isOpen && productoSeleccionado) {

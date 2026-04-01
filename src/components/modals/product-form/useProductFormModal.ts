@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { useTiposProducto } from '@/hooks/useTiposProducto';
+import { useCategorias } from '@/hooks/useCategoria';
 import { PRODUCT_FORM_DEFAULT_VALUES, SIN_TERMINOS } from './constants';
 import { buildCreatePayload, buildUpdatePayload, getFinalTerms, isProductoFisico, toTipoProductoOptions } from './helpers';
 import { ProductFormValues, productoSchema } from './schema';
@@ -25,6 +26,7 @@ export const useProductFormModal = ({
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [hasCustomTerms, setHasCustomTerms] = React.useState<boolean>(false);
     const { tiposProducto, isLoading: loadingTipos } = useTiposProducto();
+    const { categorias } = useCategorias();
 
     const {
         register,
@@ -105,7 +107,19 @@ export const useProductFormModal = ({
                 }
                 await onSubmit(buildCreatePayload(data, finalTerms));
             } else {
-                await onSubmit(buildUpdatePayload(data, finalTerms, producto!.pro_activo));
+                let catTipId =
+                    typeof producto!.cat_tip_id === 'number' && producto!.cat_tip_id >= 1
+                        ? producto!.cat_tip_id
+                        : undefined;
+                if (catTipId == null && categorias?.length && producto!.cat_tip_nom) {
+                    const match = categorias.find((c) => c.cat_tip_nom === producto!.cat_tip_nom);
+                    catTipId = match?.cat_tip_id;
+                }
+                if (catTipId == null || catTipId < 1) {
+                    toast.error('No se pudo obtener la categoría del producto. Recargá la página e intentá de nuevo.');
+                    return;
+                }
+                await onSubmit(buildUpdatePayload(data, finalTerms, producto!.pro_activo, catTipId));
             }
 
             reset();

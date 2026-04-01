@@ -1,6 +1,17 @@
 /** Tipo producto regalo (cumpleaños, etc.) — filtro para cupón promocional cumpleaños */
 export const PRO_TIPO_PRODUCTO_REGALO = 3;
 
+/**
+ * Cumpleaños / regalo: API usa `pro_tip_id === 3` (CUMPLEAÑOS).
+ * Si falta el id (datos viejos), respaldo por `pro_tip_nom`.
+ * `cat_tip_id` es categoría de negocio, no tipo de producto para este filtro.
+ */
+export function isProductoTipoCumpleanos(p: Product): boolean {
+    if (p.pro_tip_id === PRO_TIPO_PRODUCTO_REGALO) return true;
+    if (p.pro_tip_id != null && p.pro_tip_id !== PRO_TIPO_PRODUCTO_REGALO) return false;
+    return p.pro_tip_nom.trim().toUpperCase() === 'CUMPLEAÑOS';
+}
+
 export interface Product {
     pro_id: number;
     suc_id: number;
@@ -12,9 +23,11 @@ export interface Product {
     pro_activo: number;
     suc_nom: string;
     pro_tip_nom: string;
-    /** Para filtrar por tipo (ej. regalo = 3). Si falta, se trata como no regalo en cupón descuento */
+    /** 1=Físico, 2=Descuento, 3=Cumpleaños (regalo) — viene del API tipos de producto */
     pro_tip_id?: number;
     cat_tip_nom: string;
+    /** Categoría de catálogo (ej. rubro); no confundir con `pro_tip_id` */
+    cat_tip_id?: number;
     public_url: string;
     pro_tyc?: string;
     rub_id?: number;
@@ -25,7 +38,8 @@ export interface ProductoFormData {
     pro_puntos_canje: number;
     pro_cantidad_disp: number;
     pro_tip_id: number;
-    pro_activo: boolean; 
+    cat_tip_id: number;
+    pro_activo: boolean;
     pro_tyc: string;
 }
 

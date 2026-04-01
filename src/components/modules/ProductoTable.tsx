@@ -69,6 +69,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             pro_puntos_canje: number;
             pro_cantidad_disp: number;
             pro_tip_id: number;
+            cat_tip_id: number;
             pro_tyc: string;
             pro_activo: number;
         };
@@ -101,6 +102,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 const cantOk =
                     d != null && typeof d.pro_cantidad_disp === 'number' && !Number.isNaN(d.pro_cantidad_disp);
                 const tipOk = d != null && typeof d.pro_tip_id === 'number' && d.pro_tip_id >= 1;
+                const catOk = d != null && typeof d.cat_tip_id === 'number' && d.cat_tip_id >= 1;
                 const tycOk = d != null && d.pro_tyc !== undefined && d.pro_tyc !== null;
                 if (
                     !d ||
@@ -108,6 +110,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                     !puntosOk ||
                     !cantOk ||
                     !tipOk ||
+                    !catOk ||
                     !tycOk
                 ) {
                     throw new Error('Faltan campos obligatorios para la actualización');
@@ -120,6 +123,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                         pro_puntos_canje: data.data.pro_puntos_canje,
                         pro_cantidad_disp: data.data.pro_cantidad_disp,
                         pro_tip_id: data.data.pro_tip_id,
+                        cat_tip_id: data.data.cat_tip_id,
                         pro_tyc: data.data.pro_tyc,
                         pro_activo: proActivo,
                     },
@@ -154,6 +158,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 const errorMessage = error instanceof Error ? error.message : 'Error al eliminar producto';
                 logger.error('❌ Error eliminando producto:', errorMessage);
                 setError(errorMessage);
+                showToast(errorMessage, 'error');
             }
         }
     };
