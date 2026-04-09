@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ProductoService } from '../services/producto.service';
 import {
     Product,
@@ -15,6 +15,9 @@ import {
     TableConfig
 } from '../types/common.types';
 import { logger } from '@/utils/logger';
+
+/** Tamaño de página pedido en GET `/productos` (backend: default 50, máx. 100). Debe alinearse con la UI del catálogo. */
+export const CATALOG_LIMITE = 20;
 
 export interface UseProductosConfig {
     endpoints?: Partial<ProductoEndpoints>;
@@ -50,6 +53,14 @@ export interface UseProductosReturn {
     setCategory: (categoryId: number | null) => void;
     setSucursalFilter: (sucursalId: number | null) => void;
     isRefreshing: boolean;
+    /** Solo `mode === 'general'` (catálogo con cursor). */
+    hasNextCatalogPage: boolean;
+    fetchNextCatalogPage: () => Promise<unknown>;
+    isFetchingNextCatalogPage: boolean;
+    /** `paginacion.total` de la primera respuesta si el backend lo envía; solo modo general. */
+    catalogTotalCount: number | undefined;
+    /** Eco de `paginacion.limite` (o `CATALOG_LIMITE`); mismo paso que «Ver más» / primera página. */
+    catalogLimite: number;
 }
 
 export const useProductos = (config: UseProductosConfig = {}): UseProductosReturn => {
@@ -79,12 +90,38 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     });
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    const {
-        data: response,
-        isLoading,
-        error,
-        refetch
-    } = useQuery({
+    const catalogQuery = useInfiniteQuery({
+        queryKey: [
+            'productos',
+            'general',
+            'cursor',
+            filters.search,
+            filters.categoria,
+            filters.sucursalId,
+            sorting.sortBy,
+            sorting.sortOrder,
+        ],
+        queryFn: ({ pageParam }) =>
+            productoService.getProductos(
+                { cursor: pageParam ?? undefined, limite: CATALOG_LIMITE },
+                sorting,
+                filters
+            ),
+        initialPageParam: undefined as number | undefined,
+        getNextPageParam: (lastPage) => {
+            const p = lastPage.paginacion;
+            if (!p?.hay_mas) return undefined;
+            return p.siguiente_cursor ?? undefined;
+        },
+        enabled: enabled && mode === 'general',
+        staleTime: 5 * 60 * 1000,
+        gcTime: 10 * 60 * 1000,
+        retry: 2,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+    });
+
+    const legacyQuery = useQuery({
         queryKey: ['productos', mode, ...(mode === 'by_sucursal_id' ? [config.negocioId, config.sucursalId] : []), filters.sucursalId],
         queryFn: async () => {
             if (mode === 'sucursal') {
@@ -93,7 +130,8 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
                     {},
                     {}
                 );
-            } else if (mode === 'by_sucursal_id' && config.negocioId && config.sucursalId) {
+            }
+            if (mode === 'by_sucursal_id' && config.negocioId && config.sucursalId) {
                 return await productoService.getProductosBySucursalId(
                     config.negocioId,
                     config.sucursalId,
@@ -101,15 +139,14 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
                     {},
                     {}
                 );
-            } else {
-                return await productoService.getProductos(
-                    { page: 1, limit: 1000 },
-                    {},
-                    {}
-                );
             }
+            return await productoService.getProductos(
+                { limite: CATALOG_LIMITE },
+                {},
+                {}
+            );
         },
-        enabled,
+        enabled: enabled && mode !== 'general',
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
         retry: 2,
@@ -117,7 +154,15 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         refetchOnWindowFocus: false,
     });
 
-    const serverData = response?.productos || [];
+    const isLoading = mode === 'general' ? catalogQuery.isLoading : legacyQuery.isLoading;
+    const error = mode === 'general' ? catalogQuery.error : legacyQuery.error;
+
+    const serverData = useMemo(() => {
+        if (mode === 'general') {
+            return catalogQuery.data?.pages.flatMap((p) => p.productos) ?? [];
+        }
+        return legacyQuery.data?.productos ?? [];
+    }, [mode, catalogQuery.data, legacyQuery.data]);
 
     const normalizeText = useCallback((text: string): string => {
         return text
@@ -327,13 +372,42 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
 
     const refresh = useCallback(async () => {
         setIsRefreshing(true);
-        await refetch();
+        if (mode === 'general') {
+            await catalogQuery.refetch();
+        } else {
+            await legacyQuery.refetch();
+        }
         setIsRefreshing(false);
-    }, [refetch]);
+    }, [mode, catalogQuery, legacyQuery]);
 
     const productosTotales = useMemo(() => {
         return tableConfig.pagination.total;
     }, [tableConfig.pagination.total]);
+
+    const hasNextCatalogPage = mode === 'general' ? Boolean(catalogQuery.hasNextPage) : false;
+    const fetchNextCatalogPage = useCallback(() => {
+        if (mode === 'general') {
+            return catalogQuery.fetchNextPage();
+        }
+        return Promise.resolve();
+    }, [mode, catalogQuery]);
+
+    const isFetchingNextCatalogPage =
+        mode === 'general' ? catalogQuery.isFetchingNextPage : false;
+
+    const catalogTotalCount = useMemo(() => {
+        if (mode !== 'general') return undefined;
+        const t = catalogQuery.data?.pages[0]?.paginacion?.total;
+        return typeof t === 'number' && Number.isFinite(t) && t >= 0 ? Math.floor(t) : undefined;
+    }, [mode, catalogQuery.data?.pages]);
+
+    const catalogLimite = useMemo(() => {
+        if (mode !== 'general') return CATALOG_LIMITE;
+        const fromApi = catalogQuery.data?.pages[0]?.paginacion?.limite;
+        return typeof fromApi === 'number' && Number.isFinite(fromApi) && fromApi >= 1
+            ? Math.floor(fromApi)
+            : CATALOG_LIMITE;
+    }, [mode, catalogQuery.data?.pages]);
 
     return {
         tableConfig,
@@ -354,6 +428,11 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         mode,
         setCategory,
         setSucursalFilter,
-        isRefreshing
+        isRefreshing,
+        hasNextCatalogPage,
+        fetchNextCatalogPage,
+        isFetchingNextCatalogPage,
+        catalogTotalCount,
+        catalogLimite,
     };
 };

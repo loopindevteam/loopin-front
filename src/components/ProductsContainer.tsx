@@ -2,16 +2,13 @@ import Product from "./Product";
 import Button from "./ui/buttons/Button";
 import { useSelectedRestaurant } from "@/hooks/useSelectedRestaurant";
 import { useSearchStore } from "@/stores/useSearchStore";
-import { useProductos } from "@/hooks/useProductos";
+import { useProductos, CATALOG_LIMITE } from "@/hooks/useProductos";
 import ProductsContainerSkeleton from "./skeletons/ProductsContainerSkeleton";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
 import { useQueryClient } from "@tanstack/react-query";
 import { SearchX } from "lucide-react";
-
-const INITIAL_PRODUCTS_COUNT = 8;
-const LOAD_MORE_COUNT = 8;
 
 interface ProductsContainerProps {
     sucursalId?: number;
@@ -26,7 +23,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
     const restauranteSeleccionado = useRestauranteSeleccionadoStore(s => s.restauranteSeleccionado);
 
-    const [visibleCount, setVisibleCount] = useState(INITIAL_PRODUCTS_COUNT);
+    const [visibleCount, setVisibleCount] = useState(CATALOG_LIMITE);
 
     const lastSearchTerm = useRef<string>("");
     const lastCategoryId = useRef<number | null>(null);
@@ -36,7 +33,12 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     const {
         tableConfig,
         setSearch,
-        setCategory
+        setCategory,
+        hasNextCatalogPage,
+        fetchNextCatalogPage,
+        isFetchingNextCatalogPage,
+        catalogTotalCount,
+        catalogLimite,
     } = useProductos({
         mode: (negocioId && sucursalId) ? 'by_sucursal_id' :
             restauranteSeleccionado ? 'by_sucursal_id' : 'general',
@@ -58,9 +60,11 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
     const { data: productos, loading, error } = tableConfig;
 
+    const pageSize = useMemo(() => Math.max(1, catalogLimite), [catalogLimite]);
+
     useEffect(() => {
-        setVisibleCount(INITIAL_PRODUCTS_COUNT);
-    }, [searchTerm, selectedCategoryId, pointsSortOrder, restaurantSelected]);
+        setVisibleCount(pageSize);
+    }, [searchTerm, selectedCategoryId, pointsSortOrder, restaurantSelected, pageSize]);
 
     useEffect(() => {
         if (searchTerm !== lastSearchTerm.current) {
@@ -122,15 +126,33 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     }, [processedProducts, visibleCount]);
 
     const totalProducts = processedProducts.length;
-    const hasMore = visibleCount < totalProducts;
-    const canShowLess = visibleCount > INITIAL_PRODUCTS_COUNT;
 
-    const handleLoadMore = () => {
-        setVisibleCount(prev => Math.min(prev + LOAD_MORE_COUNT, totalProducts));
+    useEffect(() => {
+        if (totalProducts === 0) return;
+        setVisibleCount((c) => Math.min(c, totalProducts));
+    }, [totalProducts]);
+
+    const hasMoreLocal = visibleCount < totalProducts;
+    const needsServerPage =
+        Boolean(hasNextCatalogPage) &&
+        visibleCount >= totalProducts &&
+        totalProducts > 0;
+    const hasMore = hasMoreLocal || needsServerPage;
+    const canShowLess = visibleCount > pageSize;
+
+    const handleLoadMore = async () => {
+        if (visibleCount < totalProducts) {
+            setVisibleCount((prev) => Math.min(prev + pageSize, totalProducts));
+            return;
+        }
+        if (hasNextCatalogPage) {
+            await fetchNextCatalogPage();
+            setVisibleCount((prev) => prev + pageSize);
+        }
     };
 
     const handleShowLess = () => {
-        setVisibleCount(INITIAL_PRODUCTS_COUNT);
+        setVisibleCount(pageSize);
 
         const filterSection = document.getElementById('filter-category-section');
         if (filterSection) {
@@ -201,17 +223,23 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
         ));
     };
 
+    const showPaginationControls =
+        totalProducts > pageSize ||
+        canShowLess ||
+        needsServerPage;
+
     const renderPaginationControls = () => {
-        if (totalProducts <= INITIAL_PRODUCTS_COUNT) {
+        if (!showPaginationControls) {
             return null;
         }
 
         return (
             <div className="col-span-full flex flex-col items-center gap-3 py-5">
-                {/* Información de productos mostrados */}
                 <div className="text-center text-xs text-gray-600 sm:text-sm">
                     <span className="font-medium">
-                        Mostrando {visibleProducts.length} de {totalProducts} productos
+                        {catalogTotalCount != null
+                            ? `Mostrando ${visibleProducts.length} de ${Math.max(catalogTotalCount, visibleProducts.length)}`
+                            : `Mostrando ${visibleProducts.length}`}
                     </span>
                 </div>
 
@@ -222,10 +250,11 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                             variant="outline"
                             size="sm"
                             rounded="lg"
-                            onClick={handleLoadMore}
+                            onClick={() => void handleLoadMore()}
+                            disabled={isFetchingNextCatalogPage}
                             className="flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
                         >
-                            <span>Ver más</span>
+                            <span>{isFetchingNextCatalogPage ? 'Cargando…' : 'Ver más'}</span>
                             <svg
                                 className="h-3.5 w-3.5"
                                 fill="none"
@@ -267,20 +296,6 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                         </Button>
                     )}
                 </div>
-
-                {/* Barra de progreso visual (opcional) */}
-                {totalProducts > INITIAL_PRODUCTS_COUNT && (
-                    <div className="w-full max-w-[14rem]">
-                        <div className="h-1.5 rounded-full bg-gray-200">
-                            <div
-                                className="h-1.5 rounded-full bg-[var(--violet)] transition-all duration-300"
-                                style={{
-                                    width: `${(visibleProducts.length / totalProducts) * 100}%`
-                                }}
-                            ></div>
-                        </div>
-                    </div>
-                )}
             </div>
         );
     };

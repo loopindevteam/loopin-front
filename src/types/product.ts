@@ -1,3 +1,5 @@
+import type { CursorPaginationMeta } from '@/api/cursorPagination';
+
 /** Tipo producto regalo (cumpleaños, etc.) — filtro para cupón promocional cumpleaños */
 export const PRO_TIPO_PRODUCTO_REGALO = 3;
 
@@ -56,6 +58,7 @@ export interface ProductoEndpoints {
 export interface ProductoApiResponse {
     productos: Product[];
     mensaje: string;
+    paginacion?: CursorPaginationMeta;
 }
 
 // Props para tarjeta de producto

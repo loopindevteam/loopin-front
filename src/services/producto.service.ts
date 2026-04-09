@@ -10,6 +10,7 @@ import {
     SortingParams,
     FilterParams
 } from '../types/common.types';
+import { createCursorPaginationSearchParams } from '@/api/cursorPagination';
 
 export class ProductoService {
     private api: ApiClient;
@@ -33,16 +34,18 @@ export class ProductoService {
         };
     }
 
+    /**
+     * GET `/productos` — paginación por cursor (`limite`, `cursor` opcional).
+     */
     async getProductos(
-        pagination: PaginationParams,
+        cursorParams: { cursor?: number | null; limite: number },
         sorting: SortingParams = {},
         filters: FilterParams = {}
     ): Promise<ProductoApiResponse> {
-        const params = new URLSearchParams({
-            page: pagination.page.toString(),
-            limit: pagination.limit.toString(),
-            ...sorting,
-            ...filters
+        const params = createCursorPaginationSearchParams(cursorParams);
+        Object.entries({ ...sorting, ...filters }).forEach(([k, v]) => {
+            if (v === undefined || v === null) return;
+            params.set(k, String(v));
         });
 
         return this.api.get(`${this.endpoints.getAll}?${params}`);
