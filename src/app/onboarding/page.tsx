@@ -1,4 +1,5 @@
 "use client";
+<<<<<<< Updated upstream
 
 import { User, Hash, Calendar, AlertTriangle, X } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
@@ -7,12 +8,45 @@ import Button from "@/components/ui/buttons/Button";
 import FormInput from "@/components/ui/inputs/FormInput";
 import { useOnboardingHooks, onboardingSchema, OnboardingData } from "@/hooks/useOnboardingHooks";
 import { useState } from "react";
+=======
+import { User, Hash, Phone, MapPin, Calendar, Building, CheckCircle, AtSign } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Button from "@/components/ui/buttons/Button";
+import Input from "@/components/ui/inputs/Input";
+import { Select } from "@/components/ui/inputs/Select";
+import { useLocationForm } from "@/hooks/useLocationForm";
+import { useState, useEffect } from "react";
+import SpinnerButton from "@/components/SpinnerButton";
+import { useRouter } from "next/navigation";
+import { z } from "zod";
+>>>>>>> Stashed changes
 import { createUser } from "@/api/usuariosFetch";
 import toast from "react-hot-toast";
 import { useAuth } from "@/hooks/useAuth";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { logger } from "@/utils/logger";
+<<<<<<< Updated upstream
 import { AuthLayout } from "@/components/auth/AuthLayout";
+=======
+import { authCookies } from "@/utils/authCookies";
+
+const onboardingSchema = z.object({
+    nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+    apellido: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+    username: z.string()
+        .min(3, "El username debe tener al menos 3 caracteres")
+        .max(20, "El username no puede tener más de 20 caracteres")
+        .regex(/^[a-zA-Z0-9_]+$/, "Solo letras, números y guiones bajos"),
+    dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
+    celular: z.string().min(10, "El celular debe tener al menos 10 dígitos"),
+    provincia: z.number().min(1, "Selecciona una provincia"),
+    localidad: z.number().min(1, "Selecciona una localidad"),
+    fechaNacimiento: z.string().min(1, "La fecha de nacimiento es requerida"),
+});
+
+type OnboardingData = z.infer<typeof onboardingSchema>;
+>>>>>>> Stashed changes
 
 export default function OnboardingPage() {
     const { completeOnboarding, token, user } = useAuth();
@@ -31,6 +65,7 @@ export default function OnboardingPage() {
         mode: "onChange"
     });
 
+<<<<<<< Updated upstream
     const {
         authLoading,
         needsOnboarding,
@@ -38,6 +73,97 @@ export default function OnboardingPage() {
         locationsLoading,
         handleLogout,
     } = useOnboardingHooks({ setValue, watch });
+=======
+    // Watch para generar username automático
+    const nombre = watch("nombre");
+    const apellido = watch("apellido");
+
+    // ============================================================================
+    // EFFECTS
+    // ============================================================================
+
+    // Generar username automático basado en nombre y apellido
+    useEffect(() => {
+        if (nombre && apellido) {
+            const autoUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
+            setValue("username", autoUsername, { shouldValidate: true });
+        }
+    }, [nombre, apellido, setValue]);
+
+    useEffect(() => {
+        if (!hasLoadedFromStorage || authLoading) {
+            return;
+        }
+
+        if (!needsOnboarding) {
+            logger.log("❌ Usuario no necesita onboarding, redirigiendo");
+            router.push("/login");
+            return;
+        }
+
+        if (!user || !token) {
+            logger.log("❌ Sin usuario o token para onboarding, redirigiendo a login");
+            router.push("/login");
+            return;
+        }
+
+        // Verificar email verificado
+        if (!user.emailVerified) {
+            logger.log("❌ Email no verificado, redirigiendo a login");
+            router.push("/login");
+            return;
+        }
+
+        logger.log("✅ Usuario válido para onboarding:", user.email);
+    }, [hasLoadedFromStorage, authLoading, needsOnboarding, user, token, router]);
+
+    useEffect(() => {
+        if (!hasLoadedFromStorage || authLoading) {
+            return;
+        }
+
+        // Timeout de emergencia: si el usuario lleva más de 10 minutos en onboarding, redirigir
+        const emergencyTimeout = setTimeout(() => {
+            logger.log("🚨 Timeout de emergencia en onboarding - redirigiendo al login");
+            toast.error("Sesión expirada. Volviendo al login...", { duration: 3000 });
+            handleLogout();
+        }, 10 * 60 * 1000); // 10 minutos
+
+        return () => clearTimeout(emergencyTimeout);
+    }, [hasLoadedFromStorage, authLoading]);
+
+    useEffect(() => {
+        const handleOnline = () => {
+            logger.log("🌐 Conexión restaurada");
+        };
+
+        const handleOffline = () => {
+            logger.log("🚫 Conexión perdida");
+            toast.error("Conexión perdida. Verificá tu internet.", { duration: 5000 });
+        };
+
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+
+        return () => {
+            window.removeEventListener('online', handleOnline);
+            window.removeEventListener('offline', handleOffline);
+        };
+    }, []);
+
+    // Sincronizar selects con react-hook-form
+    useEffect(() => {
+        if (selectedProvincia) {
+            setValue("provincia", selectedProvincia, { shouldValidate: true });
+        }
+    }, [selectedProvincia, setValue]);
+
+    useEffect(() => {
+        if (selectedLocalidad) {
+            setValue("localidad", selectedLocalidad, { shouldValidate: true });
+        }
+    }, [selectedLocalidad, setValue]);
+>>>>>>> Stashed changes
 
     // ============================================================================
     // HANDLER: Submit real (crear usuario + completar onboarding)
@@ -56,11 +182,21 @@ export default function OnboardingPage() {
             // Formatear fecha de nacimiento
             const fechaNacimiento = new Date(formData.fechaNacimiento).toISOString().split('T')[0];
 
+<<<<<<< Updated upstream
             // Estructura de datos para la API (solo nombre, apellido, dni, nacimiento, username)
             const dataToSave = {
                 usuario: {
                     usu_username: formData.username,
                     usu_dni: formData.dni
+=======
+            // Estructura de datos para la API con el username del usuario
+            const dataToSave = {
+                usuario: {
+                    usu_username: formData.username,
+                    usu_cel: formData.celular,
+                    usu_dni: formData.dni,
+                    usu_loc_id: formData.localidad
+>>>>>>> Stashed changes
                 },
                 cliente: {
                     cli_nom: formData.nombre,
@@ -127,19 +263,57 @@ export default function OnboardingPage() {
                 duration: 5000
             });
 
+<<<<<<< Updated upstream
             // Resetear campos en caso de error general
             if (generalErrorMessage.toLowerCase().includes('dni')) {
                 setValue("dni", "", { shouldValidate: false });
             }
             if (generalErrorMessage.toLowerCase().includes('username') || generalErrorMessage.toLowerCase().includes('usuario')) {
                 setValue("username", "", { shouldValidate: false });
-            }
-
+=======
+            setTimeout(async () => {
+                await handleLogout();
+            }, 2000);
         } finally {
             setIsLoading(false);
         }
     };
 
+    const handleLogout = async () => {
+        try {
+            logger.log("🚪 Cerrando sesión desde onboarding");
+            setIsLoading(true);
+
+            // 🔥 MARCAR LOGOUT EN PROGRESO INMEDIATAMENTE
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('__logout_in_progress__', 'true');
+            }
+
+            await logout();
+
+        } catch (error) {
+            logger.error("❌ Error en logout, forzando redirección:", error);
+
+            // Limpiar storage manualmente si falla el logout
+            try {
+                authCookies.clearAuth();
+                if (typeof window !== 'undefined') {
+                    sessionStorage.clear();
+                }
+            } catch (storageError) {
+                logger.error("❌ Error limpiando storage:", storageError);
+>>>>>>> Stashed changes
+            }
+
+        } finally {
+            setIsLoading(false);
+            if (typeof window !== 'undefined') {
+                sessionStorage.removeItem('__logout_in_progress__');
+            }
+        }
+    };
+
+<<<<<<< Updated upstream
     // Abrir modal de confirmación de DNI antes de enviar
     const onSubmit = (formData: OnboardingData) => {
         setPendingFormData(formData);
@@ -159,6 +333,8 @@ export default function OnboardingPage() {
         setPendingFormData(null);
     };
 
+=======
+>>>>>>> Stashed changes
     // ============================================================================
     // RENDERS CONDICIONALES
     // ============================================================================
@@ -213,6 +389,7 @@ export default function OnboardingPage() {
     // ============================================================================
 
     return (
+<<<<<<< Updated upstream
         <AuthLayout
             mobileTitle="¡Último paso!"
             mobileSubtitle="Completá tu perfil para empezar a acumular puntos"
@@ -281,6 +458,247 @@ export default function OnboardingPage() {
                             </div>
                         </div>
                     </div>
+=======
+        <div className=" bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+            <style jsx>{`
+        :root {
+          --violet: #8b5cf6;
+          --violet-50: #f3f0ff;
+          --violet-200: #c4b5fd;
+          --rose: #f43f5e;
+          --white: #ffffff;
+          --black: #1f2937;
+          --gray: #9ca3af;
+        }
+      `}</style>
+
+            {/* Elementos decorativos */}
+            <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
+            <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
+
+            <div className="w-full max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl z-10 h-full flex flex-col justify-center">
+                <div className="p-8">
+                    {/* Header */}
+                    <div className="text-center mb-6">
+                        <div className="w-16 h-16 bg-[var(--violet)]/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <CheckCircle className="w-8 h-8 text-[var(--violet)]" />
+                        </div>
+                        <h2 className="text-3xl font-bold text-[var(--violet)] mb-2">
+                            ¡Último paso!
+                        </h2>
+                        <p className="text-gray-600 text-lg mb-1">
+                            Completa tu perfil para empezar a acumular puntos
+                        </p>
+                        <p className="text-sm text-gray-500">
+                            Hola{" "}
+                            <span className="font-semibold text-[var(--violet)]">
+                                {user?.email}
+                            </span>
+                            , necesitamos algunos datos más para crear tu cuenta.
+                        </p>
+                    </div>
+
+                    {/* Formulario */}
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                        {/* Nombre y Apellido */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Nombre
+                                </label>
+                                <Input
+                                    {...register("nombre")}
+                                    type="text"
+                                    placeholder="Tu nombre"
+                                    icon={<User size={16} />}
+                                    variant={errors.nombre ? "error" : "default"}
+                                />
+                                {errors.nombre && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.nombre.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Apellido
+                                </label>
+                                <Input
+                                    {...register("apellido")}
+                                    type="text"
+                                    placeholder="Tu apellido"
+                                    icon={<User size={16} />}
+                                    variant={errors.apellido ? "error" : "default"}
+                                />
+                                {errors.apellido && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.apellido.message}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Username */}
+                        <div>
+                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                Username
+                            </label>
+                            <Input
+                                {...register("username")}
+                                type="text"
+                                placeholder="Tu nombre de usuario único"
+                                icon={<AtSign size={16} />}
+                                variant={errors.username ? "error" : "default"}
+                            />
+                            {errors.username && (
+                                <p className="text-red-500 text-xs mt-1">
+                                    {errors.username.message}
+                                </p>
+                            )}
+                            <p className="text-xs text-gray-500 mt-1">
+                                Se genera automáticamente, pero puedes modificarlo
+                            </p>
+                        </div>
+
+                        {/* DNI y Celular */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    DNI
+                                </label>
+                                <Input
+                                    {...register("dni")}
+                                    type="text"
+                                    placeholder="12345678"
+                                    icon={<Hash size={16} />}
+                                    variant={errors.dni ? "error" : "default"}
+                                />
+                                {errors.dni && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.dni.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Celular
+                                </label>
+                                <Input
+                                    {...register("celular")}
+                                    type="text"
+                                    placeholder="11 1234 5678"
+                                    icon={<Phone size={16} />}
+                                    variant={errors.celular ? "error" : "default"}
+                                />
+                                {errors.celular && (
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.celular.message}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Fecha de Nacimiento */}
+                        <div>
+                            <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                Fecha de nacimiento
+                            </label>
+                            <Input
+                                {...register("fechaNacimiento")}
+                                type="date"
+                                icon={<Calendar size={16} />}
+                                variant={errors.fechaNacimiento ? "error" : "default"}
+                            />
+                            {errors.fechaNacimiento && (
+                                <p className="text-red-500 text-xs mt-1">
+                                    {errors.fechaNacimiento.message}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Provincia y Localidad */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="w-full">
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Provincia
+                                </label>
+                                <Select
+                                    {...register("provincia", { valueAsNumber: true })}
+                                    options={provinciaOptions}
+                                    placeholder="Seleccionar provincia..."
+                                    icon={<Building size={16} />}
+                                    error={errors.provincia?.message}
+                                    variant="input"
+                                    onCustomChange={(value) => {
+                                        setSelectedProvincia(
+                                            typeof value === "number"
+                                                ? value
+                                                : parseInt(value.toString())
+                                        );
+                                    }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-[var(--violet)] mb-2">
+                                    Localidad
+                                </label>
+                                <Select
+                                    {...register("localidad", { valueAsNumber: true })}
+                                    options={localidadOptions}
+                                    placeholder={
+                                        selectedProvincia
+                                            ? "Seleccionar localidad..."
+                                            : "Primero selecciona una provincia"
+                                    }
+                                    icon={<MapPin size={16} />}
+                                    error={errors.localidad?.message}
+                                    variant="input"
+                                    disabled={!selectedProvincia}
+                                    onCustomChange={(value) => {
+                                        setSelectedLocalidad(
+                                            typeof value === "number"
+                                                ? value
+                                                : parseInt(value.toString())
+                                        );
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Botones */}
+                        <div className="pt-6 flex items-center justify-center w-full gap-3">
+                            <Button
+                                type="button"
+                                onClick={handleLogout}
+                                variant="outline"
+                                fullWidth
+                                size="md"
+                                rounded="full"
+                                disabled={isLoading}
+                            >
+                                Cerrar sesión
+                            </Button>
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                fullWidth
+                                size="md"
+                                rounded="full"
+                                disabled={isLoading || !isValid}
+                                className="shadow-lg"
+                            >
+                                {isLoading ? (
+                                    <div className="flex items-center justify-center space-x-2">
+                                        <SpinnerButton />
+                                        <span>Completando perfil...</span>
+                                    </div>
+                                ) : (
+                                    "Completar perfil"
+                                )}
+                            </Button>
+                        </div>
+                    </form>
+>>>>>>> Stashed changes
                 </div>
             )}
 

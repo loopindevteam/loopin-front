@@ -1,3 +1,7 @@
+<<<<<<< Updated upstream
+=======
+// AuthContext.tsx - VERSIÓN SIMPLE Y FUNCIONAL
+>>>>>>> Stashed changes
 "use client";
 import { createContext, useContext, useEffect, ReactNode, useRef } from "react";
 import { auth, googleProvider } from "@/auth/firebase";
@@ -67,7 +71,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // ============================================================================
     // FUNCIÓN SIMPLE PARA VALIDAR ROL
     // ============================================================================
+<<<<<<< Updated upstream
     const validateUserRole = async (token: string): Promise<"cliente" | "encargado" | null> => {
+=======
+    const validateUserRole = useCallback(async (token: string): Promise<"cliente" | "encargado" | null> => {
+>>>>>>> Stashed changes
         try {
             logger.log("🔍 Validando rol del usuario...");
 
@@ -119,14 +127,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             logger.error("❌ Error validando rol:", error);
             return null;
         }
+<<<<<<< Updated upstream
     };
+=======
+    }, [URI_API]);
+>>>>>>> Stashed changes
 
     // ============================================================================
     // FUNCIÓN SIMPLE PARA PROCESAR USUARIO
     // ============================================================================
+<<<<<<< Updated upstream
     // AGREGAR ESTOS LOGS EN LAS FUNCIONES DE AUTH:
 
     const processFirebaseUser = async (firebaseUser: User) => {
+=======
+    const processFirebaseUser = useCallback(async (firebaseUser: User) => {
+>>>>>>> Stashed changes
         const userEmail = firebaseUser.email || '';
 
         if (processingUsersRef.current.has(userEmail)) {
@@ -150,11 +166,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             }
 
             // 2. OBTENER TOKEN
+<<<<<<< Updated upstream
             const token = await firebaseUser.getIdToken(true);
             logger.log("🔑 Token obtenido");
             // ✅ AGREGAR DEBUG DEL TOKEN
             logger.log("🔍 DEBUG TOKEN:", token);
             logger.log("🔍 TOKEN LENGTH:", token.length);
+=======
+            const token = await firebaseUser.getIdToken(true); // Siempre fresh
+            logger.log("🔑 Token obtenido");
+>>>>>>> Stashed changes
 
             // 3. VALIDAR SI USUARIO EXISTE EN BD
             const userExistsResponse = await validateUser(token);
@@ -200,11 +221,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             sessionStorage.setItem('auth_profile', JSON.stringify(profile));
             sessionStorage.setItem('auth_userEmail', firebaseUser.email || '');
 
+<<<<<<< Updated upstream
             // ✅ DEBUG DESPUÉS DE GUARDAR AUTENTICACIÓN
             logger.log("🔍 TOKEN GUARDADO EN AUTENTICACIÓN:", sessionStorage.getItem('auth_token'));
             logger.log("🔍 ROLE GUARDADO:", sessionStorage.getItem('auth_role'));
             logger.log("🔍 EMAIL GUARDADO:", sessionStorage.getItem('auth_userEmail'));
 
+=======
+>>>>>>> Stashed changes
             store.setState({
                 type: 'AUTHENTICATED',
                 firebaseUser,
@@ -231,7 +255,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 processingUsersRef.current.delete(userEmail);
             }, 1000);
         }
+<<<<<<< Updated upstream
     };
+=======
+    }, [store, validateUserRole, router]);
+>>>>>>> Stashed changes
 
     // ============================================================================
     // MÉTODOS PÚBLICOS
@@ -250,6 +278,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(userCredential.user);
 
+<<<<<<< Updated upstream
             // ✅ DESPUÉS DEL PROCESAMIENTO, REDIRIGIR SEGÚN ESTADO
             const finalUserRole = store.getRole();
             if (finalUserRole) {
@@ -258,12 +287,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     router.push('/home');
                 } else if (finalUserRole === 'encargado') {
                     router.push('/res/dashboard');
+=======
+            // Contabilizar login
+            const currentToken = await userCredential.user.getIdToken();
+            if (currentToken) {
+                try {
+                    await countLogin(currentToken);
+                } catch (error) {
+                    logger.error("❌ Error contabilizando login:", error);
+>>>>>>> Stashed changes
                 }
             } else if (store.needsOnboarding()) {
                 logger.log("🎯 Redirigiendo a onboarding");
                 router.push('/onboarding');
             }
 
+<<<<<<< Updated upstream
             const userExistsResponse = await validateUser(token);
 
             try {
@@ -274,6 +313,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 logger.error("❌ Error contabilizando login:", error);
             }
 
+=======
+>>>>>>> Stashed changes
             return true;
         } catch (error: any) {
             logger.error("❌ Error en login:", error);
@@ -302,6 +343,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 userEmail: result.user.email || ''
             });
 
+<<<<<<< Updated upstream
             // ✅ PROCESAR USUARIO CON EL TOKEN
             await processFirebaseUser(result.user);
 
@@ -313,12 +355,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     router.push('/home');
                 } else if (finalUserRole === 'encargado') {
                     router.push('/res/dashboard');
+=======
+            await processFirebaseUser(result.user);
+
+            // Contabilizar login
+            const currentToken = await result.user.getIdToken();
+            if (currentToken) {
+                try {
+                    await countLogin(currentToken);
+                } catch (error) {
+                    logger.error("❌ Error contabilizando login con Google:", error);
+>>>>>>> Stashed changes
                 }
             } else if (store.needsOnboarding()) {
                 logger.log("🎯 Redirigiendo a onboarding");
                 router.push('/onboarding');
             }
 
+<<<<<<< Updated upstream
             // Contabilizar login
             try {
                 await countLogin(token);
@@ -326,6 +380,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 logger.error("❌ Error contabilizando login con Google:", error);
             }
 
+=======
+>>>>>>> Stashed changes
             return true;
         } catch (error: any) {
             logger.error("❌ Error en login con Google:", error);
@@ -374,7 +430,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             logger.log("⏳ Esperando sincronización...");
             await new Promise(resolve => setTimeout(resolve, 2000));
 
+<<<<<<< Updated upstream
             // ✅ OBTENER TOKEN FRESCO DESPUÉS DEL ONBOARDING
+=======
+            // Obtener token fresco
+>>>>>>> Stashed changes
             logger.log("🔄 Obteniendo token fresco...");
             const freshToken = await user.getIdToken(true);
 
@@ -385,6 +445,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 userEmail: user.email || ''
             });
 
+<<<<<<< Updated upstream
             // ✅ RE-PROCESAR USUARIO CON EL TOKEN FRESCO PARA VERIFICAR ROL
             logger.log("🔄 Re-procesando usuario con token fresco...");
             await processFirebaseUser(user);
@@ -407,6 +468,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
+=======
+            // Re-procesar usuario con el token fresco
+            logger.log("🔄 Re-procesando usuario...");
+            await processFirebaseUser(user);
+
+>>>>>>> Stashed changes
             logger.log("✅ Onboarding completado exitosamente");
 
         } catch (error) {
@@ -451,6 +518,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const loadInitialData = () => {
             try {
                 logger.log("📦 Cargando datos iniciales...");
+<<<<<<< Updated upstream
 
                 // ✅ CAMBIO PRINCIPAL: Usar sessionStorage en lugar de authCookies
                 const savedToken = sessionStorage.getItem('auth_token');
@@ -480,6 +548,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         firebaseUser: null as any,
                         token: savedToken
                     });
+=======
+                const savedData = authCookies.getAuthData();
+
+                if (savedData.token) {
+                    if (savedData.role && savedData.profile) {
+                        logger.log("✅ Datos completos encontrados");
+                    } else {
+                        logger.log("🔄 Token encontrado - onboarding");
+                    }
+>>>>>>> Stashed changes
                 } else {
                     logger.log("❌ No hay datos guardados");
                     store.setState({ type: 'UNAUTHENTICATED' });
@@ -487,12 +565,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             } catch (error) {
                 logger.error("❌ Error cargando datos:", error);
+<<<<<<< Updated upstream
                 // Limpiar datos corruptos
                 sessionStorage.removeItem('auth_token');
                 sessionStorage.removeItem('auth_role');
                 sessionStorage.removeItem('auth_profile');
                 sessionStorage.removeItem('auth_userEmail');
                 sessionStorage.removeItem('auth_is_google');
+=======
+                authCookies.clearAuth();
+>>>>>>> Stashed changes
                 store.setState({ type: 'UNAUTHENTICATED' });
             } finally {
                 store.setHasLoadedFromStorage(true);
@@ -520,6 +602,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 const savedData = authCookies.getAuthData();
                 const userEmail = firebaseUser.email || '';
 
+<<<<<<< Updated upstream
                 // ✅ VERIFICACIÓN CLAVE: Si ya está autenticado con el mismo usuario, no hacer nada
                 if (store.isAuthenticated() &&
                     store.getUser()?.email === userEmail &&
@@ -528,6 +611,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     return;
                 }
 
+=======
+>>>>>>> Stashed changes
                 const hasValidState =
                     savedData.userEmail === userEmail &&
                     (store.isAuthenticated() || store.needsOnboarding() || store.emailNotVerified());
@@ -565,7 +650,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => unsubscribe();
-    }, [store.hasLoadedFromStorage]);
+    }, [store.hasLoadedFromStorage, processFirebaseUser]);
 
     // ============================================================================
     // CONTEXT VALUE

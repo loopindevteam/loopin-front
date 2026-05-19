@@ -20,7 +20,11 @@ export const authCookies = {
                 if (data.userEmail) sessionStorage.setItem('auth_userEmail', data.userEmail); // ✅ Unificado
                 if (data.isGoogleUser) sessionStorage.setItem('auth_is_google', 'true');
                 
+<<<<<<< Updated upstream
                 logger.log('🔥 AuthCookies guardado:', {
+=======
+                console.log('🔥 AuthCookies guardado:', {
+>>>>>>> Stashed changes
                     token: data.token ? 'EXISTS' : 'NULL',
                     role: data.role,
                     userEmail: data.userEmail,
@@ -50,7 +54,11 @@ export const authCookies = {
                     isGoogleUser
                 };
 
+<<<<<<< Updated upstream
                 logger.log('🔥 AuthCookies leído:', {
+=======
+                console.log('🔥 AuthCookies leído:', {
+>>>>>>> Stashed changes
                     token: result.token ? 'EXISTS' : 'NULL',
                     role: result.role,
                     userEmail: result.userEmail,
@@ -68,7 +76,11 @@ export const authCookies = {
     clearAuth() {
         try {
             if (typeof window !== 'undefined') {
+<<<<<<< Updated upstream
                 logger.log('🧹 Limpiando sessionStorage...');
+=======
+                console.log('🧹 Limpiando sessionStorage...');
+>>>>>>> Stashed changes
                 
                 // ✅ LIMPIAR TODAS LAS KEYS POSIBLES (viejas y nuevas)
                 sessionStorage.removeItem('auth_token');
@@ -80,7 +92,11 @@ export const authCookies = {
                 // 🧹 LIMPIAR KEYS VIEJAS POR SI ACASO
                 sessionStorage.removeItem('auth_user_email'); // Vieja key
                 
+<<<<<<< Updated upstream
                 logger.log('✅ SessionStorage limpiado');
+=======
+                console.log('✅ SessionStorage limpiado');
+>>>>>>> Stashed changes
             }
         } catch (error) {
             console.error('Error limpiando sessionStorage:', error);
@@ -90,6 +106,7 @@ export const authCookies = {
     // 🆕 MÉTODO DE DEBUG PARA VER QUÉ HAY EN SESSIONSTORAGE
     debugSessionStorage() {
         if (typeof window !== 'undefined') {
+<<<<<<< Updated upstream
             logger.log('🔍 Debug SessionStorage:');
             logger.log('auth_token:', sessionStorage.getItem('auth_token'));
             logger.log('auth_role:', sessionStorage.getItem('auth_role'));
@@ -97,6 +114,15 @@ export const authCookies = {
             logger.log('auth_user_email (vieja):', sessionStorage.getItem('auth_user_email'));
             logger.log('auth_profile:', sessionStorage.getItem('auth_profile'));
             logger.log('auth_is_google:', sessionStorage.getItem('auth_is_google'));
+=======
+            console.log('🔍 Debug SessionStorage:');
+            console.log('auth_token:', sessionStorage.getItem('auth_token'));
+            console.log('auth_role:', sessionStorage.getItem('auth_role'));
+            console.log('auth_userEmail:', sessionStorage.getItem('auth_userEmail'));
+            console.log('auth_user_email (vieja):', sessionStorage.getItem('auth_user_email'));
+            console.log('auth_profile:', sessionStorage.getItem('auth_profile'));
+            console.log('auth_is_google:', sessionStorage.getItem('auth_is_google'));
+>>>>>>> Stashed changes
         }
     }
 };
