@@ -111,7 +111,7 @@ export default function BirthdayGiftModal() {
                     {/* Modal desde arriba */}
                     {/* Modal desde arriba */}
                     <motion.div
-                        className="relative bg-white w-full shadow-2xl overflow-hidden max-h-[70vh] overflow-y-auto"
+                        className="relative bg-white w-full shadow-2xl max-h-[70vh] overflow-y-auto overflow-x-hidden"
                         style={{
                             borderBottomLeftRadius: '3rem',
                             borderBottomRightRadius: '3rem'
@@ -200,7 +200,7 @@ export default function BirthdayGiftModal() {
                         {/* Content */}
                         {
                             cuponesCumpleanos.length > 0 &&
-                            <div className="p-8 bg-white">
+                            <div className="p-4 sm:p-8 bg-white">
                                 {message.type === "loading" && (
                                     <div className="text-center">
                                         <motion.div
@@ -274,7 +274,7 @@ export default function BirthdayGiftModal() {
 
                                         {giftOpened && (
                                             <motion.div
-                                                className="space-y-6 grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-4"
+                                                className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full min-w-0"
                                                 initial={{ opacity: 0 }}
                                                 animate={{ opacity: 1 }}
                                                 transition={{ delay: 0.5 }}
