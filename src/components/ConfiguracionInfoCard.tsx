@@ -20,7 +20,7 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                 </div>
                 <div>
                     <h3 className="text-lg font-semibold text-gray-900">
-                        Información del Comercio
+                        Información del comercio
                     </h3>
                     <p className="text-sm text-gray-500">
                         Datos principales del establecimiento
@@ -34,14 +34,14 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     {isEditing ? (
                         <Input
                             type="text"
-                            label="Nombre del Comercio"
+                            label="Nombre del comercio"
                             defaultValue={data.suc_nom}
                             disabled
                         />
                     ) : (
                         <Input
                             type="text"
-                            label="Nombre del Comercio"
+                            label="Nombre del comercio"
                             value={data.suc_nom}
                             disabled
                             readOnly
@@ -75,7 +75,7 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     {isEditing ? (
                         <Input
                             type="number"
-                            label="Relación de Puntos ($1 = X puntos)"
+                            label="Relación de puntos ($1 = X puntos)"
                             icon={<Coins />}
                             step="0.01"
                             defaultValue={data.suc_relacion_puntos}
@@ -83,7 +83,7 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     ) : (
                         <Input
                             type="text"
-                            label="Relación de Puntos ($1 = X puntos)"
+                            label="Relación de puntos ($1 = X puntos)"
                             icon={<Coins />}
                             value={`${data.suc_relacion_puntos} puntos por peso`}
                             disabled
@@ -92,18 +92,20 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     )}
                 </div>
 
-                {/* Color del Tema */}
+                {/* Color del tema */}
                 <div>
                     {isEditing ? (
                         <>
-                            <label className="block text-sm font-medium text-gray-500 mb-2">
+                            <label htmlFor="suc-color-picker" className="block text-sm font-medium text-gray-500 mb-2">
                                 <Palette className="w-4 h-4 inline mr-1" />
-                                Color del Tema
+                                Color del tema
                             </label>
                             <div className="flex items-center space-x-3">
                                 <input
+                                    id="suc-color-picker"
                                     type="color"
                                     defaultValue={data.suc_color}
+                                    aria-label="Color del tema"
                                     className="w-12 h-11 border border-gray-300 rounded-lg cursor-pointer"
                                 />
                                 <Input
@@ -115,10 +117,10 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                         </>
                     ) : (
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-2">
+                            <span className="block text-sm font-medium text-gray-400 mb-2">
                                 <Palette className="w-4 h-4 inline mr-1" />
-                                Color del Tema
-                            </label>
+                                Color del tema
+                            </span>
                             <div className="flex items-center space-x-3">
                                 <div
                                     className="w-12 h-11 rounded border border-gray-300"

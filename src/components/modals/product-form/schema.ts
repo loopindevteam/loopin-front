@@ -1,23 +1,20 @@
 import { z } from 'zod';
+import { PRODUCTO_FISICO_ID } from './constants';
 
 export const productoSchema = z.object({
     pro_nom: z
         .string()
         .min(2, 'El nombre debe tener al menos 2 caracteres')
         .max(100, 'El nombre no puede exceder 100 caracteres'),
-    pro_tip_id: z
-        .number()
-        .min(1, 'Debe seleccionar un tipo de producto'),
+    pro_tip_id: z.literal(PRODUCTO_FISICO_ID),
     pro_puntos_canje: z
         .number()
-        .min(0, 'Los puntos deben ser mayor a 0')
-        .max(99999, 'Los puntos no pueden exceder 99,999')
-        .optional(),
+        .min(1, 'Los puntos deben ser mayor a 0')
+        .max(99999, 'Los puntos no pueden exceder 99,999'),
     pro_cantidad_disp: z
         .number()
         .min(0, 'La cantidad no puede ser negativa')
-        .max(9999, 'La cantidad no puede exceder 9,999')
-        .optional(),
+        .max(9999, 'La cantidad no puede exceder 9,999'),
     pro_tyc: z
         .string()
         .optional()
@@ -44,21 +41,6 @@ export const productoSchema = z.object({
             if (!files || files.length === 0) return true;
             return ['image/png', 'image/jpeg', 'image/jpg'].includes(files[0]?.type);
         }, 'Solo se permiten archivos PNG y JPG')
-}).refine(
-    (data) => {
-        const esFisico = data.pro_tip_id === 1;
-        if (esFisico) {
-            return data.pro_puntos_canje !== undefined &&
-                data.pro_puntos_canje > 0 &&
-                data.pro_cantidad_disp !== undefined &&
-                data.pro_cantidad_disp >= 0;
-        }
-        return true;
-    },
-    {
-        message: 'Puntos de canje y cantidad disponible son requeridos para productos físicos',
-        path: ['pro_tip_id']
-    }
-);
+});
 
 export type ProductFormValues = z.infer<typeof productoSchema>;

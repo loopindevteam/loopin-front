@@ -1,7 +1,8 @@
-import { Sucursal } from "@/types/sucursal";
+import { useState, useEffect, useMemo } from 'react';
+import { Sucursal } from '@/types/sucursal';
 
 // Función para obtener sucursales para el slider
-export const getSucursalesParaSlider = (sucursales: Sucursal[] = []) => {
+const getSucursalesParaSlider = (sucursales: Sucursal[] = []) => {
     if (!sucursales || sucursales.length === 0) {
         return [];
     }
@@ -24,7 +25,7 @@ export const getSucursalesParaSlider = (sucursales: Sucursal[] = []) => {
 };
 
 // Función para rotar/mezclar las sucursales periódicamente
-export const mezclarSucursales = (sucursales: Sucursal[] = []) => {
+const mezclarSucursales = (sucursales: Sucursal[] = []) => {
     if (!sucursales || sucursales.length === 0) {
         return [];
     }
@@ -40,29 +41,25 @@ export const mezclarSucursales = (sucursales: Sucursal[] = []) => {
     return getSucursalesParaSlider(sucursalesCopia);
 };
 
-// Hook personalizado para manejar el slider de sucursales
-import { useState, useEffect } from 'react';
-
 export const useSucursalesSlider = (sucursales: Sucursal[] = [], intervalTime = 15000) => {
-    const [sucursalesSlider, setSucursalesSlider] = useState<Sucursal[]>([]);
+    const baseSlider = useMemo(
+        () => (sucursales.length > 0 ? getSucursalesParaSlider(sucursales) : []),
+        [sucursales]
+    );
+    const [shuffleTick, setShuffleTick] = useState(0);
 
-    // Inicializa el slider cuando se cargan las sucursales
     useEffect(() => {
-        if (sucursales && sucursales.length > 0) {
-            setSucursalesSlider(getSucursalesParaSlider(sucursales));
-        }
-    }, [sucursales]);
+        if (sucursales.length === 0) return;
 
-    // Rota las sucursales periódicamente
-    useEffect(() => {
-        if (sucursales && sucursales.length > 0) {
-            const interval = setInterval(() => {
-                setSucursalesSlider(mezclarSucursales(sucursales));
-            }, intervalTime);
+        const interval = setInterval(() => {
+            setShuffleTick((tick) => tick + 1);
+        }, intervalTime);
 
-            return () => clearInterval(interval);
-        }
+        return () => clearInterval(interval);
     }, [sucursales, intervalTime]);
 
-    return sucursalesSlider;
+    return useMemo(() => {
+        if (shuffleTick === 0) return baseSlider;
+        return mezclarSucursales(sucursales);
+    }, [baseSlider, shuffleTick, sucursales]);
 };

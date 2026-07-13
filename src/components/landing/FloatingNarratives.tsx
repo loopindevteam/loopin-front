@@ -70,7 +70,7 @@ const FloatingNarratives = () => {
             opacity: [0, 1, 1, 0]
           }}
           icon={<Repeat size={16} />}
-          label="Cliente Regresa"
+          label="Cliente regresa"
           color="var(--violet-200)"
           bg="var(--white)"
           border="var(--violet-100)"
@@ -141,7 +141,7 @@ const FloatingNarratives = () => {
             opacity: [0, 1, 1, 0]
           }}
           icon={<Repeat size={18} />}
-          label="Cliente Regresa"
+          label="Cliente regresa"
           color="var(--violet-200)"
           bg="var(--white)"
           border="var(--violet-100)"

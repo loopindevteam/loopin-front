@@ -8,6 +8,7 @@ import { X, Check, AlertTriangle } from "lucide-react";
 import { useProductoStore } from "@/stores/useProductStore";
 import Button from "../ui/buttons/Button";
 import Image from "next/image";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 
 export default function ConfirmacionCuponModal() {
     const clearSeleccionados = useCodigosStore((state) => state.clearSeleccionados);
@@ -38,17 +39,20 @@ export default function ConfirmacionCuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={closeAndClearModal}
-        >
+            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={closeAndClearModal}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
-                <button
+                <button type="button"
                     className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
                     onClick={closeAndClearModal}
                 >
@@ -79,6 +83,7 @@ export default function ConfirmacionCuponModal() {
                                     alt={producto.pro_nom}
                                     width={64}
                                     height={64}
+                                    sizes={IMAGE_SIZES.modalProductThumb}
                                     className="w-full h-full object-cover"
                                 />
                             </div>

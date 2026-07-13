@@ -6,8 +6,12 @@ import { ProductoService } from '../services/producto.service';
 import {
     Product,
     ProductoEndpoints,
-    ProductoFormData
+    ProductoFormData,
+    ProductoApiResponse,
+    type CreateProductResponse,
 } from '../types/product';
+import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { STALE_CATALOG } from '@/lib/react-query/queryConfig';
 import {
     PaginationParams,
     SortingParams,
@@ -15,6 +19,22 @@ import {
     TableConfig
 } from '../types/common.types';
 import { logger } from '@/utils/logger';
+import {
+    createProductoAction,
+    deleteProductoAction,
+    updateProductoDataAction,
+    updateProductoPhotoAction,
+} from '@/actions/encargado/productos';
+import { useInitialData } from '@/lib/client/InitialDataContext';
+import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
+import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+import { filterApiPageLocal } from '@/lib/pagination/filterApiPageLocal';
+import {
+    productCategoryField,
+    productSearchFields,
+} from '@/lib/lists/productListUtils';
+import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
+import { encargadoQueryKeys } from '@/lib/react-query/encargadoQueryKeys';
 
 /** Tamaño de página pedido en GET `/productos` (backend: default 50, máx. 100). Debe alinearse con la UI del catálogo. */
 export const CATALOG_LIMITE = 20;
@@ -24,8 +44,18 @@ export interface UseProductosConfig {
     initialPageSize?: number;
     mode?: 'general' | 'sucursal' | 'by_sucursal_id';
     sucursalId?: number;
-    negocioId?: number
+    negocioId?: number;
     enabled?: boolean;
+    /** Prefetch RSC — tabla ya procesada para primer render */
+    initialServerData?: ProductoApiResponse;
+    /** Respuesta cruda del API (sin filtro local) */
+    initialApiPage?: ProductoApiResponse;
+    initialListParams?: ListSearchParams;
+    /** Sincroniza page/search/sort con la URL (encargado /res/productos) */
+    syncUrl?: boolean;
+    /** Filtros controlados externamente (p. ej. URL del catálogo cliente) */
+    controlledSearch?: string;
+    controlledCategory?: number | null;
 }
 
 export interface ProductoUpdateData {
@@ -35,12 +65,13 @@ export interface ProductoUpdateData {
 
 export interface UseProductosReturn {
     tableConfig: TableConfig<Product>;
-    setPage: (page: number) => void;
-    setPageSize: (size: number) => void;
+    setLimite: (limite: number) => void;
+    goNext: (siguienteCursor: number) => void;
+    goPrev: () => void;
     setSorting: (sorting: SortingParams) => void;
     setFilters: (filters: FilterParams) => void;
     setSearch: (search: string) => void;
-    createProducto: (data: any) => Promise<void>;
+    createProducto: (data: FormData) => Promise<CreateProductResponse>;
     updateProducto: (id: number, data: ProductoUpdateData) => Promise<void>; // ACTUALIZADO
     deleteProducto: (id: number) => Promise<void>;
     refresh: () => Promise<void>;
@@ -68,45 +99,115 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         endpoints,
         initialPageSize = 10,
         mode = 'general',
-        enabled = true
+        enabled = true,
+        initialServerData,
+        initialApiPage: initialApiPageProp,
+        initialListParams,
+        syncUrl: syncUrlProp,
+        controlledSearch,
+        controlledCategory,
     } = config;
+
+    const syncUrl =
+        syncUrlProp ?? (mode === 'sucursal' && Boolean(initialListParams));
+    const urlState = useEffectiveListParams(
+        syncUrl
+            ? {
+                  limite: initialListParams?.limite ?? initialPageSize,
+                  maxLimite: 100,
+                  serverListParams: initialListParams,
+              }
+            : { enabled: false }
+    );
+
+    const effectiveListParams = syncUrl ? urlState.effectiveListParams : null;
+
+    const clientInitial = useInitialData();
+    const resolvedInitialServerData =
+        initialServerData ??
+        (mode === 'general'
+            ? clientInitial?.productosGeneral
+            : mode === 'by_sucursal_id'
+              ? clientInitial?.productosSucursal
+              : mode === 'sucursal'
+                ? clientInitial?.productosEncargado
+                : undefined);
 
     const queryClient = useQueryClient();
     const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
 
     const productoService = useMemo(
         () => new ProductoService(URI_API, endpoints),
-        [endpoints]
+        [URI_API, endpoints]
     );
 
-    const [pagination, setPagination] = useState<PaginationParams>({
+    const [paginationState, setPaginationState] = useState<PaginationParams>({
         page: 1,
-        limit: initialPageSize,
+        limit: initialListParams?.limite ?? initialPageSize,
     });
 
-    const [sorting, setSorting] = useState<SortingParams>({});
-    const [filters, setFilters] = useState<FilterParams>({
-        categoria: undefined // agregar esta línea
+    const listParams = syncUrl ? urlState.listParams : null;
+    const pagination: PaginationParams = useMemo(
+        () =>
+            effectiveListParams
+                ? {
+                      page: 1,
+                      limit: effectiveListParams.limite,
+                  }
+                : paginationState,
+        [effectiveListParams, paginationState]
+    );
+
+    const [sorting, setSorting] = useState<SortingParams>(() => {
+        const sortKey = listParams?.sort ?? initialListParams?.sort;
+        const order = listParams?.order ?? initialListParams?.order;
+        if (sortKey) {
+            return { sortBy: sortKey, sortOrder: order };
+        }
+        return {};
     });
+
+    const [filtersState, setFiltersState] = useState<FilterParams>({
+        categoria: initialListParams?.categoria,
+        search: listParams?.search ?? initialListParams?.search,
+    });
+    const filters: FilterParams = useMemo(
+        () => {
+            const urlCategoria = effectiveListParams?.categoria;
+            const base = effectiveListParams
+                ? {
+                      ...filtersState,
+                      search: effectiveListParams.search,
+                      categoria: urlCategoria ?? filtersState.categoria,
+                  }
+                : filtersState;
+            return {
+                ...base,
+                ...(controlledSearch !== undefined ? { search: controlledSearch } : {}),
+                ...(controlledCategory !== undefined
+                    ? { categoria: controlledCategory ?? undefined }
+                    : {}),
+            };
+        },
+        [effectiveListParams, filtersState, controlledSearch, controlledCategory]
+    );
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    const catalogQuery = useInfiniteQuery({
-        queryKey: [
-            'productos',
-            'general',
-            'cursor',
-            filters.search,
-            filters.categoria,
-            filters.sucursalId,
-            sorting.sortBy,
-            sorting.sortOrder,
-        ],
+    const {
+        data: catalogData,
+        isLoading: catalogLoading,
+        error: catalogError,
+        refetch: refetchCatalog,
+        hasNextPage: catalogHasNextPage,
+        fetchNextPage: fetchNextCatalogPageRaw,
+        isFetchingNextPage: catalogIsFetchingNextPage,
+    } = useInfiniteQuery({
+        queryKey: ['productos', 'general', 'cursor'],
         queryFn: ({ pageParam }) =>
-            productoService.getProductos(
-                { cursor: pageParam ?? undefined, limite: CATALOG_LIMITE },
-                sorting,
-                filters
-            ),
+            productoService.getProductos({
+                cursor: pageParam ?? undefined,
+                limite: CATALOG_LIMITE,
+            }),
         initialPageParam: undefined as number | undefined,
         getNextPageParam: (lastPage) => {
             const p = lastPage.paginacion;
@@ -114,55 +215,75 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             return p.siguiente_cursor ?? undefined;
         },
         enabled: enabled && mode === 'general',
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_CATALOG,
+        initialData: resolvedInitialServerData
+            ? {
+                  pages: [resolvedInitialServerData],
+                  pageParams: [undefined],
+              }
+            : undefined,
     });
 
-    const legacyQuery = useQuery({
-        queryKey: ['productos', mode, ...(mode === 'by_sucursal_id' ? [config.negocioId, config.sucursalId] : []), filters.sucursalId],
+    const {
+        data: apiPage,
+        isLoading: legacyLoading,
+        error: legacyError,
+        refetch: refetchLegacy,
+    } = useQuery({
+        queryKey:
+            mode === 'sucursal'
+                ? [...encargadoQueryKeys.productosSucursal]
+                : [
+                      'productos',
+                      mode,
+                      ...(mode === 'by_sucursal_id'
+                          ? [config.negocioId, config.sucursalId]
+                          : [pagination.page, pagination.limit]),
+                  ],
         queryFn: async () => {
             if (mode === 'sucursal') {
-                return await productoService.getProductosSucursal(
-                    { page: 1, limit: 1000 },
-                    {},
-                    {}
-                );
+                return productoService.getProductosNegocioSucursal();
             }
             if (mode === 'by_sucursal_id' && config.negocioId && config.sucursalId) {
-                return await productoService.getProductosBySucursalId(
-                    config.negocioId,
-                    config.sucursalId,
-                    { page: 1, limit: 1000 },
-                    {},
-                    {}
-                );
+                const all = await productoService.fetchAllProductos(100);
+                return {
+                    productos: all.filter(
+                        (p) =>
+                            p.neg_id === config.negocioId &&
+                            p.suc_id === config.sucursalId
+                    ),
+                    mensaje: '',
+                };
             }
-            return await productoService.getProductos(
-                { limite: CATALOG_LIMITE },
-                {},
-                {}
-            );
+            return productoService.getProductos({ limite: CATALOG_LIMITE });
         },
         enabled: enabled && mode !== 'general',
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        ...listTableQueryOptions,
+        staleTime: STALE_CATALOG,
+        initialData:
+            mode === 'sucursal' &&
+            syncUrl &&
+            initialApiPageProp &&
+            initialListParams &&
+            effectiveListParams &&
+            listParamsMatch(effectiveListParams, initialListParams)
+                ? initialApiPageProp
+                : (mode === 'sucursal' || mode === 'by_sucursal_id') &&
+                    resolvedInitialServerData &&
+                    !syncUrl
+                  ? resolvedInitialServerData
+                  : undefined,
     });
 
-    const isLoading = mode === 'general' ? catalogQuery.isLoading : legacyQuery.isLoading;
-    const error = mode === 'general' ? catalogQuery.error : legacyQuery.error;
+    const isLoading = mode === 'general' ? catalogLoading : legacyLoading;
+    const error = mode === 'general' ? catalogError : legacyError;
 
     const serverData = useMemo(() => {
         if (mode === 'general') {
-            return catalogQuery.data?.pages.flatMap((p) => p.productos) ?? [];
+            return catalogData?.pages.flatMap((p) => p.productos) ?? [];
         }
-        return legacyQuery.data?.productos ?? [];
-    }, [mode, catalogQuery.data, legacyQuery.data]);
+        return apiPage?.productos ?? [];
+    }, [mode, catalogData, apiPage]);
 
     const normalizeText = useCallback((text: string): string => {
         return text
@@ -176,7 +297,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     const applySorting = useCallback((data: Product[], sortingParams: SortingParams): Product[] => {
         if (!sortingParams.sortBy || !sortingParams.sortOrder) return data;
 
-        return [...data].sort((a, b) => {
+        return data.toSorted((a, b) => {
             const aValue = a[sortingParams.sortBy as keyof Product];
             const bValue = b[sortingParams.sortBy as keyof Product];
 
@@ -204,8 +325,10 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         let filteredData = data;
 
         if (filterParams.categoria) {
-            filteredData = filteredData.filter(product =>
-                product.rub_id === filterParams.categoria
+            filteredData = filteredData.filter(
+                (product) =>
+                    product.cat_tip_id === filterParams.categoria ||
+                    product.rub_id === filterParams.categoria
             );
         }
 
@@ -223,62 +346,143 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     }, [serverData]);
 
     const processedData = useMemo(() => {
+        if (syncUrl && mode === 'sucursal' && effectiveListParams) {
+            const { data, paginacion } = filterApiPageLocal({
+                items: apiPage?.productos ?? [],
+                params: {
+                    limite: effectiveListParams.limite,
+                    cursor: effectiveListParams.cursor,
+                    search: filters.search ?? '',
+                    categoria:
+                        typeof filters.categoria === 'number'
+                            ? filters.categoria
+                            : undefined,
+                    sort: sorting.sortBy,
+                    order: sorting.sortOrder ?? effectiveListParams.order ?? 'asc',
+                },
+                apiPag: apiPage?.paginacion,
+                filterOptions: {
+                    searchFields: productSearchFields,
+                    categoryField: productCategoryField,
+                },
+            });
+            return {
+                data,
+                paginacion,
+            };
+        }
+
         const searchedData = applySearch(serverData, filters.search || '');
-        const filteredData = applyFilters(searchedData, filters); // agregar esta línea
+        const filteredData = applyFilters(searchedData, filters);
         const sortedData = applySorting(filteredData, sorting);
         const total = sortedData.length;
         const totalPages = Math.ceil(total / pagination.limit);
         const paginatedData = applyPagination(sortedData, pagination);
 
         return {
-            data: sortedData,
-            total,
-            totalPages
+            data: paginatedData,
+            paginacion: {
+                limite: pagination.limit,
+                hay_mas: pagination.page * pagination.limit < total,
+                siguiente_cursor:
+                    pagination.page * pagination.limit < total
+                        ? pagination.page * pagination.limit
+                        : null,
+                total,
+                count: paginatedData.length,
+            },
         };
     }, [
-        serverData,
-        filters.search,
-        filters.categoria,
+        syncUrl,
+        mode,
+        effectiveListParams,
+        apiPage,
+        filters,
         sorting,
-        pagination.page,
-        pagination.limit,
+        serverData,
         applySearch,
         applyFilters,
         applySorting,
-        applyPagination
+        applyPagination,
+        pagination,
+    ]);
+
+    const tableConfig: TableConfig<Product> = useMemo(() => {
+        const useSsrFallback =
+            syncUrl &&
+            mode === 'sucursal' &&
+            isLoading &&
+            !apiPage &&
+            initialServerData &&
+            initialListParams &&
+            effectiveListParams &&
+            listParamsMatch(effectiveListParams, initialListParams);
+        const data = useSsrFallback
+            ? (initialServerData!.productos ?? [])
+            : processedData.data;
+        const pag = useSsrFallback
+            ? {
+                  limite: initialServerData!.paginacion?.limite ?? pagination.limit,
+                  hay_mas: initialServerData!.paginacion?.hay_mas ?? false,
+                  siguiente_cursor:
+                      initialServerData!.paginacion?.siguiente_cursor ?? null,
+                  total: initialServerData!.paginacion?.total ?? data.length,
+                  count: data.length,
+              }
+            : processedData.paginacion;
+
+        return {
+            data,
+            loading: (isLoading && !apiPage) || isRefreshing,
+            error: error?.message || null,
+            pagination: {
+                limite: pag.limite,
+                hay_mas: pag.hay_mas,
+                siguiente_cursor: pag.siguiente_cursor,
+                canGoBack: syncUrl ? urlState.canGoBack : false,
+                count: pag.count,
+                total: pag.total,
+            },
+            sorting,
+            filters,
+        };
+    }, [
+        syncUrl,
+        mode,
+        isLoading,
+        apiPage,
+        initialServerData,
+        initialListParams,
+        effectiveListParams,
+        processedData,
+        isRefreshing,
+        error,
+        pagination,
+        sorting,
+        filters,
+        urlState.canGoBack,
     ]);
 
     const setCategory = useCallback((categoryId: number | null) => {
-        if (!categoryId) {
-            setFilters(prev => ({ ...prev, categoria: undefined }));
-        } else {
-            // Necesitas acceso a las categorías para convertir ID a nombre
-            // Puedes pasar las categorías como parámetro o usar un hook de categorías aquí
-            // Por ahora, cambia el tipo de filtro para usar ID
-            setFilters(prev => ({ ...prev, categoria: categoryId }));
+        if (syncUrl) {
+            urlState.setCategoria(categoryId);
+            return;
         }
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
-    const tableConfig: TableConfig<Product> = useMemo(() => ({
-        data: processedData.data,
-        loading: isLoading || isRefreshing,
-        error: error?.message || null,
-        pagination: {
-            ...pagination,
-            total: processedData.total,
-            totalPages: processedData.totalPages
-        },
-        sorting,
-        filters
-    }), [processedData, isLoading, error, pagination, sorting, filters, isRefreshing]);
+        if (!categoryId) {
+            setFiltersState(prev => ({ ...prev, categoria: undefined }));
+        } else {
+            setFiltersState(prev => ({ ...prev, categoria: categoryId }));
+        }
+        setPaginationState(prev => ({ ...prev, page: 1 }));
+    }, [syncUrl, urlState]);
 
     // Mutación para crear productos
     const createMutation = useMutation({
-        mutationFn: async (data: any) => {
+        mutationFn: async (data: FormData) => {
             if (mode !== 'sucursal') {
                 throw new Error('La creación de productos solo está disponible para encargados de sucursal');
             }
-            return await productoService.createProducto(data);
+            return await createProductoAction(data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos', mode] });
@@ -294,15 +498,13 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
                 throw new Error('La actualización de productos solo está disponible para encargados de sucursal');
             }
 
-            // LÓGICA SIMPLIFICADA
             if (updateData.foto) {
-                // Si hay foto nueva, actualizar la foto primero
-                await productoService.updateProductoPhoto(id, updateData.foto);
+                const formData = new FormData();
+                formData.append('file', updateData.foto);
+                await updateProductoPhotoAction(id, formData);
             }
 
-            // Siempre actualizar los datos 
-            // (pro_url_foto ya viene condicionalmente desde ProductFormModal)
-            return await productoService.updateProductoData(id, updateData.data);
+            return await updateProductoDataAction(id, updateData.data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos', mode] });
@@ -317,7 +519,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             if (mode !== 'sucursal') {
                 throw new Error('La eliminación de productos solo está disponible para encargados de sucursal');
             }
-            return await productoService.deleteProducto(id);
+            return await deleteProductoAction(id);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos', mode] });
@@ -328,37 +530,70 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     });
 
     // Funciones para actualizar estado
-    const setPage = useCallback((page: number) => {
-        setPagination(prev => ({ ...prev, page }));
-    }, []);
+    const setLimite = useCallback(
+        (limite: number) => {
+            if (syncUrl) urlState.setLimite(limite);
+            else setPaginationState((prev) => ({ ...prev, limit: limite, page: 1 }));
+        },
+        [syncUrl, urlState]
+    );
 
-    const setPageSize = useCallback((limit: number) => {
-        setPagination(prev => ({ ...prev, limit, page: 1 }));
-    }, []);
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (syncUrl) urlState.goNext(siguienteCursor);
+        },
+        [syncUrl, urlState]
+    );
 
-    const setSortingCallback = useCallback((newSorting: SortingParams) => {
-        setSorting(newSorting);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const goPrev = useCallback(() => {
+        if (syncUrl) urlState.goPrev();
+    }, [syncUrl, urlState]);
+
+    const setSortingCallback = useCallback(
+        (newSorting: SortingParams) => {
+            setSorting(newSorting);
+            if (syncUrl) {
+                urlState.setSorting(newSorting.sortBy, newSorting.sortOrder ?? 'asc');
+            } else {
+                setPaginationState(prev => ({ ...prev, page: 1 }));
+            }
+        },
+        [syncUrl, urlState]
+    );
 
     const setFiltersCallback = useCallback((newFilters: FilterParams) => {
-        setFilters(newFilters);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+        setFiltersState(newFilters);
+        if (!syncUrl) setPaginationState(prev => ({ ...prev, page: 1 }));
+    }, [syncUrl]);
 
-    const setSearch = useCallback((search: string) => {
-        setFilters(prev => ({ ...prev, search }));
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setSearch = useCallback(
+        (search: string) => {
+            if (syncUrl) urlState.setSearch(search);
+            else {
+                setFiltersState(prev => ({ ...prev, search }));
+                setPaginationState(prev => ({ ...prev, page: 1 }));
+            }
+        },
+        [syncUrl, urlState]
+    );
 
     const setSucursalFilter = useCallback((sucursalId: number | null) => {
-        setFilters(prev => ({ ...prev, sucursalId }));
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+        setFiltersState(prev => {
+            const next = { ...prev };
+            if (sucursalId === null) {
+                delete next.sucursalId;
+            } else {
+                next.sucursalId = sucursalId;
+            }
+            return next;
+        });
+        if (syncUrl) urlState.replaceParams({ cursor: null });
+        else setPaginationState(prev => ({ ...prev, page: 1 }));
+    }, [syncUrl, urlState]);
 
     // Funciones CRUD
-    const createProducto = useCallback(async (data: any) => {
-        await createMutation.mutateAsync(data);
+    const createProducto = useCallback(async (data: FormData) => {
+        return await createMutation.mutateAsync(data);
     }, [createMutation]);
 
     // ACTUALIZADA: Nueva función updateProducto
@@ -373,46 +608,48 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
     const refresh = useCallback(async () => {
         setIsRefreshing(true);
         if (mode === 'general') {
-            await catalogQuery.refetch();
+            await refetchCatalog();
         } else {
-            await legacyQuery.refetch();
+            await refetchLegacy();
         }
         setIsRefreshing(false);
-    }, [mode, catalogQuery, legacyQuery]);
+    }, [mode, refetchCatalog, refetchLegacy]);
 
-    const productosTotales = useMemo(() => {
-        return tableConfig.pagination.total;
-    }, [tableConfig.pagination.total]);
+    const productosTotales = useMemo(
+        () => tableConfig.pagination.total ?? tableConfig.pagination.count,
+        [tableConfig.pagination.total, tableConfig.pagination.count]
+    );
 
-    const hasNextCatalogPage = mode === 'general' ? Boolean(catalogQuery.hasNextPage) : false;
+    const hasNextCatalogPage = mode === 'general' ? Boolean(catalogHasNextPage) : false;
     const fetchNextCatalogPage = useCallback(() => {
         if (mode === 'general') {
-            return catalogQuery.fetchNextPage();
+            return fetchNextCatalogPageRaw();
         }
         return Promise.resolve();
-    }, [mode, catalogQuery]);
+    }, [mode, fetchNextCatalogPageRaw]);
 
     const isFetchingNextCatalogPage =
-        mode === 'general' ? catalogQuery.isFetchingNextPage : false;
+        mode === 'general' ? catalogIsFetchingNextPage : false;
 
     const catalogTotalCount = useMemo(() => {
         if (mode !== 'general') return undefined;
-        const t = catalogQuery.data?.pages[0]?.paginacion?.total;
+        const t = catalogData?.pages[0]?.paginacion?.total;
         return typeof t === 'number' && Number.isFinite(t) && t >= 0 ? Math.floor(t) : undefined;
-    }, [mode, catalogQuery.data?.pages]);
+    }, [mode, catalogData?.pages]);
 
     const catalogLimite = useMemo(() => {
         if (mode !== 'general') return CATALOG_LIMITE;
-        const fromApi = catalogQuery.data?.pages[0]?.paginacion?.limite;
+        const fromApi = catalogData?.pages[0]?.paginacion?.limite;
         return typeof fromApi === 'number' && Number.isFinite(fromApi) && fromApi >= 1
             ? Math.floor(fromApi)
             : CATALOG_LIMITE;
-    }, [mode, catalogQuery.data?.pages]);
+    }, [mode, catalogData?.pages]);
 
     return {
         tableConfig,
-        setPage,
-        setPageSize,
+        setLimite,
+        goNext,
+        goPrev,
         setSorting: setSortingCallback,
         setFilters: setFiltersCallback,
         setSearch,

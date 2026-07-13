@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { VentaService } from '../services/venta.service';
 import { URI_API } from "@/data/utils";
@@ -10,43 +10,48 @@ import {
     CompraAltaResponse,
     CompraAnularResponse
 } from '../types/venta';
+import {
+    anularVentaAction,
+    createVentaAction,
+} from '@/actions/encargado/ventas';
+import type { ComprasHistorialResponse } from '@/types/venta';
+import type { ComprasHistorialApiResponse } from '@/lib/server/queries/ventas';
+import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
+import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+import { filterApiPageLocal } from '@/lib/pagination/filterApiPageLocal';
+import type { TableConfig } from '@/types/common.types';
+import { compraSearchFields } from '@/lib/ventas/ventasListUtils';
+import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
 
 export interface UseVentasConfig {
     apiBaseURL?: string;
     enabled?: boolean;
     autoRefresh?: boolean;
     refreshInterval?: number;
+    initialApiPage?: ComprasHistorialApiResponse;
+    initialHistorial?: ComprasHistorialResponse;
+    initialListParams?: ListSearchParams;
 }
 
 export interface UseVentasReturn {
-    // Datos
     compras: Compra[];
-
-    // Estados de carga
     loading: boolean;
-
-    // Estados de error
     error: string | null;
-
-    // Acciones CRUD
     createVenta: (data: CompraFormData) => Promise<CompraAltaResponse>;
     anularVenta: (idCompra: number) => Promise<CompraAnularResponse>;
-
-    // Refresh
     refresh: () => Promise<void>;
-
-    // Estados de mutaciones
     isCreating: boolean;
     isAnulando: boolean;
-
-    // Servicio para uso externo
     ventaService: VentaService;
     isRefreshing: boolean;
-
-    // Utilidades
     getCompraByTicket: (ticket: string) => Compra | undefined;
     comprasTotales: number;
     setSearch: (term: string) => void;
+    setLimite: (limite: number) => void;
+    goNext: (siguienteCursor: number) => void;
+    goPrev: () => void;
+    tableConfig: TableConfig<Compra>;
 }
 
 export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
@@ -54,147 +59,178 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         apiBaseURL,
         enabled = true,
         autoRefresh = false,
-        refreshInterval = 30000
+        refreshInterval = 30000,
+        initialApiPage: initialApiPageProp,
+        initialListParams,
     } = config;
 
-    const queryClient = useQueryClient();
+    const syncUrl = Boolean(initialListParams);
+    const urlState = useEffectiveListParams(
+        syncUrl
+            ? {
+                  limite: initialListParams?.limite ?? 50,
+                  serverListParams: initialListParams,
+              }
+            : { enabled: false }
+    );
+    const effectiveListParams = useMemo(
+        () =>
+            syncUrl
+                ? urlState.effectiveListParams
+                : { limite: 50, search: '', order: 'asc' as const },
+        [syncUrl, urlState.effectiveListParams]
+    );
 
-    // Estado para búsqueda
-    const [searchTerm, setSearchTerm] = useState('');
+    const queryClient = useQueryClient();
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Instancia del servicio
-    const ventaService = useMemo(() =>
-        new VentaService(apiBaseURL || URI_API),
+    const ventaService = useMemo(
+        () => new VentaService(apiBaseURL || URI_API),
         [apiBaseURL]
     );
 
-    // Query para obtener historial de compras
     const {
-        data: responseCompras,
+        data: apiPage,
         isLoading: loading,
         error: queryError,
-        refetch
+        refetch,
     } = useQuery({
+        // Una sola página en cache: search/cursor/limite se aplican en cliente (API puede devolver todo).
         queryKey: ['compras-historial'],
-        queryFn: () => ventaService.getVentas(),
+        queryFn: () =>
+            ventaService.getVentasPage(
+                effectiveListParams.cursor ?? null,
+                effectiveListParams.limite
+            ),
         enabled,
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000, // 5 minutos
-        gcTime: 10 * 60 * 1000, // 10 minutos
-        retry: 2,
+        ...listTableQueryOptions,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData:
+            initialApiPageProp &&
+            initialListParams &&
+            listParamsMatch(effectiveListParams, initialListParams)
+                ? initialApiPageProp
+                : undefined,
     });
 
-    // Datos sin filtrar
-    const allCompras = useMemo(() => {
-        return responseCompras?.compras || [];
-    }, [responseCompras?.compras]);
-    
-    // Log para verificar estructura de datos
-    React.useEffect(() => {
-        if (allCompras.length > 0) {
-            logger.log('🔴 [useVentas] Datos recibidos de API - primera compra:', allCompras[0]);
-            logger.log('🔴 [useVentas] Tiene com_id?', 'com_id' in (allCompras[0] || {}));
-            logger.log('🔴 [useVentas] Tiene id_compra?', 'id_compra' in (allCompras[0] || {}));
-        }
-    }, [allCompras]);
+    const processedData = useMemo(() => {
+        const { data, paginacion } = filterApiPageLocal({
+            items: apiPage?.compras ?? [],
+            params: effectiveListParams,
+            apiPag: apiPage?.paginacion,
+            filterOptions: { searchFields: compraSearchFields },
+        });
+        return { data, paginacion };
+    }, [apiPage, effectiveListParams]);
 
-    // Estado de error
-    const error = useMemo(() => {
-        return queryError?.message || null;
-    }, [queryError]);
+    const error = useMemo(() => queryError?.message || null, [queryError]);
 
-    // Datos filtrados
-    const compras = useMemo(() => {
-        if (!searchTerm.trim()) return allCompras;
+    const tableConfig: TableConfig<Compra> = useMemo(() => {
+        const { data, paginacion } = processedData;
 
-        return allCompras.filter(compra =>
-            compra.com_nro_ticket.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            compra.com_monto.toString().includes(searchTerm)
-        );
-    }, [allCompras, searchTerm]);
+        return {
+            data,
+            loading: (loading && !apiPage) || isRefreshing,
+            error,
+            pagination: {
+                limite: paginacion.limite,
+                hay_mas: paginacion.hay_mas,
+                siguiente_cursor: paginacion.siguiente_cursor,
+                canGoBack: urlState.canGoBack,
+                count: paginacion.count,
+                total: paginacion.total,
+            },
+            sorting: effectiveListParams.sort
+                ? {
+                      sortBy: effectiveListParams.sort,
+                      sortOrder: effectiveListParams.order,
+                  }
+                : {},
+            filters: { search: effectiveListParams.search },
+        };
+    }, [
+        processedData,
+        loading,
+        apiPage,
+        isRefreshing,
+        error,
+        effectiveListParams,
+        urlState.canGoBack,
+    ]);
 
-    // Mutación para crear compra
     const createCompraMutation = useMutation({
-        mutationFn: async (data: CompraFormData): Promise<CompraAltaResponse> => {
-            return await ventaService.createVenta(data);
-        },
+        mutationFn: (data: CompraFormData) => createVentaAction(data),
         onSuccess: () => {
-            // Invalidar y refetch la query del historial después de crear
-            queryClient.invalidateQueries({
-                queryKey: ['compras-historial']
-            });
+            queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
         },
-        onError: (error: unknown) => {
-            // El error ya viene correctamente del ApiClient, no transformar
-            throw error;
-        }
     });
 
-    // Mutación para anular compra
     const anularCompraMutation = useMutation({
-        mutationFn: async (idCompra: number): Promise<CompraAnularResponse> => {
-            logger.log('🔴 [useVentas] anularCompraMutation - ID recibido:', idCompra);
-            logger.log('🔴 [useVentas] Llamando a ventaService.anularVenta');
-            const result = await ventaService.anularVenta(idCompra);
-            logger.log('✅ [useVentas] Resultado de anularVenta:', result);
-            return result;
+        mutationFn: (idCompra: number) => anularVentaAction(idCompra),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
         },
-        onSuccess: (data, idCompra) => {
-            logger.log('✅ [useVentas] onSuccess - Invalidando queries para ID:', idCompra);
-            // Invalidar y refetch la query del historial después de anular
-            queryClient.invalidateQueries({
-                queryKey: ['compras-historial']
+        onError: (mutationError: unknown, idCompra) => {
+            logger.error('[useVentas] Error al anular compra', mutationError, {
+                category: 'api',
+                idCompra,
             });
+            throw mutationError;
         },
-        onError: (error: unknown, idCompra) => {
-            logger.error('❌ [useVentas] onError - Error en mutación para ID:', idCompra, error);
-            // El error ya viene correctamente del ApiClient, no transformar
-            throw error;
-        }
     });
 
-    // Función para crear venta
-    const createVenta = useCallback(async (data: CompraFormData): Promise<CompraAltaResponse> => {
-        return await createCompraMutation.mutateAsync(data);
-    }, [createCompraMutation]);
+    const createVenta = useCallback(
+        (data: CompraFormData) => createCompraMutation.mutateAsync(data),
+        [createCompraMutation]
+    );
 
-    // Función para anular venta
-    const anularVenta = useCallback(async (idCompra: number): Promise<CompraAnularResponse> => {
-        logger.log('🔴 [useVentas] anularVenta callback - ID recibido:', idCompra);
-        logger.log('🔴 [useVentas] Llamando a anularCompraMutation.mutateAsync');
-        const result = await anularCompraMutation.mutateAsync(idCompra);
-        logger.log('✅ [useVentas] anularVenta callback - Resultado:', result);
-        return result;
-    }, [anularCompraMutation]);
+    const anularVenta = useCallback(
+        (idCompra: number) => anularCompraMutation.mutateAsync(idCompra),
+        [anularCompraMutation]
+    );
 
-    // Función de refresh
     const refresh = useCallback(async (): Promise<void> => {
         setIsRefreshing(true);
         await refetch();
         setIsRefreshing(false);
     }, [refetch]);
 
-    // Función para buscar compra por ticket
-    const getCompraByTicket = useCallback((ticket: string): Compra | undefined => {
-        return compras.find(compra => compra.com_nro_ticket === ticket);
-    }, [compras]);
+    const getCompraByTicket = useCallback(
+        (ticket: string) =>
+            (apiPage?.compras ?? []).find((compra) => compra.com_nro_ticket === ticket),
+        [apiPage?.compras]
+    );
 
-    // Función para establecer búsqueda
-    const setSearch = useCallback((term: string) => {
-        setSearchTerm(term);
-    }, []);
+    const setSearch = useCallback(
+        (term: string) => {
+            if (syncUrl) urlState.setSearch(term);
+        },
+        [syncUrl, urlState]
+    );
 
-    // Total de compras
-    const comprasTotales = useMemo(() => {
-        return compras.length;
-    }, [compras]);
+    const setLimite = useCallback(
+        (limite: number) => {
+            if (syncUrl) urlState.setLimite(limite);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (syncUrl) urlState.goNext(siguienteCursor);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goPrev = useCallback(() => {
+        if (syncUrl) urlState.goPrev();
+    }, [syncUrl, urlState]);
+
+    const comprasTotales = processedData.paginacion.total;
 
     return {
-        compras,
-        loading,
+        compras: tableConfig.data,
+        loading: tableConfig.loading,
         error,
         createVenta,
         anularVenta,
@@ -205,6 +241,10 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         getCompraByTicket,
         comprasTotales,
         setSearch,
-        isRefreshing
+        setLimite,
+        goNext,
+        goPrev,
+        tableConfig,
+        isRefreshing,
     };
 };

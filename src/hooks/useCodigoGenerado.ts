@@ -1,8 +1,12 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CuponService } from "@/services/cupon.service";
-import { GenerarCodigoResponse } from "@/types/codigos";
+import { CodigoCliente, GenerarCodigoResponse } from "@/types/codigos";
 import { Product } from "@/types/product";
+import { STALE_CATALOG } from "@/lib/react-query/queryConfig";
+import { logger } from "@/utils/logger";
+import { useInitialData } from "@/lib/client/InitialDataContext";
+import { generarCodigoClienteAction } from "@/actions/cliente/cupones";
 
 // Instancia única del servicio
 const cuponService = new CuponService();
@@ -14,12 +18,12 @@ export const useCodigoGenerado = (
     neg_id?: number | null,
     suc_id?: number | null,
     enableCodigosPromocionales: boolean = false,
-    // 🆕 NUEVO PARÁMETRO: controlar auto-generación
-    autoGenerate: boolean = false,
+    _autoGenerate: boolean = false,
     enableCuponesCumpleanos: boolean = false
 ) => {
     const [codigoResponse, setCodigoResponse] = useState<GenerarCodigoResponse | null>(null);
     const queryClient = useQueryClient();
+    const clientInitial = useInitialData();
 
     // Query para códigos activos (por defecto)
     const {
@@ -31,11 +35,7 @@ export const useCodigoGenerado = (
         queryKey: ['codigos', 'activos'],
         queryFn: async () => await cuponService.getCodigosActivos(),
         enabled: tipo === 'activos' || tipo === 'ambos',
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: clientInitial?.codigosActivos,
     });
 
     // Query para códigos inactivos (solo cuando se necesite)
@@ -47,10 +47,7 @@ export const useCodigoGenerado = (
         queryKey: ['codigos', 'inactivos'],
         queryFn: async () => await cuponService.getCodigosInactivos(),
         enabled: tipo === 'inactivos' || tipo === 'ambos',
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
+        initialData: clientInitial?.codigosInactivos,
     });
 
     // 🆕 Query para códigos promocionales por negocio y sucursal
@@ -68,11 +65,7 @@ export const useCodigoGenerado = (
             return await cuponService.getCodigosPromocionPorNegocioSucursal(neg_id, suc_id);
         },
         enabled: enableCodigosPromocionales && !!neg_id && !!suc_id,
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_CATALOG,
     });
 
     // 🎂 Query para cupones de cumpleaños
@@ -92,22 +85,17 @@ export const useCodigoGenerado = (
             return result;
         },
         enabled: enableCuponesCumpleanos,
-        staleTime: 10 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_CATALOG,
     });
 
     // Mutation para generar código
     const generarCodigoMutation = useMutation({
         mutationFn: async (producto: Product) => {
-            const response = await cuponService.generarCodigo({
+            return await generarCodigoClienteAction({
                 pro_id: producto.pro_id,
                 neg_id: producto.neg_id,
                 suc_id: producto.suc_id,
             });
-            return response;
         },
         onSuccess: (data, productoUsado) => {
             setCodigoResponse(data);
@@ -125,18 +113,9 @@ export const useCodigoGenerado = (
             }
         },
         onError: (error) => {
-            console.error('Error al generar código:', error);
+            logger.error('Error al generar código', error, { category: 'api' });
         }
     });
-
-    // 🚨 EFECTO MODIFICADO: Solo auto-generar si está habilitado
-    useEffect(() => {
-        if (producto && autoGenerate) {
-            setCodigoResponse(null); // Limpiar código anterior
-            // 🚀 AUTO-GENERAR código para el nuevo producto (solo si autoGenerate es true)
-            generarCodigoMutation.mutate(producto);
-        }
-    }, [producto?.pro_id, autoGenerate]); // Depende también de autoGenerate
 
     const cargarCodigosCliente = useCallback(async () => {
         await Promise.all([
@@ -192,14 +171,14 @@ export const useCodigoGenerado = (
         tipo === 'inactivos' ? loadingInactivos :
             loadingActivos || loadingInactivos
 
-    const getCodigoByCodigo = useCallback(async (codigo: string): Promise<any | null> => {
+    const getCodigoByCodigo = useCallback(async (codigo: string): Promise<CodigoCliente | null> => {
         try {
             const codigoEncontrado = codigosActivos.find(
-                (cod: any) => cod.cod_publico === codigo && cod.cod_est === '1'
+                (cod) => cod.cod_publico === codigo && cod.cod_est === '1'
             );
             return codigoEncontrado || null;
         } catch (error) {
-            console.error('Error al obtener código:', error);
+            logger.error('Error al obtener código', error, { category: 'api' });
             return null;
         }
     }, [codigosActivos]);

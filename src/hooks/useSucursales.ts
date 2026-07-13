@@ -4,9 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SucursalService } from '../services/sucursal.service';
 import { useMemo } from 'react';
 import { Sucursal } from '@/types/sucursal';
+import { STALE_CATALOG } from '@/lib/react-query/queryConfig';
+import { useInitialData } from '@/lib/client/InitialDataContext';
+import { updateSucursalPhotoAction } from '@/actions/encargado/sucursales';
 
 export interface UseSucursalesConfig {
     enabled?: boolean;
+    initialData?: Sucursal[];
 }
 
 export interface UseSucursalesBaseReturn {
@@ -28,7 +32,9 @@ const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // 🎯 HOOK 1: Todas las sucursales del sistema
 export const useSucursales = (config: UseSucursalesConfig = {}): UseSucursalesReturn => {
-    const { enabled = true } = config;
+    const { enabled = true, initialData: initialDataProp } = config;
+    const clientInitial = useInitialData();
+    const initialData = initialDataProp ?? clientInitial?.sucursales;
 
     const sucursalService = useMemo(() => new SucursalService(URI_API), []);
 
@@ -41,13 +47,17 @@ export const useSucursales = (config: UseSucursalesConfig = {}): UseSucursalesRe
         queryKey: ['sucursales'],
         queryFn: () => sucursalService.getSucursales(),
         enabled,
-        staleTime: 15 * 60 * 1000, // 15 min - datos estables; usar cache, invalidar tras actualizar foto
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
+        staleTime: STALE_CATALOG,
+        initialData: initialData
+            ? {
+                  sucursales: initialData,
+                  mensaje: '',
+                  sucursal: initialData[0],
+              }
+            : undefined,
     });
 
-    const sucursales = response?.sucursales || [];
+    const sucursales = useMemo(() => response?.sucursales || [], [response?.sucursales]);
     const queryClient = useQueryClient();
 
     const refresh = async () => {
@@ -64,10 +74,13 @@ export const useSucursales = (config: UseSucursalesConfig = {}): UseSucursalesRe
 
     const updatePhotoMutation = useMutation({
         mutationFn: async (file: File) => {
-            return await sucursalService.updateSucursalPhoto(file);
+            const formData = new FormData();
+            formData.append('file', file);
+            return await updateSucursalPhotoAction(formData);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['sucursales'] });
+            queryClient.invalidateQueries({ queryKey: ['sucursal-encargado'] });
         }
     });
 
@@ -107,7 +120,9 @@ export const useSucursalesCliente = (config: UseSucursalesConfig = {}): UseSucur
     isAdherida: (sucId: number | string, negId: number | string) => boolean
     getSucursalByName: (name: string) => Sucursal | undefined;
 } => {
-    const { enabled = true } = config;
+    const { enabled = true, initialData: initialDataProp } = config;
+    const clientInitial = useInitialData();
+    const initialData = initialDataProp ?? clientInitial?.sucursalesCliente;
 
     const sucursalService = useMemo(() => new SucursalService(URI_API), []);
 
@@ -120,13 +135,17 @@ export const useSucursalesCliente = (config: UseSucursalesConfig = {}): UseSucur
         queryKey: ['sucursales-cliente'],
         queryFn: () => sucursalService.getByCliente(),
         enabled,
-        staleTime: 15 * 60 * 1000, // 15 min - usar cache; invalidar tras adhesión/cambios
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
+        staleTime: STALE_CATALOG,
+        initialData: initialData
+            ? {
+                  sucursales: initialData,
+                  mensaje: '',
+                  sucursal: initialData[0],
+              }
+            : undefined,
     });
 
-    const sucursales = response?.sucursales || [];
+    const sucursales = useMemo(() => response?.sucursales || [], [response?.sucursales]);
 
     const refresh = async () => {
         await refetch();
@@ -189,18 +208,4 @@ export const useSucursalesCliente = (config: UseSucursalesConfig = {}): UseSucur
         isAdherida,
         getSucursalByName,
     };
-};
-
-// 🎯 HOOK 3: Para obtener una sucursal por ID (opcional)
-export const useSucursal = (id: number, enabled: boolean = true) => {
-    const sucursalService = useMemo(() => new SucursalService(URI_API), []);
-
-    return useQuery({
-        queryKey: ['sucursal', id],
-        queryFn: () => sucursalService.getSucursalById(id),
-        enabled: enabled && !!id,
-        staleTime: 10 * 60 * 1000,
-        gcTime: 15 * 60 * 1000,
-        refetchOnMount: false,
-    });
 };

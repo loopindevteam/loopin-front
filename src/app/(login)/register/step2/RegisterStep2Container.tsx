@@ -1,17 +1,17 @@
 "use client";
 
 import { RegisterStep2View } from "./RegisterStep2View";
-import { useRegisterStep2Form } from "./hooks/useRegisterStep2Form";
-import { useRegisterStep2Location } from "./hooks/useRegisterStep2Location";
-import { useRegisterStep2Submit } from "./hooks/useRegisterStep2Submit";
-import { useRegisterStep2Guard } from "./hooks/useRegisterStep2Guard";
+import { useRegisterStep2Form } from "@/hooks/register/step2/useRegisterStep2Form";
+import { useRegisterStep2Location } from "@/hooks/register/step2/useRegisterStep2Location";
+import { useRegisterStep2Submit } from "@/hooks/register/step2/useRegisterStep2Submit";
+import { useRegisterStep2Guard } from "@/hooks/register/step2/useRegisterStep2Guard";
 import { useRegisterNavigation } from "@/hooks/useRegisterNavigation";
 
 export function RegisterStep2Container() {
     const { goToStep1, goToLogin, goToHome } = useRegisterNavigation();
     
     // Guard: Verifica paso 1 y maneja redirecciones
-    const { canRender, registrationSuccess, setRegistrationSuccess } = useRegisterStep2Guard();
+    const { canRender, setRegistrationSuccess } = useRegisterStep2Guard();
     
     // Location: Maneja provincias y localidades
     const {
@@ -39,7 +39,7 @@ export function RegisterStep2Container() {
         getFormData,
     } = useRegisterStep2Form(selectedProvincia, selectedLocalidad);
     
-    // Submit: Maneja API, localStorage, firebase
+    // Submit: Maneja API y Firebase Auth
     const { isLoading, submit } = useRegisterStep2Submit();
 
     // Handler para submit

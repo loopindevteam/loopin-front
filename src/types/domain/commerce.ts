@@ -1,0 +1,49 @@
+import { z } from 'zod';
+
+export const sucursalUpdateRequestSchema = z
+    .object({
+        suc_nom: z.string().trim().min(1).optional(),
+        suc_dir: z.string().trim().min(1).optional(),
+        suc_cel: z.string().trim().optional(),
+        rub_id: z.number().int().positive().optional(),
+        loc_id: z.number().int().positive().optional(),
+        suc_relacion_puntos: z.coerce.number().positive().optional(),
+        actualizacion_masiva_productos: z.boolean().optional(),
+    })
+    .strict();
+
+export const sucursalUpdateResponseSchema = z.object({
+    mensaje: z.string(),
+    data: z
+        .object({
+            neg_id: z.number().int().positive(),
+            suc_id: z.number().int().positive(),
+            suc_est: z.number().int().optional(),
+        })
+        .strict(),
+});
+
+export type SucursalUpdateRequest = z.input<typeof sucursalUpdateRequestSchema>;
+export type SucursalUpdateResponse = z.infer<typeof sucursalUpdateResponseSchema>;
+
+export const encargadoProfileUpdateRequestSchema = z
+    .object({
+        usu_cel: z.string().trim().optional(),
+        usu_loc_id: z.number().int().positive().optional(),
+    })
+    .strict()
+    .refine(
+        (data) => data.usu_cel !== undefined || data.usu_loc_id !== undefined,
+        { message: 'Indicá al menos un campo para actualizar' }
+    );
+
+export const encargadoProfileUpdateResponseSchema = z.object({
+    mensaje: z.string(),
+});
+
+export type EncargadoProfileUpdateRequest = z.input<
+    typeof encargadoProfileUpdateRequestSchema
+>;
+export type EncargadoProfileUpdateResponse = z.infer<
+    typeof encargadoProfileUpdateResponseSchema
+>;

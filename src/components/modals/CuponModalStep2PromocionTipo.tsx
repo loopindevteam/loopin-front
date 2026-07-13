@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { Percent, Gift } from 'lucide-react';
 import { PromocionSubtipo } from '@/types/codigos';
 
@@ -19,7 +20,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
     onSelectSubtipo
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
-    const [isClosing, setIsClosing] = useState(false);
+    const [isClosing, setIsClosing] = useAdjustOnOpen(isOpen);
     const effectiveIsClosing = isClosing || hookIsClosing;
 
     const choose = (subtipo: PromocionSubtipo) => {
@@ -27,23 +28,22 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
         onSelectSubtipo(subtipo);
     };
 
-    useEffect(() => {
-        if (isOpen) setIsClosing(false);
-    }, [isOpen]);
-
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-95 translate-y-8'
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 <div
                     className={`flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
@@ -64,6 +64,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
                         type="button"
                         className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={onClose}
+                        aria-label="Cerrar"
                     >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

@@ -8,6 +8,19 @@ import { ClienteCompleto } from '@/types/clienteCompleto';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { formatDateTime } from '@/utils/utils';
 
+function esRestaPuntos(item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) {
+    return item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
+}
+
+function mostrarRojo(item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) {
+    return esRestaPuntos(item);
+}
+
+function getTipoIcon(item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) {
+    if (mostrarRojo(item)) return <TrendingDown size={18} className="text-red-400" />;
+    return <TrendingUp size={18} className="text-green-400" />;
+}
+
 interface HistorialTarjetaModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -31,34 +44,25 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
     });
 
 
-    const esRestaPuntos = (item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
-        item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
-
-    // Rojo + flecha abajo cuando se pierden puntos (incluye "Canje de cupón" que resta puntos)
-    const mostrarRojo = (item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) =>
-        esRestaPuntos(item);
-
-    const getTipoIcon = (item: { tra_tip_nom: string; his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) => {
-        if (mostrarRojo(item)) return <TrendingDown size={18} className="text-red-400" />;
-        return <TrendingUp size={18} className="text-green-400" />;
-    };
-
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
             className={`fixed inset-0 z-9996 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
                 isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-            onClick={handleClose}
-        >
+            }`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={handleClose}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${
                     isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                 }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className={`flex items-center justify-between mb-5 transition-all duration-500 delay-100 ${
@@ -73,7 +77,7 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                                 HISTORIAL
                             </span>
                             <h2 className="text-2xl font-bold mt-1.5">
-                                Historial de Tarjeta
+                                Historial de tarjeta
                             </h2>
                             <p className="text-base text-[var(--violet-100)] mt-0.5">
                                 {cliente?.cli_nom} {cliente?.cli_ape}
@@ -81,7 +85,8 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                         </div>
                     </div>
 
-                    <button
+                    <button type="button"
+                        aria-label="Cerrar"
                         className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={handleClose}
                     >
@@ -101,19 +106,19 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                             <p className="text-2xl font-bold text-[var(--white)]">
                                 {totalTransacciones}
                             </p>
-                            <p className="text-base text-[var(--violet-100)]">Total Transacciones</p>
+                            <p className="text-base text-[var(--violet-100)]">Total transacciones</p>
                         </div>
                         <div className="bg-[var(--violet-600)] rounded-lg p-3.5 border border-[var(--violet-400)]">
                             <p className="text-2xl font-bold text-green-400">
                                 {totalPuntos}
                             </p>
-                            <p className="text-base text-[var(--violet-100)]">Puntos Acumulados</p>
+                            <p className="text-base text-[var(--violet-100)]">Puntos acumulados</p>
                         </div>
                         <div className="bg-[var(--violet-600)] rounded-lg p-3.5 border border-[var(--violet-400)]">
                             <p className="text-2xl font-bold text-[var(--white)]">
                                 {totalCanjes}
                             </p>
-                            <p className="text-base text-[var(--violet-100)]">Canjes Realizados</p>
+                            <p className="text-base text-[var(--violet-100)]">Canjes realizados</p>
                         </div>
                     </div>
 
@@ -157,12 +162,12 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                         </div>
                     ) : (
                         <div className="space-y-2.5 max-h-96 overflow-y-auto">
-                            {historial.map((item, index) => {
+                            {historial.map((item) => {
                                 const esResta = esRestaPuntos(item);
                                 const rojo = mostrarRojo(item);
                                 return (
                                 <div
-                                    key={index}
+                                    key={`${item.his_tar_fecha_trans}-${item.tra_tip_nom}`}
                                     className="bg-[var(--violet-600)] border border-[var(--violet-400)] rounded-lg p-3.5 hover:shadow-lg transition-all"
                                 >
                                     <div className="flex items-start justify-between">
@@ -192,11 +197,11 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-[var(--violet-100)] text-base">Saldo Anterior</p>
+                                                        <p className="text-[var(--violet-100)] text-base">Saldo anterior</p>
                                                         <p className="font-semibold text-[var(--white)] text-base">{item.his_tar_saldo_anterior}</p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-[var(--violet-100)] text-base">Saldo Nuevo</p>
+                                                        <p className="text-[var(--violet-100)] text-base">Saldo nuevo</p>
                                                         <p className="font-semibold text-[var(--white)] text-base">{item.his_tar_saldo_nuevo}</p>
                                                     </div>
                                                 </div>

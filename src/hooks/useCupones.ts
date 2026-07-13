@@ -2,7 +2,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CuponService } from '@/services/cupon.service';
-// import { URI_API } from "@/data/utils";
 import {
     TipoCuponView,
     EstadoCupon,
@@ -13,13 +12,29 @@ import {
     CreateCuponPuntosRequest,
     UpdateEstadoRequest
 } from '@/types/codigos';
+import { liveStaleTime } from '@/lib/react-query/queryConfig';
 import {
-    PaginationParams,
     SortingParams,
     FilterParams,
     TableConfig
 } from '@/types/common.types';
-import { logger } from '@/utils/logger';
+import { getErrorMessage } from '@/types/api-error';
+import { useInitialData } from '@/lib/client/InitialDataContext';
+import {
+    createCuponPromocionAction,
+    createCuponPuntosAction,
+    updateEstadoPromocionalAction,
+    updateEstadoPuntosAction,
+} from '@/actions/encargado/cupones';
+import type { ApiResponsePromocional, ApiResponsePuntos } from '@/types/codigos';
+import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
+import { cuponCategoryId, cuponSearchFields } from '@/lib/lists/unifyCupones';
+import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
+import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+
+/** Payload de actualización (endpoint pendiente de implementar) */
+export type CuponUpdatePayload = Record<string, unknown>;
 
 export interface UseCuponesConfig {
     encargadoId: number;
@@ -30,6 +45,20 @@ export interface UseCuponesConfig {
     enabled?: boolean;
     autoRefresh?: boolean;
     refreshInterval?: number;
+    initialPromocionales?: ApiResponsePromocional;
+    initialPuntos?: ApiResponsePuntos;
+    initialListParams?: ListSearchParams;
+    productCatByName?: Record<string, number>;
+    initialSlice?: {
+        data: CuponView[];
+        paginacion: {
+            limite: number;
+            hay_mas: boolean;
+            siguiente_cursor: number | null;
+            total: number;
+            count: number;
+        };
+    };
 }
 
 export interface UseCuponesReturn {
@@ -61,19 +90,19 @@ export interface UseCuponesReturn {
     setTipoVista: (tipo: TipoCuponView) => void;
 
     // Paginación y filtros
-    setPage: (page: number) => void;
-    setPageSize: (size: number) => void;
+    setLimite: (limite: number) => void;
+    goNext: (siguienteCursor: number) => void;
+    goPrev: () => void;
     setSorting: (sorting: SortingParams) => void;
     setFilters: (filters: FilterParams) => void;
     setSearch: (search: string) => void;
-
-    // Acciones CRUD
+    setCategoria: (categoria: number | null) => void;
     createCuponPromocion: (data: CreateCuponPromocionRequest) => Promise<void>;
     createCuponPuntos: (data: CreateCuponPuntosRequest) => Promise<void>;
     updateCupon: (
         id: string,
         tipo: "promocional" | "puntos",
-        data: any
+        data: CuponUpdatePayload
     ) => Promise<void>;
     deleteCupon: (id: string, tipo: "promocional" | "puntos") => Promise<void>;
 
@@ -84,9 +113,9 @@ export interface UseCuponesReturn {
         tipo: "promocional" | "puntos"
     ) => Promise<void>;
 
-    refreshPromocionales: () => Promise<any>;
-    refreshPuntos: () => Promise<any>;
-    refreshAll: () => Promise<any>;
+    refreshPromocionales: () => Promise<void>;
+    refreshPuntos: () => Promise<void>;
+    refreshAll: () => Promise<void>;
 
     // Estados de mutaciones
     isCreating: boolean;
@@ -113,30 +142,66 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         apiBaseURL = URI_API,
         enabled = true,
         autoRefresh = false,
-        refreshInterval = 30000
+        refreshInterval = 30000,
+        initialPromocionales: initialPromocionalesProp,
+        initialPuntos: initialPuntosProp,
+        initialListParams,
+        productCatByName = {},
+        initialSlice,
     } = config;
 
-    const queryClient = useQueryClient();
-
-    // Instancia del servicio
-    const cuponService = useMemo(() =>
-        new CuponService(apiBaseURL || URI_API),
-        [apiBaseURL]
+    const syncUrl = Boolean(initialListParams);
+    const urlState = useEffectiveListParams(
+        syncUrl
+            ? {
+                  limite: initialListParams?.limite ?? initialPageSize,
+                  serverListParams: initialListParams,
+              }
+            : { enabled: false }
     );
 
-    // Estados locales para paginación, filtros y ordenamiento
-    const [pagination, setPagination] = useState<PaginationParams>({
-        page: 1,
-        limit: initialPageSize,
-    });
+    const queryClient = useQueryClient();
+    const clientInitial = useInitialData();
+    const initialPromocionales =
+        initialPromocionalesProp ?? clientInitial?.cuponesPromocionales;
+    const initialPuntos = initialPuntosProp ?? clientInitial?.cuponesPuntos;
+
+    // Instancia del servicio
+    const cuponService = useMemo(
+        () => new CuponService(apiBaseURL || URI_API),
+        [apiBaseURL, URI_API]
+    );
+
+    const tabFromUrl = syncUrl ? urlState.getParam('tab') : null;
+    const tipoVista: TipoCuponView =
+        tabFromUrl === 'promocional' || tabFromUrl === 'puntos' || tabFromUrl === 'todos'
+            ? tabFromUrl
+            : 'todos';
+
+    const effectiveListParams = useMemo(
+        () =>
+            syncUrl
+                ? urlState.effectiveListParams
+                : { limite: initialPageSize, search: '', order: 'asc' as const },
+        [syncUrl, urlState.effectiveListParams, initialPageSize]
+    );
 
     const [sorting, setSorting] = useState<SortingParams>({});
-    const [filters, setFilters] = useState<FilterParams>({});
-    const [tipoVista, setTipoVista] = useState<TipoCuponView>('todos');
+    const filters: FilterParams = useMemo(
+        () => ({
+            search: effectiveListParams.search,
+            categoria: effectiveListParams.categoria,
+        }),
+        [effectiveListParams.search, effectiveListParams.categoria]
+    );
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    const [estadoPromocionalState, setEstadoPromocional] = useState(estadoPromocional);
-    const [estadoPuntosState, setEstadoPuntos] = useState(estadoPuntos);
+    const estadoPromocionalState = syncUrl
+        ? Number(urlState.getParam('estadoPromo') ?? String(estadoPromocional)) || 1
+        : estadoPromocional;
+    const estadoPuntosState = syncUrl
+        ? Number(urlState.getParam('estadoPuntos') ?? String(estadoPuntos)) || 1
+        : estadoPuntos;
 
     // Query para cupones promocionales
     const {
@@ -148,12 +213,12 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         queryKey: ['cupones-promocionales', estadoPromocionalState],
         queryFn: () => cuponService.getCodigosPromocionales(estadoPromocionalState),
         enabled,
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000, // 5 minutos
-        gcTime: 10 * 60 * 1000, // 10 minutos
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData:
+            initialPromocionales && estadoPromocionalState === 1
+                ? initialPromocionales
+                : undefined,
     });
 
     // Query para cupones de puntos
@@ -166,17 +231,21 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         queryKey: ['cupones-puntos', estadoPuntosState],
         queryFn: () => cuponService.getCodigosPuntos(estadoPuntosState),
         enabled,
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData:
+            initialPuntos && estadoPuntosState === 1 ? initialPuntos : undefined,
     });
 
     // Datos de cupones
-    const cuponesPromocionales = responsePromocionales?.codigos_promocionales || [];
-    const cuponesPuntos = responsePuntos?.codigos_puntos || [];
+    const cuponesPromocionales = useMemo(
+        () => responsePromocionales?.codigos_promocionales || [],
+        [responsePromocionales?.codigos_promocionales]
+    );
+    const cuponesPuntos = useMemo(
+        () => responsePuntos?.codigos_puntos || [],
+        [responsePuntos?.codigos_puntos]
+    );
 
     // Estados computados
     const loading = useMemo(
@@ -227,122 +296,115 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         }));
 
         // Combinar y ordenar por fecha de emisión
-        return [...promocionales, ...puntos].sort((a, b) =>
+        return [...promocionales, ...puntos].toSorted((a, b) =>
             new Date(b.fecha_emision).getTime() - new Date(a.fecha_emision).getTime()
         );
     }, [cuponesPromocionales, cuponesPuntos]);
 
-    // Aplicar filtros y procesamiento
+    // Aplicar filtros y procesamiento (search/categoría/sort local; paginación en URL)
     const processedData = useMemo(() => {
-        let filteredData = cuponesUnificados;
+        const baseItems =
+            tipoVista === 'todos'
+                ? cuponesUnificados
+                : cuponesUnificados.filter((cupon) => cupon.tipo === tipoVista);
 
-        // 1. Filtrar por tipo de vista
-        if (tipoVista !== 'todos') {
-            filteredData = filteredData.filter(cupon => cupon.tipo === tipoVista);
-        }
-
-        // 2. Aplicar búsqueda
-        if (filters.search?.trim()) {
-            const normalizedSearch = normalizeText(filters.search);
-            filteredData = filteredData.filter(cupon => {
-                const normalizedCodigo = normalizeText(cupon.codigo_publico);
-                const normalizedProducto = normalizeText(cupon.producto_nombre || '');
-                const normalizedEstado = normalizeText(cupon.estado);
-
-                return normalizedCodigo.includes(normalizedSearch) ||
-                    normalizedProducto.includes(normalizedSearch) ||
-                    normalizedEstado.includes(normalizedSearch);
-            });
-        }
-
-        // 3. Aplicar ordenamiento
-        if (sorting.sortBy && sorting.sortOrder) {
-            filteredData = [...filteredData].sort((a, b) => {
-                const aValue = a[sorting.sortBy as keyof CuponView];
-                const bValue = b[sorting.sortBy as keyof CuponView];
-
-                // Manejar valores undefined/null
-                if (aValue == null && bValue == null) return 0;
-                if (aValue == null) return 1; // null/undefined va al final
-                if (bValue == null) return -1; // null/undefined va al final
-
-                if (aValue === bValue) return 0;
-                const comparison = aValue < bValue ? -1 : 1;
-                return sorting.sortOrder === 'desc' ? -comparison : comparison;
-            });
-        }
-
-        // 4. Calcular totales
-        const total = filteredData.length;
-        const totalPages = Math.ceil(total / pagination.limit);
-
-        // 5. Aplicar paginación
-        const startIndex = (pagination.page - 1) * pagination.limit;
-        const endIndex = startIndex + pagination.limit;
-        const paginatedData = filteredData.slice(startIndex, endIndex);
-
-        return {
-            data: paginatedData,
-            total,
-            totalPages
+        const effectiveParams: ListSearchParams = {
+            ...effectiveListParams,
+            sort: sorting.sortBy ?? effectiveListParams.sort,
+            order: sorting.sortOrder ?? effectiveListParams.order,
         };
+
+        const { items, paginacion } = applyClientListParams({
+            items: baseItems,
+            params: effectiveParams,
+            searchFields: cuponSearchFields,
+            categoryField: (cupon) => cuponCategoryId(cupon, productCatByName),
+        });
+
+        return { data: items, paginacion };
     }, [
         cuponesUnificados,
         tipoVista,
-        filters.search,
-        sorting,
-        pagination.page,
-        pagination.limit,
-        normalizeText
+        effectiveListParams,
+        sorting.sortBy,
+        sorting.sortOrder,
+        productCatByName,
     ]);
 
-    // TableConfig para compatibilidad con DataTable
-    const tableConfig: TableConfig<CuponView> = useMemo(() => ({
-        data: processedData.data,
-        loading: loading || isRefreshing,
+    const tableConfig: TableConfig<CuponView> = useMemo(() => {
+        const useSsrFallback =
+            loading &&
+            cuponesUnificados.length === 0 &&
+            initialSlice &&
+            initialListParams &&
+            listParamsMatch(effectiveListParams, initialListParams);
+
+        const data = useSsrFallback ? initialSlice!.data : processedData.data;
+        const pag = useSsrFallback
+            ? initialSlice!.paginacion
+            : processedData.paginacion;
+
+        return {
+            data,
+            loading: loading || isRefreshing,
+            error,
+            pagination: {
+                limite: pag.limite,
+                hay_mas: pag.hay_mas,
+                siguiente_cursor: pag.siguiente_cursor,
+                canGoBack: urlState.canGoBack,
+                count: pag.count,
+                total: pag.total,
+            },
+            sorting,
+            filters,
+        };
+    }, [
+        loading,
+        cuponesUnificados.length,
+        initialSlice,
+        initialListParams,
+        effectiveListParams,
+        processedData,
+        isRefreshing,
         error,
-        pagination: {
-            ...pagination,
-            total: processedData.total,
-            totalPages: processedData.totalPages
-        },
         sorting,
-        filters
-    }), [processedData, loading, error, pagination, sorting, filters]);
+        filters,
+        urlState.canGoBack,
+    ]);
 
     // Mutaciones para operaciones CRUD
     const createPromocionMutation = useMutation({
         mutationFn: async (data: CreateCuponPromocionRequest) => {
-            return await cuponService.createCodigoPromocional(data);
+            return await createCuponPromocionAction(data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['cupones-promocionales', estadoPromocionalState]
             });
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al crear el cupón promocional');
+        onError: (error: unknown) => {
+            throw new Error(getErrorMessage(error, 'Error al crear el cupón promocional'));
         }
     });
 
     const createPuntosMutation = useMutation({
         mutationFn: async (data: CreateCuponPuntosRequest) => {
-            return await cuponService.createCodigoPuntos(data);
+            return await createCuponPuntosAction(data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['cupones-puntos', estadoPuntosState]
             });
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al crear el cupón de puntos');
+        onError: (error: unknown) => {
+            throw new Error(getErrorMessage(error, 'Error al crear el cupón de puntos'));
         }
     });
 
     const updateMutation = useMutation({
-        mutationFn: async ({ id, tipo, data }: { id: string; tipo: 'promocional' | 'puntos'; data: any }) => {
+        mutationFn: async ({ id: _id, tipo: _tipo, data: _data }: { id: string; tipo: 'promocional' | 'puntos'; data: CuponUpdatePayload }) => {
             // TODO: Implementar cuando tengamos los endpoints
-            logger.log('Updating cupon:', { id, tipo, data });
             throw new Error('Endpoint no implementado');
         },
         onSuccess: () => {
@@ -352,9 +414,8 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     });
 
     const deleteMutation = useMutation({
-        mutationFn: async ({ id, tipo }: { id: string; tipo: 'promocional' | 'puntos' }) => {
+        mutationFn: async ({ id: _id, tipo: _tipo }: { id: string; tipo: 'promocional' | 'puntos' }) => {
             // TODO: Implementar cuando tengamos los endpoints
-            logger.log('Deleting cupon:', { id, tipo });
             throw new Error('Endpoint no implementado');
         },
         onSuccess: () => {
@@ -372,12 +433,12 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             };
 
             if (tipo === 'promocional') {
-                return await cuponService.updateEstadoPromocional(data);
+                return await updateEstadoPromocionalAction(data);
             } else {
-                return await cuponService.updateEstadoPuntos(data);
+                return await updateEstadoPuntosAction(data);
             }
         },
-        onSuccess: (data, variables) => {
+        onSuccess: (_data, _variables) => {
             // Invalidar queries relevantes
             queryClient.invalidateQueries({
                 queryKey: ['cupones-promocionales', estadoPromocionalState]
@@ -386,34 +447,86 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
                 queryKey: ['cupones-puntos', estadoPuntosState]
             });
         },
-        onError: (error: any) => {
-            throw new Error(error.message || 'Error al actualizar el estado del cupón');
+        onError: (error: unknown) => {
+            throw new Error(getErrorMessage(error, 'Error al actualizar el estado del cupón'));
         }
     });
 
-    // Funciones para actualizar estado
-    const setPage = useCallback((page: number) => {
-        setPagination(prev => ({ ...prev, page }));
-    }, []);
+    const setTipoVista = useCallback(
+        (tipo: TipoCuponView) => {
+            if (syncUrl) {
+                urlState.replaceParams({ tab: tipo, categoria: null, cursor: null });
+            }
+        },
+        [syncUrl, urlState]
+    );
 
-    const setPageSize = useCallback((limit: number) => {
-        setPagination(prev => ({ ...prev, limit, page: 1 }));
-    }, []);
+    const setEstadoPromocional = useCallback(
+        (estado: number) => {
+            if (syncUrl) {
+                urlState.replaceParams({
+                    estadoPromo: estado,
+                    cursor: null,
+                });
+            }
+        },
+        [syncUrl, urlState]
+    );
+
+    const setEstadoPuntos = useCallback(
+        (estado: number) => {
+            if (syncUrl) {
+                urlState.replaceParams({
+                    estadoPuntos: estado,
+                    cursor: null,
+                });
+            }
+        },
+        [syncUrl, urlState]
+    );
+
+    const setLimite = useCallback(
+        (limite: number) => {
+            if (syncUrl) urlState.setLimite(limite);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (syncUrl) urlState.goNext(siguienteCursor);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goPrev = useCallback(() => {
+        if (syncUrl) urlState.goPrev();
+    }, [syncUrl, urlState]);
 
     const setSortingCallback = useCallback((newSorting: SortingParams) => {
         setSorting(newSorting);
-        setPagination(prev => ({ ...prev, page: 1 }));
+        if (syncUrl) {
+            urlState.setSorting(newSorting.sortBy, newSorting.sortOrder ?? 'asc');
+        }
+    }, [syncUrl, urlState]);
+
+    const setFiltersCallback = useCallback((_newFilters: FilterParams) => {
+        /* noop */
     }, []);
 
-    const setFiltersCallback = useCallback((newFilters: FilterParams) => {
-        setFilters(newFilters);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setSearch = useCallback(
+        (search: string) => {
+            if (syncUrl) urlState.setSearch(search);
+        },
+        [syncUrl, urlState]
+    );
 
-    const setSearch = useCallback((search: string) => {
-        setFilters(prev => ({ ...prev, search }));
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setCategoria = useCallback(
+        (categoria: number | null) => {
+            if (syncUrl) urlState.setCategoria(categoria);
+        },
+        [syncUrl, urlState]
+    );
 
     // Funciones CRUD
     const createCuponPromocion = useCallback(async (data: CreateCuponPromocionRequest) => {
@@ -424,7 +537,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         await createPuntosMutation.mutateAsync(data);
     }, [createPuntosMutation]);
 
-    const updateCupon = useCallback(async (id: string, tipo: 'promocional' | 'puntos', data: any) => {
+    const updateCupon = useCallback(async (id: string, tipo: 'promocional' | 'puntos', data: CuponUpdatePayload) => {
         await updateMutation.mutateAsync({ id, tipo, data });
     }, [updateMutation]);
 
@@ -438,11 +551,11 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     }, [updateEstadoMutation]);
 
     const refreshPromocionales = useCallback(async () => {
-        return await refetchPromocionales();
+        await refetchPromocionales();
     }, [refetchPromocionales]);
 
     const refreshPuntos = useCallback(async () => {
-        return await refetchPuntos();
+        await refetchPuntos();
     }, [refetchPuntos]);
 
     const refreshAll = useCallback(async () => {
@@ -458,9 +571,10 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     }, [cuponesUnificados]);
 
     // Total de cupones
-    const cuponesTotales = useMemo(() => {
-        return tableConfig.pagination.total;
-    }, [tableConfig.pagination.total]);
+    const cuponesTotales = useMemo(
+        () => tableConfig.pagination.total ?? 0,
+        [tableConfig.pagination.total]
+    );
 
     return {
         tableConfig,
@@ -485,11 +599,13 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         setEstadoPromocional,
         setEstadoPuntos,
 
-        setPage,
-        setPageSize,
+        setLimite,
+        goNext,
+        goPrev,
         setSorting: setSortingCallback,
         setFilters: setFiltersCallback,
         setSearch,
+        setCategoria,
 
         createCuponPromocion,
         createCuponPuntos,

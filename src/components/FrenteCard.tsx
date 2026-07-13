@@ -28,7 +28,7 @@ export function FrenteCard({ onToggle, isVisible, isFlipping, clientNombre, dni,
                     <p className="text-xl font-semibold text-white">{clientNombre}</p>
                     <p className="text-md text-white/70">{dni}</p>
                 </div>
-                <button 
+                <button type="button" 
                     onClick={onToggle}
                     className="hover:bg-white/10 p-2 rounded-full transition-colors"
                     disabled={isFlipping}

@@ -1,11 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { UseFormSetValue, UseFormWatch } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
 import { useAuth } from "./useAuth";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { z } from "zod";
+import { getOnboardingRedirectTarget } from "@/lib/client/authRedirectTarget";
+import { generateUsernameFromName } from '@/lib/auth/generateUsername';
 
 export const onboardingSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -33,13 +35,13 @@ interface UseOnboardingHooksProps {
 }
 
 export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps) => {
-    const router = useRouter();
     const {
         isLoading: authLoading,
         needsOnboarding,
         user,
         token,
         hasLoadedFromStorage,
+        hasResolvedFirebaseAuth,
         logout,
     } = useAuth();
 
@@ -64,15 +66,13 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
     // ============================================================================
     const handleLogout = useCallback(async () => {
         try {
-            logger.log("🚪 Cerrando sesión desde onboarding");
-            
             if (typeof window !== 'undefined') {
                 sessionStorage.setItem('__logout_in_progress__', 'true');
             }
 
             await logout();
         } catch (error) {
-            logger.error("❌ Error en logout, forzando redirección:", error);
+            logger.error("Error en logout desde onboarding", error, { category: "auth" });
 
             try {
                 const { authCookies } = await import("@/utils/authCookies");
@@ -81,7 +81,7 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
                     sessionStorage.clear();
                 }
             } catch (storageError) {
-                logger.error("❌ Error limpiando storage:", storageError);
+                logger.error("Error limpiando storage", storageError, { category: "auth" });
             }
 
             window.location.href = "/login";
@@ -100,49 +100,45 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
 
         if (nombre && apellido && (!usernameGenerated || !currentUsername)) {
             const timer = setTimeout(() => {
-                const baseUsername = `${nombre}${apellido}`.toLowerCase().replace(/\s+/g, '').replace(/[^a-zA-Z0-9_]/g, '');
-                const randomNumbers = Math.floor(Math.random() * 900) + 100;
-                const autoUsername = `${baseUsername}${randomNumbers}`;
+                const autoUsername = generateUsernameFromName(nombre, apellido);
                 setValue("username", autoUsername, { shouldValidate: true });
                 setUsernameGenerated(true);
             }, 1000);
 
             return () => clearTimeout(timer);
         }
-
-        if (!currentUsername && usernameGenerated) {
-            setUsernameGenerated(false);
-        }
     }, [nombre, apellido, usernameGenerated, setValue, watch]);
 
-    // ============================================================================
-    // EFFECT: Validar acceso a onboarding
-    // ============================================================================
-    useEffect(() => {
-        if (!hasLoadedFromStorage || authLoading) {
-            return;
-        }
+    const currentUsername = watch("username");
+    if (!currentUsername && usernameGenerated) {
+        setUsernameGenerated(false);
+    }
 
-        if (!needsOnboarding) {
-            logger.log("❌ Usuario no necesita onboarding, redirigiendo");
-            router.push("/login");
-            return;
+    if (hasLoadedFromStorage && !authLoading) {
+        const target = getOnboardingRedirectTarget({
+            hasLoadedFromStorage,
+            authLoading,
+            needsOnboarding,
+            user,
+            token,
+            hasResolvedFirebaseAuth,
+        });
+        if (target) {
+            redirect(target);
         }
+    }
 
-        if (!user || !token) {
-            logger.log("❌ Sin usuario o token para onboarding, redirigiendo a login");
-            router.push("/login");
-            return;
-        }
+    const prevProvinciaRef = useRef(selectedProvincia);
+    if (selectedProvincia && selectedProvincia !== prevProvinciaRef.current) {
+        prevProvinciaRef.current = selectedProvincia;
+        setValue("provincia", selectedProvincia, { shouldValidate: true });
+    }
 
-        if (!user.emailVerified) {
-            logger.log("❌ Email no verificado, redirigiendo a login");
-            router.push("/login");
-            return;
-        }
-
-        logger.log("✅ Usuario válido para onboarding:", user.email);
-    }, [hasLoadedFromStorage, authLoading, needsOnboarding, user, token, router]);
+    const prevLocalidadRef = useRef(selectedLocalidad);
+    if (selectedLocalidad && selectedLocalidad !== prevLocalidadRef.current) {
+        prevLocalidadRef.current = selectedLocalidad;
+        setValue("localidad", selectedLocalidad, { shouldValidate: true });
+    }
 
     // ============================================================================
     // EFFECT: Timeout de emergencia
@@ -153,7 +149,6 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
         }
 
         const emergencyTimeout = setTimeout(() => {
-            logger.log("🚨 Timeout de emergencia en onboarding - redirigiendo al login");
             toast.error("Sesión expirada. Volviendo al login...", { duration: 3000 });
             handleLogout();
         }, 10 * 60 * 1000); // 10 minutos
@@ -165,41 +160,16 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
     // EFFECT: Manejo de conexión online/offline
     // ============================================================================
     useEffect(() => {
-        const handleOnline = () => {
-            logger.log("🌐 Conexión restaurada");
-        };
-
         const handleOffline = () => {
-            logger.log("🚫 Conexión perdida");
             toast.error("Conexión perdida. Verificá tu internet.", { duration: 5000 });
         };
 
-        window.addEventListener('online', handleOnline);
         window.addEventListener('offline', handleOffline);
 
         return () => {
-            window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);
         };
     }, []);
-
-    // ============================================================================
-    // EFFECT: Sincronizar provincia con react-hook-form
-    // ============================================================================
-    useEffect(() => {
-        if (selectedProvincia) {
-            setValue("provincia", selectedProvincia, { shouldValidate: true });
-        }
-    }, [selectedProvincia, setValue]);
-
-    // ============================================================================
-    // EFFECT: Sincronizar localidad con react-hook-form
-    // ============================================================================
-    useEffect(() => {
-        if (selectedLocalidad) {
-            setValue("localidad", selectedLocalidad, { shouldValidate: true });
-        }
-    }, [selectedLocalidad, setValue]);
 
     return {
         // Auth state

@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { logger } from '@/utils/logger';
 
 interface WhpProps {
     message?: string;
@@ -17,13 +18,11 @@ const WHATSAPP_DEFAULT_MESSAGE = "Quiero sumar Loopin App a mi comercio";
 
 const useWhp = (props: WhpProps = {}): UseWhpReturn => {
     const { message = WHATSAPP_DEFAULT_MESSAGE, number = WHATSAPP_PHONE } = props;
-    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
 
     const sendMessage = useCallback(() => {
         try {
-            setIsLoading(true);
             setError(null);
             setSuccess(false);
 
@@ -42,15 +41,13 @@ const useWhp = (props: WhpProps = {}): UseWhpReturn => {
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : 'Error al enviar mensaje';
             setError(errorMessage);
-            console.error('Error en useWhp:', err);
-        } finally {
-            setIsLoading(false);
+            logger.error('Error en useWhp', err, { category: 'ui' });
         }
     }, [message, number]);
 
     return {
         sendMessage,
-        isLoading,
+        isLoading: false,
         error,
         success
     };

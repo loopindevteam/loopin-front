@@ -1,6 +1,6 @@
 import { SelectOption } from './types';
 
-export const PRODUCTO_FISICO_ID = 1;
+export const PRODUCTO_FISICO_ID = 1 as const;
 export const SIN_TERMINOS = 'Sin términos y condiciones';
 
 export const PRODUCT_FORM_DEFAULT_VALUES = {
@@ -8,7 +8,7 @@ export const PRODUCT_FORM_DEFAULT_VALUES = {
     pro_puntos_canje: 0,
     pro_cantidad_disp: 0,
     pro_tyc: '',
-    pro_tip_id: 0,
+    pro_tip_id: PRODUCTO_FISICO_ID,
     pro_activo: 1
 };
 

@@ -2,13 +2,26 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CanjeService } from '@/services/canje.service';
-import { URI_API } from "@/data/utils";
 import {
-    PaginationParams,
+    canjearCodigoClienteAction,
+    canjearCodigoPromocionAction,
+    canjearCodigoPuntosAction,
+    validarCodigoClienteAction,
+    validarCodigoPromocionAction,
+} from '@/actions/encargado/canjes';
+import { URI_API } from "@/data/utils";
+import { useInitialData } from '@/lib/client/InitialDataContext';
+import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
+import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { canjeCategoryId, canjeSearchFields } from '@/lib/lists/unifyCanjes';
+import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
+import {
     SortingParams,
     FilterParams,
     TableConfig
 } from '@/types/common.types';
+import { liveStaleTime } from '@/lib/react-query/queryConfig';
 import {
     CanjeUnificado,
     TipoHistorialCanje,
@@ -32,6 +45,23 @@ export interface UseCanjesConfig {
     refreshInterval?: number;
     tarjetaId?: number;
     tipoVista?: TipoHistorialCanje;
+    initialCanjesCliente?: HistorialCanjeCliente[];
+    initialCanjesEncargado?: HistorialCanjeEncargado[];
+    initialCanjesPromocion?: HistorialCanjePromocion[];
+    initialCanjesPuntos?: HistorialCanjePuntos[];
+    initialListParams?: ListSearchParams;
+    initialVista?: TipoHistorialCanje;
+    productCatByName?: Record<string, number>;
+    initialSlice?: {
+        data: CanjeUnificado[];
+        paginacion: {
+            limite: number;
+            hay_mas: boolean;
+            siguiente_cursor: number | null;
+            total: number;
+            count: number;
+        };
+    };
 }
 
 export interface UseCanjesReturn {
@@ -67,13 +97,13 @@ export interface UseCanjesReturn {
     setTipoVista: (tipo: TipoHistorialCanje) => void;
 
     // Paginación y filtros
-    setPage: (page: number) => void;
-    setPageSize: (size: number) => void;
+    setLimite: (limite: number) => void;
+    goNext: (siguienteCursor: number) => void;
+    goPrev: () => void;
     setSorting: (sorting: SortingParams) => void;
     setFilters: (filters: FilterParams) => void;
     setSearch: (search: string) => void;
-
-    // =================== VALIDACIONES ===================
+    setCategoria: (categoria: number | null) => void;
     // Funciones de validación
     validarCodigoCliente: (codigo: string, dni: string) => Promise<ValidarCodigoClienteResponse>;
     validarCodigoPromocion: (codigo: string, dni: string) => Promise<ValidarCodigoPromocionResponse>;
@@ -138,10 +168,37 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         autoRefresh = false,
         refreshInterval = 30000,
         tarjetaId,
-        tipoVista: initialTipoVista = 'encargado'
+        tipoVista: initialTipoVista = 'encargado',
+        initialCanjesCliente: initialCanjesClienteProp,
+        initialCanjesEncargado: initialCanjesEncargadoProp,
+        initialCanjesPromocion: initialCanjesPromocionProp,
+        initialCanjesPuntos: initialCanjesPuntosProp,
+        initialListParams,
+        initialVista: initialVistaProp,
+        productCatByName = {},
+        initialSlice,
     } = config;
 
+    const syncUrl = Boolean(initialListParams);
+    const urlState = useEffectiveListParams(
+        syncUrl
+            ? {
+                  limite: initialListParams?.limite ?? initialPageSize,
+                  serverListParams: initialListParams,
+              }
+            : { enabled: false }
+    );
+
     const queryClient = useQueryClient();
+    const clientInitial = useInitialData();
+    const initialCanjesCliente =
+        initialCanjesClienteProp ?? clientInitial?.canjesCliente;
+    const initialCanjesEncargado =
+        initialCanjesEncargadoProp ?? clientInitial?.canjesEncargado;
+    const initialCanjesPromocion =
+        initialCanjesPromocionProp ?? clientInitial?.canjesPromocion;
+    const initialCanjesPuntos =
+        initialCanjesPuntosProp ?? clientInitial?.canjesPuntos;
 
     // Instancia del servicio
     const canjeService = useMemo(() =>
@@ -149,15 +206,31 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         [apiBaseURL]
     );
 
-    // Estados locales para paginación, filtros y ordenamiento
-    const [pagination, setPagination] = useState<PaginationParams>({
-        page: 1,
-        limit: initialPageSize,
-    });
+    const vistaFromUrl = syncUrl
+        ? (urlState.getParam('vista') as TipoHistorialCanje | null)
+        : null;
+    const tipoVista: TipoHistorialCanje =
+        vistaFromUrl &&
+        ['encargado', 'promocion', 'puntos', 'cliente'].includes(vistaFromUrl)
+            ? vistaFromUrl
+            : initialVistaProp ?? initialTipoVista;
+
+    const effectiveListParams = useMemo(
+        () =>
+            syncUrl
+                ? urlState.effectiveListParams
+                : { limite: initialPageSize, search: '', order: 'asc' as const },
+        [syncUrl, urlState.effectiveListParams, initialPageSize]
+    );
 
     const [sorting, setSorting] = useState<SortingParams>({});
-    const [filters, setFilters] = useState<FilterParams>({});
-    const [tipoVista, setTipoVista] = useState<TipoHistorialCanje>(initialTipoVista);
+    const filters: FilterParams = useMemo(
+        () => ({
+            search: effectiveListParams.search,
+            categoria: effectiveListParams.categoria,
+        }),
+        [effectiveListParams.search, effectiveListParams.categoria]
+    );
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     // Estados para almacenar datos de validación
@@ -176,12 +249,11 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         queryKey: ['canjes-encargado'],
         queryFn: () => canjeService.getHistorialCanjesEncargado(),
         enabled: enabled && tipoVista === 'encargado',
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: initialCanjesEncargado
+            ? { historial_canjes: initialCanjesEncargado, mensaje: '' }
+            : undefined,
     });
 
     // Query para canjes promocionales - SOLO cuando es vista promocion
@@ -194,12 +266,11 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         queryKey: ['canjes-promocion'],
         queryFn: () => canjeService.getHistorialCanjesPromocion(),
         enabled: enabled && tipoVista === 'promocion',
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: initialCanjesPromocion
+            ? { historial_canjes: initialCanjesPromocion, mensaje: '' }
+            : undefined,
     });
 
     // Query para canjes de puntos - SOLO cuando es vista puntos
@@ -212,12 +283,11 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         queryKey: ['canjes-puntos'],
         queryFn: () => canjeService.getHistorialCanjesPuntos(),
         enabled: enabled && tipoVista === 'puntos',
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: initialCanjesPuntos
+            ? { historial_canjes: initialCanjesPuntos, mensaje: '' }
+            : undefined,
     });
 
     // Query para canjes de cliente - SOLO cuando es vista cliente
@@ -230,12 +300,11 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         queryKey: ['canjes-cliente'],
         queryFn: () => canjeService.getHistorialCanjesCliente(),
         enabled: enabled && tipoVista === 'cliente',
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: initialCanjesCliente
+            ? { historial_canjes: initialCanjesCliente, mensaje: '' }
+            : undefined,
     });
 
     // Query para historial de tarjeta - SOLO cuando hay tarjetaId
@@ -248,12 +317,8 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         queryKey: ['historial-tarjeta', tarjetaId],
         queryFn: () => tarjetaId ? canjeService.getHistorialTarjeta(tarjetaId) : Promise.resolve({ historial_tarjeta: [], mensaje: '' }),
         enabled: enabled && !!tarjetaId,
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
+        staleTime: liveStaleTime(autoRefresh, refreshInterval),
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
     });
 
     // =================== MUTACIONES DE VALIDACIÓN ===================
@@ -261,11 +326,12 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     // Mutación para validar código de cliente
     const validacionClienteMutation = useMutation({
         mutationFn: async ({ codigo, dni }: { codigo: string; dni: string }) => {
-            return await canjeService.validarCodigoCliente(codigo, dni);
+            return await validarCodigoClienteAction(codigo, dni);
         },
         onSuccess: (data) => {
             setDatosValidacionCliente(data);
-            setDatosValidacionPromocion(null); // Limpiar la otra validación
+            setDatosValidacionPromocion(null);
+            queryClient.invalidateQueries({ queryKey: ['canjes-encargado'] });
         },
         onError: (error: unknown) => {
             setDatosValidacionCliente(null);
@@ -277,11 +343,12 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     // Mutación para validar código promocional
     const validacionPromocionMutation = useMutation({
         mutationFn: async ({ codigo, dni }: { codigo: string; dni: string }) => {
-            return await canjeService.validarCodigoPromocion(codigo, dni);
+            return await validarCodigoPromocionAction(codigo, dni);
         },
         onSuccess: (data) => {
             setDatosValidacionPromocion(data);
-            setDatosValidacionCliente(null); // Limpiar la otra validación
+            setDatosValidacionCliente(null);
+            queryClient.invalidateQueries({ queryKey: ['canjes-promocion'] });
         },
         onError: (error: unknown) => {
             setDatosValidacionPromocion(null);
@@ -294,7 +361,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
 
     const canjeClienteMutation = useMutation({
         mutationFn: async (data: CanjearCodigoClienteRequest) => {
-            return await canjeService.canjearCodigoCliente(data);
+            return await canjearCodigoClienteAction(data);
         },
         onSuccess: () => {
             // Solo invalidar la vista actual
@@ -314,7 +381,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
 
     const canjePromocionMutation = useMutation({
         mutationFn: async (data: CanjearCodigoPromocionRequest) => {
-            return await canjeService.canjearCodigoPromocion(data);
+            return await canjearCodigoPromocionAction(data);
         },
         onSuccess: () => {
             // Solo invalidar cuando estamos en vista promocion
@@ -332,7 +399,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     // Mutación para canjear código de puntos
     const canjePuntosMutation = useMutation({
         mutationFn: async (data: CanjearCodigoPuntosRequest) => {
-            return await canjeService.canjearCodigoPuntos(data);
+            return await canjearCodigoPuntosAction(data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['canjes-puntos'] });
@@ -473,104 +540,131 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         );
     }, [canjesEncargado, canjesPromocion, canjesPuntos, tipoVista]);
 
-    // Aplicar filtros y procesamiento
+    // Aplicar filtros y procesamiento (search/categoría/sort local; paginación en URL)
     const processedData = useMemo(() => {
-        let filteredData = canjesUnificados;
-
-        // Aplicar búsqueda
-        if (filters.search?.trim()) {
-            const normalizedSearch = normalizeText(filters.search);
-            filteredData = filteredData.filter(canje => {
-                const normalizedCodigo = normalizeText(canje.codigo_publico || '');
-                const normalizedProducto = normalizeText(canje.producto_nombre || '');
-                const normalizedDni = normalizeText(canje.usu_dni || '');
-                const normalizedTicket = normalizeText(canje.nro_ticket || '');
-
-                return normalizedCodigo.includes(normalizedSearch) ||
-                    normalizedProducto.includes(normalizedSearch) ||
-                    normalizedDni.includes(normalizedSearch) ||
-                    normalizedTicket.includes(normalizedSearch);
-            });
-        }
-
-        // Aplicar ordenamiento
-        if (sorting.sortBy && sorting.sortOrder) {
-            filteredData = [...filteredData].sort((a, b) => {
-                const aValue = a[sorting.sortBy as keyof CanjeUnificado];
-                const bValue = b[sorting.sortBy as keyof CanjeUnificado];
-
-                if (aValue == null && bValue == null) return 0;
-                if (aValue == null) return 1;
-                if (bValue == null) return -1;
-
-                if (aValue === bValue) return 0;
-                const comparison = aValue < bValue ? -1 : 1;
-                return sorting.sortOrder === 'desc' ? -comparison : comparison;
-            });
-        }
-
-        // Calcular totales
-        const total = filteredData.length;
-        const totalPages = Math.ceil(total / pagination.limit);
-
-        // Aplicar paginación
-        const startIndex = (pagination.page - 1) * pagination.limit;
-        const endIndex = startIndex + pagination.limit;
-        const paginatedData = filteredData.slice(startIndex, endIndex);
-
-        return {
-            data: paginatedData,
-            total,
-            totalPages
+        const effectiveParams: ListSearchParams = {
+            ...effectiveListParams,
+            sort: sorting.sortBy ?? effectiveListParams.sort,
+            order: sorting.sortOrder ?? effectiveListParams.order,
         };
+
+        const { items, paginacion } = applyClientListParams({
+            items: canjesUnificados,
+            params: effectiveParams,
+            searchFields: canjeSearchFields,
+            categoryField: (canje) => canjeCategoryId(canje, productCatByName),
+        });
+
+        return { data: items, paginacion };
     }, [
         canjesUnificados,
-        filters.search,
-        sorting,
-        pagination.page,
-        pagination.limit,
-        normalizeText
+        effectiveListParams,
+        sorting.sortBy,
+        sorting.sortOrder,
+        productCatByName,
     ]);
 
-    // TableConfig para compatibilidad con DataTable
-    const tableConfig: TableConfig<CanjeUnificado> = useMemo(() => ({
-        data: processedData.data,
-        loading: loading || isRefreshing,
+    const tableConfig: TableConfig<CanjeUnificado> = useMemo(() => {
+        const useSsrFallback =
+            loading &&
+            canjesUnificados.length === 0 &&
+            initialSlice &&
+            initialListParams &&
+            listParamsMatch(effectiveListParams, initialListParams);
+
+        const data = useSsrFallback ? initialSlice!.data : processedData.data;
+        const pag = useSsrFallback
+            ? initialSlice!.paginacion
+            : processedData.paginacion;
+
+        return {
+            data,
+            loading: loading || isRefreshing,
+            error,
+            pagination: {
+                limite: pag.limite,
+                hay_mas: pag.hay_mas,
+                siguiente_cursor: pag.siguiente_cursor,
+                canGoBack: urlState.canGoBack,
+                count: pag.count,
+                total: pag.total,
+            },
+            sorting,
+            filters,
+        };
+    }, [
+        loading,
+        canjesUnificados.length,
+        initialSlice,
+        initialListParams,
+        effectiveListParams,
+        processedData,
         error,
-        pagination: {
-            ...pagination,
-            total: processedData.total,
-            totalPages: processedData.totalPages
-        },
         sorting,
-        filters
-    }), [processedData, loading, error, pagination, sorting, filters, isRefreshing]);
+        filters,
+        isRefreshing,
+        urlState.canGoBack,
+    ]);
 
     // =================== FUNCIONES CALLBACK ===================
 
     // Funciones para actualizar estado
-    const setPage = useCallback((page: number) => {
-        setPagination(prev => ({ ...prev, page }));
-    }, []);
+    const setTipoVista = useCallback(
+        (tipo: TipoHistorialCanje) => {
+            if (syncUrl) {
+                urlState.replaceParams({
+                    vista: tipo,
+                    search: '',
+                    categoria: null,
+                    cursor: null,
+                });
+            }
+        },
+        [syncUrl, urlState]
+    );
 
-    const setPageSize = useCallback((limit: number) => {
-        setPagination(prev => ({ ...prev, limit, page: 1 }));
-    }, []);
+    const setLimite = useCallback(
+        (limite: number) => {
+            if (syncUrl) urlState.setLimite(limite);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (syncUrl) urlState.goNext(siguienteCursor);
+        },
+        [syncUrl, urlState]
+    );
+
+    const goPrev = useCallback(() => {
+        if (syncUrl) urlState.goPrev();
+    }, [syncUrl, urlState]);
 
     const setSortingCallback = useCallback((newSorting: SortingParams) => {
         setSorting(newSorting);
-        setPagination(prev => ({ ...prev, page: 1 }));
+        if (syncUrl) {
+            urlState.setSorting(newSorting.sortBy, newSorting.sortOrder ?? 'asc');
+        }
+    }, [syncUrl, urlState]);
+
+    const setFiltersCallback = useCallback((_newFilters: FilterParams) => {
+        /* noop — filtros vía URL */
     }, []);
 
-    const setFiltersCallback = useCallback((newFilters: FilterParams) => {
-        setFilters(newFilters);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setSearch = useCallback(
+        (search: string) => {
+            if (syncUrl) urlState.setSearch(search);
+        },
+        [syncUrl, urlState]
+    );
 
-    const setSearch = useCallback((search: string) => {
-        setFilters(prev => ({ ...prev, search }));
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setCategoria = useCallback(
+        (categoria: number | null) => {
+            if (syncUrl) urlState.setCategoria(categoria);
+        },
+        [syncUrl, urlState]
+    );
 
     // Funciones de validación
     const validarCodigoCliente = useCallback(async (codigo: string, dni: string): Promise<ValidarCodigoClienteResponse> => {
@@ -655,7 +749,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
 
     // Total de canjes
     const canjesTotales = useMemo(() => {
-        return tableConfig.pagination.total;
+        return tableConfig.pagination.total ?? 0;
     }, [tableConfig.pagination.total]);
 
     // Estadísticas
@@ -701,11 +795,13 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         setTipoVista,
 
         // Paginación y filtros
-        setPage,
-        setPageSize,
+        setLimite,
+        goNext,
+        goPrev,
         setSorting: setSortingCallback,
         setFilters: setFiltersCallback,
         setSearch,
+        setCategoria,
 
         // =================== VALIDACIONES ===================
         // Funciones de validación

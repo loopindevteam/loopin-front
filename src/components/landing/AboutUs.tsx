@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Section from './Section';
-import { motion, useInView } from 'framer-motion';
+import { m, useInView } from "framer-motion";
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 // --- PhoneMockup Component ---
 interface PhoneMockupProps {
@@ -39,56 +40,46 @@ const AnimatedCounter = ({ value, duration = 2.5, className = "" }: AnimatedCoun
     const isInView = useInView(ref, { once: false, margin: "-50px" });
     const hasAnimated = useRef(false);
 
+    const isPercentage = typeof value === 'string' && value.includes('%');
+    const numericValue = isPercentage
+        ? parseInt(value.replace('%', ''), 10)
+        : typeof value === 'number'
+            ? value
+            : parseInt(String(value), 10);
+    const isAnimatable = !Number.isNaN(numericValue);
+
     useEffect(() => {
-        if (!isInView || hasAnimated.current) return;
+        if (!isInView || hasAnimated.current || !isAnimatable) return;
 
         hasAnimated.current = true;
-
-        // Parse value: handle both numbers and percentages
-        const isPercentage = typeof value === 'string' && value.includes('%');
-        const numericValue = isPercentage 
-            ? parseInt(value.replace('%', '')) 
-            : typeof value === 'number' 
-                ? value 
-                : parseInt(String(value));
-
-        if (isNaN(numericValue)) {
-            // If value is not numeric, display it as-is
-            setCount(typeof value === 'number' ? value : 0);
-            return;
-        }
-
-        // Animation settings
         const startTime = Date.now();
-        const startValue = 0;
         const endValue = numericValue;
 
         const animate = () => {
-            const now = Date.now();
-            const elapsed = (now - startTime) / 1000; // in seconds
+            const elapsed = (Date.now() - startTime) / 1000;
             const progress = Math.min(elapsed / duration, 1);
-
-            // Easing function for smooth animation
             const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-            const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
-
-            setCount(currentValue);
+            setCount(Math.floor(endValue * easeOutQuart));
 
             if (progress < 1) {
                 requestAnimationFrame(animate);
             } else {
-                // Ensure final value is set
                 setCount(endValue);
             }
         };
 
         requestAnimationFrame(animate);
-    }, [isInView, value, duration]);
+    }, [isInView, numericValue, duration, isAnimatable]);
 
-    // Format the display value
-    const displayValue = typeof value === 'string' && value.includes('%')
-        ? `${count}%`
-        : count;
+    if (!isAnimatable) {
+        return (
+            <span ref={ref} className={className}>
+                {value}
+            </span>
+        );
+    }
+
+    const displayValue = isPercentage ? `${count}%` : count;
 
     return (
         <span ref={ref} className={className}>
@@ -97,30 +88,20 @@ const AnimatedCounter = ({ value, duration = 2.5, className = "" }: AnimatedCoun
     );
 };
 
-export const PhoneMockup = ({ videoSrc, shouldAnimate = true, className = "" }: PhoneMockupProps) => {
+const PhoneMockup = ({ videoSrc, shouldAnimate = true, className = "" }: PhoneMockupProps) => {
     const [isStraight, setIsStraight] = useState(false);
-    const [isMobile, setIsMobile] = useState(true);
-
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 1024); // lg breakpoint
-        };
-        
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
+    const isDesktop = useMediaQuery('(min-width: 1024px)');
+    const isMobile = !isDesktop;
 
     return (
         <div className={`relative ${className}`}>
             {/* Container for animation targeting */}
-            <motion.div
+            <m.div
                 initial={shouldAnimate ? { opacity: 0, y: 40 } : { opacity: 1, y: 0 }}
                 whileInView={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
                 viewport={{ once: false, margin: "-50px" }}
                 // Aspect ratio tuned to 9/18 for a more realistic modern smartphone look
                 className="relative mx-auto w-[280px] sm:w-[320px] aspect-[9/18] bg-black rounded-[3rem] p-[10px] ring-1 ring-white/10 shadow-2xl cursor-pointer lg:cursor-default"
-                style={{ willChange: 'transform, opacity' }}
                 onHoverStart={() => isMobile && setIsStraight(true)}
                 onHoverEnd={() => isMobile && setIsStraight(false)}
                 onTouchStart={() => isMobile && setIsStraight(true)}
@@ -161,9 +142,10 @@ export const PhoneMockup = ({ videoSrc, shouldAnimate = true, className = "" }: 
                         muted
                         loop
                         playsInline
+                        aria-label="Video del equipo Loopin"
                     />
                 </div>
-            </motion.div>
+            </m.div>
         </div>
     );
 };
@@ -179,7 +161,7 @@ const TeamVisionSection = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
                 {/* Columna A: Texto + Stats */}
-                <motion.div
+                <m.div
                     className="flex flex-col justify-center space-y-8 lg:pr-8"
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -207,8 +189,8 @@ const TeamVisionSection = () => {
                     {/* Stats Verticales - Aligned Left */}
                     <div className="flex flex-row gap-8 sm:gap-12 pt-4 border-l-4 border-[var(--violet-100)] pl-6">
                         {
-                            STATS.map((stat, index) => (
-                                <div key={index} className="flex flex-col">
+                            STATS.map((stat) => (
+                                <div key={stat.label} className="flex flex-col">
                                     <AnimatedCounter
                                         value={stat.value}
                                         duration={2.5}
@@ -221,7 +203,7 @@ const TeamVisionSection = () => {
                             ))
                         }
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Columna B: Mockup Celular */}
                 <div className="flex justify-center lg:justify-end items-center h-full">

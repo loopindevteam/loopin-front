@@ -1,5 +1,9 @@
 'use client';
 
+import Image from 'next/image';
+import { useState } from 'react';
+import { fixedSizePx } from '@/lib/next-image/imageSizes';
+
 interface ProductImageProps {
     src?: string | null;
     alt: string;
@@ -7,7 +11,6 @@ interface ProductImageProps {
     className?: string;
 }
 
-// Placeholder SVG base64 (icono de comida - nunca falla)
 const PLACEHOLDER_IMAGE =
     'data:image/svg+xml;base64,' +
     btoa(`
@@ -18,21 +21,29 @@ const PLACEHOLDER_IMAGE =
 </svg>
 `);
 
+function isOptimizableSrc(src: string): boolean {
+    return !src.startsWith('data:');
+}
+
 export const ProductImage = ({ src, alt, size = 40, className = '' }: ProductImageProps) => {
+    const dimension = size === 32 ? 32 : 40;
     const sizeClass = size === 32 ? 'h-8 w-8' : 'h-10 w-10';
+    const [failed, setFailed] = useState(false);
+
+    const hasSrc = Boolean(src?.trim()) && !failed;
+    const imageSrc = hasSrc ? src!.trim() : PLACEHOLDER_IMAGE;
 
     return (
-        <div className={`shrink-0 ${sizeClass}`}>
-            <img
-                className={`${sizeClass} rounded-lg object-cover border border-gray-200 ${className}`}
-                src={src || PLACEHOLDER_IMAGE}
+        <div className={`relative shrink-0 ${sizeClass}`}>
+            <Image
+                src={imageSrc}
                 alt={alt}
-                onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    if (target.src !== PLACEHOLDER_IMAGE) {
-                        target.src = PLACEHOLDER_IMAGE;
-                    }
-                }}
+                width={dimension}
+                height={dimension}
+                sizes={fixedSizePx(dimension)}
+                unoptimized={!hasSrc || !isOptimizableSrc(imageSrc)}
+                className={`${sizeClass} rounded-lg object-cover border border-gray-200 ${className}`}
+                onError={() => setFailed(true)}
             />
         </div>
     );

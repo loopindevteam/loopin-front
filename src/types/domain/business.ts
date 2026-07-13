@@ -1,0 +1,93 @@
+import { z } from 'zod';
+
+export const managerRegistrationRequestSchema = z.object({
+    usu_username: z.string().trim().min(1),
+    usu_cel: z.string().trim().default(''),
+    usu_dni: z.string().trim().min(1),
+    usu_loc_id: z.number().int().positive().default(9999),
+}).strict();
+
+export const managerRegistrationResponseSchema = z.object({
+    mensaje: z.string(),
+}).strict();
+
+export const businessGenerationRequestSchema = z.object({
+    negocio: z.object({
+        neg_nom: z.string().trim().min(1),
+    }).strict(),
+    sucursal: z.object({
+        suc_nom: z.string().trim().min(1),
+        suc_dir: z.string().trim().min(1),
+        suc_cel: z.string().trim().min(1),
+        rub_id: z.number().int().positive(),
+        loc_id: z.number().int().positive(),
+    }).strict(),
+    encargado: z.object({
+        es_nom: z.string().trim().min(1),
+        es_ape: z.string().trim().min(1),
+    }).strict(),
+}).strict();
+
+export const businessGenerationResponseSchema = z.object({
+    mensaje: z.string(),
+    negocio: z.object({
+        neg_id: z.number().int().positive(),
+        neg_nom: z.string(),
+    }).strict(),
+    sucursal: z.object({
+        suc_id: z.number().int().positive(),
+        suc_nom: z.string(),
+    }).strict(),
+    encargado: z.object({
+        es_nom: z.string(),
+        es_ape: z.string(),
+    }).strict(),
+}).strict();
+
+export const businessContextResponseSchema = z.object({
+    encargado: z.object({
+        neg_id: z.number().int().positive(),
+        suc_id: z.number().int().positive(),
+        es_nom: z.string(),
+        es_ape: z.string(),
+        es_id: z.number().int().positive(),
+    }).strict(),
+    mensaje: z.string(),
+}).strict();
+
+export const roleValidationResponseSchema = z.boolean();
+
+export const rubrosResponseSchema = z.object({
+    rubros: z.array(z.object({
+        rub_id: z.number().int().positive(),
+        rub_nom: z.string(),
+    }).strict()),
+    mensaje: z.string(),
+}).strict();
+
+export const localidadesResponseSchema = z.object({
+    localidades: z.array(z.object({
+        loc_id: z.number().int().positive(),
+        loc_nom: z.string(),
+        pro_id: z.number().int().positive(),
+    }).strict()),
+    mensaje: z.string(),
+}).strict();
+
+export const provinciasResponseSchema = z.object({
+    provincias: z.array(z.object({
+        pro_id: z.number().int().positive(),
+        pro_nom: z.string(),
+    }).strict()),
+    mensaje: z.string(),
+}).strict();
+
+export type ManagerRegistrationRequest = z.input<typeof managerRegistrationRequestSchema>;
+export type ManagerRegistrationResponse = z.infer<typeof managerRegistrationResponseSchema>;
+export type BusinessGenerationRequest = z.input<typeof businessGenerationRequestSchema>;
+export type BusinessGenerationResponse = z.infer<typeof businessGenerationResponseSchema>;
+export type BusinessContextResponse = z.infer<typeof businessContextResponseSchema>;
+export type RubrosResponse = z.infer<typeof rubrosResponseSchema>;
+export type LocalidadesResponse = z.infer<typeof localidadesResponseSchema>;
+export type ProvinciasResponse = z.infer<typeof provinciasResponseSchema>;
+

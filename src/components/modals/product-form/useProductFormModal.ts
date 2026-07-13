@@ -2,12 +2,17 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
-import { useTiposProducto } from '@/hooks/useTiposProducto';
 import { useCategorias } from '@/hooks/useCategoria';
-import { PRODUCT_FORM_DEFAULT_VALUES, SIN_TERMINOS } from './constants';
-import { buildCreatePayload, buildUpdatePayload, getFinalTerms, isProductoFisico, toTipoProductoOptions } from './helpers';
+import { useOpenSession } from '@/hooks/useOpenSession';
+import { PRODUCT_FORM_DEFAULT_VALUES, PRODUCTO_FISICO_ID, SIN_TERMINOS } from './constants';
+import { buildCreatePayload, buildUpdatePayload, getFinalTerms } from './helpers';
 import { ProductFormValues, productoSchema } from './schema';
-import { ProductoForEdit, ProductoFormModalProps } from './types';
+import {
+    ProductoForEdit,
+    ProductoFormModalProps,
+    type ProductSubmitIntent,
+} from './types';
+import { logger } from '@/utils/logger';
 
 type UseProductFormModalParams = Pick<ProductoFormModalProps, 'onSubmit'> & {
     isOpen: boolean;
@@ -25,13 +30,13 @@ export const useProductFormModal = ({
 }: UseProductFormModalParams) => {
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [hasCustomTerms, setHasCustomTerms] = React.useState<boolean>(false);
-    const { tiposProducto, isLoading: loadingTipos } = useTiposProducto();
+    const submitIntentRef = React.useRef<ProductSubmitIntent>('draft');
     const { categorias } = useCategorias();
 
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting },
+        formState: { errors, isSubmitting, isDirty },
         reset,
         setValue,
         setError,
@@ -42,13 +47,22 @@ export const useProductFormModal = ({
     });
 
     const watchedFile = watch('foto');
-    const watchTipoProducto = watch('pro_tip_id');
-    const esFisico = isProductoFisico(watchTipoProducto);
     const shouldShowEstadoSelect = isEditing && producto?.pro_activo === 0;
+    const openSession = useOpenSession(isOpen);
+    const resetKey = `${openSession}:${isEditing ? producto?.pro_id ?? 0 : 'new'}`;
+    const prevResetKeyRef = React.useRef(resetKey);
 
-    React.useEffect(() => {
-        if (isOpen && producto) {
+    const prepareSubmitIntent = React.useCallback((intent: ProductSubmitIntent) => {
+        submitIntentRef.current = intent;
+    }, []);
+
+    if (resetKey !== prevResetKeyRef.current) {
+        prevResetKeyRef.current = resetKey;
+        submitIntentRef.current = 'draft';
+
+        if (isEditing && producto) {
             setValue('pro_nom', producto.pro_nom);
+            setValue('pro_tip_id', PRODUCTO_FISICO_ID);
             setValue('pro_puntos_canje', producto.pro_puntos_canje);
             setValue('pro_cantidad_disp', producto.pro_cantidad_disp);
 
@@ -56,24 +70,20 @@ export const useProductFormModal = ({
             setHasCustomTerms(hasExistingCustomTerms);
             setValue('pro_tyc', hasExistingCustomTerms ? producto.pro_tyc : '');
 
-            if (tiposProducto && producto.pro_tip_nom) {
-                const tipo = tiposProducto.find((tipoProducto) => tipoProducto.pro_tip_nom === producto.pro_tip_nom);
-                if (tipo) {
-                    setValue('pro_tip_id', tipo.pro_tip_id);
-                }
-            }
-
             setValue('pro_activo', producto.pro_activo);
 
             if (producto.pro_url_foto) {
                 setPreviewImage(producto.pro_url_foto);
+            } else {
+                setPreviewImage(null);
             }
-        } else if (isOpen && !producto) {
+        } else {
             reset();
+            setValue('pro_tip_id', PRODUCTO_FISICO_ID);
             setHasCustomTerms(false);
             setPreviewImage(null);
         }
-    }, [isOpen, producto, setValue, reset, tiposProducto]);
+    }
 
     React.useEffect(() => {
         if (watchedFile && watchedFile.length > 0) {
@@ -87,25 +97,34 @@ export const useProductFormModal = ({
 
     const onFormSubmit = async (data: ProductFormValues) => {
         try {
-            const esFisicoPayload = isProductoFisico(data.pro_tip_id);
-            if (!data.pro_nom || !data.pro_tip_id) {
+            const intent = submitIntentRef.current;
+            const payloadData: ProductFormValues = {
+                ...data,
+                pro_tip_id: PRODUCTO_FISICO_ID
+            };
+
+            if (!payloadData.pro_nom) {
                 throw new Error('Faltan campos obligatorios');
             }
 
-            if (esFisicoPayload && (!data.pro_puntos_canje || data.pro_cantidad_disp === undefined || data.pro_cantidad_disp < 0)) {
-                throw new Error('Puntos de canje y cantidad disponible son obligatorios para productos físicos');
+            if (
+                !payloadData.pro_puntos_canje ||
+                payloadData.pro_cantidad_disp === undefined ||
+                payloadData.pro_cantidad_disp < 0
+            ) {
+                throw new Error('Puntos de canje y cantidad disponible son obligatorios');
             }
 
-            const finalTerms = getFinalTerms(hasCustomTerms, data.pro_tyc);
+            const finalTerms = getFinalTerms(hasCustomTerms, payloadData.pro_tyc);
 
             if (!isEditing) {
-                if (!data.foto || data.foto.length === 0) {
+                if (!payloadData.foto || payloadData.foto.length === 0) {
                     const msg = 'La imagen es obligatoria para crear un producto';
                     setError('foto', { type: 'manual', message: msg });
                     toast.error(msg);
                     return;
                 }
-                await onSubmit(buildCreatePayload(data, finalTerms));
+                await onSubmit(buildCreatePayload(payloadData, finalTerms), { intent });
             } else {
                 let catTipId =
                     typeof producto!.cat_tip_id === 'number' && producto!.cat_tip_id >= 1
@@ -119,17 +138,30 @@ export const useProductFormModal = ({
                     toast.error('No se pudo obtener la categoría del producto. Recargá la página e intentá de nuevo.');
                     return;
                 }
-                await onSubmit(buildUpdatePayload(data, finalTerms, producto!.pro_activo, catTipId));
+                await onSubmit(
+                    buildUpdatePayload(payloadData, finalTerms, producto!.pro_activo, catTipId),
+                    { intent: 'draft' }
+                );
             }
 
             reset();
             setPreviewImage(null);
             onCloseAnimated();
-            toast.success(isEditing ? 'Producto actualizado correctamente' : 'Producto creado correctamente');
+
+            if (!isEditing) {
+                toast.success(
+                    intent === 'publish'
+                        ? 'Producto creado correctamente'
+                        : 'Producto guardado como borrador'
+                );
+            } else {
+                toast.success('Producto actualizado correctamente');
+            }
         } catch (error) {
-            console.error('Error al enviar formulario:', error);
+            logger.error('Error al enviar formulario', error, { category: 'api' });
             const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
             toast.error(errorMessage);
+            throw error;
         }
     };
 
@@ -138,13 +170,12 @@ export const useProductFormModal = ({
         handleSubmit,
         errors,
         isSubmitting,
-        loadingTipos,
-        esFisico,
+        isDirty,
         shouldShowEstadoSelect,
         previewImage,
         hasCustomTerms,
         setHasCustomTerms,
-        onFormSubmit,
-        tiposProductoOptions: toTipoProductoOptions(tiposProducto)
+        prepareSubmitIntent,
+        onFormSubmit
     };
 };

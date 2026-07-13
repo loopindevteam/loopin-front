@@ -1,5 +1,5 @@
 "use client";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface SectionProps {
     id?: string;
@@ -9,7 +9,7 @@ interface SectionProps {
 
 export default function Section({ title, children, id }: SectionProps) {
     return (
-        <motion.section
+        <m.section
             id={id}
             className="mt-1.5 flex w-full flex-col gap-2"
             initial={{ opacity: 0, y: -60 }}
@@ -23,6 +23,6 @@ export default function Section({ title, children, id }: SectionProps) {
                 </h2>
             )}
             {children}
-        </motion.section>
+        </m.section>
     );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import ExplosionParticle from "./ExplosionParticle";
 
 const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
@@ -38,7 +38,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
             )}
 
             {/* Base del regalo con sombra */}
-            <motion.div
+            <m.div
                 className="absolute inset-2 bg-gradient-to-br from-red-500 via-red-600 to-red-700 rounded-2xl shadow-2xl"
                 animate={isOpening ? {
                     scale: [1, 1.1, 1.05],
@@ -59,7 +59,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
             />
 
             {/* Cinta horizontal con brillo */}
-            <motion.div
+            <m.div
                 className="absolute top-1/2 left-1 right-1 h-6 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-400 transform -translate-y-1/2 shadow-lg"
                 animate={isOpening ? {
                     scaleX: [1, 0.8, 0],
@@ -80,7 +80,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
             />
 
             {/* Cinta vertical con brillo */}
-            <motion.div
+            <m.div
                 className="absolute left-1/2 top-1 bottom-1 w-6 bg-gradient-to-b from-yellow-400 via-yellow-500 to-yellow-400 transform -translate-x-1/2 shadow-lg"
                 animate={isOpening ? {
                     scaleY: [1, 0.8, 0],
@@ -101,7 +101,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
             />
 
             {/* Tapa del regalo con efecto 3D */}
-            <motion.div
+            <m.div
                 className="absolute -top-1 left-3 right-3 h-8 bg-gradient-to-br from-red-400 via-red-500 to-red-600 rounded-2xl shadow-xl"
                 animate={isOpening ? {
                     y: [-4, -80, -120],
@@ -125,7 +125,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
             />
 
             {/* Moño súper animado */}
-            <motion.div
+            <m.div
                 className="absolute -top-6 left-1/2 transform -translate-x-1/2"
                 animate={isOpening ? {
                     y: [-24, -100, -150],
@@ -152,7 +152,7 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
                     {/* Lado derecho */}
                     <div className="absolute -right-3 top-1/2 w-6 h-6 bg-gradient-to-br from-yellow-300 via-yellow-400 to-yellow-500 rounded-full transform -translate-y-1/2 shadow-md" />
                     {/* Brillo del moño */}
-                    <motion.div
+                    <m.div
                         className="absolute inset-0 bg-gradient-to-br from-white/30 to-transparent rounded-full"
                         animate={{
                             opacity: [0.3, 0.7, 0.3]
@@ -164,13 +164,13 @@ const SuperAnimatedGift = ({ isOpening, onOpenComplete }: {
                         }}
                     />
                 </div>
-            </motion.div>
+            </m.div>
 
             {/* Destellos mágicos alrededor del regalo */}
             {!isOpening && (
                 <>
                     {[...Array(8)].map((_, i) => (
-                        <motion.div
+                        <m.div
                             key={i}
                             className="absolute w-1 h-1 bg-white rounded-full"
                             style={{

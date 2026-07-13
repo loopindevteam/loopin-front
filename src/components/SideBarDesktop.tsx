@@ -1,0 +1,60 @@
+"use client";
+
+import SideBarProfileSection from "@/components/SideBarProfileSection";
+import SideBarNav from "@/components/SideBarNav";
+import SideBarFooter from "@/components/SideBarFooter";
+import type { SideBarNavItem } from "@/components/sideBarTypes";
+
+interface SideBarDesktopProps {
+    isExpanded: boolean;
+    toggleSidebar: () => void;
+    nombreCompleto: string;
+    goToPerfil: () => void;
+    handleOpenCuponModal: () => void;
+    goToCredencials: () => void;
+    handleLogout: () => void;
+    navItems: SideBarNavItem[];
+    pathname: string;
+}
+
+export default function SideBarDesktop({
+    isExpanded,
+    toggleSidebar,
+    nombreCompleto,
+    goToPerfil,
+    handleOpenCuponModal,
+    goToCredencials,
+    handleLogout,
+    navItems,
+    pathname,
+}: SideBarDesktopProps) {
+    return (
+        <aside
+            className={`hidden md:flex ${isExpanded ? "w-80" : "w-20"
+                } fixed top-0 left-0 h-screen bg-[var(--violet)] border-r border-gray-200 flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
+        >
+            <div
+                className={`${isExpanded ? "p-6" : "p-3"} border-b border-white/20`}
+            >
+                <SideBarProfileSection
+                    isExpanded={isExpanded}
+                    nombreCompleto={nombreCompleto}
+                    goToPerfil={goToPerfil}
+                    toggleSidebar={toggleSidebar}
+                    handleOpenCuponModal={handleOpenCuponModal}
+                    goToCredencials={goToCredencials}
+                    handleLogout={handleLogout}
+                />
+            </div>
+
+            <SideBarNav
+                navItems={navItems}
+                pathname={pathname}
+                isExpanded={isExpanded}
+                activeLayoutId="activeIndicator"
+            />
+
+            {isExpanded && <SideBarFooter />}
+        </aside>
+    );
+}

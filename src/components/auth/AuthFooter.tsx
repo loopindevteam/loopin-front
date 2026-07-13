@@ -2,7 +2,6 @@
 
 import React from "react";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 interface AuthFooterProps {
     // Register/Login toggle
@@ -30,7 +29,7 @@ export function AuthFooter({
                 <p className="text-xs text-gray-500">
                     {toggleText}
                     {onToggleClick ? (
-                        <button
+                        <button type="button"
                             onClick={onToggleClick}
                             className="ml-1 text-[var(--violet)] hover:text-[var(--violet-200)] font-medium transition-colors"
                         >
@@ -45,7 +44,7 @@ export function AuthFooter({
             )}
             
             {showBackToHome && onBackToHome && (
-                <button
+                <button type="button"
                     onClick={onBackToHome}
                     className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
                 >

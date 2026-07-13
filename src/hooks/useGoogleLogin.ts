@@ -1,6 +1,8 @@
 import toast from "react-hot-toast";
+import { useSearchParams } from "next/navigation";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
+import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
 
 /**
  * Hook especializado para manejar el login con Google
@@ -8,12 +10,14 @@ import { useAuth } from "@/hooks/useAuth";
  */
 export function useGoogleLogin() {
     const { loginWithGoogle, isLoggingInWithGoogle } = useAuth();
+    const searchParams = useSearchParams();
+    const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
 
     const handleGoogleLogin = async () => {
         const toastId = toast.loading("Iniciando sesión con Google...");
 
         try {
-            await loginWithGoogle();
+            await loginWithGoogle(returnPath);
             toast.success("Sesión iniciada con Google", { id: toastId });
         } catch (error) {
             logger.error("❌ Error en Google login:", error);

@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { auth } from "@/auth/firebase";
 import { DashboardService } from "@/services/dashboard.service";
+import {
+    STALE_DASHBOARD_DATES,
+    STALE_STATIC,
+} from "@/lib/react-query/queryConfig";
 import type {
     DashboardDateRange,
     DashboardMetricsDateBundle,
@@ -64,23 +69,24 @@ async function withTokenRetry<T>(fn: () => Promise<T>): Promise<T> {
         const status = (err as { status?: number })?.status;
         if (status !== 401) throw err;
 
-        await auth.authStateReady();
-        if (auth.currentUser) {
-            await auth.currentUser.getIdToken(true);
-            return await fn();
+        if (!auth.currentUser) {
+            await auth.authStateReady();
         }
-        throw err;
+        if (!auth.currentUser) throw err;
+
+        await auth.currentUser.getIdToken(true);
+        return await fn();
     }
 }
 
-export function defaultDashboardDateRange(): DashboardDateRange {
+function defaultDashboardDateRange(): DashboardDateRange {
     const today = new Date();
     const start = new Date(today.getFullYear(), today.getMonth(), 1);
     const toYmd = (d: Date) => d.toISOString().slice(0, 10);
     return { fecha_desde: toYmd(start), fecha_hasta: toYmd(today) };
 }
 
-export function validateDashboardDateRange(range: DashboardDateRange): DashboardMetricsError | null {
+function validateDashboardDateRange(range: DashboardDateRange): DashboardMetricsError | null {
     if (!isValidYmd(range.fecha_desde) || !isValidYmd(range.fecha_hasta)) {
         return {
             code: "BAD_REQUEST",
@@ -120,85 +126,95 @@ export interface UseDashboardMetricsReturn {
 }
 
 export function useDashboardMetrics(
-    initialRange: DashboardDateRange = defaultDashboardDateRange()
+    initialRange: DashboardDateRange = defaultDashboardDateRange(),
+    initialBundle?: {
+        range: DashboardDateRange;
+        historical: DashboardMetricsHistoricalBundle;
+        dateMetrics: DashboardMetricsDateBundle;
+    }
 ): UseDashboardMetricsReturn {
     const dashboardService = useMemo(() => new DashboardService(), []);
-    const [range, setRange] = useState<DashboardDateRange>(initialRange);
+    const [range, setRange] = useState<DashboardDateRange>(
+        initialBundle?.range ?? initialRange
+    );
 
-    const [dateMetrics, setDateMetrics] = useState<DashboardMetricsDateBundle | null>(null);
-    const [historical, setHistorical] = useState<DashboardMetricsHistoricalBundle | null>(null);
+    const rangeValidation = useMemo(
+        () => validateDashboardDateRange(range),
+        [range]
+    );
 
-    const [loadingDates, setLoadingDates] = useState(false);
-    const [loadingHistorical, setLoadingHistorical] = useState(false);
-
-    const [errorDates, setErrorDates] = useState<DashboardMetricsError | null>(null);
-    const [errorHistorical, setErrorHistorical] = useState<DashboardMetricsError | null>(null);
-
-    const loadHistorical = useCallback(async () => {
-        setLoadingHistorical(true);
-        setErrorHistorical(null);
-        try {
+    const {
+        data: historicalData,
+        isFetching: loadingHistorical,
+        error: historicalError,
+        refetch: refetchHistoricalQuery,
+    } = useQuery({
+        queryKey: ["dashboard-metrics", "historical"],
+        queryFn: async (): Promise<DashboardMetricsHistoricalBundle> => {
             const [retencion, frecuencia] = await withTokenRetry(() =>
                 Promise.all([
                     dashboardService.getTasaRetencion(),
                     dashboardService.getFrecuenciaCompra(),
                 ])
             );
-            setHistorical({ retencion, frecuencia });
-        } catch (err) {
-            setHistorical(null);
-            setErrorHistorical(parseError(err));
-        } finally {
-            setLoadingHistorical(false);
-        }
-    }, [dashboardService]);
-
-    const loadDateMetrics = useCallback(
-        async (next: DashboardDateRange) => {
-            const validationError = validateDashboardDateRange(next);
-            if (validationError) {
-                setErrorDates(validationError);
-                setDateMetrics(null);
-                return;
-            }
-
-            setLoadingDates(true);
-            setErrorDates(null);
-            try {
-                const [monto, montoRecurrentes, tasaCanje, topClientes, distribucion] =
-                    await withTokenRetry(() =>
-                        Promise.all([
-                            dashboardService.getMontoGenerado(next),
-                            dashboardService.getMontoRecurrentes(next),
-                            dashboardService.getTasaCanje(next),
-                            dashboardService.getTopClientes(next),
-                            dashboardService.getDistribucionVisitas(next),
-                        ])
-                    );
-                setDateMetrics({
-                    monto,
-                    montoRecurrentes,
-                    tasaCanje,
-                    topClientes,
-                    distribucion,
-                });
-            } catch (err) {
-                setDateMetrics(null);
-                setErrorDates(parseError(err));
-            } finally {
-                setLoadingDates(false);
-            }
+            return { retencion, frecuencia };
         },
-        [dashboardService]
-    );
+        staleTime: STALE_STATIC,
+        initialData: initialBundle?.historical,
+    });
 
-    useEffect(() => {
-        void loadHistorical();
-    }, [loadHistorical]);
+    const {
+        data: dateMetricsData,
+        isFetching: loadingDatesQuery,
+        error: dateMetricsError,
+        refetch: refetchDatesQuery,
+    } = useQuery({
+        queryKey: [
+            "dashboard-metrics",
+            "dates",
+            range.fecha_desde,
+            range.fecha_hasta,
+        ],
+        queryFn: async (): Promise<DashboardMetricsDateBundle> => {
+            const [monto, montoRecurrentes, tasaCanje, topClientes, distribucion] =
+                await withTokenRetry(() =>
+                    Promise.all([
+                        dashboardService.getMontoGenerado(range),
+                        dashboardService.getMontoRecurrentes(range),
+                        dashboardService.getTasaCanje(range),
+                        dashboardService.getTopClientes(range),
+                        dashboardService.getDistribucionVisitas(range),
+                    ])
+                );
+            return {
+                monto,
+                montoRecurrentes,
+                tasaCanje,
+                topClientes,
+                distribucion,
+            };
+        },
+        enabled: rangeValidation === null,
+        staleTime: STALE_DASHBOARD_DATES,
+        initialData:
+            initialBundle &&
+            range.fecha_desde === initialBundle.range.fecha_desde &&
+            range.fecha_hasta === initialBundle.range.fecha_hasta
+                ? initialBundle.dateMetrics
+                : undefined,
+    });
 
-    useEffect(() => {
-        void loadDateMetrics(range);
-    }, [range, loadDateMetrics]);
+    const dateMetrics = rangeValidation ? null : dateMetricsData ?? null;
+    const historical = historicalData ?? null;
+
+    const errorDates =
+        rangeValidation ??
+        (dateMetricsError ? parseError(dateMetricsError) : null);
+    const errorHistorical = historicalError
+        ? parseError(historicalError)
+        : null;
+
+    const loadingDates = !rangeValidation && loadingDatesQuery;
 
     const recurrentesPct = useMemo(() => {
         const total = dateMetrics?.monto.monto_generado ?? 0;
@@ -208,8 +224,12 @@ export function useDashboardMetrics(
     }, [dateMetrics]);
 
     const refetchDates = useCallback(async () => {
-        await loadDateMetrics(range);
-    }, [loadDateMetrics, range]);
+        await refetchDatesQuery();
+    }, [refetchDatesQuery]);
+
+    const refetchHistorical = useCallback(async () => {
+        await refetchHistoricalQuery();
+    }, [refetchHistoricalQuery]);
 
     return {
         range,
@@ -223,7 +243,7 @@ export function useDashboardMetrics(
         errorDates,
         errorHistorical,
         refetchDates,
-        refetchHistorical: loadHistorical,
+        refetchHistorical,
         dashboardService,
     };
 }

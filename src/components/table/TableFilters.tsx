@@ -1,11 +1,31 @@
 import React from 'react';
-import Input from '../ui/inputs/Input';
 import Button from '../ui/buttons/Button';
-import { Search } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { TableSearchInput } from './TableSearchInput';
+import { TableToolbarRow } from './TableToolbarRow';
+import { TOOLBAR_ACTION_BUTTON_CLASS } from './tableToolbarConstants';
 
 export { TABLE_REFRESH_SUCCESS_TOAST } from './tableRefreshConstants';
+export { TOOLBAR_ACTION_BUTTON_CLASS } from './tableToolbarConstants';
 
-/** Misma jerarquía visual que el CTA principal: ícono en móvil, «Refrescar» + ícono en desktop (tamaño md). */
+type ToolbarActionButtonProps = React.ComponentProps<typeof Button>;
+
+/** CTA del header de tablas — misma altura que filtros y Refrescar */
+export function ToolbarActionButton({
+    className = '',
+    size = 'sm',
+    ...props
+}: ToolbarActionButtonProps) {
+    return (
+        <Button
+            size={size}
+            className={`${TOOLBAR_ACTION_BUTTON_CLASS} ${className}`.trim()}
+            {...props}
+        />
+    );
+}
+
+/** Refrescar — icono solo en móvil, texto + icono en desktop */
 export function RefreshToolbarButton({
     onClick,
     disabled,
@@ -17,26 +37,13 @@ export function RefreshToolbarButton({
         <Button
             type="button"
             variant="outline"
-            size="md"
+            size="sm"
             onClick={onClick}
             disabled={disabled}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-0 p-0 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2"
+            className={`${TOOLBAR_ACTION_BUTTON_CLASS} w-9 gap-0 p-0 sm:w-auto sm:px-4`}
             aria-label="Refrescar datos"
         >
-            <svg
-                className="h-4 w-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden
-            >
-                <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-            </svg>
+            <RefreshCw className="h-4 w-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Refrescar</span>
         </Button>
     );
@@ -47,29 +54,35 @@ interface TableFiltersProps {
     onSearchChange?: (value: string) => void;
     children?: React.ReactNode;
     placeHolder?: string;
+    searchLabel?: string;
 }
 
+/** @deprecated Preferí TablePageShell + TableToolbarRow + TableSearchInput */
 export const TableFilters: React.FC<TableFiltersProps> = ({
-    searchValue = "",
+    searchValue = '',
     onSearchChange,
     children,
-    placeHolder = "Buscar...",
+    placeHolder = 'Buscar...',
+    searchLabel = 'Buscar',
 }) => {
     return (
         <div className="bg-white p-3 sm:p-4 border-b border-gray-200">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-                {onSearchChange && (
-                    <div className="w-full sm:max-w-md sm:flex-1">
-                        <Input
-                            icon={<Search size={16} />}
-                            placeholder={placeHolder}
-                            value={searchValue}
-                            onChange={(e) => onSearchChange(e.target.value)}
-                        />
-                    </div>
-                )}
-                {children}
-            </div>
+            <TableToolbarRow
+                filters={
+                    <>
+                        {onSearchChange ? (
+                            <TableSearchInput
+                                value={searchValue}
+                                onChange={onSearchChange}
+                                label={searchLabel}
+                                placeholder={placeHolder}
+                                className="w-full sm:w-64 sm:flex-1 sm:max-w-md"
+                            />
+                        ) : null}
+                        {children}
+                    </>
+                }
+            />
         </div>
     );
 };

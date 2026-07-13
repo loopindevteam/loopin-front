@@ -3,13 +3,16 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TarjetaService } from '../services/tarjeta.service';
+import { createTarjetaAction } from '@/actions/cliente/tarjetas';
 import { URI_API } from "@/data/utils";
 import { Tarjeta } from '@/types/canje';
+import { useInitialData } from '@/lib/client/InitialDataContext';
 
 export interface UseTarjetasConfig {
     autoLoad?: boolean;
     enabled?: boolean;
     activas?: boolean; // true para activas (/1), false para inactivas (/0)
+    initialData?: Tarjeta[];
 }
 
 export interface UseTarjetasReturn {
@@ -28,8 +31,11 @@ export interface UseTarjetasReturn {
 export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn => {
     const {
         enabled = true,
-        activas = true // Por defecto traer las activas
+        activas = true,
+        initialData: initialDataProp,
     } = config;
+    const clientInitial = useInitialData();
+    const initialData = initialDataProp ?? clientInitial?.tarjetas;
 
     const queryClient = useQueryClient();
 
@@ -49,14 +55,12 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
             return await tarjetaService.getTarjetas(activas);
         },
         enabled,
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        initialData: initialData && activas
+            ? { tarjetas: initialData, mensaje: '' }
+            : undefined,
     });
 
-    const tarjetas = response?.tarjetas || [];
+    const tarjetas = useMemo(() => response?.tarjetas || [], [response?.tarjetas]);
 
     const refresh = useCallback(async () => {
         await refetch();
@@ -84,10 +88,10 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
     }, [tarjetas]);
 
     const createTarjeta = useCallback(async (suc_id: number, neg_id: number) => {
-        await tarjetaService.createTarjeta(suc_id, neg_id);
-        // Invalidar ambas queries para mantener consistencia
+        await createTarjetaAction(suc_id, neg_id);
         queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
-    }, [queryClient, tarjetaService]);
+        queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
+    }, [queryClient]);
 
     return {
         tarjetas,

@@ -1,43 +1,31 @@
-"use client";
-import { useWelcomeMessage } from "@/hooks/useWelcomeMessage";
-import CardCuponContainer from "@/components/CardCuponContainer";
-import FilterCategory from "@/components/FilterCategory";
-import Hero from "@/components/Hero";
-import MobileLayout from "@/components/layouts/MobileLayout";
-import OffMainContainer from "@/components/OffMainContainer";
-import ProductsContainer from "@/components/ProductsContainer";
-import Section from "@/components/Section";
-import { useRestauranteSeleccionadoStore } from "@/stores/useRestaurantSeleccionado";
+import type { Metadata } from 'next';
+import { createServerPage } from '@/lib/server/page/createServerPage';
+import { getHomePageData } from '@/lib/server/queries/home';
+import { UserSearchParamsProvider } from '@/lib/client/UserSearchParamsContext';
+import HomePageClient from './HomePageClient';
 
+export const metadata: Metadata = {
+    title: 'Inicio | Loopin',
+    description: 'Tu catálogo de productos, cupones y comercios favoritos',
+};
 
-export default function Page() {
-  useWelcomeMessage();
+type PageProps = {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-  const restauranteSeleccionado = useRestauranteSeleccionadoStore((state) => state.restauranteSeleccionado);
-  const neg_id = restauranteSeleccionado?.neg_id || 1;
-  const suc_id = restauranteSeleccionado?.suc_id || 1;
+export default async function HomePage({ searchParams }: PageProps) {
+    const { data, listParams } = await createServerPage({
+        requiredRole: 'cliente',
+        searchParams,
+        listDefaults: { limite: 50 },
+        loader: ({ session }) => getHomePageData(session!.token),
+    });
 
-  return (
-    <>
-      <Hero />
-      
-      <MobileLayout>
-        <Section title="Tus cupones">
-          <CardCuponContainer />
-        </Section>
-
-        <Section title="Ofertas para vos!">
-          <OffMainContainer neg_id={neg_id} suc_id={suc_id} />
-        </Section>
-
-        <Section title="Encontrá lo que estas buscando">
-          <FilterCategory />
-        </Section>
-
-        <Section>
-          <ProductsContainer />
-        </Section>
-      </MobileLayout>
-    </>
-  );
+    return (
+        <UserSearchParamsProvider
+            listDefaults={{ limite: listParams.limite, search: listParams.search }}
+        >
+            <HomePageClient initialData={data} />
+        </UserSearchParamsProvider>
+    );
 }

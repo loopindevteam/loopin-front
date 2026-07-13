@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { fixedSizePx, IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-// import { BarChart3 } from "lucide-react";
 
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
@@ -22,7 +22,6 @@ const logos = [
 const LoyaltySection = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
-    const badgeRef = useRef<HTMLDivElement>(null);
     const bridgeRef = useRef<HTMLParagraphElement>(null);
     const logosRef = useRef<(HTMLDivElement | null)[]>([]);
     const sliderRef = useRef<HTMLDivElement>(null);
@@ -157,42 +156,42 @@ const LoyaltySection = () => {
                     {/* 1. TOP LEFT (Shell) - Further out */}
                     <div ref={addToLogosRef} className="absolute top-[0%] md:top-[5%] left-[2%] md:left-[5%] lg:left-[5%] will-change-transform">
                         <div className="relative w-18 h-18 md:w-20 md:h-20 lg:w-28 lg:h-28 grayscale-[20%] opacity-90">
-                            <Image src="/logos/shell-logo.png" alt="Shell" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/shell-logo.png" alt="Shell" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 2. TOP RIGHT (McDonald's) - Further out */}
                     <div ref={addToLogosRef} className="absolute top-[-2%] md:top-[5%] right-[2%] md:right-[5%] lg:right-[5%] will-change-transform">
                         <div className="relative w-16 h-16 md:w-18 md:h-18 lg:w-24 lg:h-24 grayscale-[20%] opacity-90">
-                            <Image src="/logos/mc-logo.png" alt="McDonald's" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/mc-logo.png" alt="McDonald's" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 3. CENTER LEFT (YPF) - Further out */}
                     <div ref={addToLogosRef} className="absolute top-[40%] left-[0%] md:left-[2%] lg:left-[2%] will-change-transform">
                         <div className="relative w-18 h-14 md:w-20 md:h-16 lg:w-28 lg:h-24 grayscale-[20%] opacity-90">
-                            <Image src="/logos/ypf-logo.png" alt="YPF" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/ypf-logo.png" alt="YPF" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 4. CENTER RIGHT (Farmacity) - Further out */}
                     <div ref={addToLogosRef} className="absolute top-[42%] right-[0%] md:right-[2%] lg:right-[2%] will-change-transform">
                         <div className="relative w-28 h-14 md:w-32 md:h-16 lg:w-44 lg:h-24 grayscale-[20%] opacity-90">
-                            <Image src="/logos/farmacity-logo.png" alt="Farmacity" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/farmacity-logo.png" alt="Farmacity" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 5. BOTTOM LEFT (Starbucks) - Further out */}
                     <div ref={addToLogosRef} className="absolute bottom-[0%] md:bottom-[10%] left-[5%] md:left-[12%] lg:left-[15%] will-change-transform">
                         <div className="relative w-18 h-18 md:w-20 md:h-20 lg:w-28 lg:h-28 grayscale-[20%] opacity-90">
-                            <Image src="/logos/starbucks-logo.png" alt="Starbucks" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/starbucks-logo.png" alt="Starbucks" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 6. BOTTOM RIGHT (Grido) - Further out */}
                     <div ref={addToLogosRef} className="absolute bottom-[-5%] md:bottom-[5%] right-[5%] md:right-[12%] lg:right-[15%] will-change-transform">
                         <div className="relative w-18 h-18 md:w-20 md:h-20 lg:w-28 lg:h-28 grayscale-[20%] opacity-90">
-                            <Image src="/logos/grido-logo.png" alt="Grido" fill className="object-contain drop-shadow-sm" />
+                            <Image src="/logos/grido-logo.png" alt="Grido" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
@@ -203,7 +202,7 @@ const LoyaltySection = () => {
                     {/* Badge */}
                     {/* <div ref={badgeRef} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--violet)]/10 text-[var(--violet)] text-xs font-bold tracking-wider uppercase mb-5 border border-[var(--violet)]/20">
                         <BarChart3 size={12} strokeWidth={3} />
-                        <span>Fidelización Inteligente</span>
+                        <span>Fidelización inteligente</span>
                     </div> */}
 
                     {/* Title with Violet Highlight */}
@@ -240,7 +239,7 @@ const LoyaltySection = () => {
                                             alt={logo.alt}
                                             fill
                                             className="object-contain drop-shadow-sm"
-                                            sizes="80px"
+                                            sizes={fixedSizePx(80)}
                                         />
                                     </div>
                                 </div>

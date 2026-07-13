@@ -1,0 +1,176 @@
+import {
+    clearEncargadoSetupStatusCache,
+    encargadoPathForSetupStatus,
+    ENCARGADO_REGISTER_STEP2,
+    ENCARGADO_REGISTER_STEP3,
+    getEncargadoSetupStatus,
+    isEncargadoBusinessAlreadyExistsError,
+    isEncargadoDashboardNotReadyError,
+    isEncargadoPanelReady,
+} from '@/lib/auth/encargadoSetup';
+import { ApiDomainError } from '@/types/api/domain-error';
+import { ApiHttpError } from '@/types/api-error';
+
+describe('encargadoPathForSetupStatus', () => {
+    it('sends to step2 when encargado is not registered', () => {
+        expect(encargadoPathForSetupStatus('none')).toBe(ENCARGADO_REGISTER_STEP2);
+    });
+
+    it('sends to step3 when manager exists but business is missing', () => {
+        expect(encargadoPathForSetupStatus('manager_only')).toBe(
+            ENCARGADO_REGISTER_STEP3
+        );
+    });
+
+    it('returns null when setup is complete', () => {
+        expect(encargadoPathForSetupStatus('complete')).toBeNull();
+    });
+});
+
+describe('isEncargadoPanelReady', () => {
+    it('allows operativo without setup flag', () => {
+        expect(isEncargadoPanelReady('operativo', undefined)).toBe(true);
+    });
+
+    it('blocks encargado until business setup is complete', () => {
+        expect(isEncargadoPanelReady('encargado', 'manager_only')).toBe(false);
+        expect(isEncargadoPanelReady('encargado', 'complete')).toBe(true);
+    });
+});
+
+describe('isEncargadoDashboardNotReadyError', () => {
+    it('detects encargado 404 from dashboard', () => {
+        const error = new ApiHttpError('Encargado no encontrado', 404, {
+            detail: 'Encargado no encontrado',
+        });
+        expect(isEncargadoDashboardNotReadyError(error)).toBe(true);
+    });
+
+    it('ignores unrelated 404 errors', () => {
+        const error = new ApiHttpError('Not found', 404, { detail: 'Cupón no encontrado' });
+        expect(isEncargadoDashboardNotReadyError(error)).toBe(false);
+    });
+});
+
+describe('isEncargadoBusinessAlreadyExistsError', () => {
+    it('detects backend conflict for existing business', () => {
+        const error = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'El encargado ya tiene un negocio asignado',
+            status: 400,
+            detail: 'El encargado ya tiene un negocio asignado',
+        });
+        expect(isEncargadoBusinessAlreadyExistsError(error)).toBe(true);
+    });
+});
+
+describe('getEncargadoSetupStatus', () => {
+    const originalFetch = global.fetch;
+
+    afterEach(() => {
+        global.fetch = originalFetch;
+        clearEncargadoSetupStatusCache();
+    });
+
+    it('stays manager_only when validate_negocio is true but sucursal is missing', async () => {
+        global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/usuarios/validate_encargado')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            if (url.includes('/encargado_sucursal/sucursal')) {
+                return new Response(JSON.stringify({ sucursal: null }), { status: 200 });
+            }
+            if (url.includes('/usuarios/validate_negocio')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            return new Response('not found', { status: 404 });
+        }) as typeof fetch;
+
+        await expect(getEncargadoSetupStatus('token', 'https://api.test')).resolves.toBe(
+            'manager_only'
+        );
+    });
+
+    it('marks manager_only when neither sucursal nor negocio exist', async () => {
+        global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/usuarios/validate_encargado')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            if (url.includes('/encargado_sucursal/sucursal')) {
+                return new Response(JSON.stringify({ sucursal: null }), { status: 200 });
+            }
+            return new Response('not found', { status: 404 });
+        }) as typeof fetch;
+
+        await expect(getEncargadoSetupStatus('token', 'https://api.test')).resolves.toBe(
+            'manager_only'
+        );
+    });
+
+    it('marks complete when sucursal has valid id', async () => {
+        global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/usuarios/validate_encargado')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            if (url.endsWith('/encargado_sucursal/sucursal')) {
+                return new Response(
+                    JSON.stringify({ sucursal: { suc_id: 42 } }),
+                    { status: 200 }
+                );
+            }
+            return new Response('not found', { status: 404 });
+        }) as typeof fetch;
+
+        await expect(getEncargadoSetupStatus('token', 'https://api.test')).resolves.toBe(
+            'complete'
+        );
+    });
+
+    it('marks complete when sucursal endpoint returns data without suc_id', async () => {
+        global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/usuarios/validate_encargado')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            if (url.endsWith('/encargado_sucursal/sucursal')) {
+                return new Response(
+                    JSON.stringify({
+                        sucursal: { suc_nom: 'Centro', suc_dir: 'Calle 123' },
+                    }),
+                    { status: 200 }
+                );
+            }
+            return new Response('not found', { status: 404 });
+        }) as typeof fetch;
+
+        await expect(getEncargadoSetupStatus('token', 'https://api.test')).resolves.toBe(
+            'complete'
+        );
+    });
+
+    it('marks complete when sucursal endpoint lacks suc_id but encargado has suc_id', async () => {
+        global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes('/usuarios/validate_encargado')) {
+                return new Response(JSON.stringify(true), { status: 200 });
+            }
+            if (url.endsWith('/encargado_sucursal/sucursal')) {
+                return new Response(JSON.stringify({ sucursal: null }), { status: 200 });
+            }
+            if (url.endsWith('/encargado_sucursal')) {
+                return new Response(
+                    JSON.stringify({ encargado: { suc_id: 7, neg_id: 3 } }),
+                    { status: 200 }
+                );
+            }
+            return new Response('not found', { status: 404 });
+        }) as typeof fetch;
+
+        await expect(getEncargadoSetupStatus('token', 'https://api.test')).resolves.toBe(
+            'complete'
+        );
+    });
+});

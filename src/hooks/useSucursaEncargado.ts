@@ -4,7 +4,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SucursalService } from '@/services/sucursal.service'; 
 import { useMemo } from 'react';
-import { Sucursal } from '@/types/sucursal';
+import { ComercioEncargadoResponse, Sucursal } from '@/types/sucursal';
+import type { SucursalApiResponse } from '@/services/sucursal.service';
+import { logger } from '@/utils/logger';
+import { updateSucursalPhotoAction } from '@/actions/encargado/sucursales';
 
 export interface UseSucursalEncargadoConfig {
     enabled?: boolean;
@@ -36,10 +39,6 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
         queryKey: ['sucursal-encargado'],
         queryFn: () => sucursalEncargadoService.getSucursalEncargado(),
         enabled,
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
     });
 
     const sucursal = response?.sucursal || null;
@@ -51,7 +50,9 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
     // ✅ CORRECCIÓN PRINCIPAL: Mejorar la mutación para actualizar fotos
     const updatePhotoMutation = useMutation({
         mutationFn: async (file: File) => {
-            return await sucursalEncargadoService.updateSucursalPhoto(file);
+            const formData = new FormData();
+            formData.append('file', file);
+            return await updateSucursalPhotoAction(formData);
         },
         onSuccess: (data) => {
             // ✅ CLAVE 1: Invalidar la query principal
@@ -62,7 +63,7 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
             queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
             
             // ✅ CLAVE 3: OPTIMISTIC UPDATE - Actualizar inmediatamente los datos en cache
-            queryClient.setQueryData(['sucursal-encargado'], (oldData: any) => {
+            queryClient.setQueryData(['sucursal-encargado'], (oldData: ComercioEncargadoResponse | undefined) => {
                 if (!oldData?.sucursal) return oldData;
                 
                 return {
@@ -75,7 +76,7 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
             });
 
             // ✅ CLAVE 4: También actualizar en otras queries que puedan contener esta sucursal
-            queryClient.setQueryData(['sucursales'], (oldData: any) => {
+            queryClient.setQueryData(['sucursales'], (oldData: SucursalApiResponse | undefined) => {
                 if (!oldData?.sucursales || !sucursal) return oldData;
                 
                 return {
@@ -93,7 +94,7 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
             });
         },
         onError: (error) => {
-            console.error('Error updating sucursal photo:', error);
+            logger.error('Error updating sucursal photo', error, { category: 'api' });
             
             // ✅ OPCIONAL: Revertir optimistic update en caso de error
             queryClient.invalidateQueries({ queryKey: ['sucursal-encargado'] });

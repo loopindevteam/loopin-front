@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Mail, CheckCircle, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
+import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthFooter } from "@/components/auth/AuthFooter";
@@ -65,30 +66,19 @@ export function RegisterStep1VerificationView({
                         <span className="text-sm lg:text-base">Verificando...</span>
                     </div>
                 ) : (
-                    <div className="space-y-2 lg:space-y-3">
-                        <Button
-                            onClick={onCheckVerification}
-                            variant="primary"
-                            fullWidth
-                            size="md"
-                            rounded="full"
-                            className="shadow-lg flex items-center justify-center"
-                        >
+                    <div className="space-y-2">
+                        <Button {...authPrimary} onClick={onCheckVerification}>
                             <CheckCircle size={16} className="mr-2" />
-                            <span className="text-sm lg:text-base">Ya verifiqué mi email</span>
+                            Ya verifiqué mi email
                         </Button>
 
                         <Button
+                            {...authOutline}
                             onClick={onResendEmail}
-                            variant="outline"
-                            fullWidth
-                            size="md"
-                            rounded="full"
-                            className="flex items-center justify-center"
                             disabled={!canResendEmail}
                         >
                             <RefreshCw size={16} className="mr-2" />
-                            <span className="text-sm lg:text-base">
+                            <span className="text-sm">
                                 {!canResendEmail
                                     ? `Reenviar email (${timeLeft}s)`
                                     : "Reenviar email"}

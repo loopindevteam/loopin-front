@@ -1,0 +1,93 @@
+import React from "react";
+import { m } from "framer-motion";
+import { PieChart } from "lucide-react";
+import type { DistribucionVisitaItem } from "@/types/dashboardMetrics";
+
+interface Props {
+    distribucion: DistribucionVisitaItem[];
+}
+
+// Fallback por si los CSS vars no están evaluados correctamente, son variables de Tailwind
+const COLORS = [
+    "var(--violet)",       // 1 vez
+    "var(--rose)",         // 2-5 veces
+    "var(--skyblue)",      // 6-10 veces
+    "var(--success-400)",  // mas de 10 veces
+];
+
+const VISIT_RANGE_ORDER = ["1 vez", "2-5 veces", "6-10 veces", "mas de 10 veces"] as const;
+const VISIT_RANGE_INDEX = new Map<string, number>(
+    VISIT_RANGE_ORDER.map((label, index) => [label, index])
+);
+
+export const DashboardDistribucionVisitas: React.FC<Props> = ({ distribucion }) => {
+    const list = distribucion || [];
+    
+    const sorted = list.toSorted(
+        (a, b) => (VISIT_RANGE_INDEX.get(a.rango_visitas) ?? 0) - (VISIT_RANGE_INDEX.get(b.rango_visitas) ?? 0)
+    );
+
+    const total = sorted.reduce((acc, curr) => acc + curr.cantidad_clientes, 0);
+
+    return (
+        <div className="bg-white rounded-[1.5rem] p-6 md:p-8 border border-[var(--violet-0)] shadow-sm h-full flex flex-col hover:shadow-md transition-shadow">
+            <h3 className="text-lg font-medium text-[var(--violet)] flex items-center gap-2 mb-6">
+                <PieChart size={20} className="text-[var(--violet)]" />
+                Distribución de visitas
+            </h3>
+
+            {total === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center text-gray-800 min-h-[150px]">
+                    <span className="text-sm font-medium">Sin visitas reportadas</span>
+                </div>
+            ) : (
+                <div className="flex flex-col w-full flex-1 justify-center gap-8">
+                    {/* Barras Horizontales Apiladas (100% stack) */}
+                    <div className="w-full h-10 rounded-full overflow-hidden flex bg-[var(--gray-100)] shadow-inner group">
+                        {sorted.map((item, idx) => {
+                            if (item.cantidad_clientes === 0) return null;
+                            const pct = (item.cantidad_clientes / total) * 100;
+                            return (
+                                <m.div
+                                    key={item.rango_visitas}
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${pct}%` }}
+                                    transition={{ duration: 0.6, delay: 0.4 + (idx * 0.1), ease: "easeOut" }}
+                                    style={{ backgroundColor: COLORS[idx] }}
+                                    className="h-full border-r-2 border-white last:border-0 relative flex items-center justify-center overflow-hidden transition-all hover:brightness-110 cursor-default"
+                                    title={`${item.rango_visitas}: ${item.cantidad_clientes} c. (${pct.toFixed(1)}%)`}
+                                >
+                                    {pct > 15 && (
+                                        <span className="text-white text-xs font-bold leading-none select-none px-1 mix-blend-overlay">
+                                            {pct.toFixed(0)}%
+                                        </span>
+                                    )}
+                                </m.div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Leyenda */}
+                    <div className="grid grid-cols-2 gap-y-4 gap-x-3 w-full">
+                        {sorted.map((item, idx) => (
+                            <div key={item.rango_visitas} className="flex items-start gap-2.5">
+                                <div 
+                                    className="w-3.5 h-3.5 rounded-full flex-shrink-0 mt-0.5" 
+                                    style={{ backgroundColor: COLORS[idx] }} 
+                                />
+                                <div className="flex flex-col">
+                                    <span className="text-xs font-bold text-gray-900 capitalize leading-tight mb-0.5">
+                                        {item.rango_visitas}
+                                    </span>
+                                    <span className="text-sm font-black text-black leading-none">
+                                        {item.cantidad_clientes} <span className="font-bold text-[var(--violet)] text-xs">clts</span>
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};

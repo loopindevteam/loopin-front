@@ -1,17 +1,17 @@
 import React from 'react';
+import Image from 'next/image';
 import { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { FileImage, SlidersHorizontal, Power } from 'lucide-react';
 import { Select } from '@/components/ui/inputs/Select';
 import { ProductFormValues } from './schema';
-import { SelectOption } from './types';
+import { ModalTransition, ProductFormMode, SelectOption } from './types';
 
 interface ProductConfigSectionProps {
     register: UseFormRegister<ProductFormValues>;
     errors: FieldErrors<ProductFormValues>;
-    isMounted: boolean;
-    isClosing: boolean;
-    isEditing: boolean;
-    shouldShowEstadoSelect: boolean;
+    transition: ModalTransition;
+    mode: ProductFormMode;
+    showEstadoSelect: boolean;
     estadoOptions: SelectOption[];
     previewImage: string | null;
 }
@@ -19,18 +19,19 @@ interface ProductConfigSectionProps {
 export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
     register,
     errors,
-    isMounted,
-    isClosing,
-    isEditing,
-    shouldShowEstadoSelect,
+    transition,
+    mode,
+    showEstadoSelect,
     estadoOptions,
     previewImage
 }) => {
+    const { mounted, closing } = transition;
+    const isEditing = mode === 'edit';
     const fileInputId = React.useId();
     const hasPhoto = Boolean(previewImage);
 
     return (
-        <div className={`space-y-5 transition-all duration-500 delay-300 ${isMounted && !isClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
+        <div className={`space-y-5 transition-all duration-500 delay-300 ${mounted && !closing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
             <div className="flex items-start gap-3">
                 <div className="shrink-0 rounded-lg bg-[var(--violet-200)] p-2 text-[var(--violet-600)]">
                     <SlidersHorizontal size={20} aria-hidden />
@@ -41,7 +42,7 @@ export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
                 </div>
             </div>
 
-            {shouldShowEstadoSelect && (
+            {showEstadoSelect && (
                 <div className="space-y-2">
                     <div className="rounded-lg border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
                         <div className="mb-2 flex items-center gap-2 text-white">
@@ -107,10 +108,13 @@ export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
                 <div className="space-y-2">
                     <p className="cupon-modal-section-label">Vista previa</p>
                     <div className="rounded-lg border border-white/20 bg-white/5 p-2">
-                        <img
+                        <Image
                             src={previewImage}
                             alt="Vista previa del producto"
+                            width={400}
+                            height={128}
                             className="h-32 w-full rounded object-contain"
+                            unoptimized
                         />
                     </div>
                 </div>

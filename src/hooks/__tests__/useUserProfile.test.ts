@@ -1,71 +1,94 @@
 import { renderHook } from '@testing-library/react';
+import { useAuth } from '../useAuth';
+import { useUserProfile } from '../userProfile';
 
 jest.mock('../useAuth', () => ({
-  useAuth: () => ({
-    user: { uid: 'test-user-123' },
-    loading: false,
-    login: jest.fn(),
-    logout: jest.fn(),
-    register: jest.fn(),
-  })
+  useAuth: jest.fn(),
 }));
 
-import { useUserProfile } from '../userProfile'; 
-
-// Mock de localStorage
-const localStorageMock = {
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-  clear: jest.fn(),
-};
-
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
-});
+const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 
 describe('useUserProfile', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  test('debería retornar error cuando no hay datos', () => {
-    localStorageMock.getItem.mockReturnValue(null);
-    
-    const { result } = renderHook(() => useUserProfile());
-    
-    expect(result.current.userData).toBeNull();
-    expect(result.current.error).toBe('No se encontraron datos del usuario');
-  });
-
-  test('debería cargar datos del usuario correctamente', () => {
-    const mockUser = {
-      cli_nom: 'Juan',
-      cli_ape: 'Pérez',
-      usu_username: 'jperez'
-    };
-    
-    localStorageMock.getItem.mockReturnValue(JSON.stringify({ usuario: mockUser }));
-    
-    const { result } = renderHook(() => useUserProfile());
-    
-    expect(result.current.userData).toEqual(mockUser);
-    expect(result.current.error).toBeNull();
-  });
-
-  test('debería manejar usuario no autenticado', () => {
-    // Para este test específico, mockeamos sin usuario
-    const useAuthMock = require('../useAuth');
-    useAuthMock.useAuth = jest.fn(() => ({
-      user: null,
+    mockUseAuth.mockReturnValue({
+      user: { uid: 'test-user-123' },
+      userProfile: null,
+      isLoading: false,
+      isAuthenticated: true,
       loading: false,
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    }));
+    } as ReturnType<typeof useAuth>);
+  });
+
+  test('userData es null cuando no hay perfil en auth', () => {
+    const { result } = renderHook(() => useUserProfile());
+
+    expect(result.current.userData).toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  test('expone datos del perfil desde useAuth', () => {
+    mockUseAuth.mockReturnValue({
+      user: { uid: 'test-user-123' },
+      userProfile: {
+        mensaje: 'ok',
+        usuario: {
+          usu_id: '1',
+          usu_activo: 1,
+          usu_username: 'jperez',
+          usu_mail: 'juan@test.com',
+          usu_cel: '',
+          usu_fecha_alta: '',
+          usu_fecha_baja: '',
+          usu_fecha_ultimo_login: '',
+          usu_login_count: 0,
+          usu_dni: '12345678',
+          usu_loc_id: 1,
+          tip_id: 1,
+        },
+        cliente: {
+          cli_id: 1,
+          cli_nom: 'Juan',
+          cli_ape: 'Pérez',
+          cli_fec_nac: '1990-01-01',
+        },
+      },
+      isLoading: false,
+      isAuthenticated: true,
+      loading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      register: jest.fn(),
+    } as ReturnType<typeof useAuth>);
 
     const { result } = renderHook(() => useUserProfile());
-    
+
+    expect(result.current.userData).toMatchObject({
+      cli_nom: 'Juan',
+      cli_ape: 'Pérez',
+      usu_username: 'jperez',
+    });
+    expect(result.current.nombreCompleto).toBe('Juan Pérez');
+    expect(result.current.error).toBeNull();
+  });
+
+  test('retorna error cuando no está autenticado', () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      userProfile: null,
+      isLoading: false,
+      isAuthenticated: false,
+      loading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      register: jest.fn(),
+    } as ReturnType<typeof useAuth>);
+
+    const { result } = renderHook(() => useUserProfile());
+
     expect(result.current.userData).toBeNull();
     expect(result.current.error).toBe('Usuario no autenticado');
   });

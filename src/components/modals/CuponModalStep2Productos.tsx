@@ -1,9 +1,11 @@
 "use client";
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
-import { ProductoCard } from '../ProductoCard';
+import { ProductoCard } from '@/components/features/products/ProductoCard';
 import { Search, Package, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Product as Producto } from '@/types/product';
 
@@ -34,10 +36,25 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
     emptyListHint
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
+    const openSession = useOpenSession(isOpen);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedProducto, setSelectedProducto] = useState<Producto | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
-    const [isClosing, setIsClosing] = useState(false);
+    const [isClosing] = useAdjustOnOpen(isOpen);
+
+    const prevOpenSessionRef = useRef(openSession);
+    if (openSession !== prevOpenSessionRef.current) {
+        prevOpenSessionRef.current = openSession;
+        setSearchTerm('');
+        setSelectedProducto(null);
+        setCurrentPage(1);
+    }
+
+    const prevSearchTermRef = useRef(searchTerm);
+    if (searchTerm !== prevSearchTermRef.current) {
+        prevSearchTermRef.current = searchTerm;
+        setCurrentPage(1);
+    }
 
     /** Desktop (lg+): 5×2; pantallas chicas: 2×5; sin scroll interno en la grilla */
     const PRODUCTOS_PER_PAGE = 10;
@@ -56,40 +73,30 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
     const rangeStart = filteredProductos.length === 0 ? 0 : startIndex + 1;
     const rangeEnd = Math.min(startIndex + PRODUCTOS_PER_PAGE, filteredProductos.length);
 
-    useEffect(() => setCurrentPage(1), [searchTerm]);
-
-    useEffect(() => {
-        if (isOpen) {
-            setSearchTerm('');
-            setSelectedProducto(null);
-            setCurrentPage(1);
-        }
-    }, [isOpen]);
-
-    const handleSelectProducto = (producto: Producto) => setSelectedProducto(producto);
+    const handleSelectProducto = useCallback(
+        (producto: Producto) => setSelectedProducto(producto),
+        []
+    );
     const handleContinuar = () => selectedProducto && onNext(selectedProducto);
     const handlePrevPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
     const handleNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
-    useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-        }
-    }, [isOpen]);
-
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto p-3 sm:p-4 backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto p-3 sm:p-4 backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className={`shrink-0 flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
@@ -109,9 +116,10 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                         </div>
                     </div>
 
-                    <button
+                    <button type="button"
                         className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={onClose}
+                        aria-label="Cerrar"
                     >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

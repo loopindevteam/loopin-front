@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FileWarning, XCircle, CheckCircle2, XCircle as XCircleIcon, LucideIcon } from "lucide-react";
@@ -16,6 +17,21 @@ interface FeatureCard {
     reverse?: boolean;
 }
 
+const FEATURE_CARDS: FeatureCard[] = [
+    {
+        icon: FileWarning,
+        title: "Se pierden o rompen",
+        description: "Las tarjetas físicas terminan olvidadas o en la basura.",
+        reverse: false
+    },
+    {
+        icon: XCircle,
+        title: "Datos inexistentes",
+        description: "No sabés quién vuelve ni qué compra tu cliente.",
+        reverse: true
+    },
+];
+
 const VisualComparisonSection = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -24,27 +40,6 @@ const VisualComparisonSection = () => {
     const leftImgRef = useRef<HTMLDivElement>(null);
     const rightImgRef = useRef<HTMLDivElement>(null);
     const featuresRef = useRef<(HTMLDivElement | null)[]>([]);
-
-    const featureCards: FeatureCard[] = [
-        {
-            icon: FileWarning,
-            title: "Se pierden o rompen",
-            description: "Las tarjetas físicas terminan olvidadas o en la basura.",
-            reverse: false
-        },
-        {
-            icon: XCircle,
-            title: "Datos inexistentes",
-            description: "No sabés quién vuelve ni qué compra tu cliente.",
-            reverse: true // Esta es la del medio, con efecto permanente
-        },
-        // {
-        //     icon: EyeOff,
-        //     title: "Gestión a ciegas",
-        //     description: "Imposible medir el retorno de la inversión.",
-        //     reverse: false
-        // }
-    ];
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -148,7 +143,7 @@ const VisualComparisonSection = () => {
                                     alt="Billetera desordenada"
                                     fill
                                     className="object-contain object-bottom drop-shadow-xl"
-                                    sizes="(max-width: 768px) 100vw, 50vw"
+                                    sizes={IMAGE_SIZES.comparisonPanel}
                                 />
                             </div>
                         </div>
@@ -170,7 +165,7 @@ const VisualComparisonSection = () => {
                                     alt="App Loopin moderna"
                                     fill
                                     className="object-contain object-bottom drop-shadow-2xl"
-                                    sizes="(max-width: 768px) 100vw, 50vw"
+                                    sizes={IMAGE_SIZES.comparisonPanel}
                                 />
                             </div>
                             {/* Glow effect behind mobile */}
@@ -182,12 +177,12 @@ const VisualComparisonSection = () => {
 
                 {/* --- Features Text (Subordinate) — 2 cols, ancho por card --- */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6 w-full max-w-3xl mx-auto px-4 mt-6 justify-items-stretch">
-                    {featureCards.map((card, index) => {
+                    {FEATURE_CARDS.map((card) => {
                         const Icon = card.icon;
                         const isReversed = card.reverse;
                         
                         return (
-                            <div key={index} ref={addToFeaturesRef} className="flex flex-col items-center text-center min-w-0">
+                            <div key={card.title} ref={addToFeaturesRef} className="flex flex-col items-center text-center min-w-0">
                                 <div className={`group w-full max-w-md flex flex-col items-center text-center px-6 py-5 rounded-2xl transition-all duration-300 ease-out ${
                                     isReversed 
                                         ? 'scale-[1.04] bg-[var(--violet)]/5 shadow-sm' 

@@ -5,7 +5,8 @@ import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import toast from "react-hot-toast";
 import { useTarjetas } from "@/hooks/useTarjetas";
-import { useSucursalesCliente } from "@/hooks/useSucursales"; // 🔄 AGREGAR ESTE HOOK
+import { useSucursalesCliente } from "@/hooks/useSucursales";
+import { logger } from "@/utils/logger";
 
 interface Props {
     handleClose: () => void;
@@ -46,7 +47,7 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
             toast.success("Comercio agregado con éxito");
 
         } catch (error) {
-            console.error("❌ Error al agregar negocio:", error);
+            logger.error("Error al agregar negocio", error, { category: "api" });
             toast.error("Hubo un error al agregar el negocio");
         } finally {
             setLoading(false);

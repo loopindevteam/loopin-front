@@ -1,29 +1,21 @@
 "use client";
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
 
+function goBackInHistory() {
+    window.history.back();
+}
 
 const NotFoundPage = () => {
-    const [isVisible, setIsVisible] = useState(false);
     const router = useRouter();
-
-    useEffect(() => {
-        setIsVisible(true);
-    }, []);
 
     const goHome = () => {
         router.push('/');
     };
 
-    const goBack = () => {
-        window.history.back();
-    };
-
     return (
         <>
             <div className="min-h-screen bg-white flex items-center justify-center p-4">
-                <div className={`text-center max-w-2xl mx-auto transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                    }`}>
+                <div className="text-center max-w-2xl mx-auto animate-fade-in-up">
 
                     {/* Número 404 grande */}
                     <div className="relative mb-8">
@@ -31,7 +23,7 @@ const NotFoundPage = () => {
                             404
                         </h1>
                         <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-violet-50 rounded-full flex items-center justify-center animate-bounce-slow">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-violet-50 rounded-full flex items-center justify-center animate-float-gentle">
                                 <span className="text-3xl sm:text-4xl md:text-5xl text-violet-500">🔍</span>
                             </div>
                         </div>
@@ -49,14 +41,14 @@ const NotFoundPage = () => {
 
                     {/* Botones */}
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                        <button
+                        <button type="button"
                             onClick={goHome}
                             className="w-full sm:w-auto px-8 py-3 bg-violet-500 text-white rounded-xl font-medium hover:bg-violet-600 transition-all duration-200 hover:scale-105 hover:shadow-lg"
                         >
                             Volver al inicio
                         </button>
-                        <button
-                            onClick={goBack}
+                        <button type="button"
+                            onClick={goBackInHistory}
                             className="w-full sm:w-auto px-8 py-3 border-2 border-violet-200 text-violet-500 rounded-xl font-medium hover:border-violet-300 hover:bg-violet-50 transition-all duration-200"
                         >
                             Página anterior
@@ -100,24 +92,6 @@ const NotFoundPage = () => {
                     </div>
                 </div>
             </div>
-
-            <style jsx>{`
-        @keyframes bounce-slow {
-          0%, 20%, 50%, 80%, 100% {
-            transform: translateY(0);
-          }
-          40% {
-            transform: translateY(-10px);
-          }
-          60% {
-            transform: translateY(-5px);
-          }
-        }
-        
-        .animate-bounce-slow {
-          animation: bounce-slow 3s infinite;
-        }
-      `}</style>
         </>
     );
 };

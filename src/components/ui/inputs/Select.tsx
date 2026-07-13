@@ -1,5 +1,5 @@
 import { ArrowDown } from 'lucide-react';
-import React, { forwardRef, ReactElement, useId } from 'react';
+import React, { ReactElement, useId, type Ref } from 'react';
 
 interface SelectOption {
     value: string | number;
@@ -7,19 +7,21 @@ interface SelectOption {
 }
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+    ref?: Ref<HTMLSelectElement>;
     label?: string;
     error?: string;
     helpText?: string;
     options: SelectOption[];
     placeholder?: string;
     icon?: ReactElement;
-    variant?: 'default' | 'modal' | 'input' | 'desktop' | 'outline';
+    variant?: 'default' | 'modal' | 'input' | 'form' | 'desktop' | 'outline';
     onCustomChange?: (value: string | number) => void;
     /** Padding y tipografía más chicos (p. ej. filtros de productos) */
     compact?: boolean;
 }
 
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
+export function Select({
+    ref,
     label,
     error,
     helpText,
@@ -33,7 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
     onChange,
     onCustomChange,
     ...props
-}, ref) => {
+}: SelectProps) {
     const generatedId = useId();
     const selectId = id || generatedId;
 
@@ -64,6 +66,24 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                 placeholderOption: "bg-[var(--violet-200)] text-[var(--violet-50)]",
                 error: "mt-1 text-sm text-red-300",
                 helpText: "text-sm text-[var(--violet-200)] mt-1"
+            };
+        }
+
+        if (variant === 'form') {
+            return {
+                container: "w-full",
+                label: "block text-xs font-medium text-[var(--violet)] mb-1",
+                selectWrapper: `relative flex items-center rounded-md px-3 w-full h-12 border transition-all duration-200 focus-within:ring-2 ${error
+                    ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200'
+                    : 'border-[var(--violet-200)] focus-within:border-[var(--violet)] focus-within:ring-[var(--violet-200)]'
+                    } ${props.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'bg-transparent'}`,
+                iconContainer: "w-5 h-5 mr-2 flex items-center justify-center flex-shrink-0 pointer-events-none text-[var(--violet)]",
+                arrowContainer: "w-5 h-5 ml-2 flex items-center justify-center flex-shrink-0 pointer-events-none text-[var(--violet-200)]",
+                select: `min-w-0 w-full bg-transparent border-none outline-none text-sm font-light text-[var(--violet)] appearance-none ${props.disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`,
+                option: "text-gray-700 font-light",
+                placeholderOption: "text-[var(--violet-200)] font-light",
+                error: "mt-1 text-xs text-red-500",
+                helpText: "mt-1 text-xs text-[var(--violet-200)]",
             };
         }
 
@@ -166,15 +186,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                 </label>
             )}
 
-            <div className={styles.selectWrapper}>
-                {/* Ícono a la izquierda (si existe) */}
+            <div className={`${styles.selectWrapper} ${variant === 'form' ? 'flex' : ''}`}>
                 {icon && (
                     <div className={styles.iconContainer}>
                         {icon}
                     </div>
                 )}
 
-                {/* Select ocupa todo el ancho */}
                 <select
                     ref={ref}
                     id={selectId}
@@ -198,7 +216,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                     ))}
                 </select>
 
-                {/* Flecha siempre a la derecha */}
                 <div className={styles.arrowContainer}>
                     <ArrowDown className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
                 </div>
@@ -212,6 +229,4 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
             )}
         </div>
     );
-});
-
-Select.displayName = 'Select';
+}

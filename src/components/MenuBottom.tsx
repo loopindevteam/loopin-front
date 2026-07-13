@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Home, User, Compass, Store, CirclePercentIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 const navItems = [
     { href: "/home", icon: <Home size={22} />, label: "Home" },
@@ -15,13 +15,9 @@ const navItems = [
 
 export default function MenuBottom() {
     const pathname = usePathname();
-    const [mounted, setMounted] = useState(false);
+    const isHydrated = useIsHydrated();
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) return null;
+    if (!isHydrated) return null;
 
     return (
         <div className="md:hidden fixed bottom-0 left-0 right-0 flex justify-center pb-4 z-50">

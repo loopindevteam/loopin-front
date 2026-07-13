@@ -1,22 +1,18 @@
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import Button from '../../components/ui/buttons/Button';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
+import { useOpenSession } from '@/hooks/useOpenSession';
 import {
-    AlertTriangle,
-    Settings,
-    Package,
-    Percent,
-    Coins,
     CircleCheck,
     Pause,
     XCircle,
-    Check,
-    ArrowLeft,
-    type LucideIcon
 } from 'lucide-react';
 import { CuponView } from '@/types/codigos';
-import SpinnerLoader from '../ui/SpinerLoader';
+import { logger } from '@/utils/logger';
+import { UpdateEstadoCuponModalHeader } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalHeader';
+import { UpdateEstadoCuponModalContent, type EstadoOption } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalContent';
+import { UpdateEstadoCuponModalFooter } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalFooter';
 
 export interface UpdateEstadoCuponModalProps {
     isOpen: boolean;
@@ -24,17 +20,6 @@ export interface UpdateEstadoCuponModalProps {
     onConfirm: (nuevoEstado: number) => Promise<void>;
     cupon: CuponView | null;
     isLoading?: boolean;
-}
-
-interface EstadoOption {
-    id: number;
-    label: string;
-    Icon: LucideIcon;
-    iconClass: string;
-    color: string;
-    descriptionColor: string;
-    bgColor: string;
-    description: string;
 }
 
 const ESTADOS_DISPONIBLES: EstadoOption[] = [
@@ -78,32 +63,31 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
     isLoading = false
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
-    const [isClosing, setIsClosing] = useState(false);
+    const openSession = useOpenSession(isOpen);
+    const [isClosing] = useAdjustOnOpen(isOpen);
     const [selectedEstado, setSelectedEstado] = useState<number | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    React.useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-            setSelectedEstado(null);
-            setIsSubmitting(false);
-        }
-    }, [isOpen]);
+    const prevOpenSessionRef = useRef(openSession);
+    if (openSession !== prevOpenSessionRef.current) {
+        prevOpenSessionRef.current = openSession;
+        setSelectedEstado(null);
+        setIsSubmitting(false);
+    }
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
-    // Obtener estados válidos según el estado actual
     const estadosValidos = useMemo(() => {
         if (!cupon) return [];
 
         const estadoActual = cupon.estado;
 
         switch (estadoActual) {
-            case 'ACTIVO': // Activo -> puede ir a Pausado o Cancelado
+            case 'ACTIVO':
                 return ESTADOS_DISPONIBLES.filter(estado => estado.id === 5 || estado.id === 6);
-            case 'PAUSADO': // Pausado -> puede ir a Activo o Cancelado
+            case 'PAUSADO':
                 return ESTADOS_DISPONIBLES.filter(estado => estado.id === 1 || estado.id === 6);
-            case 'CANCELADO': // Cancelado -> estado final, no puede cambiar
+            case 'CANCELADO':
                 return [];
             default:
                 return [];
@@ -122,7 +106,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
             await onConfirm(selectedEstado);
             onClose();
         } catch (error) {
-            console.error('Error updating estado:', error);
+            logger.error('Error updating estado', error, { category: 'api' });
         } finally {
             setIsSubmitting(false);
         }
@@ -132,62 +116,27 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
                 className={`relative flex max-h-[93dvh] min-h-0 w-[95%] max-w-2xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 sm:p-8 text-[var(--white)] shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
-                {/* Header — mismo patrón que CuponModalStep3Promocion */}
-                <div
-                    className={`mb-4 flex shrink-0 items-center justify-between transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing
-                            ? "opacity-100 translate-y-0"
-                            : "opacity-0 -translate-y-4"
-                        }`}
-                >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <div className="shrink-0 rounded-lg bg-[var(--violet-200)] p-2 text-[var(--violet-600)]">
-                            <Settings size={24} />
-                        </div>
-                        <div className="min-w-0">
-                            <span className="inline-block rounded-lg bg-[var(--violet-200)] px-3 py-1 text-sm font-bold text-[var(--violet-600)]">
-                                Estado
-                            </span>
-                            <h2 className="mt-1 text-2xl font-bold text-[var(--white)]">Cambiar estado</h2>
-                            <p className="text-sm text-[var(--violet-100)]">
-                                Actualizar el estado del cupón
-                            </p>
-                        </div>
-                    </div>
+                <UpdateEstadoCuponModalHeader
+                    isMounted={isMounted}
+                    effectiveIsClosing={effectiveIsClosing}
+                    isSubmitting={isSubmitting}
+                    isLoading={isLoading}
+                    onClose={onClose}
+                />
 
-                    <button
-                        type="button"
-                        className="shrink-0 p-2 text-[var(--white)] transition-transform hover:scale-110 active:scale-90"
-                        onClick={onClose}
-                        disabled={isSubmitting || isLoading}
-                        aria-label="Cerrar"
-                    >
-                        <svg
-                            className="w-6 h-6"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M6 18L18 6M6 6l12 12"
-                            />
-                        </svg>
-                    </button>
-                </div>
-
-                {/* Content */}
                 <div
                     className={`min-h-0 flex-1 overflow-y-auto pr-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
                             ? "opacity-100 translate-y-0"
@@ -196,209 +145,27 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                     style={{ maxHeight: 'calc(90vh - 220px)' }}
                 >
                     {cupon && (
-                        <div className="space-y-6 pb-2">
-                            {/* Información del cupón */}
-                            <div className="rounded-xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
-                                <p className="cupon-modal-section-label">Información del cupón</p>
-                                <div className="mb-4 flex items-center gap-3">
-                                    <Package size={20} className="text-white/90" />
-                                    <h3 className="text-lg font-semibold text-white">
-                                        Datos
-                                    </h3>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
-                                    <div>
-                                        <span className="text-white/70">Código</span>
-                                        <p className="font-bold text-white">
-                                            {cupon.codigo_publico}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-white/70">Tipo</span>
-                                        <p className="flex items-center gap-2 font-bold capitalize text-white">
-                                            {cupon.tipo === 'promocional' ? (
-                                                <>
-                                                    <Percent size={18} className="shrink-0 text-white/90" aria-hidden />
-                                                    Promocional
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Coins size={18} className="shrink-0 text-white/90" aria-hidden />
-                                                    Puntos
-                                                </>
-                                            )}
-                                        </p>
-                                    </div>
-                                    {cupon.producto_nombre && (
-                                        <div>
-                                            <span className="text-white/70">
-                                                Producto
-                                            </span>
-                                            <p className="font-bold text-white">
-                                                {cupon.producto_nombre}
-                                            </p>
-                                        </div>
-                                    )}
-                                    {cupon.cantidad_puntos && (
-                                        <div>
-                                            <span className="text-white/70">
-                                                Puntos
-                                            </span>
-                                            <p className="font-bold text-white">
-                                                {cupon.cantidad_puntos.toLocaleString()}
-                                            </p>
-                                        </div>
-                                    )}
-                                    <div>
-                                        <span className="text-white/70">
-                                            Usos máximos
-                                        </span>
-                                        <p className="font-bold text-white">
-                                            {cupon.uso_maximo}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-white/70">Expira</span>
-                                        <p className="font-bold text-white">
-                                            {new Date(cupon.fecha_expiracion).toLocaleDateString()}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Estado actual */}
-                            <div className="rounded-xl border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
-                                <p className="cupon-modal-section-label">Estado actual</p>
-                                {estadoActual && (() => {
-                                    const EstadoActIcon = estadoActual.Icon;
-                                    return (
-                                    <div
-                                        className={`${estadoActual.bgColor} rounded-lg border p-4`}
-                                    >
-                                        <div className="flex items-start gap-3">
-                                            <EstadoActIcon className={`size-8 shrink-0 ${estadoActual.iconClass}`} strokeWidth={2} aria-hidden />
-                                            <div className="min-w-0">
-                                                <p className={`font-bold ${estadoActual.color}`}>
-                                                    {estadoActual.label}
-                                                </p>
-                                                <p className={`text-sm ${estadoActual.descriptionColor}`}>
-                                                    {estadoActual.description}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* Selección de nuevo estado */}
-                            {estadosValidos.length > 0 ? (
-                                <div className="space-y-4">
-                                    <p className="cupon-modal-section-label">Nuevo estado</p>
-                                    <div className="flex flex-col gap-4 sm:flex-row">
-                                        {estadosValidos.map((estado) => {
-                                            const EstadoIcon = estado.Icon;
-                                            return (
-                                            <div
-                                                key={estado.id}
-                                                role="button"
-                                                tabIndex={0}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter' || e.key === ' ') {
-                                                        e.preventDefault();
-                                                        setSelectedEstado(estado.id);
-                                                    }
-                                                }}
-                                                className={`${estado.bgColor
-                                                    } flex-1 cursor-pointer rounded-lg border p-4 transition-all duration-200 hover:shadow-md ${selectedEstado === estado.id
-                                                        ? "ring-2 ring-white shadow-lg sm:scale-[1.02]"
-                                                        : "hover:scale-[1.01]"
-                                                    }`}
-                                                onClick={() => setSelectedEstado(estado.id)}
-                                            >
-                                                <div className="flex items-start gap-3">
-                                                    <EstadoIcon className={`size-8 shrink-0 ${estado.iconClass}`} strokeWidth={2} aria-hidden />
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className={`font-bold ${estado.color}`}>
-                                                            {estado.label}
-                                                        </p>
-                                                        <p className={`text-sm ${estado.descriptionColor}`}>
-                                                            {estado.description}
-                                                        </p>
-                                                    </div>
-                                                    {selectedEstado === estado.id && (
-                                                        <div className="shrink-0 rounded-full bg-[var(--violet-600)] p-1.5 text-white ring-2 ring-white">
-                                                            <Check className="size-4" strokeWidth={2.5} aria-hidden />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="rounded-xl border border-amber-300/40 bg-amber-500/15 p-6 text-center backdrop-blur-sm">
-                                    <AlertTriangle
-                                        size={48}
-                                        className="mx-auto mb-4 text-amber-300"
-                                    />
-                                    <h3 className="mb-2 text-lg font-semibold text-white">
-                                        No se puede cambiar el estado
-                                    </h3>
-                                    <p className="text-sm text-white/80">
-                                        {cupon.estado === 'CANCELADO'
-                                            ? "Los cupones cancelados no pueden cambiar de estado."
-                                            : "Este cupón no puede cambiar de estado en este momento."}
-                                    </p>
-                                </div>
-                            )}
-                        </div>
+                        <UpdateEstadoCuponModalContent
+                            cupon={cupon}
+                            estadoActual={estadoActual}
+                            estadosValidos={estadosValidos}
+                            selectedEstado={selectedEstado}
+                            onSelectEstado={setSelectedEstado}
+                        />
                     )}
                 </div>
 
-                {/* Footer — siempre visible con cupón; botones legibles (mismo criterio que CuponModalStep3Promocion) */}
                 {cupon && (
-                    <div
-                        className={`mt-6 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--violet-200)] pt-6 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing
-                                ? "opacity-100 translate-y-0"
-                                : "opacity-0 translate-y-4"
-                            }`}
-                    >
-                        <Button
-                            type="button"
-                            variant="modalQuiet"
-                            onClick={onClose}
-                            disabled={isSubmitting || isLoading}
-                            className="flex items-center"
-                        >
-                            <ArrowLeft size={16} className="mr-2 shrink-0" />
-                            Cancelar
-                        </Button>
-
-                        {estadosValidos.length > 0 ? (
-                            <Button
-                                type="button"
-                                onClick={handleConfirm}
-                                disabled={!selectedEstado || isSubmitting || isLoading}
-                                className="flex items-center"
-                                variant="light"
-                            >
-                                {isSubmitting || isLoading ? (
-                                    <div className="flex items-center gap-2">
-                                        <SpinnerLoader />
-                                        Actualizando...
-                                    </div>
-                                ) : (
-                                    <>
-                                        <Settings size={16} className="mr-2 shrink-0" />
-                                        Actualizar estado
-                                    </>
-                                )}
-                            </Button>
-                        ) : null}
-                    </div>
+                    <UpdateEstadoCuponModalFooter
+                        isMounted={isMounted}
+                        effectiveIsClosing={effectiveIsClosing}
+                        estadosValidosCount={estadosValidos.length}
+                        selectedEstado={selectedEstado}
+                        isSubmitting={isSubmitting}
+                        isLoading={isLoading}
+                        onClose={onClose}
+                        onConfirm={handleConfirm}
+                    />
                 )}
             </div>
         </div>

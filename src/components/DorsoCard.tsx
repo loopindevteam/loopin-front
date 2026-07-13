@@ -2,6 +2,23 @@ import { useHistorialTarjeta } from "@/hooks/useHistorialTarjeta";
 import { Calendar, Eye, MoreHorizontal, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
+function formatearFechaTarjeta(fecha: string) {
+    const date = new Date(fecha);
+    return date.toLocaleDateString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: '2-digit'
+    });
+}
+
+function formatearHoraTarjeta(fecha: string) {
+    const date = new Date(fecha);
+    return date.toLocaleTimeString('es-AR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
 interface DorsoCardProps {
     onToggle: () => void;
     isVisible: boolean;
@@ -15,23 +32,6 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
 
     // Mostrar solo los primeros 2 registros
     const historialLimitado = historial.slice(0, 2);
-
-    const formatearFecha = (fecha: string) => {
-        const date = new Date(fecha);
-        return date.toLocaleDateString('es-AR', {
-            day: '2-digit',
-            month: '2-digit',
-            year: '2-digit'
-        });
-    };
-
-    const formatearHora = (fecha: string) => {
-        const date = new Date(fecha);
-        return date.toLocaleTimeString('es-AR', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
 
     return (
         <div
@@ -49,7 +49,7 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                     <Calendar size={20} className="text-white/80" />
                     <h3 className="text-lg font-semibold text-white">Historial</h3>
                 </div>
-                <button
+                <button type="button"
                     onClick={onToggle}
                     className="hover:bg-white/10 p-2 rounded-full transition-colors"
                     disabled={isFlipping}
@@ -78,12 +78,12 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                     </div>
                 ) : (
                     <>
-                        {historialLimitado.map((item, index) => {
+                        {historialLimitado.map((item) => {
                             const esResta = item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
                             const puntosMostrar = esResta ? -Math.abs(item.his_tar_puntos_trans) : Math.abs(item.his_tar_puntos_trans);
                             const clasePuntos = esResta ? 'text-red-300' : 'text-green-300';
                             return (
-                                <div key={index} className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
+                                <div key={`${item.his_tar_fecha_trans}-${item.tra_tip_nom}`} className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
                                     <div className="flex items-center justify-between mb-1">
                                         <div className="flex items-center gap-2">
                                             {esResta ? (
@@ -97,10 +97,10 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                                         </div>
                                         <div className="text-right">
                                             <p className="text-xs text-white/60">
-                                                {formatearFecha(item.his_tar_fecha_trans)}
+                                                {formatearFechaTarjeta(item.his_tar_fecha_trans)}
                                             </p>
                                             <p className="text-xs text-white/60">
-                                                {formatearHora(item.his_tar_fecha_trans)}
+                                                {formatearHoraTarjeta(item.his_tar_fecha_trans)}
                                             </p>
                                         </div>
                                     </div>

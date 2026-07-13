@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { HistorialItem, TarjetaService } from '../services/tarjeta.service';
 import { URI_API } from "@/data/utils";
+import { GC_HISTORIAL, STALE_HISTORIAL } from '@/lib/react-query/queryConfig';
 
 export interface UseHistorialTarjetaEncargadoConfig {
     enabled?: boolean;
@@ -44,14 +45,14 @@ export const useHistorialTarjetaEncargado = (config: UseHistorialTarjetaEncargad
             return await tarjetaService.getHistorialTarjetaEncargado(tarjetaId);
         },
         enabled: enabled && !!tarjetaId,
-        staleTime: 2 * 60 * 1000, // 2 minutos
-        gcTime: 5 * 60 * 1000,    // 5 minutos
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_HISTORIAL,
+        gcTime: GC_HISTORIAL,
     });
 
-    const historial = response?.historial_tarjeta || [];
+    const historial = useMemo(
+        () => response?.historial_tarjeta || [],
+        [response?.historial_tarjeta]
+    );
 
     const refresh = useCallback(async () => {
         await refetch();

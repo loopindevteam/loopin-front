@@ -1,15 +1,19 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import Button from '../../components/ui/buttons/Button';
-import Input from '../../components/ui/inputs/Input';
-import { Coins, Calendar, Users, ArrowLeft, Shuffle, Gift } from 'lucide-react';
-import SpinnerLoader from '../ui/SpinerLoader';
+import Button from '@/components/ui/buttons/Button';
+import { Coins, ArrowLeft } from 'lucide-react';
+import SpinnerLoader from '@/components/ui/SpinerLoader';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
+import { useOpenSession } from '@/hooks/useOpenSession';
+import { logger } from '@/utils/logger';
+import { CuponModalPaso2PuntosPreview } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosPreview';
+import { CuponModalPaso2PuntosForm } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosForm';
+import { CuponModalPaso2PuntosHeader } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosHeader';
 
-// Schema de validación actualizado
 const puntosSchema = z.object({
     cod_pun_publico: z
         .string()
@@ -60,6 +64,15 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     isLoading = false
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
+    const openSession = useOpenSession(isOpen);
+    const [isClosing] = useAdjustOnOpen(isOpen);
+
+    const defaultExpiry = (() => {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 30);
+        return tomorrow.toISOString().slice(0, 16);
+    })();
+
     const {
         register,
         handleSubmit,
@@ -71,32 +84,29 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
         resolver: zodResolver(puntosSchema),
         defaultValues: {
             cod_pun_publico: '',
-            cod_pun_fecha_expiracion: '',
+            cod_pun_fecha_expiracion: defaultExpiry,
             cod_pun_uso_max: 100,
             cod_pun_cant: 50
         }
     });
-    const [isClosing, setIsClosing] = useState(false);
 
     const codigoValue = watch('cod_pun_publico');
     const fechaValue = watch('cod_pun_fecha_expiracion');
     const usosValue = watch('cod_pun_uso_max');
     const puntosValue = watch('cod_pun_cant');
 
-    // Reset form when modal opens
-    React.useEffect(() => {
-        if (isOpen) {
-            reset();
-            // Set default date to tomorrow
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 30); // Un mes por defecto
-            const defaultDate = tomorrow.toISOString().slice(0, 16);
-            setValue('cod_pun_fecha_expiracion', defaultDate);
-        }
-    }, [isOpen, reset, setValue]);
+    const prevOpenSessionRef = useRef(openSession);
+    if (openSession !== prevOpenSessionRef.current) {
+        prevOpenSessionRef.current = openSession;
+        reset({
+            cod_pun_publico: '',
+            cod_pun_fecha_expiracion: defaultExpiry,
+            cod_pun_uso_max: 100,
+            cod_pun_cant: 50,
+        });
+    }
 
     const generateCode = () => {
-        // Generate code for points
         const pointsPart = "PUNTOS";
         const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
         const code = `${pointsPart}${randomPart}`.slice(0, 15);
@@ -117,15 +127,9 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
             reset();
             onClose();
         } catch (error) {
-            console.error('Error al crear cupón de puntos:', error);
+            logger.error('Error al crear cupón de puntos', error, { category: 'api' });
         }
     };
-
-    React.useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-        }
-    }, [isOpen]);
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
@@ -133,189 +137,48 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
-                onClick={(e) => e.stopPropagation()}
             >
-                {/* Header */}
-                <div className={`flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
-                            <Coins size={24} />
-                        </div>
-                        <div>
-                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
-                                PASO 2
-                            </span>
-                            <h2 className="text-2xl font-bold mt-1">Configurar cupón de puntos</h2>
-                        </div>
-                    </div>
+                <CuponModalPaso2PuntosHeader
+                    isMounted={isMounted}
+                    effectiveIsClosing={effectiveIsClosing}
+                    isSubmitting={isSubmitting}
+                    isLoading={isLoading}
+                    onClose={onClose}
+                />
 
-                    <button
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
-                        onClick={onClose}
-                        disabled={isSubmitting || isLoading}
-                    >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                {/* Contenido */}
                 <div className="flex-1 overflow-y-auto pr-1" style={{ maxHeight: 'calc(90vh - 250px)' }}>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 p-2">
+                        <CuponModalPaso2PuntosPreview
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            codigoValue={codigoValue}
+                            puntosValue={puntosValue}
+                            fechaValue={fechaValue}
+                            usosValue={usosValue}
+                        />
 
-                        {/* Vista previa del cupón */}
-                        <div className={`transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                            {codigoValue && (
-                                <div>
-                                    <h4 className="font-bold text-[var(--violet-100)] mb-3 flex items-center gap-2">
-                                        <Gift size={16} />
-                                        Vista Previa del Cupón
-                                    </h4>
-                                    <div className="bg-gradient-to-r from-[var(--rose)] to-[var(--rose-100)] rounded-xl p-1">
-                                        <div className="bg-white rounded-lg p-6">
-                                            <div className="text-center">
-                                                <div className="text-3xl mb-3">💰</div>
-                                                <div className="text-2xl font-bold text-[var(--rose)] mb-1">
-                                                    {codigoValue}
-                                                </div>
-                                                <div className="text-sm text-gray-600 mb-2">
-                                                    Cupón de Puntos
-                                                </div>
-                                                {puntosValue && (
-                                                    <div className="text-lg font-bold text-[var(--rose)] mb-2">
-                                                        +{puntosValue.toLocaleString()} puntos
-                                                    </div>
-                                                )}
-                                                {fechaValue && (
-                                                    <div className="text-xs text-gray-500 mt-1">
-                                                        Válido hasta: {new Date(fechaValue).toLocaleDateString()}
-                                                    </div>
-                                                )}
-                                                {usosValue && (
-                                                    <div className="text-xs text-gray-500">
-                                                        Usos máximos: {usosValue}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Información adicional */}
-                            <div className="mt-6 bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <Coins size={20} className="text-[var(--violet-200)]" />
-                                    <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                        Información del Cupón
-                                    </h3>
-                                </div>
-                                <div className="space-y-2 text-sm text-[var(--violet-300)]">
-                                    <p>• Los cupones de puntos otorgan puntos directamente al cliente</p>
-                                    <p>• Pueden ser canjeados múltiples veces hasta alcanzar el límite</p>
-                                    <p>• Los puntos se acumulan en la cuenta del cliente</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Formulario de configuración */}
-                        <div className={`space-y-6 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                            <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-                                {/* Código del cupón */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Código del Cupón *
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <div className="flex-1">
-                                            <Input
-                                                {...register('cod_pun_publico')}
-                                                placeholder="PUNTOS2024"
-                                                error={errors.cod_pun_publico?.message}
-                                                className="uppercase"
-                                                maxLength={20}
-                                                onChange={(e) => {
-                                                    const value = e.target.value.toUpperCase();
-                                                    setValue('cod_pun_publico', value);
-                                                }}
-                                            />
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            onClick={generateCode}
-                                            className="hover:text-[var(--violet-100)]"
-                                            disabled={isSubmitting}
-                                        >
-                                            <Shuffle size={16} />
-                                        </Button>
-                                    </div>
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        Solo letras mayúsculas y números. Máximo 20 caracteres.
-                                    </p>
-                                </div>
-
-                                {/* Cantidad de puntos */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Cantidad de Puntos *
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        min="1"
-                                        max="100000"
-                                        {...register('cod_pun_cant', { valueAsNumber: true })}
-                                        error={errors.cod_pun_cant?.message}
-                                        placeholder="50"
-                                        icon={<Coins size={16} />}
-                                    />
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        Cantidad de puntos que otorgará cada canje del cupón.
-                                    </p>
-                                </div>
-
-                                {/* Fecha de expiración */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Fecha de Expiración *
-                                    </label>
-                                    <Input
-                                        type="datetime-local"
-                                        {...register('cod_pun_fecha_expiracion')}
-                                        error={errors.cod_pun_fecha_expiracion?.message}
-                                        icon={<Calendar size={16} />}
-                                    />
-                                </div>
-
-                                {/* Usos máximos */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Usos Máximos *
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        min="1"
-                                        max="10000"
-                                        {...register('cod_pun_uso_max', { valueAsNumber: true })}
-                                        error={errors.cod_pun_uso_max?.message}
-                                        placeholder="100"
-                                        icon={<Users size={16} />}
-                                    />
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        Número de veces que el cupón puede ser utilizado.
-                                    </p>
-                                </div>
-                            </form>
-                        </div>
+                        <CuponModalPaso2PuntosForm
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            register={register}
+                            errors={errors}
+                            setValue={setValue}
+                            isSubmitting={isSubmitting}
+                            onGenerateCode={generateCode}
+                            onSubmit={handleSubmit(handleFormSubmit)}
+                        />
                     </div>
                 </div>
 
-                {/* Footer */}
                 <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                     <Button
                         variant="modalQuiet"
@@ -345,12 +208,12 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                             {isSubmitting || isLoading ? (
                                 <div className="flex items-center gap-2">
                                     <SpinnerLoader />
-                                    Creando Cupón...
+                                    Creando cupón...
                                 </div>
                             ) : (
                                 <>
                                     <Coins size={16} className="mr-2" />
-                                    Crear Cupón
+                                    Crear cupón
                                 </>
                             )}
                         </Button>

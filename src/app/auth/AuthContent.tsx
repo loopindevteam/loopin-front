@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { applyActionCode, verifyPasswordResetCode, confirmPasswordReset } from 'firebase/auth';
 import { auth } from "@/auth/firebase";
@@ -9,8 +9,58 @@ import Button from "@/components/ui/buttons/Button";
 import Input from "@/components/ui/inputs/Input";
 import toast from "react-hot-toast";
 import Image from "next/image";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { logger } from '@/utils/logger';
+import { asFirebaseAuthError } from '@/types/api-error';
+
+type AuthUiState = {
+    status: 'idle' | 'processing' | 'done' | 'error';
+    error: string;
+    newPassword: string;
+    showPassword: boolean;
+    showPasswordForm: boolean;
+    isLoading: boolean;
+};
+
+type AuthUiAction =
+    | { type: 'start_processing' }
+    | { type: 'done' }
+    | { type: 'error'; message: string }
+    | { type: 'show_password_form' }
+    | { type: 'set_password'; value: string }
+    | { type: 'toggle_password' }
+    | { type: 'set_loading'; value: boolean };
+
+function authUiReducer(state: AuthUiState, action: AuthUiAction): AuthUiState {
+    switch (action.type) {
+        case 'start_processing':
+            return { ...state, status: 'processing', error: '' };
+        case 'done':
+            return { ...state, status: 'done', isLoading: false };
+        case 'error':
+            return { ...state, status: 'error', error: action.message, isLoading: false };
+        case 'show_password_form':
+            return { ...state, showPasswordForm: true, status: 'idle' };
+        case 'set_password':
+            return { ...state, newPassword: action.value };
+        case 'toggle_password':
+            return { ...state, showPassword: !state.showPassword };
+        case 'set_loading':
+            return { ...state, isLoading: action.value };
+        default:
+            return state;
+    }
+}
+
+const INITIAL_AUTH_UI: AuthUiState = {
+    status: 'idle',
+    error: '',
+    newPassword: '',
+    showPassword: false,
+    showPasswordForm: false,
+    isLoading: false,
+};
 
 export default function AuthContent() {
     const searchParams = useSearchParams();
@@ -18,88 +68,78 @@ export default function AuthContent() {
     const mode = searchParams.get('mode');
     const oobCode = searchParams.get('oobCode');
 
-    const [status, setStatus] = useState<'idle' | 'processing' | 'done' | 'error'>('idle');
-    const [error, setError] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-    const [showPasswordForm, setShowPasswordForm] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [ui, dispatch] = useReducer(authUiReducer, INITIAL_AUTH_UI);
 
     useEffect(() => {
         if (!mode || !oobCode) return;
 
-        setStatus('processing');
+        dispatch({ type: 'start_processing' });
 
         if (mode === 'verifyEmail') {
             applyActionCode(auth, oobCode)
                 .then(() => {
-                    setStatus('done');
+                    dispatch({ type: 'done' });
                     toast.success('Email verificado correctamente');
                 })
                 .catch((err) => {
                     logger.error('Error verifying email:', err);
-                    setError('No se pudo verificar el correo. El enlace puede haber expirado.');
-                    setStatus('error');
+                    dispatch({ type: 'error', message: 'No se pudo verificar el correo. El enlace puede haber expirado.' });
                     toast.error('Error al verificar el email');
                 });
+            return;
         }
 
         if (mode === 'resetPassword') {
             verifyPasswordResetCode(auth, oobCode)
                 .then(() => {
-                    setShowPasswordForm(true);
-                    setStatus('idle');
+                    dispatch({ type: 'show_password_form' });
                 })
                 .catch((err) => {
                     logger.error('Error verifying reset code:', err);
-                    setError('El enlace para restablecer la contraseña no es válido o ha expirado.');
-                    setStatus('error');
+                    dispatch({ type: 'error', message: 'El enlace para restablecer la contraseña no es válido o ha expirado.' });
                     toast.error('Enlace inválido o expirado');
                 });
         }
     }, [mode, oobCode]);
 
     const handlePasswordReset = async () => {
-        if (!newPassword) {
+        if (!ui.newPassword) {
             toast.error('Ingresá una nueva contraseña');
             return;
         }
 
-        if (newPassword.length < 6) {
+        if (ui.newPassword.length < 6) {
             toast.error('La contraseña debe tener al menos 6 caracteres');
             return;
         }
 
-        setIsLoading(true);
+        dispatch({ type: 'set_loading', value: true });
         const toastId = toast.loading('Restableciendo contraseña...');
 
         try {
-            await confirmPasswordReset(auth, oobCode!, newPassword);
-            setStatus('done');
+            await confirmPasswordReset(auth, oobCode!, ui.newPassword);
+            dispatch({ type: 'done' });
             toast.success('Contraseña restablecida correctamente', { id: toastId });
 
-            // Redirigir al login después de 3 segundos
             setTimeout(() => {
                 router.push('/login');
             }, 3000);
-        } catch (err: any) {
+        } catch (err: unknown) {
+            const authError = asFirebaseAuthError(err);
             logger.error('Error resetting password:', err);
             let errorMessage = 'Error al restablecer la contraseña';
 
-            if (err.code === 'auth/weak-password') {
+            if (authError.code === 'auth/weak-password') {
                 errorMessage = 'La contraseña es muy débil';
             }
 
-            setError(errorMessage);
-            setStatus('error');
+            dispatch({ type: 'error', message: errorMessage });
             toast.error(errorMessage, { id: toastId });
-        } finally {
-            setIsLoading(false);
         }
     };
 
     const getStatusIcon = () => {
-        switch (status) {
+        switch (ui.status) {
             case 'processing':
                 return <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />;
             case 'done':
@@ -112,11 +152,11 @@ export default function AuthContent() {
     };
 
     const getStatusMessage = () => {
-        if (status === 'processing') {
+        if (ui.status === 'processing') {
             return mode === 'verifyEmail' ? 'Verificando tu email...' : 'Verificando enlace...';
         }
 
-        if (status === 'done') {
+        if (ui.status === 'done') {
             if (mode === 'verifyEmail') {
                 return 'Tu email ha sido verificado correctamente. Ya podés iniciar sesión.';
             }
@@ -125,11 +165,11 @@ export default function AuthContent() {
             }
         }
 
-        if (status === 'error') {
-            return error;
+        if (ui.status === 'error') {
+            return ui.error;
         }
 
-        if (showPasswordForm) {
+        if (ui.showPasswordForm) {
             return 'Ingresá tu nueva contraseña para completar el restablecimiento.';
         }
 
@@ -146,25 +186,12 @@ export default function AuthContent() {
 
     return (
         <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
-            <style jsx>{`
-                :root {
-                    --violet: #8b5cf6;
-                    --violet-50: #f3f0ff;
-                    --violet-200: #c4b5fd;
-                    --rose: #f43f5e;
-                    --white: #ffffff;
-                    --black: #1f2937;
-                    --gray: #9ca3af;
-                }
-            `}</style>
 
-            {/* Elementos decorativos */}
             <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
             <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
 
             <div className="w-full max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden z-10">
                 <div className="p-8">
-                    {/* Header */}
                     <div className="text-center mb-8">
                         <div className="flex items-center justify-center mb-4">
                             <Image
@@ -173,16 +200,16 @@ export default function AuthContent() {
                                 className="h-8 w-auto"
                                 width={120}
                                 height={40}
+                                sizes={IMAGE_SIZES.logo}
                             />
                         </div>
                         <h2 className="text-3xl font-bold text-[var(--violet)] mb-2">
-                            {mode === 'verifyEmail' && 'Verificación de Email'}
-                            {mode === 'resetPassword' && 'Restablecer Contraseña'}
+                            {mode === 'verifyEmail' && 'Verificación de email'}
+                            {mode === 'resetPassword' && 'Restablecer contraseña'}
                             {!mode && 'Autenticación'}
                         </h2>
                     </div>
 
-                    {/* Contenido principal */}
                     <div className="text-center mb-8">
                         <div className="flex justify-center mb-6">
                             {getStatusIcon()}
@@ -192,27 +219,27 @@ export default function AuthContent() {
                             {getStatusMessage()}
                         </p>
 
-                        {/* Formulario para nueva contraseña */}
-                        {showPasswordForm && status !== 'done' && (
+                        {ui.showPasswordForm && ui.status !== 'done' && (
                             <div className="max-w-md mx-auto space-y-6">
                                 <div>
-                                    <label className="block text-sm font-semibold text-[var(--violet)] mb-2 text-left">
+                                    <label htmlFor="auth-new-password" className="block text-sm font-semibold text-[var(--violet)] mb-2 text-left">
                                         Nueva contraseña
                                     </label>
                                     <div className="relative">
                                         <Input
+                                            id="auth-new-password"
                                             name="newPassword"
-                                            type={showPassword ? "text" : "password"}
+                                            type={ui.showPassword ? "text" : "password"}
                                             placeholder="Ingresá tu nueva contraseña"
                                             icon={<Lock />}
-                                            value={newPassword}
-                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            value={ui.newPassword}
+                                            onChange={(e) => dispatch({ type: 'set_password', value: e.target.value })}
                                         />
-                                        <button
-                                            onClick={() => setShowPassword(!showPassword)}
+                                        <button type="button"
+                                            onClick={() => dispatch({ type: 'toggle_password' })}
                                             className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--violet)] hover:text-[var(--violet-200)]"
                                         >
-                                            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                            {ui.showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                         </button>
                                     </div>
                                     <p className="text-xs text-gray-500 mt-2 text-left">
@@ -226,10 +253,10 @@ export default function AuthContent() {
                                     fullWidth
                                     size="md"
                                     rounded="full"
-                                    disabled={isLoading || !newPassword || newPassword.length < 6}
+                                    disabled={ui.isLoading || !ui.newPassword || ui.newPassword.length < 6}
                                     className="shadow-lg"
                                 >
-                                    {isLoading ? (
+                                    {ui.isLoading ? (
                                         <div className="flex items-center justify-center space-x-2">
                                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                                             <span>Restableciendo...</span>
@@ -242,9 +269,8 @@ export default function AuthContent() {
                         )}
                     </div>
 
-                    {/* Acciones */}
                     <div className="flex flex-col space-y-4">
-                        {status === 'done' && (
+                        {ui.status === 'done' && (
                             <Button
                                 onClick={goToLogin}
                                 variant="primary"
@@ -257,7 +283,7 @@ export default function AuthContent() {
                             </Button>
                         )}
 
-                        {status === 'error' && (
+                        {ui.status === 'error' && (
                             <div className="space-y-3">
                                 <Button
                                     onClick={() => window.location.reload()}
@@ -302,8 +328,7 @@ export default function AuthContent() {
                             </div>
                         )}
 
-                        {/* Volver al inicio */}
-                        <button
+                        <button type="button"
                             className="inline-flex items-center justify-center text-gray-500 hover:text-[var(--violet)] transition-colors text-sm"
                             onClick={goToHome}
                         >

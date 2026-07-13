@@ -1,8 +1,11 @@
 import Product from "./Product";
 import ProductPromocionalSkeleton from "./skeletons/ProductPromocionalSkeleton";
+import EmptyState from "@/components/ui/EmptyState";
 import { promoSliderTrackClass, promoSlideClass } from "./promoSliderClasses";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
 import { useTodosCodigosPromocionales } from "@/hooks/useTodosCodigosPromocionales";
+import Link from "next/link";
+import { Ticket } from "lucide-react";
 
 interface OffMainContainerProps {
     neg_id: number;
@@ -58,9 +61,9 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
 
     if (codigosParaMostrar.length === 0) {
         return (
-            <div className="flex w-full flex-col items-start justify-start space-y-1.5 pb-2">
-                <p className="text-sm text-gray-500">No hay cupones promocionales disponibles</p>
-                <a
+            <div className="flex w-full flex-col items-center gap-3">
+                <EmptyState icon={Ticket} message="No hay ofertas por ahora" />
+                <Link
                     href="/promociones"
                     className="inline-flex items-center gap-1 border-b border-[var(--violet-100)] text-sm font-semibold text-[var(--violet-200)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)] group"
                 >
@@ -73,22 +76,17 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
                     >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
-                </a>
+                </Link>
             </div>
         );
     }
 
     return (
-        <div className="w-full min-w-0 space-y-2">
-            {usandoFallbackPublicos && (
-                <p className="text-sm text-gray-600">
-                    No encontramos ofertas para este comercio. Estas podrian ser para vos.
-                </p>
-            )}
+        <div className="w-full min-w-0">
             <div className={promoSliderTrackClass}>
-                {codigosParaMostrar.map((codigoPromocional, index) => (
+                {codigosParaMostrar.map((codigoPromocional) => (
                     <div
-                        key={`${codigoPromocional.cod_prom_publico}-${index}`}
+                        key={codigoPromocional.cod_prom_publico}
                         className={promoSlideClass}
                     >
                         <Product variant="promocional" codigoPromocional={codigoPromocional} />

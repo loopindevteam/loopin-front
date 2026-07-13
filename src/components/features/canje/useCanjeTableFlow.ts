@@ -1,0 +1,235 @@
+"use client";
+
+import { useState, useCallback, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
+import { useToast } from '@/hooks/useToast';
+import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import { logger } from '@/utils/logger';
+
+interface CanjeValidationData {
+    codigo: string;
+    dni: string;
+    nroTicket: string;
+}
+
+export interface UseCanjeTableFlowParams {
+    validarCodigoCliente: (codigo: string, dni: string) => Promise<ValidarCodigoClienteResponse>;
+    validarCodigoPromocion: (codigo: string, dni: string) => Promise<ValidarCodigoPromocionResponse>;
+    resetValidaciones: () => void;
+    isValidando: boolean;
+    datosValidacionCliente: ValidarCodigoClienteResponse | null;
+    datosValidacionPromocion: ValidarCodigoPromocionResponse | null;
+    canjearCodigoCliente: (data: {
+        usu_dni: string;
+        cod_publico: string;
+        cod_nro_ticket: string;
+    }) => Promise<void>;
+    canjearCodigoPromocion: (data: {
+        usu_dni: string;
+        cod_publico: string;
+        cod_nro_ticket: string;
+    }) => Promise<void>;
+    isCanjeing: boolean;
+    hookError: string | null;
+    refreshAll: () => Promise<unknown>;
+}
+
+export function useCanjeTableFlow({
+    validarCodigoCliente,
+    validarCodigoPromocion,
+    resetValidaciones,
+    isValidando,
+    datosValidacionCliente,
+    datosValidacionPromocion,
+    canjearCodigoCliente,
+    canjearCodigoPromocion,
+    isCanjeing,
+    hookError,
+    refreshAll,
+}: UseCanjeTableFlowParams) {
+    const { showToast } = useToast();
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
+    const [isPaso2Open, setIsPaso2Open] = useState(false);
+    const isPaso1OpenFromUrl = searchParams.get('modal') === 'nuevo-canje';
+    const isPaso1Open = isPaso1OpenFromUrl && !isPaso2Open;
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [selectedCanje, setSelectedCanje] = useState<CanjeUnificado | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const formDataPaso1Ref = useRef<CanjeValidationData | null>(null);
+
+    const openNuevoCanjeModal = useCallback(() => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('modal', 'nuevo-canje');
+        router.replace(`/res/canjes?${params.toString()}`, { scroll: false });
+    }, [router, searchParams]);
+
+    const handleNuevoCanje = useCallback(() => {
+        resetValidaciones();
+        formDataPaso1Ref.current = null;
+        setError(null);
+        openNuevoCanjeModal();
+    }, [resetValidaciones, openNuevoCanjeModal]);
+
+    const clearNuevoCanjeModalUrl = useCallback(() => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete('modal');
+        const qs = params.toString();
+        router.replace(qs ? `/res/canjes?${qs}` : '/res/canjes', { scroll: false });
+    }, [router, searchParams]);
+
+    const handleDelete = useCallback((canje: CanjeUnificado) => {
+        setSelectedCanje(canje);
+        setIsDeleteDialogOpen(true);
+    }, []);
+
+    const handleConfirmDelete = async () => {
+        if (selectedCanje) {
+            try {
+                setError(null);
+                logger.log('Eliminar canje:', selectedCanje);
+                showToast('Funcionalidad de anulación en desarrollo', 'info');
+                setSelectedCanje(null);
+                setIsDeleteDialogOpen(false);
+            } catch (deleteError) {
+                const errorMessage = deleteError instanceof Error ? deleteError.message : 'Error al anular canje';
+                setError(errorMessage);
+                showToast(errorMessage, 'error');
+            }
+        }
+    };
+
+    const handleClosePaso1 = useCallback(() => {
+        clearNuevoCanjeModalUrl();
+        setError(null);
+        resetValidaciones();
+        formDataPaso1Ref.current = null;
+    }, [clearNuevoCanjeModalUrl, resetValidaciones]);
+
+    const handleClosePaso2 = useCallback(() => {
+        setIsPaso2Open(false);
+        setError(null);
+        resetValidaciones();
+        formDataPaso1Ref.current = null;
+    }, [resetValidaciones]);
+
+    const handleCloseDeleteDialog = useCallback(() => {
+        setIsDeleteDialogOpen(false);
+        setSelectedCanje(null);
+    }, []);
+
+    const handleRefresh = async () => {
+        try {
+            await refreshAll();
+            showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
+        } catch (refreshError) {
+            logger.error('Error al actualizar canjes', refreshError, { category: 'api' });
+            showToast('Error al actualizar datos', 'error');
+        }
+    };
+
+    const handlePaso1Submit = async (data: CanjeValidationData) => {
+        try {
+            setError(null);
+            formDataPaso1Ref.current = data;
+
+            let validacionExitosa = false;
+
+            try {
+                await validarCodigoCliente(data.codigo, data.dni);
+                validacionExitosa = true;
+                showToast('Código de cliente validado correctamente', 'success');
+            } catch (_errorCliente) {
+                try {
+                    await validarCodigoPromocion(data.codigo, data.dni);
+                    validacionExitosa = true;
+                    showToast('Código promocional validado correctamente', 'success');
+                } catch (_errorPromocion) {
+                    const mensajeError = `Código no válido. Verifique el código y DNI ingresados.`;
+                    setError(mensajeError);
+                    showToast(mensajeError, 'error');
+                    return;
+                }
+            }
+
+            if (validacionExitosa) {
+                clearNuevoCanjeModalUrl();
+                setIsPaso2Open(true);
+                showToast(`Validación exitosa. Confirme los datos para proceder con el canje.`, 'info');
+            }
+        } catch (validationError) {
+            const errorMessage = validationError instanceof Error ? validationError.message : 'Error durante la validación';
+            setError(errorMessage);
+            showToast(errorMessage, 'error');
+        }
+    };
+
+    const handlePaso2Confirmar = async () => {
+        const formDataPaso1 = formDataPaso1Ref.current;
+        if (!formDataPaso1) {
+            showToast('Error: No hay datos de validación disponibles', 'error');
+            return;
+        }
+
+        try {
+            setError(null);
+
+            if (datosValidacionCliente) {
+                await canjearCodigoCliente({
+                    usu_dni: formDataPaso1.dni,
+                    cod_publico: formDataPaso1.codigo,
+                    cod_nro_ticket: formDataPaso1.nroTicket,
+                });
+                showToast('Código de cliente canjeado exitosamente', 'success');
+            } else if (datosValidacionPromocion) {
+                await canjearCodigoPromocion({
+                    usu_dni: formDataPaso1.dni,
+                    cod_publico: formDataPaso1.codigo,
+                    cod_nro_ticket: formDataPaso1.nroTicket,
+                });
+                showToast('Código promocional canjeado exitosamente', 'success');
+            } else {
+                throw new Error('No hay datos de validación disponibles');
+            }
+
+            handleClosePaso2();
+
+            setTimeout(() => {
+                refreshAll();
+            }, 500);
+        } catch (canjeError) {
+            logger.error('Error en operación de canje', canjeError, { category: 'api' });
+
+            const errorMessage = canjeError instanceof Error ? canjeError.message : 'Error al procesar el canje';
+            setError(errorMessage);
+            showToast(errorMessage, 'error');
+        }
+    };
+
+    const validacionParaPaso2 = datosValidacionCliente || datosValidacionPromocion;
+
+    return {
+        hookError,
+        error,
+        setError,
+        isPaso1Open,
+        isPaso2Open,
+        isDeleteDialogOpen,
+        selectedCanje,
+        isValidando,
+        isCanjeing,
+        validacionParaPaso2,
+        handleNuevoCanje,
+        handleDelete,
+        handleConfirmDelete,
+        handleClosePaso1,
+        handleClosePaso2,
+        handleCloseDeleteDialog,
+        handleRefresh,
+        handlePaso1Submit,
+        handlePaso2Confirmar,
+    };
+}

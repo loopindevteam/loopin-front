@@ -2,7 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
+import { m } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
@@ -66,6 +67,8 @@ export function AuthLayout({
                             className="h-8 w-auto"
                             width={120}
                             height={40}
+                            sizes={IMAGE_SIZES.logo}
+                            priority
                         />
                     </div>
 
@@ -88,7 +91,7 @@ export function AuthLayout({
 
                     {/* Footer con botón de volver */}
                     <div className="w-full flex justify-center mt-6">
-                        <button
+                        <button type="button"
                             onClick={handleBackToHome}
                             className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
                         >
@@ -101,14 +104,14 @@ export function AuthLayout({
 
             {/* Desktop Layout */}
             <div className="hidden lg:flex lg:items-center lg:justify-center lg:w-full lg:h-screen lg:p-8">
-                <motion.div 
+                <m.div 
                     className="w-full max-w-lg flex flex-col items-center justify-center"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                 >
                     {/* Logo */}
-                    <motion.div 
+                    <m.div 
                         className="flex items-center justify-center mb-6"
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -120,57 +123,59 @@ export function AuthLayout({
                             className="h-8 w-auto"
                             width={120}
                             height={40}
+                            sizes={IMAGE_SIZES.logo}
+                            priority
                         />
-                    </motion.div>
+                    </m.div>
 
                     {/* Título */}
-                    <motion.h1 
+                    <m.h1 
                         className="text-2xl font-semibold text-[var(--violet)] mb-2 text-center"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.2 }}
                     >
                         {desktopTitle}
-                    </motion.h1>
+                    </m.h1>
 
                     {/* Subtítulo */}
                     {desktopSubtitle && (
-                        <motion.p 
+                        <m.p 
                             className="text-sm text-gray-600 mb-8 text-center"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: 0.3 }}
                         >
                             {desktopSubtitle}
-                        </motion.p>
+                        </m.p>
                     )}
 
                     {/* Body con inputs */}
-                    <motion.div 
+                    <m.div 
                         className="w-full"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.4 }}
                     >
                         {children}
-                    </motion.div>
+                    </m.div>
 
                     {/* Footer con botón de volver */}
-                    <motion.div 
+                    <m.div 
                         className="w-full flex justify-center mt-6"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.4, delay: 0.5 }}
                     >
-                        <button
+                        <button type="button"
                             onClick={handleBackToHome}
                             className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
                         >
                             <ArrowLeft size={14} />
                             Volver al inicio
                         </button>
-                    </motion.div>
-                </motion.div>
+                    </m.div>
+                </m.div>
             </div>
         </div>
     );

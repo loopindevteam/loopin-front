@@ -1,40 +1,10 @@
 import { URI_API } from "@/data/utils";
+import { logger } from "@/utils/logger";
 
 export const getAllTarjetas = async () => {
     const response = await fetch(`${URI_API}/tarjetas`);
     const data = await response.json();
     return data.tarjetas;
-};
-
-export const getTarjetaById = async (id: number) => {
-    const response = await fetch(`${URI_API}/tarjetas/${id}`);
-    const data = await response.json();
-    return data;
-};
-
-export const addTajerta = async (idUser: number, idRestaurant: number) => {
-    const fechaActual = new Date().toISOString().split("T")[0];
-    const dataBody = JSON.stringify({
-        cli_id: idUser,
-        res_id: idRestaurant,
-        tar_puntos_disponibles: 0,
-        tar_fecha_emision: fechaActual,
-        tar_fecha_baja: null
-    });
-    try {
-        const response = await fetch(`${URI_API}/tarjetas`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: dataBody,
-        });
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
 };
 
 export const deleteTarjetaByUser = async (idTarjeta: number) => {
@@ -48,7 +18,7 @@ export const deleteTarjetaByUser = async (idTarjeta: number) => {
         const data = await response.json();
         return data;
     } catch (error) {
-        console.error(error);
+        logger.error("Error en tarjetasFetch", error, { category: "api" });
         throw error;
     }
-}
+};

@@ -7,9 +7,11 @@ import SpinnerLoader from '../ui/SpinerLoader';
 import { maskDNI, formatPuntos } from '@/utils/utils';
 
 interface ConfirmacionVentaModalProps {
-    isOpen: boolean;
-    isMounted: boolean;
-    isClosing: boolean;
+    visibility: {
+        open: boolean;
+        mounted: boolean;
+        closing: boolean;
+    };
     onClose: () => void;
     onBack: () => void;
     onConfirm: () => void;
@@ -20,35 +22,38 @@ interface ConfirmacionVentaModalProps {
         puntos_asignar: number;
         relacion_puntos?: number;
     } | null;
-    isLoading?: boolean;
+    busy?: boolean;
 }
 
 
 export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
-    isOpen,
-    isMounted,
-    isClosing,
+    visibility,
     onClose,
     onBack,
     onConfirm,
     ventaData,
-    isLoading = false
+    busy = false
 }) => {
-    if (!isOpen && !isMounted) return null;
+    const { open, mounted, closing } = visibility;
+    if (!open && !mounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-[10001] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-[10001] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${mounted && !closing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${mounted && !closing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
-                <button
+                <button type="button"
+                        aria-label="Cerrar"
                     className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
                     onClick={onClose}
                 >
@@ -62,7 +67,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                             <AlertTriangle size={32} className="text-[var(--violet-100)]" />
                         </div>
                         <span
-                            className={`bg-[var(--violet-200)] text-[var(--violet-100)] px-4 py-1.5 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            className={`bg-[var(--violet-200)] text-[var(--violet-100)] px-4 py-1.5 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                                 }`}
                         >
                             CONFIRMAR VENTA
@@ -71,7 +76,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                     {/* Mensaje principal */}
                     <div
-                        className={`text-center text-md text-[var(--violet-100)] px-2 transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`text-center text-md text-[var(--violet-100)] px-2 transition-all duration-500 delay-150 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         ¿Estás seguro de que deseas registrar esta venta?
@@ -80,14 +85,14 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     {/* Detalles de la venta */}
                     {ventaData && (
                         <div
-                            className={`bg-[var(--violet-600)] rounded-lg p-5 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                            className={`bg-[var(--violet-600)] rounded-lg p-5 transition-all duration-500 delay-200 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                                 }`}
                         >
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between gap-4 py-1">
                                     <div className="flex items-center gap-2 min-w-0">
                                         <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">DNI Cliente</span>
+                                        <span className="text-sm font-medium text-[var(--violet-100)]">DNI del cliente</span>
                                     </div>
                                     <span className="font-bold text-lg text-white truncate">{maskDNI(ventaData.usu_cli_dni)}</span>
                                 </div>
@@ -139,7 +144,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                     {/* Advertencia */}
                     <div
-                        className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <div className="flex items-start space-x-2">
@@ -156,7 +161,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 
                     {/* Botones */}
                     <div
-                        className={`flex gap-3 pt-2 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                        className={`flex gap-3 pt-2 transition-all duration-500 delay-300 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                             }`}
                     >
                         <Button
@@ -171,9 +176,9 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                             onClick={onConfirm}
                             variant="success"
                             className="flex-1 flex items-center justify-center gap-2"
-                            disabled={isLoading} // 🆕 Deshabilitar mientras carga
+                            disabled={busy}
                         >
-                            {isLoading ? ( // 🆕 Mostrar loading
+                            {busy ? (
                                 <>
                                     <SpinnerLoader />
                                     Confirmando...
@@ -181,7 +186,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                             ) : (
                                 <>
                                     <Check size={16} />
-                                    Confirmar Venta
+                                    Confirmar venta
                                 </>
                             )}
                         </Button>

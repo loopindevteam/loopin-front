@@ -1,10 +1,9 @@
 "use client";
 
 import { Instagram } from "lucide-react";
-// import { useNavigation } from "../landing/hooks/useNavigation";
 import Image from "next/image";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useEffect, useRef } from "react";
-// import { navLinks } from "@/utils/navbar.utils";
 import { FaTiktok } from "react-icons/fa";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,23 +11,21 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
+const SOCIAL_LINKS = [
+    {
+        Icon: Instagram,
+        href: "https://instagram.com/loopin_app",
+        label: "Instagram"
+    },
+    {
+        Icon: FaTiktok,
+        href: "https://tiktok.com/@loopin_app",
+        label: "TikTok"
+    }
+] as const;
+
 const Footer = () => {
-    // const { scrollToSection } = useNavigation();
-
     const iconRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-
-    const socialLinks = [
-        {
-            Icon: Instagram,
-            href: "https://instagram.com/loopin_app",
-            label: "Instagram"
-        },
-        {
-            Icon: FaTiktok,
-            href: "https://tiktok.com/@loopin_app",
-            label: "TikTok"
-        }
-    ];
 
     useEffect(() => {
         const validRefs = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
@@ -80,6 +77,7 @@ const Footer = () => {
                                 <Image
                                     width={120}
                                     height={120}
+                                    sizes={IMAGE_SIZES.footerLogo}
                                     src="/logos/logo-white.svg"
                                     alt="Loopin Logo"
                                     className="h-10 sm:h-12 md:h-14 w-auto"
@@ -89,9 +87,9 @@ const Footer = () => {
                                 La plataforma que conecta comercios con clientes a través de un sistema de puntos inteligente que premia la lealtad.
                             </p>
                             <div className="flex space-x-6">
-                                {socialLinks.map(({ Icon, href, label }, index) => (
+                                {SOCIAL_LINKS.map(({ Icon, href, label }, index) => (
                                 <a
-                                    key={index}
+                                    key={label}
                                     href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -148,7 +146,7 @@ const Footer = () => {
                             <ul className="space-y-4">
                                 {navLinks.map((item) => (
                                     <li key={item.sectionId}>
-                                        <button
+                                        <button type="button"
                                             onClick={() => scrollToSection(item.sectionId)}
                                             className="text-gray-400 hover:text-white transition-colors duration-300 text-left"
                                         >

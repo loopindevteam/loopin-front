@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { getAllTarjetas } from "@/api/tarjetasFetch";
-import { Tarjeta } from "@/types/canje"; 
+import { Tarjeta } from "@/types/canje";
+import { logger } from "@/utils/logger"; 
 
 interface TarjetaStore {
     tarjetas: Tarjeta[];
@@ -32,7 +33,7 @@ export const useTarjetaStore = create<TarjetaStore>((set) => ({
                 error: null,
             });
         } catch (error) {
-            console.error(error);
+            logger.error("Error cargando tarjetas", error, { category: "state" });
             set({
                 tarjetas: [],
                 loading: false,

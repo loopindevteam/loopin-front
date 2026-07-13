@@ -49,7 +49,7 @@ interface UseAnimatedLogoReturn {
  * // Para LoadingScreen (con render delay)
  * const { shouldRender, handleAnimationComplete } = useAnimatedLogo({
  *   renderDelay: 100,
- *   onAnimationComplete: () => console.log('Logo completado')
+ *   onAnimationComplete: optionalCallback
  * });
  */
 export const useAnimatedLogo = ({
@@ -57,21 +57,19 @@ export const useAnimatedLogo = ({
     renderDelay = 0,
     onAnimationComplete
 }: UseAnimatedLogoOptions = {}): UseAnimatedLogoReturn => {
-    const [shouldAnimate, setShouldAnimate] = useState(false);
+    const [shouldAnimate, setShouldAnimate] = useState(animationDelay === 0);
     const [shouldRender, setShouldRender] = useState(renderDelay === 0);
     const [showNav, setShowNav] = useState(false);
 
     // Maneja el delay de animación
     useEffect(() => {
-        if (animationDelay > 0) {
-            const timer = setTimeout(() => {
-                setShouldAnimate(true);
-            }, animationDelay);
+        if (animationDelay <= 0) return;
 
-            return () => clearTimeout(timer);
-        } else {
+        const timer = setTimeout(() => {
             setShouldAnimate(true);
-        }
+        }, animationDelay);
+
+        return () => clearTimeout(timer);
     }, [animationDelay]);
 
     // Maneja el delay de renderizado

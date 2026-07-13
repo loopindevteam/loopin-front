@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import Input from '../ui/inputs/Input';
 import { CompraFormData, CompraAltaResponse } from '@/types/venta';
 import { Receipt, DollarSign, CreditCard } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
@@ -47,7 +48,7 @@ interface VentaFormModalProps {
     isLoading?: boolean;
 }
 
-export const VentaFormModal: React.FC<VentaFormModalProps> = ({
+const VentaFormModal: React.FC<VentaFormModalProps> = ({
     isOpen,
     onClose,
     onSubmit,
@@ -81,13 +82,15 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         }
     });
 
-    React.useEffect(() => {
-        if (isOpen) {
-            reset();
-            setSubmitError(null);
-            setShowConfirmacion(false);
-        }
-    }, [isOpen, reset]);
+    const resetForm = useCallback(() => {
+        reset();
+        setSubmitError(null);
+        setShowConfirmacion(false);
+        setVentaDataToConfirm(null);
+        setIsConfirmandoVenta(false);
+    }, [reset]);
+
+    useResetOnOpenSession(isOpen, resetForm);
 
     // Primer submit - muestra modal de confirmación
     const handlePrimerSubmit = async (data: FormData) => {
@@ -170,15 +173,18 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
             <div
                 className={`fixed inset-0 z-[10000] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
                     isVisible && !showConfirmacion ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
+                }`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
                 onClick={handleCloseModal}
-            >
+            />
                 <div
                     className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing && !showConfirmacion
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                         }`}
-                    onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
                     <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
@@ -197,10 +203,11 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                             </div>
                         </div>
 
-                        <button
+                        <button type="button"
                             className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                             onClick={handleCloseModal}
                             disabled={isSubmitting || isLoading}
+                            aria-label="Cerrar"
                         >
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -227,12 +234,12 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                             <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
                                 <Receipt size={20} className="text-[var(--violet-200)]" />
                                 <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Datos de la Compra
+                                    Datos de la compra
                                 </h3>
                             </div>
 
                             <Input
-                                label="DNI del Cliente *"
+                                label="DNI del cliente *"
                                 variant="modal"
                                 {...register('usu_cli_dni')}
                                 error={errors.usu_cli_dni?.message}
@@ -244,7 +251,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 
                             <div className="relative">
                                 <Input
-                                    label="Número de Ticket *"
+                                    label="Número de ticket *"
                                     variant="modal"
                                     {...register('com_nro_ticket')}
                                     error={errors.com_nro_ticket?.message}
@@ -262,7 +269,7 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
                                 <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticket aleatorio</p>
                             </div>
                             <Input
-                                label="Monto de la Compra *"
+                                label="Monto de la compra *"
                                 variant="modal"
                                 type="number"
                                 step="0.01"
@@ -305,14 +312,16 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
 
             {/* Modal de confirmación */}
             <ConfirmacionVentaModal
-                isOpen={showConfirmacion}
-                isMounted={confirmacionModal.isMounted}
-                isClosing={confirmacionModal.isClosing}
+                visibility={{
+                    open: showConfirmacion,
+                    mounted: confirmacionModal.isMounted,
+                    closing: confirmacionModal.isClosing,
+                }}
                 onClose={handleCloseModal}
                 onBack={handleVolverAtras}
                 onConfirm={handleConfirmarVenta}
                 ventaData={ventaDataToConfirm}
-                isLoading={isConfirmandoVenta} // 🆕 Agregar esta prop
+                busy={isConfirmandoVenta}
             />
         </>
     );

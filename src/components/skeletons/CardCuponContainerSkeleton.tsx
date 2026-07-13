@@ -17,16 +17,6 @@ export default function CardCuponContainerSkeleton() {
                 ))}
             </div>
 
-            {/* Estilos CSS para ocultar scrollbar */}
-            <style jsx>{`
-                .scrollbar-hide {
-                    -ms-overflow-style: none;  /* Internet Explorer 10+ */
-                    scrollbar-width: none;  /* Firefox */
-                }
-                .scrollbar-hide::-webkit-scrollbar { 
-                    display: none;  /* Safari and Chrome */
-                }
-            `}</style>
         </div>
     );
 }

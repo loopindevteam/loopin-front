@@ -1,4 +1,4 @@
-const PUBLIC_EMAIL_DOMAINS = [
+const _PUBLIC_EMAIL_DOMAINS = [
     "gmail.com",
     "outlook.com",
     "hotmail.com",

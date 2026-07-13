@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Button from '../ui/buttons/Button';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import toast from 'react-hot-toast';
@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
     confirmText?: string;
     cancelText?: string;
     variant?: 'danger' | 'warning' | 'info';
+    /** El caller muestra su propio feedback de éxito */
+    suppressSuccessToast?: boolean;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -22,16 +24,17 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     message = '¿Estás seguro de que deseas continuar?',
     confirmText = 'Confirmar',
     cancelText = 'Cancelar',
-    variant = 'danger'
+    variant = 'danger',
+    suppressSuccessToast = false,
 }) => {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    React.useEffect(() => {
-        if (!isOpen) {
-            setIsDeleting(false);
-        }
-    }, [isOpen]);
+    const wasOpenRef = useRef(isOpen);
+    if (wasOpenRef.current && !isOpen && isDeleting) {
+        setIsDeleting(false);
+    }
+    wasOpenRef.current = isOpen;
 
     const handleConfirm = async () => {
         setIsDeleting(true);
@@ -44,7 +47,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             setTimeout(() => {
                 setIsDeleting(false);
                 handleClose();
-                toast.success("Acción confirmada correctamente");
+                if (!suppressSuccessToast) {
+                    toast.success("Acción confirmada correctamente");
+                }
             }, 1500);
             
         } catch (error) {
@@ -64,15 +69,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={handleClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={handleClose}
+            />
             <div
                 className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 <div className="text-center">
                     {/* Icono */}

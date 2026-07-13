@@ -25,7 +25,30 @@ export interface ProductUpdatePayload {
 export interface ProductoFormModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: globalThis.FormData | ProductUpdatePayload) => Promise<void>;
+    onSubmit: (
+        data: globalThis.FormData | ProductUpdatePayload,
+        options?: ProductSubmitOptions
+    ) => Promise<void>;
+    onPublish?: () => void;
     producto?: ProductoForEdit;
     isLoading?: boolean;
+    isPublishing?: boolean;
 }
+
+export type ModalTransition = {
+    mounted: boolean;
+    closing: boolean;
+};
+
+export type ProductFormMode = 'create' | 'edit';
+
+export type ProductSubmitIntent = 'draft' | 'publish';
+
+export interface ProductSubmitOptions {
+    intent?: ProductSubmitIntent;
+}
+
+export type ProductFormBusyState = {
+    submitting: boolean;
+    loading: boolean;
+};

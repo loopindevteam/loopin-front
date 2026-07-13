@@ -1,8 +1,8 @@
-import { ReactElement, forwardRef, InputHTMLAttributes, useId, useRef, useCallback } from "react";
+import { ReactElement, InputHTMLAttributes, useId, useRef, useCallback, type Ref } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-    icon?: ReactElement;
-    variant?: "default" | "error" | "success" | "outline" | "minimal" | "modal";
+    ref?: Ref<HTMLInputElement>;    icon?: ReactElement;
+    variant?: "default" | "error" | "success" | "outline" | "minimal" | "modal" | "desktop";
     allowOnlyLetters?: boolean;
     allowOnlyNumbers?: boolean;
     label?: string;
@@ -19,6 +19,7 @@ const variantStyles = {
     outline: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet)] hover:bg-[var(--violet)] hover:border-[var(--violet)] transition-all duration-200",
     minimal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-[var(--violet)] transition-all duration-200",
     modal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] transition-all duration-200",
+    desktop: "bg-white focus-within:ring-[var(--violet-200)] focus-within:border-[var(--violet-200)] border-[var(--violet-100)] hover:border-[var(--violet-200)] transition-all duration-200 rounded-lg",
 };
 
 const disabledStyles = {
@@ -28,12 +29,14 @@ const disabledStyles = {
     outline: "bg-gray-100 border-gray-300 cursor-not-allowed",
     minimal: "bg-gray-100 border-gray-300 cursor-not-allowed",
     modal: "bg-gray-100 border-gray-300 cursor-not-allowed",
+    desktop: "bg-gray-100 border-gray-300 cursor-not-allowed opacity-50",
 };
 
 const labelColorStyles = {
     default: "text-[var(--black)]",
     outline: "text-[var(--violet-100)]",
     modal: "text-[var(--violet-100)]",
+    desktop: "text-gray-600",
     disabled: "text-gray-400",
 };
 
@@ -45,6 +48,7 @@ const inputTextStyles = {
     minimal: "text-[var(--black)] placeholder:text-gray-500 placeholder:opacity-80",
     modal: "text-white placeholder:text-[var(--violet-100)] placeholder:opacity-[0.82]",
     disabled: "text-gray-400 placeholder:text-gray-400 cursor-not-allowed",
+    desktop: "text-sm text-gray-700 placeholder:text-gray-500 placeholder:opacity-100",
 };
 
 const iconStyles = {
@@ -53,12 +57,13 @@ const iconStyles = {
     minimal: "text-[var(--violet)]",
     /** Modal violeta: icono claro y un poco más grande para buen contraste */
     modal: "text-white opacity-95 [&_svg]:size-[18px] [&_svg]:shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]",
+    desktop: "text-[var(--violet-200)]",
     disabled: "text-gray-400",
 };
 
-const Input = forwardRef<HTMLInputElement, InputProps>(({
-    name,
-    type = "text",
+function Input({
+    ref,
+    name,    type = "text",
     placeholder = "",
     icon,
     variant = "default",
@@ -72,8 +77,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
     id,
     disabled = false,
     ...props
-}, ref) => {
-    const generatedId = useId();
+}: InputProps) {    const generatedId = useId();
     const inputId = id || name || generatedId;
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -86,24 +90,40 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
         [ref]
     );
 
-    const handleWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (disabled || !inputRef.current) return;
-        if (e.target === inputRef.current) return;
-        if (type === "date" && typeof inputRef.current.showPicker === "function") {
-            inputRef.current.showPicker();
-        } else {
-            inputRef.current.focus();
-        }
-    };
-
     // Si hay error, usar variant error automáticamente (pero solo si no está disabled)
     const finalVariant = disabled ? "disabled" : (error ? "error" : variant);
     
     // Auto-detectar labelColor basado en variant y disabled state
-    const finalLabelColor = disabled ? "disabled" : (variant === "outline" || variant === "modal" ? variant : "default");
-    
+    const finalLabelColor = disabled
+        ? "disabled"
+        : variant === "desktop"
+          ? "desktop"
+          : variant === "outline" || variant === "modal"
+            ? variant
+            : "default";
+
+    const isDesktop = variant === "desktop";
+
     // Determinar estilos del contenedor basado en disabled state
-    const containerStyles = disabled ? disabledStyles[variant] : variantStyles[finalVariant === "disabled" ? variant : finalVariant];
+    const containerStyles = disabled
+        ? disabledStyles[variant]
+        : variantStyles[finalVariant === "disabled" ? variant : finalVariant];
+
+    const resolvedInputTextStyle = disabled
+        ? "disabled"
+        : isDesktop && !error
+          ? "desktop"
+          : finalVariant;
+
+    const resolvedIconStyle = disabled
+        ? "disabled"
+        : isDesktop
+          ? "desktop"
+          : variant === "outline"
+            ? "outline"
+            : variant === "modal"
+              ? "modal"
+              : "default";
     
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (disabled) return;
@@ -118,18 +138,22 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
     };
 
     return (
-        <div className="w-full">
+        <div className={`w-full ${isDesktop && label ? "flex flex-col gap-2" : ""}`}>
             {label && (
-                <label htmlFor={inputId} className={`mb-2 block font-light ${compact ? "text-xs" : "text-sm"} ${labelColorStyles[finalLabelColor]}`}>
+                <label
+                    htmlFor={inputId}
+                    className={
+                        isDesktop
+                            ? `block text-sm font-medium ${labelColorStyles[finalLabelColor]}`
+                            : `mb-2 block font-light ${compact ? "text-xs" : "text-sm"} ${labelColorStyles[finalLabelColor]}`
+                    }
+                >
                     {label}
                 </label>
             )}
-            
+
             <div
-                role={type === "date" ? "button" : undefined}
-                tabIndex={type === "date" ? -1 : undefined}
-                onClick={handleWrapperClick}
-                className={`flex w-full items-center rounded-md border ${compact ? "px-2.5 py-1.5" : "px-3 py-2"}
+                className={`flex w-full items-center border ${isDesktop ? "rounded-lg" : "rounded-md"} ${compact ? "px-2.5 py-1.5" : isDesktop ? "px-3 py-3" : "px-3 py-2"}
                 ${!disabled ? 'focus-within:ring-2' : ''} 
                 ${variant === 'outline' ? 'group' : ''}
                 ${type === "date" && !disabled ? "cursor-pointer" : ""}
@@ -138,7 +162,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
             >
                 {icon && (
                     <div
-                        className={`${variant === "modal" ? "mr-2.5 h-6 w-6" : compact ? "mr-1.5 h-4 w-4 [&_svg]:size-4" : "mr-2 h-5 w-5"} flex flex-shrink-0 items-center justify-center pointer-events-none ${iconStyles[disabled ? "disabled" : variant === "outline" ? "outline" : variant === "modal" ? "modal" : "default"]}`}
+                        className={`${variant === "modal" ? "mr-2.5 h-6 w-6" : compact ? "mr-1.5 h-4 w-4 [&_svg]:size-4" : "mr-2 h-5 w-5"} flex flex-shrink-0 items-center justify-center pointer-events-none ${iconStyles[resolvedIconStyle]}`}
                     >
                         {icon}
                     </div>
@@ -151,7 +175,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
                     placeholder={placeholder}
                     disabled={disabled}
                     onKeyDown={handleKeyDown}
-                    className={`min-w-0 w-full border-none bg-transparent font-light outline-none placeholder:font-normal ${compact ? "text-sm" : "text-md"} ${inputTextStyles[disabled ? 'disabled' : finalVariant]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
+                    className={`min-w-0 w-full border-none bg-transparent font-light outline-none placeholder:font-normal ${compact || isDesktop ? "text-sm" : "text-md"} ${inputTextStyles[resolvedInputTextStyle]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
                     {...props}
                 />
             </div>
@@ -164,7 +188,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
             )}
         </div>
     );
-});
+}
 
-Input.displayName = "Input";
 export default Input;

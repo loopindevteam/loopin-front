@@ -112,40 +112,39 @@ const VisualSquare: React.FC<VisualSquareProps> = ({
 
 // --- Main Beneficios Component ---
 
+const BENEFITS_DATA = [
+    {
+        title: "Clientes que vuelven con más frecuencia",
+        description: "Aumentá la frecuencia de visitas: convertí compras aisladas en clientes habituales gracias a las recompensas. Un buen programa de fidelización logra que cada cliente vuelva y compre más.",
+        icon: Repeat,
+        variant: "violet" as const,
+    },
+    {
+        title: "Datos valiosos para tu negocio",
+        description: "Accedé a estadísticas de consumo, comportamiento y preferencias para tomar mejores decisiones. Conocé quiénes vuelven, con qué frecuencia y qué prefieren comprar.",
+        icon: BarChart3,
+        variant: "rose" as const,
+    },
+    {
+        title: "Más ingresos y ventas",
+        description: "Generá más ingresos potenciando la lealtad. Con Loopin, más clientes fieles se traducen en tickets más altos y más ventas.",
+        icon: TrendingUp,
+        variant: "violet" as const,
+    },
+    {
+        title: "Clientes más felices y fidelizados",
+        description: "Tus clientes también obtienen valor: acumulan puntos en cada compra, reciben regalos en su cumpleaños, descuentos personalizados y sorpresas exclusivas. Esto los motiva a elegirte sobre la competencia y genera una conexión emocional con tu marca. Vos elegís qué darle a tus clientes.",
+        variant: "image" as const,
+        imageSrc: "/imgs/cliente.jpg"
+    }
+] ;
+
 const Beneficios = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
     const headerTitleRef = useRef<HTMLHeadingElement>(null);
     const headerParagraphRef = useRef<HTMLParagraphElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const benefitRowRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-    const benefitsData = [
-        {
-            title: "Clientes que vuelven con más frecuencia",
-            description: "Aumentá la frecuencia de visitas: convertí compras aisladas en clientes habituales gracias a las recompensas. Un buen programa de fidelización logra que cada cliente vuelva y compre más.",
-            icon: Repeat,
-            variant: "violet" as const,
-        },
-        {
-            title: "Datos valiosos para tu negocio",
-            description: "Accedé a estadísticas de consumo, comportamiento y preferencias para tomar mejores decisiones. Conocé quiénes vuelven, con qué frecuencia y qué prefieren comprar.",
-            icon: BarChart3,
-            variant: "rose" as const,
-        },
-        {
-            title: "Más ingresos y ventas",
-            description: "Generá más ingresos potenciando la lealtad. Con Loopin, más clientes fieles se traducen en tickets más altos y más ventas.",
-            icon: TrendingUp,
-            variant: "violet" as const,
-        },
-        {
-            // Secondary Block Integrated
-            title: "Clientes más felices y fidelizados",
-            description: "Tus clientes también obtienen valor: acumulan puntos en cada compra, reciben regalos en su cumpleaños, descuentos personalizados y sorpresas exclusivas. Esto los motiva a elegirte sobre la competencia y genera una conexión emocional con tu marca. Vos elegís qué darle a tus clientes.",
-            variant: "image" as const,
-            imageSrc: "/imgs/cliente.jpg"
-        }
-    ];
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -281,7 +280,7 @@ const Beneficios = () => {
                     <div ref={contentRef} className="flex flex-col gap-16 md:gap-24">
 
 
-                        {benefitsData.map((item, index) => {
+                        {BENEFITS_DATA.map((item, index) => {
                             const isEvenRow = index % 2 !== 0;
 
                             // Visual Cell Classes
@@ -290,7 +289,7 @@ const Beneficios = () => {
 
                             return (
                                 <div
-                                    key={index}
+                                    key={item.title}
                                     ref={(el) => {
                                         benefitRowRefs.current[index] = el;
                                     }}

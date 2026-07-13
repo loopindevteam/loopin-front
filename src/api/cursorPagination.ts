@@ -17,7 +17,7 @@ export interface CursorQueryParams {
     limite: number;
 }
 
-export function appendCursorPaginationParams(
+function appendCursorPaginationParams(
     searchParams: URLSearchParams,
     { cursor, limite }: CursorQueryParams
 ): URLSearchParams {

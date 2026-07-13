@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Button from '../ui/buttons/Button'; 
 import Input from '../ui/inputs/Input'; 
-import { CreditCard, Scan, Ticket } from 'lucide-react';
+import { CreditCard, Scan, Ticket, RefreshCw } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
+import { generateRandomTicket } from '@/utils/ticketGenerator';
+import { logger } from '@/utils/logger';
 
 const codigoSchema = z.object({
     dni: z
@@ -50,7 +53,9 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-        reset
+        reset,
+        setValue,
+        clearErrors
     } = useForm<FormData>({
         resolver: zodResolver(codigoSchema),
         defaultValues: {
@@ -60,12 +65,12 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         }
     });
 
-    React.useEffect(() => {
-        if (isOpen) {
-            reset();
-            setSubmitError(null);
-        }
-    }, [isOpen, reset]);
+    const resetForm = useCallback(() => {
+        reset();
+        setSubmitError(null);
+    }, [reset]);
+
+    useResetOnOpenSession(isOpen, resetForm);
 
     const handleFormSubmit = async (data: FormData) => {
         try {
@@ -89,13 +94,21 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
             }
             
             setSubmitError(errorMessage);
-            console.error('Error al validar código:', error);
+            logger.error('Error al validar código', error, { category: 'api' });
         }
     };
 
     const handleCloseModal = () => {
         setSubmitError(null);
         handleClose();
+    };
+
+    // TODO (backend): Confirmar que el endpoint de canje acepte tickets generados (T-XXXXXX);
+    // si hoy exige un ticket real de compra, el aleatorio podría fallar en validación.
+    const handleGenerateTicket = () => {
+        const newTicket = generateRandomTicket();
+        setValue('nroTicket', newTicket);
+        clearErrors('nroTicket');
     };
 
     if (!isOpen && !isMounted) return null;
@@ -107,16 +120,19 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         <div
             className={`fixed inset-0 z-9998 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
                 isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-            onClick={handleCloseModal}
-        >
+            }`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={handleCloseModal}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${
                     isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                 }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${
@@ -136,7 +152,8 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                         </div>
                     </div>
 
-                    <button
+                    <button type="button"
+                        aria-label="Cerrar"
                         className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={handleCloseModal}
                         disabled={isSubmitting || isLoading}
@@ -196,14 +213,27 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                                 icon={<Scan size={16} />}
                             />
 
-                            <Input
-                                label="Número de ticket *"
-                                variant="modal"
-                                {...register('nroTicket')}
-                                error={errors.nroTicket?.message}
-                                placeholder="TK001 o número del ticket"
-                                icon={<Ticket size={16} />}
-                            />
+                            <div className="relative">
+                                <Input
+                                    label="Número de ticket *"
+                                    variant="modal"
+                                    {...register('nroTicket')}
+                                    error={errors.nroTicket?.message}
+                                    placeholder="T-123456"
+                                    icon={<Ticket size={16} />}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateTicket}
+                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
+                                    title="Generar ticket aleatorio"
+                                >
+                                    <RefreshCw size={20} />
+                                </button>
+                                <p className="text-sm text-[var(--violet-100)]/50">
+                                    Podés generar un número de ticket aleatorio
+                                </p>
+                            </div>
                         </div>
 
                         <div className="mt-6 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-200)]">

@@ -1,12 +1,38 @@
+const DATE_FORMATTERS: Record<string, Intl.DateTimeFormat> = {
+    'es-AR': new Intl.DateTimeFormat('es-AR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }),
+    'es-ES': new Intl.DateTimeFormat('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }),
+};
+
+const DATETIME_FORMATTERS: Record<string, Intl.DateTimeFormat> = {
+    'es-AR': new Intl.DateTimeFormat('es-AR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+    }),
+    'es-ES': new Intl.DateTimeFormat('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+    }),
+};
+
 export const formatDate = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat(locale, {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).format(date);
-    } catch (error) {
+        return (DATE_FORMATTERS[locale] ?? DATE_FORMATTERS['es-AR']).format(date);
+    } catch {
         return dateString;
     }
 };
@@ -14,14 +40,8 @@ export const formatDate = (dateString: string, locale: string = 'es-AR'): string
 export const formatDateTime = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat(locale, {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        }).format(date);
-    } catch (error) {
+        return (DATETIME_FORMATTERS[locale] ?? DATETIME_FORMATTERS['es-AR']).format(date);
+    } catch {
         return dateString;
     }
 };
@@ -40,7 +60,7 @@ export const formatDateShort = (dateString: string, locale: string = 'es-ES'): s
             month: '2-digit',
             year: '2-digit'
         });
-    } catch (error) {
+    } catch {
         return dateString;
     }
 };
@@ -58,7 +78,7 @@ export const formatTime = (dateString: string, locale: string = 'es-ES'): string
             hour: '2-digit',
             minute: '2-digit'
         });
-    } catch (error) {
+    } catch {
         return '';
     }
 };
@@ -89,18 +109,6 @@ export const calculateAge = (birthDate: string): number => {
     }
 
     return age;
-};
-
-export const debounce = <T extends (...args: any[]) => any>(
-    func: T,
-    wait: number
-): ((...args: Parameters<T>) => void) => {
-    let timeout: NodeJS.Timeout;
-
-    return (...args: Parameters<T>) => {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => func(...args), wait);
-    };
 };
 
 export const cn = (...classes: (string | undefined | null | boolean)[]): string => {

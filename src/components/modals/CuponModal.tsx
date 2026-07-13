@@ -34,29 +34,29 @@ export default function CuponModal() {
     const hasGeneratedRef = useRef(false);
     const currentProductIdRef = useRef<number | null>(null);
 
-    // 🚨 NUEVO: Generar código SOLO cuando se abra este modal (una vez por producto)
+    const generarCodigoManualRef = useRef(generarCodigoManual);
+    generarCodigoManualRef.current = generarCodigoManual;
+
+    // Generar código SOLO cuando se abra este modal (una vez por producto)
     useEffect(() => {
         if (isCuponModalOpen && producto) {
-            // Si es un producto diferente, resetear el flag
             if (currentProductIdRef.current !== producto.pro_id) {
                 hasGeneratedRef.current = false;
                 currentProductIdRef.current = producto.pro_id;
             }
 
-            // Solo generar si no se ha generado para este producto
             if (!hasGeneratedRef.current && !codigoResponse) {
                 logger.log("🚀 Generando código manualmente para:", producto.pro_nom);
-                hasGeneratedRef.current = true; // Marcar como generado
-                generarCodigoManual(producto);
+                hasGeneratedRef.current = true;
+                void generarCodigoManualRef.current(producto);
             }
         }
 
-        // Cuando se cierre el modal, resetear para el próximo uso
         if (!isCuponModalOpen) {
             hasGeneratedRef.current = false;
             currentProductIdRef.current = null;
         }
-    }, [isCuponModalOpen, producto?.pro_id, codigoResponse]); // ← SIN generarCodigoManual en deps
+    }, [isCuponModalOpen, producto, codigoResponse]);
 
     if (!isCuponModalOpen && !isMounted) return null;
 
@@ -72,15 +72,18 @@ export default function CuponModal() {
     if (loadingGeneracion || !codigoResponse) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
                 onClick={closeAndClearCuponModal}
-            >
+            />
                 <div
                     className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
                         }`}
-                    onClick={(e) => e.stopPropagation()}
                 >
                     <div className="flex items-center justify-center w-full flex-col gap-2">
                         <SpinnerLoader />
@@ -95,17 +98,20 @@ export default function CuponModal() {
     if (errorGeneracion) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
                 onClick={closeAndClearCuponModal}
-            >
+            />
                 <div
                     className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
                         }`}
-                    onClick={(e) => e.stopPropagation()}
                 >
-                    <button
+                    <button type="button"
                         className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
                         onClick={closeAndClearCuponModal}
                     >
@@ -114,7 +120,7 @@ export default function CuponModal() {
                     <div className="text-center">
                         <h3 className="text-lg font-bold mb-4">Error al generar cupón</h3>
                         <p className="mb-6">{errorGeneracion}</p>
-                        <button
+                        <button type="button"
                             onClick={() => {
                                 hasGeneratedRef.current = false; // Permitir regenerar
                                 regenerarCodigo();
@@ -138,17 +144,20 @@ export default function CuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={closeAndClearCuponModal}
-        >
+            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={closeAndClearCuponModal}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
-                <button
+                <button type="button"
                     className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
                     onClick={closeAndClearCuponModal}
                 >

@@ -4,11 +4,29 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Users, Star, Gift, ArrowRight, Settings } from "lucide-react";
-import Button from "./Button";
+import Button from "@/components/ui/buttons/Button";
 import useWhp from "./hooks/useWhp";
 
 // Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
+
+const CARDS_DATA = [
+    {
+        icon: Users,
+        title: "Registro simple de tus clientes",
+        description: "Tus clientes se registran en segundos y comienzan a sumar puntos desde su primera compra. Todo de forma fácil, rápida y sin complicaciones para ellos ni para vos."
+    },
+    {
+        icon: Star,
+        title: "Cada compra suma puntos",
+        description: "Por cada venta en tu comercio, el cliente acumula puntos automáticamente en su cuenta Loopin. Cuanto más frecuente compra en tu negocio, más puntos gana y más cerca está de sus recompensas."
+    },
+    {
+        icon: Gift,
+        title: "Canje de recompensas fácil",
+        description: "Tus clientes canjean sus puntos por premios, descuentos o beneficios exclusivos que vos definís para tu comercio. Ellos obtienen un incentivo real por su lealtad, y vos lográs que vuelvan felices por más."
+    }
+] as const;
 
 const About = () => {
     const { sendMessage } = useWhp();
@@ -19,24 +37,6 @@ const About = () => {
     const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
     const closingTextRef = useRef<HTMLParagraphElement>(null);
     const ctaRef = useRef<HTMLDivElement>(null);
-
-    const cardsData = [
-        {
-            icon: Users,
-            title: "Registro simple de tus clientes",
-            description: "Tus clientes se registran en segundos y comienzan a sumar puntos desde su primera compra. Todo de forma fácil, rápida y sin complicaciones para ellos ni para vos."
-        },
-        {
-            icon: Star,
-            title: "Cada compra suma puntos",
-            description: "Por cada venta en tu comercio, el cliente acumula puntos automáticamente en su cuenta Loopin. Cuanto más frecuente compra en tu negocio, más puntos gana y más cerca está de sus recompensas."
-        },
-        {
-            icon: Gift,
-            title: "Canje de recompensas fácil",
-            description: "Tus clientes canjean sus puntos por premios, descuentos o beneficios exclusivos que vos definís para tu comercio. Ellos obtienen un incentivo real por su lealtad, y vos lográs que vuelvan felices por más."
-        }
-    ];
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -203,9 +203,9 @@ const About = () => {
 
                 {/* --- Cards Grid --- */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 w-full max-w-6xl mb-8 md:mb-12 shrink-0">
-                    {cardsData.map((card, index) => (
+                    {CARDS_DATA.map((card) => (
                         <div
-                            key={index}
+                            key={card.title}
                             ref={addToCardsRef}
                             className="flex flex-col items-center text-center"
                         >

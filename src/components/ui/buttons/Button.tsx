@@ -2,11 +2,30 @@ import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Acción secundaria en modales violeta: borde fino, sin relleno llamativo (Cancelar / Volver). */
-    variant?: "primary" | "secondary" | "outline" | "danger" | "success" | "light" | "promocion" | "puntos" | "warning" | "link" | "glass" | "glass-danger" | "modalQuiet";
+    variant?:
+        | "primary"
+        | "secondary"
+        | "outline"
+        | "danger"
+        | "success"
+        | "light"
+        | "promocion"
+        | "puntos"
+        | "warning"
+        | "link"
+        | "glass"
+        | "glass-danger"
+        | "modalQuiet"
+        | "cta"
+        | "ghost";
     fullWidth?: boolean;
     rounded?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
     size?: "sm" | "md" | "lg";
     children: React.ReactNode;
+    loading?: boolean;
+    loadingLabel?: string;
+    icon?: React.ComponentType<{ size?: number | string; className?: string; color?: string }>;
+    iconPosition?: "left" | "right";
 }
 
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
@@ -30,10 +49,13 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
         "bg-yellow-500 text-white border border-yellow-500 hover:bg-transparent hover:text-yellow-500",
     link: "bg-transparent text-[var(--violet)] border border-transparent hover:bg-transparent hover:text-[var(--violet-100)]",
     glass: "bg-white/10 text-white border border-white/10 hover:bg-white/20 backdrop-blur-sm",
-    "glass-danger": "bg-red-500/20 text-white border border-red-300/20 hover:bg-red-500/30 backdrop-blur-sm",
-    /** Menos peso visual que `light` / `glass`: solo contorno sobre fondo violeta */
+    "glass-danger":
+        "bg-red-500/20 text-white border border-red-300/20 hover:bg-red-500/30 backdrop-blur-sm",
     modalQuiet:
         "bg-transparent font-normal text-white/75 border border-white/30 shadow-none hover:bg-white/[0.07] hover:border-white/45 hover:text-white",
+    cta: "bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white border border-transparent hover:shadow-2xl hover:scale-105 font-semibold",
+    ghost:
+        "bg-transparent text-[var(--gray-600)] border-none shadow-none hover:font-bold hover:text-[var(--violet)] hover:bg-[var(--violet-50)] font-semibold",
 };
 
 const sizeClasses: Record<"sm" | "md" | "lg", string> = {
@@ -51,6 +73,24 @@ const roundedClasses: Record<"sm" | "md" | "lg" | "xl" | "2xl" | "full", string>
     full: "rounded-full",
 };
 
+const iconSizes: Record<"sm" | "md" | "lg", number> = {
+    sm: 16,
+    md: 20,
+    lg: 24,
+};
+
+function ButtonSpinner({ light = true }: { light?: boolean }) {
+    return (
+        <div
+            className={`w-4 h-4 border-2 rounded-full animate-spin ${
+                light
+                    ? "border-white border-t-transparent"
+                    : "border-[var(--violet)] border-t-transparent"
+            }`}
+        />
+    );
+}
+
 export default function Button({
     variant = "primary",
     fullWidth = false,
@@ -59,25 +99,47 @@ export default function Button({
     children,
     className = "",
     disabled = false,
+    type = "button",
+    loading = false,
+    loadingLabel = "Procesando...",
+    icon: Icon,
+    iconPosition = "left",
     ...props
 }: ButtonProps) {
+    const iconSize = iconSizes[size];
+    const isDisabled = disabled || loading;
+
     const classes = `
         transition-all duration-200 font-medium flex items-center justify-center gap-2
         ${variantClasses[variant]}
         ${sizeClasses[size]}
         ${roundedClasses[rounded]}
         ${fullWidth ? "w-full" : ""}
-        ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
+        ${isDisabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
         ${className}
     `.trim();
 
+    const content = loading ? (
+        <div className="flex items-center justify-center gap-2">
+            <ButtonSpinner light={variant !== "outline" && variant !== "ghost"} />
+            <span>{loadingLabel}</span>
+        </div>
+    ) : (
+        <>
+            {Icon && iconPosition === "left" && <Icon size={iconSize} />}
+            {children}
+            {Icon && iconPosition === "right" && <Icon size={iconSize} />}
+        </>
+    );
+
     return (
         <button
+            type={type}
             className={classes}
-            disabled={disabled}
+            disabled={isDisabled}
             {...props}
         >
-            {children}
+            {content}
         </button>
     );
 }

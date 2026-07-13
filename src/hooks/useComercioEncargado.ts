@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { getComecioByEncargado } from "@/api/restaurantesFetch";
 import { Sucursal, ComercioEncargadoResponse } from "@/types/sucursal";
 import { logger } from "@/utils/logger";
+import { useInitialData } from "@/lib/client/InitialDataContext";
 
 const COMERCIO_STORAGE_KEY = "comercio_encargado_data";
 export const COMERCIO_LOADED_EVENT = "comercio_loaded";
 
-/** Una sola petición en vuelo para varias instancias del hook */
 let sharedFetch: Promise<Sucursal | null> | null = null;
 
 function fetchComercioSucursal(token: string): Promise<Sucursal | null> {
@@ -21,7 +21,6 @@ function fetchComercioSucursal(token: string): Promise<Sucursal | null> {
                 window.dispatchEvent(
                     new CustomEvent(COMERCIO_LOADED_EVENT, { detail: data })
                 );
-                logger.log("✅ Datos del comercio guardados y evento disparado");
                 return data.sucursal;
             } catch (error: unknown) {
                 logger.error("❌ Error obteniendo datos del comercio:", error);
@@ -47,20 +46,62 @@ function readComercioFromStorage(): Sucursal | null {
     }
 }
 
+type ComercioState = {
+    comercioData: Sucursal | null;
+    loading: boolean;
+    error: string | null;
+};
+
+type ComercioAction =
+    | { type: "apply"; sucursal: Sucursal | null }
+    | { type: "loading" }
+    | { type: "error"; message: string }
+    | { type: "clear" };
+
+function comercioReducer(state: ComercioState, action: ComercioAction): ComercioState {
+    switch (action.type) {
+        case "apply":
+            return { comercioData: action.sucursal, loading: false, error: null };
+        case "loading":
+            return { ...state, loading: true, error: null };
+        case "error":
+            return { comercioData: null, loading: false, error: action.message };
+        case "clear":
+            return { comercioData: null, loading: false, error: null };
+        default:
+            return state;
+    }
+}
+
 export const useComercioData = () => {
     const { isAuthenticated, userRole, token } = useAuth();
-    const [comercioData, setComercioData] = useState<Sucursal | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const clientInitial = useInitialData();
+    const prefetched = clientInitial?.comercioEncargado?.sucursal ?? null;
+    const [state, dispatch] = useReducer(comercioReducer, {
+        comercioData: prefetched,
+        loading: !prefetched,
+        error: null,
+    });
 
     useEffect(() => {
+        if (prefetched) {
+            localStorage.setItem(
+                COMERCIO_STORAGE_KEY,
+                JSON.stringify(clientInitial!.comercioEncargado)
+            );
+        }
+    }, [prefetched, clientInitial]);
+
+    useEffect(() => {
+        if (prefetched) {
+            return;
+        }
+
         let cancelled = false;
 
         const applySucursal = (s: Sucursal | null) => {
             if (!cancelled) {
-                setComercioData(s);
-                setLoading(false);
-                setError(null);
+                dispatch({ type: "apply", sucursal: s });
             }
         };
 
@@ -85,36 +126,36 @@ export const useComercioData = () => {
             !!token;
 
         if (needsFetch) {
-            setLoading(true);
-            setError(null);
+            dispatch({ type: "loading" });
             fetchComercioSucursal(token!)
                 .then((s) => {
                     if (!cancelled) applySucursal(s);
                 })
                 .catch((err: unknown) => {
                     if (!cancelled) {
-                        setComercioData(null);
-                        setLoading(false);
-                        setError(err instanceof Error ? err.message : "Error al cargar el comercio");
+                        dispatch({
+                            type: "error",
+                            message: err instanceof Error ? err.message : "Error al cargar el comercio",
+                        });
                     }
                 });
         } else if (!fromStorage) {
-            setLoading(false);
+            dispatch({ type: "apply", sucursal: null });
         }
 
         return () => {
             cancelled = true;
             window.removeEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded);
         };
-    }, [isAuthenticated, userRole, token]);
+    }, [isAuthenticated, userRole, token, prefetched]);
 
     return {
-        comercioData,
-        loading,
-        error,
+        comercioData: state.comercioData,
+        loading: state.loading,
+        error: state.error,
         clearComercioData: () => {
             localStorage.removeItem(COMERCIO_STORAGE_KEY);
-            setComercioData(null);
+            dispatch({ type: "clear" });
         },
     };
 };

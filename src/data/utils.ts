@@ -1,3 +1,5 @@
+import { logger } from "@/utils/logger";
+
 export const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export const createRestaurantUrl = (restaurantName: string): string => {
@@ -13,7 +15,7 @@ export const getCleanUrl = (url: string) => {
                 return decodeURIComponent(match[1]);
             }
         } catch (e) {
-            console.error('Error parsing URL:', e);
+            logger.error('Error parsing URL', e, { category: 'api' });
         }
     }
     return url;

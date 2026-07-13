@@ -3,9 +3,9 @@
 import { ArrowLeft, User, Hash, Phone, MapPin, Calendar, Building } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import Button from "@/components/ui/buttons/Button";
+import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import Input from "@/components/ui/inputs/Input";
 import { Select } from "@/components/ui/inputs/Select";
-import SpinnerButton from "@/components/SpinnerButton";
 
 export interface RegisterStep2ViewProps {
     // Valores del formulario
@@ -72,7 +72,7 @@ export function RegisterStep2View({
     onFechaNacimientoChange,
     onSubmit,
     onBack,
-    onGoToLogin,
+    onGoToLogin: _onGoToLogin,
     onGoToHome,
 }: RegisterStep2ViewProps) {
     // Mostrar loading mientras cargan las ubicaciones
@@ -105,10 +105,8 @@ export function RegisterStep2View({
                 {/* Nombre y Apellido */}
                 <div className="grid grid-cols-2 gap-2 lg:gap-3">
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            Nombre
-                        </label>
                         <Input
+                            label="Nombre"
                             type="text"
                             placeholder="Tu nombre"
                             icon={<User size={16} />}
@@ -121,10 +119,8 @@ export function RegisterStep2View({
                         )}
                     </div>
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            Apellido
-                        </label>
                         <Input
+                            label="Apellido"
                             type="text"
                             placeholder="Tu apellido"
                             icon={<User size={16} />}
@@ -141,10 +137,8 @@ export function RegisterStep2View({
                 {/* DNI y Celular */}
                 <div className="grid grid-cols-2 gap-2 lg:gap-3">
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            DNI
-                        </label>
                         <Input
+                            label="DNI"
                             type="text"
                             placeholder="12345678"
                             icon={<Hash size={16} />}
@@ -157,10 +151,8 @@ export function RegisterStep2View({
                         )}
                     </div>
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            Celular
-                        </label>
                         <Input
+                            label="Celular"
                             type="text"
                             placeholder="11 1234 5678"
                             icon={<Phone size={16} />}
@@ -177,10 +169,8 @@ export function RegisterStep2View({
                 {/* Provincia y Localidad */}
                 <div className="grid grid-cols-2 gap-2 lg:gap-3">
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            Provincia
-                        </label>
                         <Select
+                            label="Provincia"
                             options={provinciaOptions}
                             placeholder="Seleccionar provincia..."
                             icon={<Building size={16} />}
@@ -192,10 +182,8 @@ export function RegisterStep2View({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                            Localidad
-                        </label>
                         <Select
+                            label="Localidad"
                             options={localidadOptions}
                             placeholder={selectedProvincia ? "Seleccionar localidad..." : "Primero selecciona una provincia"}
                             icon={<MapPin size={16} />}
@@ -211,10 +199,8 @@ export function RegisterStep2View({
 
                 {/* Fecha de Nacimiento */}
                 <div>
-                    <label className="block text-xs lg:text-sm font-semibold text-purple-600 mb-1">
-                        Fecha de nacimiento
-                    </label>
                     <Input
+                        label="Fecha de nacimiento"
                         type="date"
                         icon={<Calendar size={16} />}
                         variant={errors.fechaNacimiento ? "error" : "default"}
@@ -229,35 +215,22 @@ export function RegisterStep2View({
                 {/* Botones */}
                 <div className="pt-1 lg:pt-2 space-y-2">
                     <Button
+                        {...authPrimary}
                         onClick={onSubmit}
-                        variant="primary"
-                        fullWidth
-                        size="md"
-                        rounded="full"
-                        disabled={isLoading || !isFormValid}
-                        className="shadow-lg"
+                        disabled={!isFormValid}
+                        loading={isLoading}
+                        loadingLabel="Registrando..."
                     >
-                        {isLoading ? (
-                            <div className="flex items-center justify-center space-x-2">
-                                <SpinnerButton />
-                                <span className="text-sm lg:text-base">Registrando...</span>
-                            </div>
-                        ) : (
-                            <span className="text-sm lg:text-base">Registrarme</span>
-                        )}
+                        Registrarme
                     </Button>
 
                     <Button
+                        {...authOutline}
                         onClick={onBack}
-                        variant="outline"
-                        fullWidth
-                        size="md"
-                        rounded="full"
                         disabled={isLoading}
-                        className="shadow-lg flex items-center justify-center"
                     >
                         <ArrowLeft size={16} className="mr-2" />
-                        <span className="text-sm lg:text-base">Atrás</span>
+                        Atrás
                     </Button>
                 </div>
             </div>

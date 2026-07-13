@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
+import { m, Variants } from "framer-motion";
 import PointsCard from "./PointsCard";
 import ProductFeed from "./ProductFeed";
 import FloatingNarratives from "./FloatingNarratives";
@@ -13,7 +13,7 @@ interface PhoneMockupProps {
 const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
   return (
     <div className="w-full flex justify-center z-20 sm:-mt-8 h-[280px] sm:h-[400px] overflow-hidden">
-      <motion.div
+      <m.div
         initial={{ y: "100%", opacity: 0, scale: 0.9 }}
         animate={shouldAnimate ? { y: 0, opacity: 1, scale: 1 } : { y: "100%", opacity: 0, scale: 0.9 }}
         whileInView={{ y: 0, opacity: 1, scale: 1 }}
@@ -26,7 +26,7 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
         className="relative w-full h-full flex justify-center max-w-full overflow-visible"
       >
         {/* Phone Body - Smaller on mobile, Larger on desktop */}
-        <motion.div 
+        <m.div 
           className="relative w-[260px] sm:w-[380px] md:w-[420px] h-[700px] sm:h-[800px] bg-[var(--white)] border-[10px] sm:border-[14px] border-[var(--black)] rounded-[2.5rem] sm:rounded-[3.5rem] shadow-2xl overflow-hidden z-20" 
           style={{ clipPath: 'inset(0 0 50% 0)' }}
           initial={{ scale: 0.95, opacity: 0 }}
@@ -49,11 +49,11 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
             <PointsCard />
             <ProductFeed listVariants={listVariants} shouldAnimate={shouldAnimate} />
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Floating Narratives - Sobre el phone */}
         <FloatingNarratives />
-      </motion.div>
+      </m.div>
     </div>
   );
 };

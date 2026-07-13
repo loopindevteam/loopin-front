@@ -1,7 +1,7 @@
-import Button from "@/components/landing/Button";
+import Button from "@/components/ui/buttons/Button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/utils/navbar.utils";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -17,7 +17,7 @@ export default function MenuButtonNav({ isMenuOpen, navLinks, scrollToSection, s
     return (
         <AnimatePresence>
             {isMenuOpen && (
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
@@ -27,7 +27,7 @@ export default function MenuButtonNav({ isMenuOpen, navLinks, scrollToSection, s
                     <div className="flex flex-col items-center justify-center p-6 space-y-4 w-full">
                         <div className="space-y-4 w-full flex flex-col items-center">
                             {navLinks.map((item, index) => (
-                                <motion.a
+                                <m.a
                                     key={item.sectionId}
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
@@ -40,17 +40,18 @@ export default function MenuButtonNav({ isMenuOpen, navLinks, scrollToSection, s
                                     className="block w-full text-center py-3 text-lg font-medium text-[var(--gray-600)] hover:text-[var(--violet)] transition-colors cursor-pointer"
                                 >
                                     {item.label}
-                                </motion.a>
+                                </m.a>
                             ))}
                         </div>
 
                         <div className="pt-4 space-y-3 border-t border-[var(--gray-100)] w-full flex flex-col items-center">
                             <Button
-                                variant="outline-violet"
+                                variant="outline"
+                                rounded="full"
                                 fullWidth
                                 onClick={sendMessage}
                                 icon={FaWhatsapp}
-                                className="justify-center"
+                                className="justify-center px-6 py-2 font-semibold duration-300 transform border-2 hover:!bg-[var(--violet-50)] hover:!text-[var(--violet)] hover:!border-[var(--violet)]"
                             >
                                 Contactanos
                             </Button>
@@ -58,17 +59,18 @@ export default function MenuButtonNav({ isMenuOpen, navLinks, scrollToSection, s
                             <Link href="/login" className="w-full">
                                 <Button
                                     variant="ghost"
+                                    rounded="full"
                                     fullWidth
                                     icon={ArrowRight}
                                     iconPosition="right"
-                                    className="justify-center"
+                                    className="justify-center px-6 py-2 font-semibold duration-300 transform"
                                 >
                                     Comenzar
                                 </Button>
                             </Link>
                         </div>
                     </div>
-                </motion.div>
+                </m.div>
             )}
         </AnimatePresence>
     )

@@ -1,30 +1,61 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from 'react';
+
+type ModalAnimState = {
+    isMounted: boolean;
+    isClosing: boolean;
+};
+
+type ModalAnimAction =
+    | { type: 'open' }
+    | { type: 'start_close' }
+    | { type: 'unmount' };
+
+function modalAnimReducer(state: ModalAnimState, action: ModalAnimAction): ModalAnimState {
+    switch (action.type) {
+        case 'open':
+            return { isMounted: true, isClosing: false };
+        case 'start_close':
+            return state.isMounted && !state.isClosing
+                ? { ...state, isClosing: true }
+                : state;
+        case 'unmount':
+            return { isMounted: false, isClosing: false };
+        default:
+            return state;
+    }
+}
 
 export function useAnimatedModal(isOpen: boolean, onClose: () => void, duration = 300) {
-    const [isMounted, setIsMounted] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
+    const [state, dispatch] = useReducer(modalAnimReducer, {
+        isMounted: false,
+        isClosing: false,
+    });
 
     useEffect(() => {
         if (isOpen) {
-            setIsMounted(true);
-            setIsClosing(false);
-        } else if (isMounted && !isClosing) {
-            setIsClosing(true);
-            window.setTimeout(() => {
-                setIsMounted(false);
-                setIsClosing(false);
-            }, duration);
+            dispatch({ type: 'open' });
+            return;
         }
-        // No cleanup del timeout: al pasar isClosing a true el efecto se re-ejecuta y limpiar el timer impediría desmontar.
-    }, [isOpen, isMounted, isClosing, duration]);
+
+        if (state.isMounted && !state.isClosing) {
+            dispatch({ type: 'start_close' });
+            const timer = window.setTimeout(() => dispatch({ type: 'unmount' }), duration);
+            return () => clearTimeout(timer);
+        }
+    }, [isOpen, state.isMounted, state.isClosing, duration]);
 
     const handleClose = () => {
-        if (!isClosing) {
-            onClose(); // Esto hará que isOpen se vuelva false, activando el useEffect
+        if (!state.isClosing) {
+            onClose();
         }
     };
 
-    const isVisible = isMounted && !isClosing;
+    const isVisible = state.isMounted && !state.isClosing;
 
-    return { isMounted, isClosing, handleClose, isVisible };
+    return {
+        isMounted: state.isMounted,
+        isClosing: state.isClosing,
+        handleClose,
+        isVisible,
+    };
 }

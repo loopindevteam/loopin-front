@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { Percent, Star } from 'lucide-react';
 import { TipoCupon } from '@/types/codigos';
@@ -15,9 +16,9 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
     onClose,
     onSelectTipo
 }) => {
-    const { isMounted, isClosing: hookIsClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
 
-    const [isClosing, setIsClosing] = useState(false);
+    const [isClosing, setIsClosing] = useAdjustOnOpen(isOpen);
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
@@ -26,25 +27,22 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
         onSelectTipo(type);
     };
 
-    useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-        }
-    }, [isOpen]);
-
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
-        >
+            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                onClick={onClose}
+            />
             <div
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"
                     }`}
-                onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div
@@ -77,7 +75,8 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                         </div>
                     </div>
 
-                    <button
+                    <button type="button"
+                        aria-label="Cerrar"
                         className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={onClose}
                     >
@@ -111,9 +110,10 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Código Promoción */}
-                        <div
-                            className="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl p-6 cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl border-2 border-transparent hover:border-orange-300"
+                        {/* Código promoción */}
+                        <button
+                            type="button"
+                            className="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl p-6 cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl border-2 border-transparent hover:border-orange-300 w-full text-left"
                             onClick={() => handleCloseModal("promocion")}
                         >
                             <div className="text-center">
@@ -121,7 +121,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                                     <Percent size={32} className="text-orange-600" />
                                 </div>
                                 <h3 className="text-xl font-bold text-white mb-3">
-                                    Código Promoción
+                                    Código promoción
                                 </h3>
                                 <p className="text-orange-100 text-sm mb-4">
                                     Descuentos sobre productos específicos
@@ -137,11 +137,12 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </button>
 
-                        {/* Código Puntos */}
-                        <div
-                            className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl border-2 border-transparent hover:border-green-300"
+                        {/* Código puntos */}
+                        <button
+                            type="button"
+                            className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl border-2 border-transparent hover:border-green-300 w-full text-left"
                             onClick={() => handleCloseModal("puntos")}
                         >
                             <div className="text-center">
@@ -149,7 +150,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                                     <Star size={32} className="text-green-600" />
                                 </div>
                                 <h3 className="text-xl font-bold text-white mb-3">
-                                    Código Puntos
+                                    Código puntos
                                 </h3>
                                 <p className="text-green-100 text-sm mb-4">
                                     Puntos directos para la tarjeta del cliente
@@ -165,7 +166,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </button>
                     </div>
 
                     {/* Info adicional */}

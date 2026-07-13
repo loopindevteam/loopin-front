@@ -1,103 +1,70 @@
-import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { logger } from "@/utils/logger";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { getLoginRedirectTarget } from "@/lib/client/authRedirectTarget";
+import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
+import { isJwtExpired } from "@/lib/server/auth/jwt";
 
 /**
- * Hook especializado para manejar redirecciones después del login
- * Responsabilidad única: lógica de redirección basada en estado de autenticación
+ * Solo redirige usuarios ya registrados en backend. No auto-redirige needsOnboarding.
  */
 export function useLoginRedirect() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const {
         isLoading: authLoading,
         isAuthenticated,
-        needsOnboarding,
         emailNotVerified,
         userRole,
         hasLoadedFromStorage,
+        encargadoSetup,
+        token,
+        isLogginIn,
+        isLoggingInWithGoogle,
     } = useAuth();
 
-    const hasRedirectedRef = useRef(false);
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-    // Redirección principal
     useEffect(() => {
-        // Esperar a que cargue desde storage Y que termine el loading de auth
-        if (!hasLoadedFromStorage || authLoading) {
-            logger.log("⏳ Esperando carga completa...", { hasLoadedFromStorage, authLoading });
+        if (!hasLoadedFromStorage || authLoading || emailNotVerified) {
             return;
         }
 
-        // Prevenir múltiples redirecciones usando ref
-        if (hasRedirectedRef.current) {
+        if (isLogginIn || isLoggingInWithGoogle) {
             return;
         }
 
-        logger.log("🔍 LoginPage - Estado actual:", {
-            isAuthenticated,
-            needsOnboarding,
+        if (!token || isJwtExpired(token)) {
+            return;
+        }
+
+        const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
+
+        const target = getLoginRedirectTarget({
+            hasLoadedFromStorage,
+            authLoading,
             emailNotVerified,
+            isAuthenticated,
             userRole,
+            encargadoSetup,
+            token,
+            returnPath,
         });
 
-        // Si email no verificado, mostrar modal (no redirigir)
-        if (emailNotVerified) {
-            logger.log("🔒 Email no verificado - mostrar modal");
-            return;
+        if (target) {
+            router.replace(target);
         }
-
-        // Si necesita onboarding, redirigir UNA SOLA VEZ
-        if (needsOnboarding) {
-            logger.log("🔄 Redirigiendo a onboarding");
-            hasRedirectedRef.current = true;
-
-            timeoutRef.current = setTimeout(() => {
-                router.push("/onboarding");
-            }, 100);
-            return;
-        }
-
-        // Verificar autenticación completa
-        if (isAuthenticated && userRole && !needsOnboarding && !emailNotVerified) {
-            logger.log("✅ Usuario completamente autenticado - redirigiendo inmediatamente");
-            hasRedirectedRef.current = true;
-
-            const targetPath = userRole === 'cliente' ? '/home' : '/res/dashboard';
-            logger.log(`🎯 Redirigiendo a: ${targetPath}`);
-
-            timeoutRef.current = setTimeout(() => {
-                router.push(targetPath);
-            }, 50);
-            return;
-        }
-
     }, [
-        hasLoadedFromStorage,
         authLoading,
-        isAuthenticated,
-        needsOnboarding,
         emailNotVerified,
+        encargadoSetup,
+        hasLoadedFromStorage,
+        isAuthenticated,
+        isLogginIn,
+        isLoggingInWithGoogle,
+        router,
+        searchParams,
+        token,
         userRole,
-        router
     ]);
-
-    // Reset redirection flag solo cuando cambia el estado de autenticación completamente
-    useEffect(() => {
-        // Solo resetear si el usuario cambió (logout/login diferente)
-        if (!isAuthenticated && !needsOnboarding && !emailNotVerified) {
-            hasRedirectedRef.current = false;
-        }
-    }, [isAuthenticated, needsOnboarding, emailNotVerified]);
-
-    // Cleanup al desmontar
-    useEffect(() => {
-        const timeout = timeoutRef.current;
-        return () => {
-            if (timeout) {
-                clearTimeout(timeout);
-            }
-        };
-    }, []);
 }
-

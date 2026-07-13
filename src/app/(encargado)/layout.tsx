@@ -1,17 +1,24 @@
-import ProtectedRoute from "@/auth/ProtectedRoute";
-import EncargadoLayout from "@/components/layouts/EncargadoLayout";
-import ManagerSidebar from "@/components/SideBarEncargado";
-import { SidebarProvider } from "@/context/SideBarContext"; 
+import EncargadoLayoutClientShell from './EncargadoLayoutClientShell';
+import {
+    getBillingPlansServer,
+    getComplianceServer,
+} from '@/lib/server/queries/business-features';
+import { requireEncargadoPanelReady } from '@/lib/server/auth/requireAuth';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+    await requireEncargadoPanelReady();
+
+    const [compliance, plans] = await Promise.all([
+        getComplianceServer(),
+        getBillingPlansServer(),
+    ]);
+
     return (
-        <ProtectedRoute requireRole="encargado">
-            <SidebarProvider>
-                <ManagerSidebar />
-                <EncargadoLayout>
-                    {children}
-                </EncargadoLayout>
-            </SidebarProvider>
-        </ProtectedRoute>
+        <EncargadoLayoutClientShell
+            initialCompliance={compliance}
+            initialPlans={plans}
+        >
+            {children}
+        </EncargadoLayoutClientShell>
     );
 }

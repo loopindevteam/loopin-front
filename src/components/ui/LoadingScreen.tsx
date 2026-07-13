@@ -2,13 +2,14 @@
 
 import AnimatedLogo from "../landing/AnimatedLogo";
 import { useAnimatedLogo } from "@/hooks/useAnimatedLogo";
+import { logger } from "@/utils/logger";
 
 const LoadingScreen = () => {
     const { shouldRender, handleAnimationComplete } = useAnimatedLogo({
         renderDelay: 100, // Pequeño delay para asegurar que el DOM esté listo
         onAnimationComplete: () => {
             // La animación del logo se completó
-            console.log("Animación del logo completada");
+            logger.debug("Animación del logo completada", undefined, { category: "ui" });
         }
     });
 

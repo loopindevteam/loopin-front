@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
+import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
 
 export interface LoginFormData {
     email: string;
@@ -24,6 +26,8 @@ export interface UseLoginFormReturn {
  */
 export function useLoginForm(): UseLoginFormReturn {
     const { login, isLogginIn } = useAuth();
+    const searchParams = useSearchParams();
+    const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
     const [formData, setFormData] = useState<LoginFormData>({ email: "", password: "" });
     const [showPassword, setShowPassword] = useState(false);
 
@@ -54,14 +58,20 @@ export function useLoginForm(): UseLoginFormReturn {
         const toastId = toast.loading("Iniciando sesión...");
 
         try {
-            await login(formData.email, formData.password);
+            await login(formData.email, formData.password, returnPath);
             toast.success("Sesión iniciada correctamente", { id: toastId });
         } catch (error) {
-            logger.error("❌ Error en login:", error);
+            const authError = error as { message?: string; code?: string };
+            const isInvalidCredential =
+                authError.code === 'auth/invalid-credential' ||
+                authError.code === 'auth/wrong-password' ||
+                authError.code === 'auth/user-not-found';
+
+            if (!isInvalidCredential) {
+                logger.error('Error en login', error, { category: 'auth' });
+            }
 
             let errorMessage = "Error al iniciar sesión";
-
-            const authError = error as { message?: string; code?: string };
 
             if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";

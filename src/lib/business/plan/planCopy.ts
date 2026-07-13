@@ -1,0 +1,60 @@
+import type { PlanLimitCode } from './constants';
+
+export const PLAN_LIMIT_LABELS: Record<PlanLimitCode, string> = {
+    productos_publicados_max: 'Productos publicados',
+    compras_mes_max: 'Ventas por mes',
+    usuarios_staff_max: 'Usuarios del equipo',
+    cupones_promocion_activos_max: 'Cupones promocionales',
+    cupones_cumpleanios_activos_max: 'Cupones de cumpleaños',
+    cupones_puntos_activos_max: 'Cupones de puntos',
+};
+
+export const PLAN_CTA = {
+    current: 'Plan actual',
+    included: 'Plan incluido',
+    subscribe: 'Suscribite',
+    comingSoon: 'Próximamente',
+    pendingPayment: 'Pago pendiente',
+    unavailable: 'No disponible',
+    viewPlans: 'Ver todos los planes',
+} as const;
+
+export const PLAN_STATUS = {
+    freeIncluded: 'Plan incluido',
+    activeSubscription: 'Suscripción activa',
+    notCompliant: 'Límites excedidos',
+    suspended: 'Comercio suspendido en listados públicos',
+    activeHeading: 'Plan activo',
+    upgradeHeading: 'Actualiza tu plan',
+} as const;
+
+export const PLAN_UI = {
+    featuresHeading: 'Qué incluye',
+} as const;
+
+export const PLAN_PROMPTS = {
+    freeUpgradeBadge: 'PLAN GRATIS',
+    freeUpgradeTitle: 'Plan Gratis',
+    freeUpgradeBody: 'Estás en el plan incluido. Descubrí planes para actualizar y hacer crecer tu negocio.',
+    suspendedTitle: 'Tu comercio no aparece en listados públicos',
+    suspendedBody: 'Superaste los límites de tu plan. Cambiá de plan o ajustá tu consumo.',
+    exceededTitle: 'Tenés límites excedidos',
+    mpFooter: 'Los pagos se procesan con Mercado Pago',
+} as const;
+
+export const PLAN_LIMIT_ERROR_COPY = {
+    reached: (limitLabel: string) =>
+        `Alcanzaste el límite de ${limitLabel} de tu plan. Revisá tus planes para ampliar el cupo.`,
+    refreshLimits: 'Actualizar límites',
+    refreshLimitsSuccess: 'Límites actualizados.',
+    refreshLimitsError: 'No pudimos actualizar los límites.',
+    usageHeading: 'Tu consumo',
+    remaining: (count: number) => `Te quedan ${count}`,
+    unlimited: 'Ilimitado',
+    notIncluded: 'No incluido en tu plan',
+    noData: 'Sin datos',
+} as const;
+
+export function getPlanLimitLabel(code: PlanLimitCode): string {
+    return PLAN_LIMIT_LABELS[code];
+}

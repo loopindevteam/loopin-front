@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowRight, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useNavigation } from "../landing/hooks/useNavigation";
 import AnimatedLogo from "./AnimatedLogo";
-import Button from "../landing/Button";
+import Button from "@/components/ui/buttons/Button";
 import Link from "next/link";
 import useWhp from "./hooks/useWhp";
 import { FaWhatsapp } from "react-icons/fa";
@@ -12,6 +12,29 @@ import { useAnimatedLogo } from "@/hooks/useAnimatedLogo";
 import { navLinks } from "@/utils/navbar.utils";
 import MenuButtonNav from "./MenuButtonNav";
 
+const NAV_CONTAINER_VARIANTS = {
+    hidden: {},
+    visible: {
+        transition: {
+            staggerChildren: 0.1,
+            delayChildren: 0.1
+        }
+    }
+};
+
+const NAV_ITEM_VARIANTS = {
+    hidden: { x: -20, opacity: 0 },
+    visible: {
+        x: 0,
+        opacity: 1,
+        transition: {
+            type: "spring",
+            stiffness: 100,
+            damping: 20,
+            mass: 1
+        }
+    }
+};
 
 const Navbar = () => {
     const { scrollToSection, isScrolled, isMenuOpen, toggleMenu, closeMenu } = useNavigation();
@@ -21,32 +44,8 @@ const Navbar = () => {
         animationDelay: 2600, // Esperar a que el LoadingScreen desaparezca (2500ms) + un pequeño delay
     });
 
-    const containerVariants = {
-        hidden: {},
-        visible: {
-            transition: {
-                staggerChildren: 0.1,
-                delayChildren: 0.1
-            }
-        }
-    };
-
-    const itemVariants = {
-        hidden: { x: -20, opacity: 0 },
-        visible: {
-            x: 0,
-            opacity: 1,
-            transition: {
-                type: "spring",
-                stiffness: 100,
-                damping: 20,
-                mass: 1
-            }
-        }
-    };
-
     return (
-        <motion.nav
+        <m.nav
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut", delay: 2.4 }}
@@ -56,30 +55,32 @@ const Navbar = () => {
                 <div className="flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between md:justify-normal h-full w-full">
                     {/* 1. Left: Logo */}
                     <div className="flex justify-start">
-                        <div
-                            className="cursor-pointer"
+                        <button
+                            type="button"
+                            className="cursor-pointer border-0 bg-transparent p-0"
                             onClick={() => scrollToSection("inicio")}
+                            aria-label="Ir al inicio"
                         >
                             <AnimatedLogo
                                 key={shouldAnimate ? 'animate' : 'static'}
                                 className="relative w-24 sm:w-28 md:w-32 h-auto"
                                 onAnimationComplete={handleAnimationComplete}
                             />
-                        </div>
+                        </button>
                     </div>
 
                     {/* 2. Center: Nav Links */}
                     <div className="hidden md:flex justify-center">
-                        <motion.div
+                        <m.div
                             className="flex items-center space-x-1 lg:space-x-2"
                             initial="hidden"
                             animate={showNav ? "visible" : "hidden"}
-                            variants={containerVariants}
+                            variants={NAV_CONTAINER_VARIANTS}
                         >
                             {navLinks.map((item) => (
-                                <motion.a
+                                <m.a
                                     key={item.sectionId}
-                                    variants={itemVariants}
+                                    variants={NAV_ITEM_VARIANTS}
                                     href={item.href}
                                     onClick={(e) => {
                                         e.preventDefault();
@@ -89,25 +90,27 @@ const Navbar = () => {
                                 >
                                     {item.label}
                                     <span className="absolute bottom-1 left-1/2 w-0 h-0.5 bg-[var(--violet)] transition-all duration-300 -translate-x-1/2 group-hover:w-1/2 opacity-0 group-hover:opacity-100"></span>
-                                </motion.a>
+                                </m.a>
                             ))}
-                        </motion.div>
+                        </m.div>
                     </div>
 
                     {/* 3. Right: Action Buttons (Desktop) / Menu (Mobile) */}
                     <div className="flex justify-end items-center gap-4">
                         {/* Desktop Actions */}
-                        <motion.div
+                        <m.div
                             className="hidden md:flex items-center gap-3"
                             initial={{ opacity: 0, x: -10 }}
                             animate={showNav ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
                             transition={{ delay: 0.6, duration: 0.5 }}
                         >
                             <Button
-                                variant="outline-violet"
+                                variant="outline"
+                                rounded="full"
                                 size="sm"
                                 onClick={sendMessage}
                                 icon={FaWhatsapp}
+                                className="px-6 py-2 font-semibold duration-300 transform border-2 hover:!bg-[var(--violet-50)] hover:!text-[var(--violet)] hover:!border-[var(--violet)]"
                             >
                                 Contactanos
                             </Button>
@@ -115,25 +118,27 @@ const Navbar = () => {
                             <Link href="/login">
                                 <Button
                                     variant="ghost"
+                                    rounded="full"
                                     size="sm"
                                     icon={ArrowRight}
                                     iconPosition="right"
+                                    className="px-6 py-2 font-semibold duration-300 transform"
                                 >
                                     Comenzar
                                 </Button>
                             </Link>
-                        </motion.div>
+                        </m.div>
 
                         {/* Mobile Menu Button */}
                         <div className="md:hidden">
-                            <button
+                            <button type="button"
                                 onClick={toggleMenu}
                                 className="p-2 rounded-md text-[var(--gray-600)] transition-colors duration-300 relative w-6 h-6 flex items-center justify-center"
                                 aria-label="Menu"
                             >
                                 <AnimatePresence mode="wait">
                                     {isMenuOpen ? (
-                                        <motion.div
+                                        <m.div
                                             key="close"
                                             initial={{ opacity: 0, rotate: -90 }}
                                             animate={{ opacity: 1, rotate: 0 }}
@@ -142,9 +147,9 @@ const Navbar = () => {
                                             className="absolute"
                                         >
                                             <X size={24} />
-                                        </motion.div>
+                                        </m.div>
                                     ) : (
-                                        <motion.div
+                                        <m.div
                                             key="menu"
                                             initial={{ opacity: 0, rotate: 90 }}
                                             animate={{ opacity: 1, rotate: 0 }}
@@ -153,7 +158,7 @@ const Navbar = () => {
                                             className="absolute"
                                         >
                                             <Menu size={24} />
-                                        </motion.div>
+                                        </m.div>
                                     )}
                                 </AnimatePresence>
                             </button>
@@ -165,7 +170,7 @@ const Navbar = () => {
             {/* Overlay */}
             <AnimatePresence>
                 {isMenuOpen && (
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -177,7 +182,7 @@ const Navbar = () => {
             </AnimatePresence>
 
             <MenuButtonNav isMenuOpen={isMenuOpen} navLinks={navLinks} scrollToSection={scrollToSection} sendMessage={sendMessage} />
-        </motion.nav>
+        </m.nav>
     );
 };
 

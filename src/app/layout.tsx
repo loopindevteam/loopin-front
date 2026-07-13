@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Loopin - Plataforma de Fidelización para Comercios | Sistema de Puntos",
+  title: "Loopin - Plataforma de fidelización para comercios | Sistema de puntos",
   description: "Loopin conecta comercios con clientes recompensando cada compra. Sistema de fidelización simple y efectivo. Más ventas, clientes que vuelven. ¡Sumate ya!",
   keywords: [
     "fidelización de clientes",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: "/logos/isologo.svg",
         width: 1200,
         height: 630,
-        alt: "Loopin - Sistema de Fidelización",
+        alt: "Loopin - Sistema de fidelización",
       },
     ],
     locale: "es_AR",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loopin - Sistema de Fidelización para Comercios",
+    title: "Loopin - Sistema de fidelización para comercios",
     description: "Conectamos comercios con clientes recompensando cada compra. ¡Sumate a la revolución del canje!",
     images: ["/imgs/twitter-image.png"],
     creator: "@loopin_ar",
@@ -109,26 +109,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <head>
-        {/* Preload critical resources */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} antialiased font-sans`}
       >
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-8E1LVW7W6M"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-8E1LVW7W6M');
-          `}
-        </Script>
+        <GoogleAnalytics gaId="G-8E1LVW7W6M" />
         <Providers>
           <AuthProvider>
             <InitialLoadingScreen />

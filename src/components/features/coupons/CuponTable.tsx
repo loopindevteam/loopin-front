@@ -1,0 +1,181 @@
+"use client";
+import React from 'react';
+import { DataTable } from '@/components/table/DataTable';
+import { TABLE_EMPTY_ICONS } from '@/components/table/tableEmptyIcons';
+import { useCupones } from '@/hooks/useCupones';
+import type { UseCuponesConfig } from '@/hooks/useCupones';
+import { Product } from '@/types/product';
+import { createCuponColumns } from './CuponColumns';
+import { CuponTableToolbar } from './CuponTableToolbar';
+import { CuponTableModals } from './CuponTableModals';
+import { useCuponTableFlow } from './useCuponTableFlow';
+import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
+import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
+import { resolveCuponPlanLimitCode } from '@/lib/business/plan';
+import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
+import { getEstadoLabel } from './cuponTableConstants';
+import { useProductos } from '@/hooks/useProductos';
+import { Toaster } from 'react-hot-toast';
+import { AlertCircle } from 'lucide-react';
+
+interface CuponTableProps extends UseCuponesConfig {
+    className?: string;
+    productos?: Product[];
+    loadingProductos?: boolean;
+    initialPageSize?: number;
+}
+
+export const CuponTable: React.FC<CuponTableProps> = ({
+    className,
+    productos: _productos,
+    loadingProductos = false,
+    ...cuponesConfig
+}) => {
+    const {
+        cuponesUnificados,
+        error,
+        tipoVista,
+        setTipoVista,
+        estadoPromocional,
+        estadoPuntos,
+        setEstadoPromocional,
+        setEstadoPuntos,
+        refreshAll,
+        refreshPromocionales,
+        refreshPuntos,
+        tableConfig,
+        setSearch,
+        setCategoria,
+        setLimite,
+        goNext,
+        goPrev,
+        setSorting,
+        createCuponPromocion,
+        createCuponPuntos,
+        updateEstadoCupon,
+        isCreating,
+        isUpdatingEstado,
+    } = useCupones(cuponesConfig as UseCuponesConfig);
+
+    const { tableConfig: productosTable } = useProductos({ mode: 'sucursal' });
+    const { canManageBusiness } = useEncargadoCapabilities();
+    const cuponLimitCode = resolveCuponPlanLimitCode(tipoVista);
+    const cuponLimitGate = usePlanLimitGate(cuponLimitCode);
+
+    const flow = useCuponTableFlow({
+        tipoVista,
+        estadoPromocional,
+        estadoPuntos,
+        setEstadoPromocional,
+        setEstadoPuntos,
+        refreshAll,
+        refreshPromocionales,
+        refreshPuntos,
+        createCuponPromocion,
+        createCuponPuntos,
+        updateEstadoCupon,
+        productosTableData: productosTable.data,
+    });
+
+    const columns = React.useMemo(
+        () => createCuponColumns(flow.handleEdit, flow.handleDelete, canManageBusiness),
+        [flow.handleEdit, flow.handleDelete, canManageBusiness]
+    );
+
+    const estadoActual = flow.getEstadoActual();
+
+    return (
+        <div className={className}>
+            <PlanLimitBanner limitGate={cuponLimitGate} />
+            <PlanInlineLimitAlerts className="mb-4" />
+            <CuponTableToolbar
+                tipoVista={tipoVista}
+                setTipoVista={setTipoVista}
+                cuponesUnificados={cuponesUnificados}
+                estadoActual={estadoActual}
+                estadoPromocional={estadoPromocional}
+                estadoPuntos={estadoPuntos}
+                onEstadoChange={flow.handleEstadoChange}
+                onNuevoCupon={flow.handleNuevoCupon}
+                onRefresh={flow.handleRefresh}
+                isCreating={isCreating}
+                canCreate={canManageBusiness && cuponLimitGate.canProceed}
+                searchValue={tableConfig.filters.search || ''}
+                onSearchChange={setSearch}
+                categoriaValue={
+                    typeof tableConfig.filters.categoria === 'number'
+                        ? tableConfig.filters.categoria
+                        : null
+                }
+                onCategoriaChange={setCategoria}
+            />
+
+            {error && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                    <div className="flex items-center">
+                        <AlertCircle className="w-5 h-5 text-red-400 mr-2 shrink-0" aria-hidden />
+                        <span className="text-red-800 text-sm font-medium">Error al cargar cupones:</span>
+                    </div>
+                    <p className="text-red-700 text-sm mt-1">{error}</p>
+                </div>
+            )}
+
+            <DataTable
+                columns={columns}
+                data={tableConfig.data}
+                loading={tableConfig.loading}
+                error={tableConfig.error}
+                pagination={tableConfig.pagination}
+                onLimiteChange={setLimite}
+                onNextPage={goNext}
+                onPrevPage={goPrev}
+                sorting={tableConfig.sorting}
+                onSortingChange={setSorting}
+                emptyMessage={
+                    tableConfig.filters.search?.trim()
+                        ? `No se encontraron cupones que coincidan con "${tableConfig.filters.search}"`
+                        : tipoVista === 'todos'
+                            ? `No hay cupones registrados con estado ${getEstadoLabel(estadoActual)}`
+                            : `No hay cupones de tipo ${tipoVista} con estado ${getEstadoLabel(estadoActual)}`
+                }
+                emptyIcon={TABLE_EMPTY_ICONS.codigos}
+                className="rounded-t-none"
+            />
+
+            <CuponTableModals
+                currentModal={flow.currentModal}
+                promocionSubtipo={flow.promocionSubtipo}
+                selectedProducto={flow.selectedProducto}
+                productosParaPromocion={flow.productosParaPromocion}
+                loadingProductos={loadingProductos}
+                productosTableLoading={productosTable.loading}
+                promocionProductosStepSubtitle={flow.promocionProductosStepSubtitle}
+                promocionProductosEmptyHint={flow.promocionProductosEmptyHint}
+                asyncUi={{
+                    creating: isCreating,
+                    updateEstadoOpen: flow.isUpdateEstadoModalOpen,
+                    updatingEstado: isUpdatingEstado,
+                    deleteDialogOpen: flow.isDeleteDialogOpen,
+                }}
+                cuponToUpdateEstado={flow.cuponToUpdateEstado}
+                selectedCupon={flow.selectedCupon}
+                onCloseAllModals={flow.handleCloseAllModals}
+                onSelectTipoCupon={flow.handleSelectTipoCupon}
+                onBackFromPromoTipoToStep1={flow.handleBackFromPromoTipoToStep1}
+                onSelectPromocionSubtipo={flow.handleSelectPromocionSubtipo}
+                onBackFromProductosToPromoTipo={flow.handleBackFromProductosToPromoTipo}
+                onSelectProducto={flow.handleSelectProducto}
+                onBackToStep2={flow.handleBackToStep2}
+                onSubmitPromocion={flow.handleSubmitPromocion}
+                onBackToStep1={flow.handleBackToStep1}
+                onSubmitPuntos={flow.handleSubmitPuntos}
+                onCloseUpdateEstadoModal={flow.handleCloseUpdateEstadoModal}
+                onConfirmUpdateEstado={flow.handleConfirmUpdateEstado}
+                onCloseDeleteDialog={flow.handleCloseDeleteDialog}
+                onConfirmDelete={flow.handleConfirmDelete}
+            />
+
+            <Toaster />
+        </div>
+    );
+};

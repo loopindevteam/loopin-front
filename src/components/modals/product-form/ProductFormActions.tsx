@@ -1,34 +1,63 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { Send, X } from 'lucide-react';
 import Button from '@/components/ui/buttons/Button';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
+import {
+    resolveProductPublicationState,
+    PRODUCT_PUBLICATION_REASONS,
+} from '@/lib/business/publication';
+import {
+    ModalTransition,
+    ProductFormBusyState,
+    ProductFormMode,
+    ProductoForEdit,
+    type ProductSubmitIntent,
+} from './types';
 
 interface ProductFormActionsProps {
-    isMounted: boolean;
-    isClosing: boolean;
-    isSubmitting: boolean;
-    isLoading: boolean;
-    isEditing: boolean;
-    loadingTipos: boolean;
+    transition: ModalTransition;
+    busy: ProductFormBusyState;
+    mode: ProductFormMode;
+    producto?: ProductoForEdit;
+    isDirty?: boolean;
+    isPublishing?: boolean;
     onClose: () => void;
+    onPublish?: () => void;
+    onPrepareSubmitIntent?: (intent: ProductSubmitIntent) => void;
 }
 
 export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
-    isMounted,
-    isClosing,
-    isSubmitting,
-    isLoading,
-    isEditing,
-    loadingTipos,
-    onClose
+    transition,
+    busy,
+    mode,
+    producto,
+    isDirty = false,
+    isPublishing = false,
+    onClose,
+    onPublish,
+    onPrepareSubmitIntent,
 }) => {
+    const { mounted, closing } = transition;
+    const isEditing = mode === 'edit';
+    const isBusy = busy.submitting || busy.loading || isPublishing;
+    const publication = producto ? resolveProductPublicationState(producto) : null;
+    const canPublishFromModal = Boolean(
+        isEditing &&
+        publication?.canPublish &&
+        onPublish &&
+        !isDirty
+    );
+    const publishDisabledReason = isDirty
+        ? PRODUCT_PUBLICATION_REASONS.saveBeforePublish
+        : publication?.canPublishReason;
+
     return (
-        <div className={`flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 border-t border-[var(--violet-200)] pt-4 sm:pt-6 transition-all duration-500 delay-400 ${isMounted && !isClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
+        <div className={`flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 border-t border-[var(--violet-200)] pt-4 sm:pt-6 transition-all duration-500 delay-400 ${mounted && !closing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
             <Button
                 type="button"
                 variant="modalQuiet"
                 onClick={onClose}
-                disabled={isSubmitting || isLoading}
+                disabled={isBusy}
                 className="flex w-full items-center justify-center sm:w-auto"
             >
                 <X size={16} className="mr-2 shrink-0" aria-hidden />
@@ -36,22 +65,69 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
                 <span className="sm:hidden">Cerrar</span>
             </Button>
 
-            <Button
-                type="submit"
-                variant="light"
-                disabled={isSubmitting || isLoading || loadingTipos}
-                fullWidth
-                className="sm:w-auto sm:min-w-[10rem]"
-            >
-                {isSubmitting || isLoading ? (
-                    <div className="flex items-center gap-2">
-                        <SpinnerLoader />
-                        {isEditing ? 'Actualizando...' : 'Creando...'}
-                    </div>
-                ) : (
-                    isEditing ? 'Actualizar producto' : 'Crear producto'
-                )}
-            </Button>
+            {isEditing && publication?.canPublish && onPublish ? (
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isBusy || !canPublishFromModal}
+                    onClick={onPublish}
+                    title={publishDisabledReason ?? 'Enviar a revisión'}
+                    className="sm:w-auto sm:min-w-[10rem]"
+                >
+                    <Send size={16} className="mr-2 shrink-0" aria-hidden />
+                    Enviar a revisión
+                </Button>
+            ) : null}
+
+            {!isEditing ? (
+                <>
+                    <Button
+                        type="submit"
+                        variant="outline"
+                        disabled={isBusy}
+                        className="sm:w-auto sm:min-w-[10rem]"
+                        onClick={() => onPrepareSubmitIntent?.('publish')}
+                    >
+                        <Send size={16} className="mr-2 shrink-0" aria-hidden />
+                        {PRODUCT_PUBLICATION_REASONS.createAndPublish}
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant="light"
+                        disabled={isBusy}
+                        fullWidth
+                        className="sm:w-auto sm:min-w-[10rem]"
+                        onClick={() => onPrepareSubmitIntent?.('draft')}
+                    >
+                        {isBusy ? (
+                            <div className="flex items-center gap-2">
+                                <SpinnerLoader />
+                                Creando...
+                            </div>
+                        ) : (
+                            PRODUCT_PUBLICATION_REASONS.createDraft
+                        )}
+                    </Button>
+                </>
+            ) : (
+                <Button
+                    type="submit"
+                    variant="light"
+                    disabled={isBusy}
+                    fullWidth
+                    className="sm:w-auto sm:min-w-[10rem]"
+                    onClick={() => onPrepareSubmitIntent?.('draft')}
+                >
+                    {isBusy ? (
+                        <div className="flex items-center gap-2">
+                            <SpinnerLoader />
+                            Actualizando...
+                        </div>
+                    ) : (
+                        'Actualizar producto'
+                    )}
+                </Button>
+            )}
         </div>
     );
 };

@@ -4,10 +4,10 @@ import { AlertCircle } from "lucide-react";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { useTarjetaStore } from "@/stores/useTarjetasStore";
 import { deleteTarjetaByUser } from "@/api/tarjetasFetch";
-// import { useClienteStore } from "@/stores/useClienteCompleto";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import toast from "react-hot-toast";
 import { useUserProfile } from "@/hooks/userProfile";
+import { logger } from "@/utils/logger";
 
 interface Props {
     handleClose: () => void;
@@ -45,7 +45,7 @@ export default function ModalConfirmationBody({ handleClose }: Props) {
             toast.success("Negocio eliminado");
             handleClose();
         } catch (error) {
-            console.error(error);
+            logger.error("Error al eliminar restaurante", error, { category: "api" });
             toast.error("Hubo un error al eliminar el negocio");
             setLoading(false);
         } finally {

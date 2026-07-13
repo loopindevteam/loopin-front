@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CategoriaService } from '@/services/categorias.service';
 import { CategoriaProducto, CategoriaApiResponse, RubrosApiResponse, Rubros } from '@/types/CategoriaProducto';
+import { STALE_CATALOG } from '@/lib/react-query/queryConfig';
+import { useInitialData } from '@/lib/client/InitialDataContext';
 
 interface UseCategoriesReturn {
     categorias: CategoriaProducto[];
@@ -17,7 +19,8 @@ interface UseCategoriesReturn {
 
 export const useCategorias = (): UseCategoriesReturn => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-    const categoriaService = useMemo(() => new CategoriaService(apiBaseUrl), []);
+    const categoriaService = useMemo(() => new CategoriaService(apiBaseUrl), [apiBaseUrl]);
+    const clientInitial = useInitialData();
 
     // Query para categorías (existente)
     const {
@@ -42,11 +45,8 @@ export const useCategorias = (): UseCategoriesReturn => {
 
             return categoriasData;
         },
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_CATALOG,
+        initialData: clientInitial?.categorias,
     });
 
     // Query para rubros (CORREGIDA)
@@ -65,11 +65,8 @@ export const useCategorias = (): UseCategoriesReturn => {
                 throw new Error('Estructura de respuesta de rubros no válida');
             }
         },
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_CATALOG,
+        initialData: clientInitial?.rubros,
     });
 
     const refresh = async () => {

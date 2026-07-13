@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import gsap from "gsap";
 
 // Register GSAP plugin if needed, though basic core is usually enough.
@@ -122,7 +122,7 @@ const AnimatedLogo: React.FC<AnimatedLogoProps> = ({ className, onAnimationCompl
         }, containerRef);
 
         return () => ctx.revert();
-    }, []);
+    }, [onAnimationComplete]);
 
     return (
         <svg
@@ -131,7 +131,7 @@ const AnimatedLogo: React.FC<AnimatedLogoProps> = ({ className, onAnimationCompl
             className={className}
             xmlns="http://www.w3.org/2000/svg"
             role="img"
-            aria-label="Loopin Logo"
+            aria-label="Loopin logo"
             style={{ overflow: 'visible' }}
             preserveAspectRatio="xMidYMid meet"
         >

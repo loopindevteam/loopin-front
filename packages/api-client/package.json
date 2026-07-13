@@ -1,0 +1,25 @@
+{
+  "name": "@loopin/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@loopin/api-contracts": "file:../api-contracts",
+    "zod": "^3.25.49"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

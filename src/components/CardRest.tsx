@@ -1,34 +1,32 @@
-    "use client";
+"use client";
+import { memo } from "react";
 import Link from "next/link";
 import Icon from "./ui/Icon";
 import { Sucursal } from "@/types/sucursal";
 import { useModalStore } from "@/stores/useModalStore";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
-import Image from "next/image";
 import { createRestaurantUrl } from "@/data/utils";
 import { SafeImage } from "./ui/SafeImage";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
+import { isValidImageSrc } from "@/utils/imageUrl";
 
 interface CardRestProps {
     restaurant: Sucursal;
     selected: boolean;
 }
 
-export default function CardRest({ restaurant, selected }: CardRestProps) {
+function CardRestInner({ restaurant, selected }: CardRestProps) {
     const { suc_id, suc_nom, suc_url_foto, neg_id } = restaurant;
     const typeModal = !selected ? "addRest" : "confirmDelete";
     const openModal = useModalStore((state) => state.openModal);
     const setIdRestaurantSelected = useRestaurantStore((state) => state.setIdRestaurantSelected);
 
-    const handleIconClick = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    const handleIconClick = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
         if (typeModal === "confirmDelete") return;
         event.preventDefault();
         event.stopPropagation();
         setIdRestaurantSelected(suc_id, neg_id);
         openModal(typeModal);
-    };
-
-    const isValidSrc = (src: string) => {
-        return src.startsWith("/") || src.startsWith("http");
     };
 
     return (
@@ -37,11 +35,12 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
         >
             <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
                 <SafeImage
-                    src={isValidSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
+                    src={isValidImageSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
                     alt="pizza"
                     className="h-[4.25rem] w-[5.25rem] sm:h-[4.5rem] sm:w-24 md:h-20 md:w-[120px] object-contain shrink-0 bg-white rounded-lg p-1.5 sm:p-2 md:p-2 shadow-sm border border-gray-100"
                     width={120}
                     height={80}
+                    sizes={IMAGE_SIZES.restaurantLogo}
                     fallbackText={suc_nom}
                 />
                 <div className="flex flex-col items-start justify-center text-[var(--black)] min-w-0 flex-1">
@@ -61,3 +60,8 @@ export default function CardRest({ restaurant, selected }: CardRestProps) {
         </Link>
     );
 }
+
+const CardRest = memo(CardRestInner);
+CardRest.displayName = "CardRest";
+
+export default CardRest;
