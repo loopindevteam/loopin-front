@@ -22,7 +22,7 @@ export default function BirthdayGiftModalContent({
     onRetry,
 }: BirthdayGiftModalContentProps) {
     return (
-        <div className="p-8 bg-white">
+        <div className="p-4 sm:p-8 bg-white">
             {messageType === "loading" && (
                 <div className="text-center">
                     <m.div
@@ -96,7 +96,7 @@ export default function BirthdayGiftModalContent({
 
                     {giftOpened && (
                         <m.div
-                            className="space-y-6 grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-4"
+                            className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full min-w-0"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ delay: 0.5 }}

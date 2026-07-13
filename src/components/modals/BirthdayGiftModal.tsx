@@ -108,7 +108,7 @@ export default function BirthdayGiftModal() {
                     )}
 
                     <m.div
-                        className="relative bg-white w-full shadow-2xl overflow-hidden max-h-[70vh] overflow-y-auto"
+                        className="relative bg-white w-full shadow-2xl max-h-[70vh] overflow-y-auto overflow-x-hidden"
                         style={{
                             borderBottomLeftRadius: "3rem",
                             borderBottomRightRadius: "3rem",
