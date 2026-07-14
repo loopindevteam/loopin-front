@@ -46,25 +46,39 @@ export const businessUserProfileResponseSchema = z.object({
     mensaje: z.string(),
 }).strict();
 
+export const businessStaffMemberSchema = z.object({
+    usu_id: z.string().min(1),
+    usu_username: z.string(),
+    usu_mail: z.string().email(),
+    usu_cel: z.string().nullable().optional(),
+    es_nom: z.string(),
+    es_ape: z.string(),
+    tip_id: businessUserRoleSchema,
+    usu_activo: z.boolean(),
+    usu_fecha_alta: z.string().nullable(),
+    usu_fecha_baja: z.string().nullable().optional(),
+}).strict();
+
+export const businessStaffListResponseSchema = z.object({
+    mensaje: z.string(),
+    data: z.array(businessStaffMemberSchema),
+}).strict();
+
+export const updateBusinessUserStatusRequestSchema = z.object({
+    usu_activo: z.boolean(),
+}).strict();
+
+export const updateBusinessUserStatusResponseSchema = z.object({
+    mensaje: z.string(),
+    data: businessStaffMemberSchema,
+}).strict();
+
 export type CreateBusinessUserRequest = z.input<typeof createBusinessUserRequestSchema>;
 export type CreateBusinessUserResponse = z.infer<typeof createBusinessUserResponseSchema>;
 export type BusinessUserRole = z.infer<typeof businessUserRoleSchema>;
 export type UserLoginResponse = z.infer<typeof userLoginResponseSchema>;
 export type BusinessUserProfileResponse = z.infer<typeof businessUserProfileResponseSchema>;
-
-export const businessStaffMemberSchema = z.object({
-    usu_id: z.string().min(1),
-    usu_username: z.string(),
-    usu_mail: z.string().email(),
-    tip_id: businessUserRoleSchema,
-    usu_activo: z.boolean(),
-    usu_fecha_alta: z.string(),
-}).strict();
-
-export const businessStaffListResponseSchema = z.object({
-    mensaje: z.string(),
-    usuarios: z.array(businessStaffMemberSchema),
-}).strict();
-
 export type BusinessStaffMember = z.infer<typeof businessStaffMemberSchema>;
 export type BusinessStaffListResponse = z.infer<typeof businessStaffListResponseSchema>;
+export type UpdateBusinessUserStatusRequest = z.input<typeof updateBusinessUserStatusRequestSchema>;
+export type UpdateBusinessUserStatusResponse = z.infer<typeof updateBusinessUserStatusResponseSchema>;

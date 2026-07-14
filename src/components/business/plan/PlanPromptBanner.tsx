@@ -47,7 +47,7 @@ export default function PlanPromptBanner({
     if (isNavbar) {
         return (
             <div
-                className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 md:py-3 ${VARIANT_STYLES[prompt.variant]}`}
+                className={`flex w-full items-center justify-between gap-3 px-[var(--encargado-gutter)] py-2.5 md:py-3 ${VARIANT_STYLES[prompt.variant]}`}
                 role="status"
             >
                 <div className="flex min-w-0 flex-1 items-center gap-3">

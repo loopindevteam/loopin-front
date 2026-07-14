@@ -192,8 +192,9 @@ export function EncargadoRegisterStep3Container() {
                 desktopSubtitle="Paso 3 de 3 — datos del comercio y sucursal"
             >
                 <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                    Tu comercio quedará visible en Loopin. Los productos que cargues
-                    pasarán por moderación antes de publicarse.
+                    Tu comercio se crea activo internamente y pasa por revisión
+                    antes de publicarse. Los productos que cargues también
+                    requieren moderación.
                 </div>
 
                 <form onSubmit={onSubmit} className="flex flex-col gap-4 w-full">

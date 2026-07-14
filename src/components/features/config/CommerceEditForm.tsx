@@ -7,7 +7,17 @@ import Input from '@/components/ui/inputs/Input';
 import { Select } from '@/components/ui/inputs/Select';
 import { COMMERCE_PAGE } from '@/lib/business/commerce';
 import { useCommerceEditFlow } from '@/hooks/commerce/useCommerceEditFlow';
+import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
+import type { CommercePublicationState } from '@/lib/business/accountStatus';
 import RelacionPuntosConfirmModal from './RelacionPuntosConfirmModal';
+
+const BADGE_CLASSES: Record<CommercePublicationState, string> = {
+    under_review: 'bg-sky-50 text-sky-800 border-sky-200',
+    rejected: 'bg-red-50 text-red-700 border-red-200',
+    not_published: 'bg-amber-50 text-amber-800 border-amber-200',
+    published: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    unknown: 'bg-gray-100 text-gray-700 border-gray-200',
+};
 
 export default function CommerceEditForm() {
     const {
@@ -25,8 +35,8 @@ export default function CommerceEditForm() {
         confirmRelacionUpdate,
         cancelEdit,
         isSaving,
-        missingPrefillHint,
     } = useCommerceEditFlow();
+    const { commerceState } = useAccountStatusStrip();
 
     const { register, control, formState: { errors } } = form;
 
@@ -41,9 +51,16 @@ export default function CommerceEditForm() {
                             <Building className="w-5 h-5 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900">
-                                {COMMERCE_PAGE.editTitle}
-                            </h3>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-lg font-semibold text-gray-900">
+                                    {COMMERCE_PAGE.editTitle}
+                                </h3>
+                                <span
+                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${BADGE_CLASSES[commerceState]}`}
+                                >
+                                    {COMMERCE_PAGE.publicationBadge[commerceState]}
+                                </span>
+                            </div>
                             <p className="text-sm text-gray-500">
                                 {COMMERCE_PAGE.editSubtitle}
                             </p>
@@ -60,12 +77,6 @@ export default function CommerceEditForm() {
                         </Button>
                     ) : null}
                 </div>
-
-                {isEditing && (!displayData.suc_cel || !displayData.loc_id) ? (
-                    <p className="mb-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                        {missingPrefillHint}
-                    </p>
-                ) : null}
 
                 <form onSubmit={handleSave} className="space-y-4">
                     <Input
@@ -156,17 +167,24 @@ export default function CommerceEditForm() {
                             />
                         </>
                     ) : (
-                        <Input
-                            type="text"
-                            label="Rubro"
-                            icon={<Tag />}
-                            value={
-                                (displayData as { rub_nom?: string }).rub_nom ??
-                                '—'
-                            }
-                            disabled
-                            readOnly
-                        />
+                        <>
+                            <Input
+                                type="text"
+                                label="Rubro"
+                                icon={<Tag />}
+                                value={displayData.rub_nom ?? '—'}
+                                disabled
+                                readOnly
+                            />
+                            <Input
+                                type="text"
+                                label="Localidad"
+                                icon={<MapPin />}
+                                value={displayData.loc_nom ?? '—'}
+                                disabled
+                                readOnly
+                            />
+                        </>
                     )}
 
                     <Input

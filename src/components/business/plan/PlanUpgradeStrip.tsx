@@ -31,9 +31,10 @@ export default function PlanUpgradeStrip() {
 
     return (
         <div
-            className={`fixed top-0 right-0 left-0 z-9900 min-h-[var(--plan-banner-h,3rem)] min-w-0 shrink-0 transition-[padding-left] duration-300 ${
+            className={`fixed right-0 left-0 z-9900 min-h-[var(--plan-banner-h,3rem)] min-w-0 shrink-0 transition-[padding-left] duration-300 ${
                 isExpanded ? 'md:pl-80' : 'md:pl-20'
             }`}
+            style={{ top: 'var(--account-status-h, 0px)' }}
         >
             <PlanPromptBanner
                 prompt={prompt}

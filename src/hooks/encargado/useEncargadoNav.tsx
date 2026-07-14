@@ -21,6 +21,8 @@ import { useUserProfile } from '@/hooks/userProfile';
 import { useComercioData } from '@/hooks/useComercioEncargado';
 import { useCanjes } from '@/hooks/useCanjes';
 import { usePlanEcosystem } from '@/components/business/plan';
+import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
+import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
 import { getEncargadoActiveItemFromPath } from '@/utils/imageUrl';
 import type { EncargadoMenuItem } from '@/types/menu';
 
@@ -31,6 +33,7 @@ export function useEncargadoNav() {
 
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
+    const { commerceState } = useAccountStatusStrip();
 
     const managerName =
         profileLoading && !nombreCompleto.trim()
@@ -61,6 +64,7 @@ export function useEncargadoNav() {
     const { canjesTotales } = useCanjes({ tipoVista: 'encargado' });
 
     const { context } = usePlanEcosystem();
+    const ventaLimitGate = usePlanLimitGate('compras_mes_max');
     const { canManageStaff, canManageBilling, canManageBusiness } = useEncargadoCapabilities();
     const planName = context?.planName ?? 'Plan';
     const activeItem = getEncargadoActiveItemFromPath(pathname);
@@ -144,6 +148,13 @@ export function useEncargadoNav() {
     };
 
     const goToNewVenta = () => {
+        if (!ventaLimitGate.canProceed) {
+            toast.error(
+                ventaLimitGate.reason ??
+                    'Alcanzaste el límite de ventas de tu plan.'
+            );
+            return;
+        }
         router.push('/res/ventas?modal=nueva-venta');
     };
 
@@ -166,6 +177,7 @@ export function useEncargadoNav() {
         restaurant,
         restaurantInitial,
         planName,
+        publicationState: commerceState,
         navigate,
         goToConfig,
         goToNewVenta,

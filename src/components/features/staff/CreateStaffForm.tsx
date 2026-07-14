@@ -28,6 +28,7 @@ export default function CreateStaffForm({
 }: CreateStaffFormProps) {
     const form = useCreateStaffForm();
     const disabled = !limitGate.canCreate || isSubmitting;
+    const ph = STAFF_FORM.placeholders;
 
     const handleGeneratePassword = () => {
         const password = generateStaffPassword();
@@ -40,7 +41,7 @@ export default function CreateStaffForm({
             onSubmit={form.handleSubmit(async (values) => {
                 await onSubmit(values);
             })}
-            className="space-y-4"
+            className="space-y-5"
         >
             <Controller
                 control={form.control}
@@ -57,69 +58,78 @@ export default function CreateStaffForm({
             <div className="grid gap-4 sm:grid-cols-2">
                 <FormInput
                     label="Nombre"
+                    placeholder={ph.es_nom}
                     {...form.register('es_nom')}
                     error={form.errors.es_nom?.message}
                     disabled={disabled}
                 />
                 <FormInput
                     label="Apellido"
+                    placeholder={ph.es_ape}
                     {...form.register('es_ape')}
                     error={form.errors.es_ape?.message}
                     disabled={disabled}
                 />
             </div>
 
-            <FormInput
-                label="Nombre de usuario"
-                {...form.register('usu_username')}
-                error={form.errors.usu_username?.message}
-                disabled={disabled}
-            />
-
-            <FormInput
-                label="Email"
-                type="email"
-                {...form.register('usu_mail')}
-                error={form.errors.usu_mail?.message}
-                disabled={disabled}
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+                <FormInput
+                    label="Nombre de usuario"
+                    placeholder={ph.usu_username}
+                    {...form.register('usu_username')}
+                    error={form.errors.usu_username?.message}
+                    disabled={disabled}
+                />
+                <FormInput
+                    label="Email"
+                    type="email"
+                    placeholder={ph.usu_mail}
+                    {...form.register('usu_mail')}
+                    error={form.errors.usu_mail?.message}
+                    disabled={disabled}
+                />
+            </div>
 
             <FormInput
                 label="Celular (opcional)"
+                placeholder={ph.usu_cel}
                 {...form.register('usu_cel')}
                 error={form.errors.usu_cel?.message}
                 disabled={disabled}
             />
 
-            <div className="space-y-2">
+            <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                <div className="space-y-2">
+                    <FormInput
+                        label="Contraseña"
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder={ph.usu_password}
+                        {...form.register('usu_password')}
+                        error={form.errors.usu_password?.message}
+                        helpText={STAFF_FORM.passwordHint}
+                        disabled={disabled}
+                    />
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleGeneratePassword}
+                        disabled={disabled}
+                    >
+                        {STAFF_FORM.generatePassword}
+                    </Button>
+                </div>
                 <FormInput
-                    label="Contraseña"
+                    label={STAFF_FORM.confirmPassword}
                     type="password"
                     autoComplete="new-password"
-                    {...form.register('usu_password')}
-                    error={form.errors.usu_password?.message}
-                    helpText={STAFF_FORM.passwordHint}
+                    placeholder={ph.confirmPassword}
+                    {...form.register('confirmPassword')}
+                    error={form.errors.confirmPassword?.message}
                     disabled={disabled}
                 />
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleGeneratePassword}
-                    disabled={disabled}
-                >
-                    {STAFF_FORM.generatePassword}
-                </Button>
             </div>
-
-            <FormInput
-                label={STAFF_FORM.confirmPassword}
-                type="password"
-                autoComplete="new-password"
-                {...form.register('confirmPassword')}
-                error={form.errors.confirmPassword?.message}
-                disabled={disabled}
-            />
 
             {submitError ? <ErrorMessage error={submitError} /> : null}
 

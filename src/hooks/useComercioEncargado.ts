@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { getComecioByEncargado } from "@/api/restaurantesFetch";
 import { Sucursal, ComercioEncargadoResponse } from "@/types/sucursal";
@@ -89,14 +89,11 @@ export const useComercioData = () => {
                 COMERCIO_STORAGE_KEY,
                 JSON.stringify(clientInitial!.comercioEncargado)
             );
+            dispatch({ type: "apply", sucursal: prefetched });
         }
     }, [prefetched, clientInitial]);
 
     useEffect(() => {
-        if (prefetched) {
-            return;
-        }
-
         let cancelled = false;
 
         const applySucursal = (s: Sucursal | null) => {
@@ -104,11 +101,6 @@ export const useComercioData = () => {
                 dispatch({ type: "apply", sucursal: s });
             }
         };
-
-        const fromStorage = readComercioFromStorage();
-        if (fromStorage) {
-            applySucursal(fromStorage);
-        }
 
         const handleComercioLoaded = (e: Event) => {
             const data = (e as CustomEvent<ComercioEncargadoResponse>).detail;
@@ -119,28 +111,38 @@ export const useComercioData = () => {
 
         window.addEventListener(COMERCIO_LOADED_EVENT, handleComercioLoaded);
 
-        const needsFetch =
-            !fromStorage &&
-            isAuthenticated &&
-            userRole === "encargado" &&
-            !!token;
+        if (!prefetched) {
+            const fromStorage = readComercioFromStorage();
+            if (fromStorage) {
+                applySucursal(fromStorage);
+            }
 
-        if (needsFetch) {
-            dispatch({ type: "loading" });
-            fetchComercioSucursal(token!)
-                .then((s) => {
-                    if (!cancelled) applySucursal(s);
-                })
-                .catch((err: unknown) => {
-                    if (!cancelled) {
-                        dispatch({
-                            type: "error",
-                            message: err instanceof Error ? err.message : "Error al cargar el comercio",
-                        });
-                    }
-                });
-        } else if (!fromStorage) {
-            dispatch({ type: "apply", sucursal: null });
+            const needsFetch =
+                !fromStorage &&
+                isAuthenticated &&
+                userRole === "encargado" &&
+                !!token;
+
+            if (needsFetch) {
+                dispatch({ type: "loading" });
+                fetchComercioSucursal(token!)
+                    .then((s) => {
+                        if (!cancelled) applySucursal(s);
+                    })
+                    .catch((err: unknown) => {
+                        if (!cancelled) {
+                            dispatch({
+                                type: "error",
+                                message:
+                                    err instanceof Error
+                                        ? err.message
+                                        : "Error al cargar el comercio",
+                            });
+                        }
+                    });
+            } else if (!fromStorage) {
+                dispatch({ type: "apply", sucursal: null });
+            }
         }
 
         return () => {
@@ -149,10 +151,31 @@ export const useComercioData = () => {
         };
     }, [isAuthenticated, userRole, token, prefetched]);
 
+    const refetchComercio = useCallback(async () => {
+        if (!token || userRole !== "encargado") return null;
+        localStorage.removeItem(COMERCIO_STORAGE_KEY);
+        dispatch({ type: "loading" });
+        try {
+            const sucursal = await fetchComercioSucursal(token);
+            dispatch({ type: "apply", sucursal });
+            return sucursal;
+        } catch (err: unknown) {
+            dispatch({
+                type: "error",
+                message:
+                    err instanceof Error
+                        ? err.message
+                        : "Error al cargar el comercio",
+            });
+            return null;
+        }
+    }, [token, userRole]);
+
     return {
         comercioData: state.comercioData,
         loading: state.loading,
         error: state.error,
+        refetchComercio,
         clearComercioData: () => {
             localStorage.removeItem(COMERCIO_STORAGE_KEY);
             dispatch({ type: "clear" });

@@ -485,7 +485,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             return await createProductoAction(data);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['productos', mode] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
         },
         onError: (error) => {
             logger.error('❌ Error creando producto:', error);
@@ -507,7 +507,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             return await updateProductoDataAction(id, updateData.data);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['productos', mode] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
             logger.log('✅ Producto actualizado exitosamente');
         },
         onError: (error) => {
@@ -522,7 +522,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             return await deleteProductoAction(id);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['productos', mode] });
+            queryClient.invalidateQueries({ queryKey: ['productos'] });
         },
         onError: (error) => {
             logger.error('❌ Error eliminando producto:', error);

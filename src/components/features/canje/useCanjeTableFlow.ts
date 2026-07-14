@@ -196,10 +196,7 @@ export function useCanjeTableFlow({
             }
 
             handleClosePaso2();
-
-            setTimeout(() => {
-                refreshAll();
-            }, 500);
+            // canje*Mutation ya invalida las queries de canjes
         } catch (canjeError) {
             logger.error('Error en operación de canje', canjeError, { category: 'api' });
 

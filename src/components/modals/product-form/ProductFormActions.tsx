@@ -83,7 +83,7 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
                 <>
                     <Button
                         type="submit"
-                        variant="outline"
+                        variant="modalQuiet"
                         disabled={isBusy}
                         className="sm:w-auto sm:min-w-[10rem]"
                         onClick={() => onPrepareSubmitIntent?.('publish')}

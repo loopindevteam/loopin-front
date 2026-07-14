@@ -28,7 +28,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
-    const { updateSucursalPhoto, refresh, isUpdatingPhoto } = useSucursalEncargado({});
+    const { updateSucursalPhoto, isUpdatingPhoto } = useSucursalEncargado({});
     const { showToast } = useToast();
 
     const handleLogoChange = () => {
@@ -50,7 +50,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         try {
             const response = await updateSucursalPhoto(file);
             showToast(response.mensaje || 'Logo actualizado exitosamente', 'success');
-            await refresh();
+            // updatePhotoMutation ya invalida + setQueryData
         } catch (error: unknown) {
             logger.error('Error updating logo', error, { category: 'api' });
             showToast(

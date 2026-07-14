@@ -5,10 +5,14 @@ import {
     businessStaffListResponseSchema,
     createBusinessUserRequestSchema,
     createBusinessUserResponseSchema,
+    updateBusinessUserStatusRequestSchema,
+    updateBusinessUserStatusResponseSchema,
     type BusinessStaffListResponse,
     type BusinessUserProfileResponse,
     type CreateBusinessUserRequest,
     type CreateBusinessUserResponse,
+    type UpdateBusinessUserStatusRequest,
+    type UpdateBusinessUserStatusResponse,
 } from '@/types/domain/staff';
 import { STAFF_LIST_ENABLED } from '@/lib/business/staff/staffListConstants';
 
@@ -54,6 +58,22 @@ export class StaffApi {
             businessStaffListResponseSchema,
             await this.api.get('/usuarios/negocio'),
             'GET /usuarios/negocio'
+        );
+    }
+
+    async updateStaffStatus(
+        usuId: string,
+        request: UpdateBusinessUserStatusRequest
+    ): Promise<UpdateBusinessUserStatusResponse> {
+        const payload = parseContract(
+            updateBusinessUserStatusRequestSchema,
+            request,
+            'estado de usuario de negocio'
+        );
+        return parseContract(
+            updateBusinessUserStatusResponseSchema,
+            await this.api.patch(`/usuarios/negocio/${usuId}`, payload),
+            'PATCH /usuarios/negocio/{usu_id}'
         );
     }
 }

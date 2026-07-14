@@ -37,7 +37,7 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
     } = useDashboardMetrics(undefined, initialBundle);
 
     return (
-        <div className="flex flex-col gap-3 md:gap-4 w-full min-w-0 flex-1 overflow-y-auto px-4 md:px-6 py-4 md:py-6">
+        <div className="flex flex-col gap-3 md:gap-4 w-full min-w-0 flex-1 overflow-y-auto py-4 md:py-6">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 flex-shrink-0">
                 <div>
                     <h1 className="text-3xl lg:text-3xl font-bold text-[var(--violet)] tracking-tight">

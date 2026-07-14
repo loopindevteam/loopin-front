@@ -31,8 +31,10 @@
   --gray-800: #1c1c1c;
   --gray-900: #0c0c0c;
 
+  --account-status-h: 0px;
   --plan-banner-h: 0px;
   --encargado-mobile-nav-h: 0px;
+  --admin-mobile-nav-h: 0px;
   --encargado-gutter: 1rem;
   --success: #23d691;
 

@@ -1,10 +1,17 @@
 import type { PublicationStatus } from '@/types/domain/publication';
 
-export const PRODUCT_PUBLICATION_LABELS: Record<PublicationStatus, string> = {
-    not_published: 'Borrador',
+/** Glosario UI canónico de estados de publicación (nunca “Aprobado”). */
+export const PUBLICATION_STATUS_LABELS: Record<PublicationStatus, string> = {
+    not_published: 'No publicado',
     under_review: 'En revisión',
     published: 'Publicado',
     rejected: 'Rechazado',
+};
+
+/** Labels en tabla/form de producto (`not_published` → Borrador). */
+export const PRODUCT_PUBLICATION_LABELS: Record<PublicationStatus, string> = {
+    ...PUBLICATION_STATUS_LABELS,
+    not_published: 'Borrador',
 };
 
 export const PRODUCT_PUBLICATION_REASONS = {
@@ -16,7 +23,7 @@ export const PRODUCT_PUBLICATION_REASONS = {
         'Al guardar, el producto vuelve a borrador y deberás enviarlo a revisión de nuevo.',
     publishConfirmTitle: 'Enviar a revisión',
     publishConfirmMessage:
-        'Se enviará a moderación automática. ¿Querés continuar?',
+        'Tu producto será revisado por un moderador para publicarlo. ¿Querés continuar?',
     publishSuccess: 'Producto enviado a revisión',
     planLimitReached: 'Alcanzaste el límite de productos publicados de tu plan.',
     createDraft: 'Crear borrador',

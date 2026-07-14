@@ -1,5 +1,6 @@
 import {
     AUTH_DESTINATION,
+    isFinishedAuthDestination,
     resolveAuthDestination,
     resolveAuthDestinationForSession,
     resolveEncargadoDestination,
@@ -19,6 +20,21 @@ describe('resolveEncargadoDestination', () => {
     it('sends none to step2', () => {
         expect(resolveEncargadoDestination('none')).toBe(AUTH_DESTINATION.ENCARGADO_STEP2);
         expect(resolveEncargadoDestination(undefined)).toBe(AUTH_DESTINATION.ENCARGADO_STEP2);
+    });
+});
+
+describe('isFinishedAuthDestination', () => {
+    it('accepts finished app destinations', () => {
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.HOME)).toBe(true);
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.DASHBOARD)).toBe(true);
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.ADMIN)).toBe(true);
+    });
+
+    it('rejects wizard / incomplete destinations', () => {
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.ENCARGADO_STEP2)).toBe(false);
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.ENCARGADO_STEP3)).toBe(false);
+        expect(isFinishedAuthDestination(AUTH_DESTINATION.ONBOARDING)).toBe(false);
+        expect(isFinishedAuthDestination(null)).toBe(false);
     });
 });
 

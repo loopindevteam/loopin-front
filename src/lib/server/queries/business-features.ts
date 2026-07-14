@@ -71,10 +71,19 @@ export async function getComplianceServer() {
     );
 }
 
-export async function getPublicationRequestsServer() {
+export async function getPublicationRequestsServer(query?: {
+    id_tip_sol?: 1 | 2;
+    id_est_sol?: 9 | 10 | 11 | 12;
+    limite?: number;
+}) {
     const session = await requireAnyRole(['encargado', 'admin']);
+    const params = new URLSearchParams();
+    if (query?.id_tip_sol != null) params.set('id_tip_sol', String(query.id_tip_sol));
+    if (query?.id_est_sol != null) params.set('id_est_sol', String(query.id_est_sol));
+    params.set('limite', String(query?.limite ?? 20));
+    const qs = params.toString();
     return validatedServerFetch(
-        '/solicitud_publicacion',
+        qs ? `/solicitud_publicacion?${qs}` : '/solicitud_publicacion',
         publicationRequestsResponseSchema,
         {
             token: session.token,

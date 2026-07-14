@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { PlanUpgradeStrip } from "@/components/business/plan";
+import AccountStatusStripContainer from "@/components/business/status/AccountStatusStripContainer";
 import EncargadoLayout from "@/components/layouts/EncargadoLayout";
 import EncargadoMobileNav from "@/components/layouts/encargado/EncargadoMobileNav";
 import { EncargadoNavProvider } from "@/components/layouts/encargado/EncargadoNavProvider";
@@ -25,6 +26,7 @@ export default function EncargadoLayoutShell({
 }) {
     return (
         <EncargadoNavProvider>
+            <AccountStatusStripContainer />
             <PlanUpgradeStrip />
             <EncargadoMobileNav />
             <ManagerSidebar />

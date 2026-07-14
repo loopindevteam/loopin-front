@@ -3,11 +3,9 @@ import type { BusinessUserRole } from '@/types/domain/staff';
 
 export const STAFF_PAGE = {
     title: 'Equipo',
-    subtitle: 'Agregá usuarios para operar tu comercio',
+    subtitle: 'Agregá y gestioná usuarios de tu comercio',
     emptyState:
         'Todavía no agregaste usuarios. Creá operativos para caja y canjes, o encargados con acceso completo.',
-    noListNote:
-        'Por ahora solo podés dar de alta usuarios. Edición y baja estarán disponibles en una próxima versión.',
 } as const;
 
 export const STAFF_ROLE_COPY: Record<
@@ -33,6 +31,15 @@ export const STAFF_FORM = {
     confirmPassword: 'Confirmar contraseña',
     passwordHint:
         'Mínimo 6 caracteres, una mayúscula y un carácter especial.',
+    placeholders: {
+        es_nom: 'Juan',
+        es_ape: 'Pérez',
+        usu_username: 'operador_caja',
+        usu_mail: 'usuario@comercio.com',
+        usu_cel: '11 2345-6789',
+        usu_password: 'Mín. 6 caracteres',
+        confirmPassword: 'Repetí la contraseña',
+    },
 } as const;
 
 export const STAFF_SUCCESS = {

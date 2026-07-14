@@ -91,14 +91,27 @@ function getFastApiFieldErrors(detail: unknown): ApiFieldErrors | undefined {
     };
 }
 
+function getTypedDetailCode(detail: unknown): string | null {
+    if (!detail || typeof detail !== 'object') return null;
+    const code = (detail as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+}
+
 export function toApiDomainError(error: unknown): ApiDomainError {
     if (error instanceof ApiDomainError) return error;
 
     if (isApiHttpError(error)) {
         let code: ApiDomainErrorCode = 'UNKNOWN';
+        const typedCode = getTypedDetailCode(error.detail);
 
         if (error.status === 401) code = 'UNAUTHENTICATED';
-        else if (error.status === 403 && messageIncludes(error, 'no verificado')) {
+        else if (typedCode === 'PLAN_LIMIT_REACHED') code = 'PLAN_LIMIT_REACHED';
+        else if (
+            typedCode === 'PLAN_FEATURE_NOT_AVAILABLE' ||
+            typedCode === 'FEATURE_NOT_INCLUDED'
+        ) {
+            code = 'FEATURE_NOT_INCLUDED';
+        } else if (error.status === 403 && messageIncludes(error, 'no verificado')) {
             code = 'EMAIL_NOT_VERIFIED';
         } else if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
             code = 'FEATURE_NOT_INCLUDED';
@@ -111,9 +124,16 @@ export function toApiDomainError(error: unknown): ApiDomainError {
         else if (error.status === 429) code = 'RATE_LIMITED';
         else if (error.status === 502) code = 'PAYMENT_PROVIDER_ERROR';
 
+        const typedMessage =
+            error.detail &&
+            typeof error.detail === 'object' &&
+            typeof (error.detail as { mensaje?: unknown }).mensaje === 'string'
+                ? String((error.detail as { mensaje: string }).mensaje)
+                : error.message;
+
         return new ApiDomainError({
             code,
-            message: error.message,
+            message: typedMessage,
             status: error.status,
             detail: error.detail,
             body: error.data,

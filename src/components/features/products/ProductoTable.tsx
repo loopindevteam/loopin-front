@@ -14,7 +14,6 @@ import { usePublishProduct } from '@/hooks/business/usePublication';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
-import PublicationRequestsPanel from '@/components/features/publication/PublicationRequestsPanel';
 import { Product } from '@/types/product';
 import { ProductoFormModalContainer } from '@/components/modals/ProductFormModal';
 import { createProductoColumns } from './ProductColumns';
@@ -121,6 +120,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             }
 
             if (publishError instanceof ApiDomainError && publishError.status === 400) {
+                // Solo recovery: mutation puede haber dejado cache inconsistente.
                 void refresh();
             }
 
@@ -146,7 +146,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             setIsFormModalOpen(false);
             setSelectedProducto(null);
             setPublishTargetId(null);
-            await refresh();
+            // invalidatePublication en onSuccess ya refetcha productos / solicitudes
         } catch (publishError) {
             handlePublishError(publishError, { partialDraft });
         }
@@ -185,7 +185,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                         );
                         setIsFormModalOpen(false);
                         setSelectedProducto(null);
-                        await refresh();
+                        // createMutation ya invalidó ['productos']
                         return;
                     }
 
@@ -193,7 +193,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                     setSelectedProducto(null);
                     setIsFormModalOpen(false);
                     setIsPublishDialogOpen(true);
-                    await refresh();
                     return;
                 }
             } else {
@@ -247,6 +246,16 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
 
         } catch (error) {
             logger.error('❌ Error en handleFormSubmit:', error);
+            if (
+                error instanceof ApiDomainError &&
+                (error.code === 'CONFLICT' || error.status === 409)
+            ) {
+                const message =
+                    'No se puede editar: el producto está en revisión o tiene una solicitud pendiente.';
+                setError(message);
+                showToast(message, 'error');
+                throw error;
+            }
             const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
             setError(errorMessage);
             throw error;
@@ -320,11 +329,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
 
     return (
         <div className={className}>
-            {canManagePublication ? (
-                <div className="mb-4">
-                    <PublicationRequestsPanel />
-                </div>
-            ) : null}
             <PlanLimitBanner limitGate={productLimitGate} />
             <PlanInlineLimitAlerts className="mb-4" />
             <TablePageShell

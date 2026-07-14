@@ -75,3 +75,17 @@ export function resolveAuthDestinationForSession(
 ): string | null {
     return resolveAuthDestination({ ...input, registerTrack: null });
 }
+
+/**
+ * Destinos de app ya operativa. En /login solo auto-redirigimos a estos;
+ * wizard (step2/step3/onboarding) se reanuda tras login explícito o al entrar a /res.
+ */
+export function isFinishedAuthDestination(
+    path: string | null | undefined
+): path is string {
+    return (
+        path === AUTH_DESTINATION.HOME ||
+        path === AUTH_DESTINATION.DASHBOARD ||
+        path === AUTH_DESTINATION.ADMIN
+    );
+}

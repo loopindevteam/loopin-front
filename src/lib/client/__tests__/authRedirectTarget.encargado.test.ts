@@ -38,7 +38,7 @@ describe('getLoginRedirectTarget', () => {
         ).toBe('/home');
     });
 
-    it('redirects encargado with pending business setup to step3', () => {
+    it('does not auto-redirect encargado with pending business setup from login', () => {
         sessionStorage.setItem(ENCARGADO_REGISTER_INTENT_KEY, 'encargado');
 
         expect(
@@ -51,10 +51,10 @@ describe('getLoginRedirectTarget', () => {
                 encargadoSetup: 'manager_only',
                 token: 'valid-token',
             })
-        ).toBe('/register/encargado/step3');
+        ).toBeNull();
     });
 
-    it('redirects encargado with unknown setup to step2', () => {
+    it('does not auto-redirect encargado with unknown setup from login', () => {
         sessionStorage.setItem(ENCARGADO_REGISTER_INTENT_KEY, 'encargado');
 
         expect(
@@ -66,7 +66,7 @@ describe('getLoginRedirectTarget', () => {
                 userRole: 'encargado',
                 token: 'valid-token',
             })
-        ).toBe('/register/encargado/step2');
+        ).toBeNull();
     });
 
     it('redirects fully authenticated encargado to dashboard', () => {

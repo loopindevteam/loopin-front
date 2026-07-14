@@ -111,7 +111,6 @@ export const createProductoColumns = (
                         <ProductImage src={row.original.pro_url_foto} alt={nombre} size={40} />
                         <div className="ml-4">
                             <div className="text-sm font-medium text-[var(--black)]">{nombre}</div>
-                            <div className="text-sm text-[var(--gray-400)]">ID: {row.original.pro_id}</div>
                         </div>
                     </div>
                 );
@@ -180,12 +179,6 @@ export const createProductoColumns = (
                             <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${dotClasses}`}></div>
                             {cantidad}
                         </span>
-                        {isLowStock && cantidad > 0 && (
-                            <div className="text-xs text-red-600 mt-1">Stock bajo</div>
-                        )}
-                        {cantidad === 0 && (
-                            <div className="text-xs text-red-600 mt-1">Sin stock</div>
-                        )}
                     </div>
                 );
             },

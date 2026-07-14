@@ -138,7 +138,6 @@ export function useCuponTableFlow({
             };
 
             await createCuponPromocion(requestData);
-            await refreshPromocionales();
 
             setCurrentModal('none');
             setPromocionSubtipo(null);
@@ -170,7 +169,6 @@ export function useCuponTableFlow({
             };
 
             await createCuponPuntos(requestData);
-            await refreshPuntos();
 
             setCurrentModal('none');
 
@@ -220,12 +218,6 @@ export function useCuponTableFlow({
                 cuponToUpdateEstado.tipo
             );
 
-            if (cuponToUpdateEstado.tipo === 'promocional') {
-                await refreshPromocionales();
-            } else {
-                await refreshPuntos();
-            }
-
             setIsUpdateEstadoModalOpen(false);
             setCuponToUpdateEstado(null);
 
@@ -271,7 +263,6 @@ export function useCuponTableFlow({
             try {
                 logger.log('Eliminar cupón:', selectedCupon);
                 showToast('Función de eliminación en desarrollo', 'info');
-                await refreshAll();
                 setSelectedCupon(null);
                 setIsDeleteDialogOpen(false);
             } catch (deleteError) {

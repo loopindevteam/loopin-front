@@ -5,6 +5,8 @@ export interface EncargadoSucursalDisplay extends Sucursal {
     rub_id?: number;
     rub_nom?: string;
     loc_id?: number;
+    loc_nom?: string;
+    pro_id?: number;
 }
 
 export function mapCommerceFormDefaults(

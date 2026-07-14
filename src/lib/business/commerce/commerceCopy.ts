@@ -1,3 +1,5 @@
+import { PUBLICATION_STATUS_LABELS } from '@/lib/business/publication/productPublicationCopy';
+
 export const COMMERCE_PAGE = {
     editTitle: 'Información del comercio',
     editSubtitle: 'Datos principales del establecimiento',
@@ -5,10 +7,14 @@ export const COMMERCE_PAGE = {
     saveButton: 'Guardar cambios',
     savingButton: 'Guardando...',
     cancelButton: 'Cancelar',
-    saveSuccess: 'Comercio actualizado correctamente',
+    saveSuccess: 'Comercio actualizado. Quedó en revisión de publicación.',
     saveError: 'No se pudo actualizar el comercio',
-    missingPrefillHint:
-        'Si celular o localidad no aparecen cargados, completalos y guardá. El backend aún no los devuelve en la consulta inicial.',
+    pendingReviewError:
+        'Ya hay una solicitud de publicación del comercio en revisión. Esperá la resolución antes de volver a editar.',
+    publicationBadge: {
+        ...PUBLICATION_STATUS_LABELS,
+        unknown: 'Estado desconocido',
+    },
 } as const;
 
 export const RELACION_PUNTOS_MODAL = {

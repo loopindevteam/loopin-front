@@ -12,7 +12,10 @@ import { isJwtExpired } from '@/lib/server/auth/jwt';
 import { getInAppProvider } from '@/lib/inAppBrowser';
 import type { AuthRole } from '@/types/auth';
 import type { EncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
-import { resolveEncargadoDestination } from '@/lib/auth/resolveAuthDestination';
+import {
+    isFinishedAuthDestination,
+    resolveEncargadoDestination,
+} from '@/lib/auth/resolveAuthDestination';
 
 const OPEN_IN_BROWSER_PATH = '/abrir-en-navegador';
 
@@ -109,9 +112,11 @@ export function proxy(request: NextRequest) {
             const metaRaw = request.cookies.get(AUTH_META_COOKIE)?.value;
             const { role, encargadoSetup } = parseSessionMeta(metaRaw);
             if (token && !isJwtExpired(token) && role) {
-                return NextResponse.redirect(
-                    new URL(homePathForRole(role, encargadoSetup), request.url)
-                );
+                const dest = homePathForRole(role, encargadoSetup);
+                // No echar de /login a wizard (step2/step3); eso es post-login o /res.
+                if (isFinishedAuthDestination(dest)) {
+                    return NextResponse.redirect(new URL(dest, request.url));
+                }
             }
         }
         return NextResponse.next();

@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { updateSucursalAction } from '@/actions/encargado/sucursales';
 import { useBusinessLookups } from '@/hooks/business/useBusiness';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
-import { useComercioData, COMERCIO_LOADED_EVENT } from '@/hooks/useComercioEncargado';
+import { useComercioData } from '@/hooks/useComercioEncargado';
 import { useLocationForm } from '@/hooks/useLocationForm';
 import {
     COMMERCE_PAGE,
@@ -19,11 +19,14 @@ import {
     type CommerceFormValues,
     type EncargadoSucursalDisplay,
 } from '@/lib/business/commerce';
+import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { unwrapActionResult } from '@/types/api/action-result';
+import { ApiDomainError } from '@/types/api/domain-error';
 
 export function useCommerceEditFlow() {
     const router = useRouter();
-    const { comercioData, loading } = useComercioData();
+    const queryClient = useQueryClient();
+    const { comercioData, loading, refetchComercio } = useComercioData();
     const { canManageBusiness } = useEncargadoCapabilities();
     const [isEditing, setIsEditing] = useState(false);
     const [showRelacionModal, setShowRelacionModal] = useState(false);
@@ -33,7 +36,25 @@ export function useCommerceEditFlow() {
 
     const displayData = comercioData as EncargadoSucursalDisplay | null;
     const { rubros, localidades, provincias } = useBusinessLookups(canManageBusiness);
-    const location = useLocationForm();
+    const {
+        provinciaOptions,
+        localidadOptions,
+        selectedProvincia,
+        selectedLocalidad,
+        setSelectedProvincia,
+        setSelectedLocalidad,
+        canSelectLocalidad,
+    } = useLocationForm();
+
+    const location = {
+        provinciaOptions,
+        localidadOptions,
+        selectedProvincia,
+        selectedLocalidad,
+        setSelectedProvincia,
+        setSelectedLocalidad,
+        canSelectLocalidad,
+    };
 
     const form = useForm<CommerceFormValues>({
         resolver: zodResolver(commerceFormSchema),
@@ -45,6 +66,30 @@ export function useCommerceEditFlow() {
             form.reset(mapCommerceFormDefaults(displayData));
         }
     }, [displayData, form, isEditing]);
+
+    useEffect(() => {
+        if (!isEditing || !displayData?.pro_id) return;
+        if (selectedProvincia !== displayData.pro_id) {
+            setSelectedProvincia(displayData.pro_id);
+        }
+    }, [displayData?.pro_id, isEditing, selectedProvincia, setSelectedProvincia]);
+
+    useEffect(() => {
+        if (!isEditing || !displayData?.loc_id || !displayData?.pro_id) return;
+        if (
+            selectedProvincia === displayData.pro_id &&
+            selectedLocalidad !== displayData.loc_id
+        ) {
+            setSelectedLocalidad(displayData.loc_id);
+        }
+    }, [
+        displayData?.loc_id,
+        displayData?.pro_id,
+        isEditing,
+        selectedLocalidad,
+        selectedProvincia,
+        setSelectedLocalidad,
+    ]);
 
     const rubroOptions = useMemo(
         () =>
@@ -71,10 +116,23 @@ export function useCommerceEditFlow() {
         retry: false,
     });
 
-    const refreshComercioCache = useCallback(() => {
-        localStorage.removeItem('comercio_encargado_data');
-        window.dispatchEvent(new CustomEvent(COMERCIO_LOADED_EVENT));
-    }, []);
+    const refreshComercioCache = useCallback(async () => {
+        await refetchComercio();
+    }, [refetchComercio]);
+
+    const resolveSaveError = (error: unknown): string => {
+        if (error instanceof ApiDomainError) {
+            if (
+                error.status === 400 &&
+                /solicitud|revisi[oó]n/i.test(error.message)
+            ) {
+                return COMMERCE_PAGE.pendingReviewError;
+            }
+            return error.message;
+        }
+        if (error instanceof Error) return error.message;
+        return COMMERCE_PAGE.saveError;
+    };
 
     const submitUpdate = useCallback(
         async (
@@ -87,9 +145,17 @@ export function useCommerceEditFlow() {
             setShowRelacionModal(false);
             setPendingValues(null);
             refreshComercioCache();
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: businessQueryKeys.publication.requests(),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: businessQueryKeys.business.compliance(),
+                }),
+            ]);
             router.refresh();
         },
-        [refreshComercioCache, router, updateMutation]
+        [queryClient, refreshComercioCache, router, updateMutation]
     );
 
     const handleSave = form.handleSubmit(async (values) => {
@@ -108,9 +174,7 @@ export function useCommerceEditFlow() {
         try {
             await submitUpdate(values);
         } catch (error) {
-            toast.error(
-                error instanceof Error ? error.message : COMMERCE_PAGE.saveError
-            );
+            toast.error(resolveSaveError(error));
         }
     });
 
@@ -120,9 +184,7 @@ export function useCommerceEditFlow() {
             try {
                 await submitUpdate(pendingValues, actualizacion_masiva_productos);
             } catch (error) {
-                toast.error(
-                    error instanceof Error ? error.message : COMMERCE_PAGE.saveError
-                );
+                toast.error(resolveSaveError(error));
             }
         },
         [pendingValues, submitUpdate]
@@ -154,6 +216,5 @@ export function useCommerceEditFlow() {
         confirmRelacionUpdate,
         cancelEdit,
         isSaving: updateMutation.isPending,
-        missingPrefillHint: COMMERCE_PAGE.missingPrefillHint,
     };
 }

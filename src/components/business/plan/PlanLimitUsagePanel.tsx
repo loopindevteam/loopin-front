@@ -51,13 +51,13 @@ export default function PlanLimitUsagePanel({
 
     return (
         <section
-            className={`rounded-xl border border-gray-200 bg-white p-5 space-y-4 ${className}`}
+            className={`rounded-xl border border-gray-200 bg-white p-5 space-y-5 ${className}`}
         >
             <h3 className="text-sm font-semibold text-[var(--violet)]">
                 {PLAN_LIMIT_ERROR_COPY.usageHeading}
             </h3>
 
-            <ul className="space-y-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((item) => {
                     const Icon = PLAN_LIMIT_ICONS[item.code];
                     const showBar =
@@ -67,9 +67,12 @@ export default function PlanLimitUsagePanel({
                         item.status !== 'not_included';
 
                     return (
-                        <li key={item.code} className="space-y-1.5">
+                        <li
+                            key={item.code}
+                            className="space-y-2 rounded-lg border border-gray-100 bg-gray-50/50 p-3"
+                        >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="flex items-center gap-2 text-gray-700 min-w-0">
+                                <span className="flex min-w-0 items-center gap-2 text-gray-700">
                                     <Icon className="h-4 w-4 shrink-0 text-[var(--violet-200)]" />
                                     <span className="truncate">{item.label}</span>
                                 </span>
@@ -79,7 +82,7 @@ export default function PlanLimitUsagePanel({
                             </div>
 
                             {showBar ? (
-                                <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
                                     <div
                                         className={`h-full rounded-full transition-all ${usageBarTone(item.status)}`}
                                         style={{ width: `${usagePercent(item)}%` }}

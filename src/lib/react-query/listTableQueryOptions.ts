@@ -1,10 +1,10 @@
 import { STALE_DEFAULT } from '@/lib/react-query/queryConfig';
 
-/** Queries de tablas encargado: refetch al cambiar page/limit/cursor en el queryKey. */
+/** Queries de tablas encargado: confían en SSR/staleTime; el botón refresh fuerza refetch. */
 export const listTableQueryOptions = {
     staleTime: STALE_DEFAULT,
     refetchOnWindowFocus: false as const,
-    refetchOnMount: true as const,
+    refetchOnMount: false as const,
 };
 
 export function liveListTableQueryOptions(

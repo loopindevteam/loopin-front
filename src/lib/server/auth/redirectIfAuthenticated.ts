@@ -1,8 +1,12 @@
 import { redirect } from 'next/navigation';
 import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
-import { resolveAuthDestinationForSession } from '@/lib/auth/resolveAuthDestination';
+import {
+    isFinishedAuthDestination,
+    resolveAuthDestinationForSession,
+} from '@/lib/auth/resolveAuthDestination';
 import { getServerSession } from './getServerSession';
 
+/** Solo saca de login/register si la sesión ya tiene destino de app operativa. */
 export async function redirectIfAuthenticated(): Promise<void> {
     const session = await getServerSession();
     if (!session?.token) return;
@@ -17,7 +21,7 @@ export async function redirectIfAuthenticated(): Promise<void> {
         encargadoSetup,
     });
 
-    if (target) {
+    if (isFinishedAuthDestination(target)) {
         redirect(target);
     }
 }

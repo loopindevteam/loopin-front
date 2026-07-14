@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Coins, Calendar, Users, Shuffle } from "lucide-react";
+import { Coins, Users, Shuffle } from "lucide-react";
 import Input from "@/components/ui/inputs/Input";
 import Button from "@/components/ui/buttons/Button";
 import { FieldErrors, UseFormHandleSubmit, UseFormRegister, UseFormSetValue } from "react-hook-form";
@@ -37,10 +37,13 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
     <div className={`space-y-6 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
         <form onSubmit={onSubmit} className="space-y-6">
             <div>
-                <div className="flex gap-2">
-                    <div className="flex-1">
+                <label className="mb-2 block text-sm font-light text-[var(--violet-100)]">
+                    Código del cupón *
+                </label>
+                <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
                         <Input
-                            label="Código del cupón *"
+                            variant="modal"
                             {...register("cod_pun_publico")}
                             placeholder="PUNTOS2024"
                             error={errors.cod_pun_publico?.message}
@@ -55,11 +58,11 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                     <Button
                         type="button"
                         onClick={onGenerateCode}
-                        className="hover:text-[var(--violet-100)] self-end"
+                        className="h-[46px] w-[46px] shrink-0 p-0 hover:text-[var(--violet-100)]"
                         disabled={isSubmitting}
                         aria-label="Generar código aleatorio"
                     >
-                        <Shuffle size={16} />
+                        <Shuffle size={20} />
                     </Button>
                 </div>
                 <p className="text-xs text-[var(--violet-300)] mt-1">
@@ -70,6 +73,7 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
             <div>
                 <Input
                     label="Cantidad de puntos *"
+                    variant="modal"
                     type="number"
                     min="1"
                     max="100000"
@@ -83,19 +87,21 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                 </p>
             </div>
 
-            <div>
+            <div className="cupon-modal-datetime">
                 <Input
                     label="Fecha de expiración *"
+                    variant="modal"
                     type="datetime-local"
+                    className="w-full"
                     {...register("cod_pun_fecha_expiracion")}
                     error={errors.cod_pun_fecha_expiracion?.message}
-                    icon={<Calendar size={16} />}
                 />
             </div>
 
             <div>
                 <Input
                     label="Usos máximos *"
+                    variant="modal"
                     type="number"
                     min="1"
                     max="10000"

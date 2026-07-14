@@ -37,6 +37,13 @@ function formatHttpErrorMessage(
             const joined = parts.filter(Boolean).join('; ');
             if (joined) return joined;
         } else if (typeof detail === 'object') {
+            const record = detail as { mensaje?: unknown; message?: unknown; detail?: unknown };
+            if (typeof record.mensaje === 'string' && record.mensaje.trim()) {
+                return record.mensaje;
+            }
+            if (typeof record.message === 'string' && record.message.trim()) {
+                return record.message;
+            }
             try {
                 return JSON.stringify(detail);
             } catch {
@@ -238,6 +245,13 @@ export class ApiClient {
     async put<T>(endpoint: string, data: unknown): Promise<T> {
         return this.request<T>(endpoint, {
             method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async patch<T>(endpoint: string, data: unknown): Promise<T> {
+        return this.request<T>(endpoint, {
+            method: 'PATCH',
             body: JSON.stringify(data),
         });
     }

@@ -110,7 +110,7 @@ export function PlanBillingSummary() {
     );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-8">
+        <div className="w-full space-y-8">
             <PlanComplianceAlerts context={context} />
 
             <div className="flex flex-wrap items-center justify-between gap-3">

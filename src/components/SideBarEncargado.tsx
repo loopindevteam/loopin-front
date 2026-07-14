@@ -15,10 +15,9 @@ const ManagerSidebar = () => {
         restaurant,
         restaurantInitial,
         planName,
+        publicationState,
         navigate,
         goToConfig,
-        goToNewVenta,
-        goToNewCanje,
         handleLogout,
         showConfigure,
     } = useEncargadoNavContext();
@@ -49,6 +48,7 @@ const ManagerSidebar = () => {
                 restaurant={restaurant}
                 restaurantInitial={restaurantInitial}
                 planName={planName}
+                publicationState={publicationState}
                 showConfigure={showConfigure}
                 onConfigure={goToConfig}
                 onLogout={handleLogout}
@@ -59,8 +59,6 @@ const ManagerSidebar = () => {
                 menuItems={menuItems}
                 activeItem={activeItem}
                 onNavigate={navigate}
-                onNewVenta={goToNewVenta}
-                onNewCanje={goToNewCanje}
             />
         </aside>
     );

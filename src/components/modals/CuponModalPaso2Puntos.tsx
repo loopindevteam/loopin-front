@@ -156,7 +156,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 />
 
                 <div className="flex-1 overflow-y-auto pr-1" style={{ maxHeight: 'calc(90vh - 250px)' }}>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 p-2">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-stretch gap-6 mb-4 p-2">
                         <CuponModalPaso2PuntosPreview
                             isMounted={isMounted}
                             effectiveIsClosing={effectiveIsClosing}

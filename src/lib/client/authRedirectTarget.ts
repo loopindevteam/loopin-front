@@ -3,6 +3,7 @@ import { getRegisterTrack } from '@/lib/auth/registerTrack';
 import type { EncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 import {
     AUTH_DESTINATION,
+    isFinishedAuthDestination,
     resolveAuthDestinationForSession,
 } from '@/lib/auth/resolveAuthDestination';
 import { sanitizeAuthReturnPath } from '@/lib/client/authReturnPath';
@@ -45,8 +46,12 @@ export function getLoginRedirectTarget(input: LoginRedirectInput): string | null
         encargadoSetup,
     });
 
+    if (!isFinishedAuthDestination(destination)) {
+        return null;
+    }
+
     const safeReturn = sanitizeAuthReturnPath(returnPath);
-    if (safeReturn && destination && safeReturn === destination) {
+    if (safeReturn && safeReturn === destination) {
         return safeReturn;
     }
 

@@ -21,6 +21,10 @@ export async function resolveApiRole(token: string): Promise<AuthRole | undefine
     });
     if (!userExists) return undefined;
 
+    if (await validateRoleEndpoint('/usuarios/validate_admin', token)) {
+        return 'admin';
+    }
+
     if (await validateRoleEndpoint('/usuarios/validate_cliente', token)) {
         return 'cliente';
     }
@@ -33,6 +37,5 @@ export async function resolveApiRole(token: string): Promise<AuthRole | undefine
         return 'operativo';
     }
 
-    // FastAPI no expone actualmente validate_admin ni un perfil confiable con tip_id.
     return undefined;
 }

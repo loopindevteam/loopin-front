@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { UserPlus, Users } from 'lucide-react';
 import EncargadoPageBody from '@/components/layouts/encargado/EncargadoPageBody';
 import EncargadoPageHeader from '@/components/layouts/encargado/EncargadoPageHeader';
+import { TableViewTabs } from '@/components/table/TableViewTabs';
 import CreateStaffForm from './CreateStaffForm';
 import StaffLimitBanner from './StaffLimitBanner';
 import StaffListPanel from './StaffListPanel';
@@ -25,6 +27,23 @@ export default function StaffPage() {
         reset,
     } = useStaffPageFlow();
 
+    const tabOptions = useMemo(
+        () =>
+            [
+                {
+                    value: 'alta' as const,
+                    label: STAFF_LIST_COPY.tabAlta,
+                    icon: UserPlus,
+                },
+                {
+                    value: 'equipo' as const,
+                    label: STAFF_LIST_COPY.tabEquipo,
+                    icon: Users,
+                },
+            ] as const,
+        []
+    );
+
     return (
         <>
             <EncargadoPageHeader
@@ -32,30 +51,13 @@ export default function StaffPage() {
                 subtitle={STAFF_PAGE.subtitle}
             />
 
-            <EncargadoPageBody className="max-w-2xl space-y-6 pb-4">
-                <div className="flex gap-2 border-b border-gray-200">
-                    <button
-                        type="button"
-                        onClick={() => setTab('alta')}
-                        className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
-                            tab === 'alta'
-                                ? 'border-[var(--violet)] text-[var(--violet)]'
-                                : 'border-transparent text-gray-500 hover:text-gray-700'
-                        }`}
-                    >
-                        {STAFF_LIST_COPY.tabAlta}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setTab('equipo')}
-                        className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
-                            tab === 'equipo'
-                                ? 'border-[var(--violet)] text-[var(--violet)]'
-                                : 'border-transparent text-gray-500 hover:text-gray-700'
-                        }`}
-                    >
-                        {STAFF_LIST_COPY.tabEquipo}
-                    </button>
+            <EncargadoPageBody className="max-w-4xl space-y-6 pb-4">
+                <div className="flex flex-wrap gap-2">
+                    <TableViewTabs
+                        value={tab}
+                        onChange={setTab}
+                        options={tabOptions}
+                    />
                 </div>
 
                 {tab === 'equipo' ? (
@@ -72,7 +74,9 @@ export default function StaffPage() {
                         ) : (
                             <>
                                 {submitError ? (
-                                    <p className="text-sm text-red-600">{submitError}</p>
+                                    <p className="text-sm text-red-600">
+                                        {submitError}
+                                    </p>
                                 ) : null}
                                 <CreateStaffForm
                                     onSubmit={submit}

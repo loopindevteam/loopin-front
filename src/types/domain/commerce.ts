@@ -16,9 +16,10 @@ export const sucursalUpdateResponseSchema = z.object({
     mensaje: z.string(),
     data: z
         .object({
+            id_sol_pub: z.number().int().positive(),
             neg_id: z.number().int().positive(),
             suc_id: z.number().int().positive(),
-            suc_est: z.number().int().optional(),
+            suc_est: z.number().int(),
         })
         .strict(),
 });
@@ -30,10 +31,16 @@ export const encargadoProfileUpdateRequestSchema = z
     .object({
         usu_cel: z.string().trim().optional(),
         usu_loc_id: z.number().int().positive().optional(),
+        usu_nombre: z.string().trim().min(1).optional(),
+        usu_apellido: z.string().trim().min(1).optional(),
     })
     .strict()
     .refine(
-        (data) => data.usu_cel !== undefined || data.usu_loc_id !== undefined,
+        (data) =>
+            data.usu_cel !== undefined ||
+            data.usu_loc_id !== undefined ||
+            data.usu_nombre !== undefined ||
+            data.usu_apellido !== undefined,
         { message: 'Indicá al menos un campo para actualizar' }
     );
 

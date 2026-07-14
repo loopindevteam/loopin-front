@@ -14,7 +14,6 @@ export default function ProfileEditForm() {
         isLoading,
         isEditing,
         setIsEditing,
-        displayName,
         email,
         dni,
         username,
@@ -24,7 +23,8 @@ export default function ProfileEditForm() {
         isSaving,
     } = useProfileEditFlow();
 
-    const { register, control, formState: { errors } } = form;
+    const { register, control, formState: { errors }, watch } = form;
+    const watchedLocId = watch('usu_loc_id');
 
     if (isLoading) {
         return (
@@ -60,16 +60,25 @@ export default function ProfileEditForm() {
                 ) : null}
             </div>
 
-            <p className="mb-4 text-sm text-gray-500">{PROFILE_PAGE.readOnlyNameHint}</p>
-
             <form onSubmit={handleSave} className="space-y-4">
-                <Input
-                    type="text"
-                    label="Nombre completo"
-                    value={displayName}
-                    disabled
-                    readOnly
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Input
+                        type="text"
+                        label="Nombre"
+                        disabled={!isEditing}
+                        readOnly={!isEditing}
+                        error={errors.usu_nombre?.message}
+                        {...register('usu_nombre')}
+                    />
+                    <Input
+                        type="text"
+                        label="Apellido"
+                        disabled={!isEditing}
+                        readOnly={!isEditing}
+                        error={errors.usu_apellido?.message}
+                        {...register('usu_apellido')}
+                    />
+                </div>
 
                 <Input
                     type="text"
@@ -151,7 +160,7 @@ export default function ProfileEditForm() {
                         icon={<MapPin />}
                         value={
                             location.localidades.find(
-                                (loc) => loc.loc_id === form.getValues('usu_loc_id')
+                                (loc) => loc.loc_id === watchedLocId
                             )?.loc_nom ?? '—'
                         }
                         disabled

@@ -19,7 +19,12 @@ export const businessQueryKeys = {
     },
     publication: {
         root: ['publication'] as const,
-        requests: () => ['publication', 'requests'] as const,
+        requests: (params?: Record<string, unknown>) =>
+            params
+                ? (['publication', 'requests', params] as const)
+                : (['publication', 'requests'] as const),
+        requestDetail: (id: number) =>
+            ['publication', 'request', id] as const,
         product: (id: number) => ['publication', 'product', id] as const,
     },
 } as const;

@@ -331,7 +331,6 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         onSuccess: (data) => {
             setDatosValidacionCliente(data);
             setDatosValidacionPromocion(null);
-            queryClient.invalidateQueries({ queryKey: ['canjes-encargado'] });
         },
         onError: (error: unknown) => {
             setDatosValidacionCliente(null);
@@ -348,7 +347,6 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
         onSuccess: (data) => {
             setDatosValidacionPromocion(data);
             setDatosValidacionCliente(null);
-            queryClient.invalidateQueries({ queryKey: ['canjes-promocion'] });
         },
         onError: (error: unknown) => {
             setDatosValidacionPromocion(null);
