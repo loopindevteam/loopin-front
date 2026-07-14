@@ -1,0 +1,13 @@
+packages:
+  - .
+  - mobile
+  - packages/*
+
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+
+allowBuilds:
+  '@firebase/util': true
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true

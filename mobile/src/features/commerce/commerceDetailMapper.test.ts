@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import {
+  publicProductsBySucursalResponseSchema,
+  publicPromotionsBySucursalResponseSchema,
+} from '@loopin/api-contracts';
+import { mapSucursalProducts, mapSucursalPromotions } from './commerceDetailMapper';
+import { buildCommerceRouteId, parseCommerceRouteId } from './commerceRoute';
+
+describe('commerce detail contracts and mappers', () => {
+  it('maps public products by sucursal', () => {
+    const response = publicProductsBySucursalResponseSchema.parse({
+      productos: [
+        {
+          pro_id: '5',
+          neg_id: '10',
+          suc_id: '1',
+          suc_nom: 'Loopin Café',
+          pro_nom: 'Café',
+          pro_puntos_canje: '150',
+          pro_cantidad_disp: '8',
+          pro_url_foto: 'https://example.com/cafe.jpg',
+          cat_tip_nom: 'Bebidas',
+          cat_tip_id: '2',
+          pro_tip_nom: 'Canje',
+          pro_tip_id: '1',
+          pro_activo: 1,
+          pro_tyc: 'Un café por persona.',
+          rub_id: '3',
+        },
+      ],
+      mensaje: 'Productos de la sucursal obtenidos correctamente',
+    });
+
+    expect(mapSucursalProducts(response).products[0]).toEqual({
+      id: '5',
+      name: 'Café',
+      points: 150,
+      available: 8,
+      imageUrl: 'https://example.com/cafe.jpg',
+      category: 'Bebidas',
+      type: 'Canje',
+      terms: 'Un café por persona.',
+    });
+  });
+
+  it('maps public promotions by sucursal', () => {
+    const response = publicPromotionsBySucursalResponseSchema.parse({
+      codigos_promocionales: [
+        {
+          cod_prom_publico: ' promo10 ',
+          cod_prom_fecha_emision: '2026-07-01',
+          cod_prom_fecha_expiracion: '2026-12-31T00:00:00',
+          cod_prom_uso_max: '2',
+          pro_nom: 'Promo Café',
+          pro_url_foto: 'URL',
+          est_cod_nom: 'Activo',
+          suc_nom: 'Loopin Café',
+          pro_tyc: 'Tyc producto',
+          cod_prom_tyc: 'Tyc cupón',
+        },
+      ],
+      mensaje: 'Codigos promocionales obtenidos correctamente',
+    });
+
+    expect(mapSucursalPromotions(response).promotions[0]).toMatchObject({
+      id: 'PROMO10',
+      code: 'PROMO10',
+      title: 'Promo Café',
+      imageUrl: null,
+      expiresAt: '31/12/2026',
+      remainingUses: 2,
+      status: 'Activo',
+      terms: 'Tyc cupón',
+    });
+  });
+
+  it('builds and parses commerce route ids', () => {
+    expect(buildCommerceRouteId({ negocioId: 10, sucursalId: 1 })).toBe('10-1');
+    expect(parseCommerceRouteId('10-1')).toEqual({ negocioId: 10, sucursalId: 1 });
+    expect(parseCommerceRouteId('bad-id')).toBeNull();
+  });
+});

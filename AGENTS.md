@@ -1,0 +1,49 @@
+# Reglas para agentes en Loopin client
+
+## Mobile cliente-only
+
+Antes de planificar o implementar cualquier trabajo de app mobile, leer:
+
+- `docs/MOBILE_CLIENT_APP_PLAN.md`
+- `docs/MOBILE_FEATURE_THREAD.md`
+- `docs/MOBILE_LOCAL_SMOKE_GUIDE.md`
+- `docs/LOOPIN_INTELLIGENT_FEATURES_BACKLOG.md`
+- `docs/MOBILE_SPECIALIZED_AGENTS.md`
+
+Estos documentos definen el marco obligatorio para:
+
+- alcance inicial sólo rol `cliente`;
+- reutilización entre web y app;
+- segmentación por paquetes/features;
+- cache/offline/performance;
+- auth mobile;
+- componentización;
+- testing mínimo;
+- límites de seguridad;
+- orden vivo de features mobile;
+- revisión por agentes especializados.
+
+## Regla corta
+
+```text
+No duplicar lógica si puede vivir en packages.
+No acoplar mobile a Next.
+No implementar encargado/operativo/admin en la app inicial.
+No permitir canjes/redenciones offline.
+Cache agresivo para lectura; conexión obligatoria para escrituras sensibles.
+Cada feature debe pasar por contrato -> mapper -> query/hook -> estados mobile -> tests.
+```
+
+## Gates obligatorios para mobile
+
+Cada feature mobile debe pasar por estos lentes, aunque lo implemente una sola persona/agente:
+
+1. Product mobile.
+2. API/contracts.
+3. Cache/offline.
+4. UX nativa.
+5. Performance.
+6. Accessibility.
+7. QA.
+
+Si alguno queda indefinido, la feature no está lista.

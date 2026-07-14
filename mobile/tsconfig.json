@@ -1,0 +1,23 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@loopin/api-client": ["../packages/api-client/src/index.ts"],
+      "@loopin/api-contracts": ["../packages/api-contracts/src/index.ts"],
+      "@loopin/auth-core": ["../packages/auth-core/src/index.ts"],
+      "@loopin/design-tokens": ["../packages/design-tokens/src/index.ts"],
+      "@loopin/query-core": ["../packages/query-core/src/index.ts"],
+      "zod": ["node_modules/zod"]
+    }
+  },
+  "include": [
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "expo-env.d.ts"
+  ]
+}

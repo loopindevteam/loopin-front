@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import {
+  publicSucursalesResponseSchema,
+  rubrosResponseSchema,
+} from '@loopin/api-contracts';
+import { filterCommerces, mapPublicSucursales, mapRubros } from './commerceMapper';
+
+describe('commerce contract and mapper', () => {
+  it('accepts backend sucursales shape and maps mobile commerce items', () => {
+    const response = publicSucursalesResponseSchema.parse({
+      sucursales: [
+        {
+          suc_id: '1',
+          neg_id: '10',
+          suc_nom: 'Café Río',
+          suc_dir: 'Av. Siempre Viva 123',
+          suc_cel: '1122334455',
+          suc_url_foto: 'https://example.com/cafe.jpg',
+          suc_color: '#123ABC',
+          rub_id: '2',
+          rub_nom: 'Cafetería',
+        },
+      ],
+      mensaje: 'sucursales obtenidas correctamente',
+    });
+
+    expect(mapPublicSucursales(response).commerces[0]).toMatchObject({
+      id: '10:1',
+      sucursalId: 1,
+      negocioId: 10,
+      name: 'Café Río',
+      address: 'Av. Siempre Viva 123',
+      phone: '1122334455',
+      imageUrl: 'https://example.com/cafe.jpg',
+      color: '#123ABC',
+      rubroId: 2,
+      rubroName: 'Cafetería',
+      initials: 'CR',
+    });
+  });
+
+  it('normalizes placeholder images and invalid colors', () => {
+    const response = publicSucursalesResponseSchema.parse({
+      sucursales: [
+        {
+          suc_id: 1,
+          neg_id: 10,
+          suc_nom: 'Comercio',
+          suc_dir: null,
+          suc_cel: '',
+          suc_url_foto: 'URL',
+          suc_color: '#FFFFF',
+          rub_id: 1,
+          rub_nom: null,
+        },
+      ],
+      mensaje: 'ok',
+    });
+
+    expect(mapPublicSucursales(response).commerces[0]).toMatchObject({
+      imageUrl: null,
+      color: null,
+      phone: null,
+      address: null,
+      rubroName: 'Comercio',
+    });
+  });
+
+  it('filters by search text without accents and by rubro', () => {
+    const { commerces } = mapPublicSucursales(
+      publicSucursalesResponseSchema.parse({
+        sucursales: [
+          {
+            suc_id: 1,
+            neg_id: 10,
+            suc_nom: 'Café Río',
+            suc_dir: 'Centro',
+            suc_cel: null,
+            suc_url_foto: null,
+            suc_color: null,
+            rub_id: 2,
+            rub_nom: 'Cafetería',
+          },
+          {
+            suc_id: 2,
+            neg_id: 20,
+            suc_nom: 'Pizza Loop',
+            suc_dir: 'Norte',
+            suc_cel: null,
+            suc_url_foto: null,
+            suc_color: null,
+            rub_id: 3,
+            rub_nom: 'Pizzería',
+          },
+        ],
+        mensaje: 'ok',
+      })
+    );
+
+    expect(filterCommerces(commerces, { search: 'cafe', rubroId: null })).toHaveLength(1);
+    expect(filterCommerces(commerces, { search: '', rubroId: 3 })[0]?.name).toBe(
+      'Pizza Loop'
+    );
+  });
+
+  it('maps rubros sorted by label', () => {
+    const response = rubrosResponseSchema.parse({
+      rubros: [
+        { rub_id: 2, rub_nom: 'Zeta' },
+        { rub_id: 1, rub_nom: 'Almacén' },
+      ],
+      mensaje: 'Rubros obtenidos correctamente',
+    });
+
+    expect(mapRubros(response)).toEqual([
+      { id: 1, label: 'Almacén' },
+      { id: 2, label: 'Zeta' },
+    ]);
+  });
+});
