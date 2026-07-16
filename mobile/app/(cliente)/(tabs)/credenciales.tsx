@@ -58,8 +58,7 @@ export default function CredencialesScreen() {
         title="Credenciales"
         identityImage={profileQuery.profile?.photoUrl}
         fallbackIcon="person"
-        rightIcon="star"
-        rightLabel={`${credentialsQuery.totalPoints.toLocaleString('es-AR')} pts`}
+        onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
         expandedContent={
           <ClienteHeroStats items={[
             { icon: 'card-outline', label: 'Activas', value: String(credentialsQuery.credentials.length) },

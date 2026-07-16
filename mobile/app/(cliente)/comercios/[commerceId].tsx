@@ -1,7 +1,9 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Animated, RefreshControl, View } from 'react-native';
+import { Alert, Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import {
+  AppIcon,
+  AppText,
   Card,
   ClienteHeroHeader,
   EmptyState,
@@ -10,14 +12,11 @@ import {
   NetworkNotice,
   Screen,
   Stack,
-  AppText,
 } from '@/components/ui';
 import { PromotionCard } from '@/features/commerce/PromotionCard';
-import { CommerceLocationCard } from '@/features/commerce/CommerceLocationCard';
 import { openCommerceMap } from '@/features/commerce/openCommerceMap';
 import { parseCommerceRouteId } from '@/features/commerce/commerceRoute';
 import { ProductCouponGenerationCard } from '@/features/coupons/ProductCouponGenerationCard';
-import { CredentialEnrollmentCard } from '@/features/credentials/CredentialEnrollmentCard';
 import {
   useClienteCredentials,
   useCommerceDetail,
@@ -26,7 +25,7 @@ import {
 } from '@/hooks/cliente';
 import { goBackOrReplace } from '@/navigation/goBackOrReplace';
 import { requireOnlineForSensitiveAction, useNetworkStatus } from '@/network';
-import { colors } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 const EXPLORAR_FALLBACK = '/(cliente)/(tabs)/explorar' as const;
 
@@ -54,10 +53,6 @@ function CommerceDetailContent({
   const credentials = useClienteCredentials();
   const createCredential = useCreateClienteCredential();
   const generateCoupon = useGenerateClienteCoupon();
-  const [isConfirmingCredential, setIsConfirmingCredential] = useState(false);
-  const [credentialActionError, setCredentialActionError] = useState<string | null>(null);
-  const [credentialSuccessMessage, setCredentialSuccessMessage] = useState<string | null>(null);
-  const [confirmingProductId, setConfirmingProductId] = useState<string | null>(null);
   const [couponActionError, setCouponActionError] = useState<{
     productId: string;
     message: string;
@@ -66,7 +61,7 @@ function CommerceDetailContent({
     productId: string;
     code: string;
   } | null>(null);
-  const [highlightEnrollment, setHighlightEnrollment] = useState(false);
+  const [generatingProductId, setGeneratingProductId] = useState<string | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const existingCredential = useMemo(
@@ -80,16 +75,46 @@ function CommerceDetailContent({
     [credentials.credentials, negocioId, sucursalId]
   );
 
-  function handleCredentialAction() {
+  const hasAddress = Boolean(detail.commerce?.address);
+
+  function handleEnroll() {
     if (existingCredential) {
       router.push(`/(cliente)/credenciales/${existingCredential.id}`);
       return;
     }
-    setHighlightEnrollment(true);
+
     Alert.alert(
-      'Sumate a este comercio',
-      'Adherite con tu credencial más abajo para canjear beneficios acá.'
+      'Adherirte a este comercio',
+      'Vas a crear tu credencial para sumar puntos y canjear beneficios acá.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Adherirme',
+          onPress: () => {
+            void (async () => {
+              try {
+                requireOnlineForSensitiveAction(network);
+                await createCredential.mutateAsync({
+                  neg_id: negocioId,
+                  suc_id: sucursalId,
+                });
+                await credentials.refetch();
+              } catch (error) {
+                Alert.alert(
+                  'No se pudo adherir',
+                  error instanceof Error ? error.message : 'Intentá de nuevo en unos minutos.'
+                );
+              }
+            })();
+          },
+        },
+      ]
     );
+  }
+
+  function handleOpenMap() {
+    if (!detail.commerce?.address) return;
+    void openCommerceMap(detail.commerce.name, detail.commerce.address);
   }
 
   if (detail.isInitialLoading && !detail.hasCachedData) {
@@ -99,8 +124,6 @@ function CommerceDetailContent({
       </Screen>
     );
   }
-
-  const hasAddress = Boolean(detail.commerce?.address);
 
   return (
     <Screen
@@ -128,27 +151,41 @@ function CommerceDetailContent({
         title={detail.commerce?.name ?? 'Comercio'}
         subtitle={detail.commerce?.address}
         rightIcon={existingCredential ? 'heart' : 'heart-outline'}
-        rightLabel={existingCredential ? existingCredential.pointsLabel : 'Sumate'}
-        onRightPress={handleCredentialAction}
+        rightLabel={existingCredential ? existingCredential.pointsLabel : undefined}
+        onRightPress={existingCredential ? () => router.push(`/(cliente)/credenciales/${existingCredential.id}`) : undefined}
+        onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
         primaryAction={
-          hasAddress
+          !existingCredential
             ? {
-                icon: 'map-outline',
-                label: 'Mapa',
-                onPress: () => {
-                  if (!detail.commerce?.address) return;
-                  void openCommerceMap(detail.commerce.name, detail.commerce.address);
-                },
+                icon: 'heart-outline',
+                label: createCredential.isPending ? 'Adhiriendo…' : 'Adherirme',
+                onPress: handleEnroll,
               }
             : undefined
         }
-        secondaryActions={[
-          {
-            icon: 'card-outline',
-            label: existingCredential ? 'Credencial' : 'Adherirme',
-            onPress: handleCredentialAction,
-          },
-        ]}
+        expandedContent={
+          hasAddress ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Abrir mapa"
+              onPress={handleOpenMap}
+              style={styles.mapPreview}
+            >
+              <View style={styles.mapIcon}>
+                <AppIcon color={colors.primary} name="map" size={22} />
+              </View>
+              <Stack gap="xs" style={styles.mapCopy}>
+                <AppText variant="captionMedium" style={styles.mapTitle}>
+                  Cómo llegar
+                </AppText>
+                <AppText variant="caption" numberOfLines={2} style={styles.mapAddress}>
+                  {detail.commerce?.address}
+                </AppText>
+              </Stack>
+              <AppIcon color={colors.surface} name="navigate" size={18} />
+            </Pressable>
+          ) : undefined
+        }
       />
 
       <Stack gap="lg" style={{ paddingTop: 24 }}>
@@ -161,60 +198,6 @@ function CommerceDetailContent({
             <AppText muted>No encontramos la información de este comercio.</AppText>
           </Card>
         ) : null}
-
-        {detail.commerce?.address ? (
-          <CommerceLocationCard
-            address={detail.commerce.address}
-            businessName={detail.commerce.name}
-            phone={detail.commerce.phone}
-          />
-        ) : null}
-
-        <View
-          style={
-            highlightEnrollment
-              ? { borderColor: colors.primary, borderRadius: 16, borderWidth: 2 }
-              : undefined
-          }
-        >
-          <CredentialEnrollmentCard
-            existingCredential={existingCredential}
-            isOffline={network.isOffline}
-            isConfirming={isConfirmingCredential}
-            isCreating={createCredential.isPending}
-            errorMessage={
-              credentialActionError ??
-              (createCredential.error instanceof Error ? createCredential.error.message : null)
-            }
-            successMessage={credentialSuccessMessage}
-            onStartConfirm={() => {
-              setHighlightEnrollment(false);
-              setCredentialActionError(null);
-              setCredentialSuccessMessage(null);
-              setIsConfirmingCredential(true);
-            }}
-            onCancelConfirm={() => setIsConfirmingCredential(false)}
-            onConfirm={async () => {
-              setCredentialActionError(null);
-              setCredentialSuccessMessage(null);
-              try {
-                requireOnlineForSensitiveAction(network);
-                const response = await createCredential.mutateAsync({
-                  neg_id: negocioId,
-                  suc_id: sucursalId,
-                });
-                await credentials.refetch();
-                setCredentialSuccessMessage(response.mensaje ?? 'Adhesión activada correctamente.');
-                setIsConfirmingCredential(false);
-                setHighlightEnrollment(false);
-              } catch (error) {
-                setCredentialActionError(
-                  error instanceof Error ? error.message : 'No se pudo crear la credencial.'
-                );
-              }
-            }}
-          />
-        </View>
 
         <Stack gap="md">
           <SectionHeader title="Promociones" count={detail.promotions.length} />
@@ -271,20 +254,14 @@ function CommerceDetailContent({
               product={product}
               credential={existingCredential}
               isOffline={network.isOffline}
-              isConfirming={confirmingProductId === product.id}
-              isGenerating={generateCoupon.isPending && confirmingProductId === product.id}
+              isGenerating={generateCoupon.isPending && generatingProductId === product.id}
               generatedCode={generatedCoupon?.productId === product.id ? generatedCoupon.code : null}
               errorMessage={couponActionError?.productId === product.id ? couponActionError.message : null}
-              onStartConfirm={() => {
-                setCouponActionError(null);
-                setGeneratedCoupon(null);
-                setConfirmingProductId(product.id);
-              }}
-              onCancelConfirm={() => setConfirmingProductId(null)}
-              onViewGeneratedCoupon={() => router.navigate('/(cliente)/(tabs)/cupones')}
+              onViewGeneratedCoupon={() => router.push('/(cliente)/(tabs)/cupones')}
               onConfirm={async () => {
                 setCouponActionError(null);
                 setGeneratedCoupon(null);
+                setGeneratingProductId(product.id);
                 try {
                   requireOnlineForSensitiveAction(network);
                   const productId = Number(product.id);
@@ -302,13 +279,14 @@ function CommerceDetailContent({
                     productId: product.id,
                     code: result.code,
                   });
-                  setConfirmingProductId(null);
                   await Promise.all([credentials.refetch(), detail.refetch()]);
                 } catch (error) {
                   setCouponActionError({
                     productId: product.id,
                     message: error instanceof Error ? error.message : 'No se pudo generar el cupón.',
                   });
+                } finally {
+                  setGeneratingProductId(null);
                 }
               }}
             />
@@ -329,3 +307,34 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  mapPreview: {
+    alignItems: 'center',
+    backgroundColor: '#6A50E8',
+    borderRadius: radius.lg,
+    flexDirection: 'row',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  mapIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  mapCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  mapTitle: {
+    color: colors.surface,
+  },
+  mapAddress: {
+    color: '#EEEAFE',
+  },
+});
+

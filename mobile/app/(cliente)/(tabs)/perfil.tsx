@@ -1,8 +1,13 @@
-import { Alert, Animated, RefreshControl, StyleSheet } from 'react-native';
+import { Alert, Animated, Linking, RefreshControl, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import {
+  LOOPIN_SUPPORT_WHATSAPP_CLIENT_MESSAGE,
+  buildWhatsAppUrl,
+} from '@loopin/app-constants';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
 import {
+  Button,
   Card,
   ClienteHeroHeader,
   Divider,
@@ -75,6 +80,10 @@ export default function PerfilScreen() {
     );
   }
 
+  function openSupport() {
+    void Linking.openURL(buildWhatsAppUrl(LOOPIN_SUPPORT_WHATSAPP_CLIENT_MESSAGE));
+  }
+
   if (profileQuery.isInitialLoading) {
     return (
       <Screen>
@@ -109,10 +118,18 @@ export default function PerfilScreen() {
         rightIcon="card-outline"
         rightLabel="Tarjetas"
         onRightPress={() => router.push('/(cliente)/(tabs)/credenciales')}
-        primaryAction={{ icon: 'create-outline', label: isEditing ? 'Editando perfil' : 'Editar perfil', onPress: () => setIsEditing(true) }}
+        primaryAction={{
+          icon: 'log-out-outline',
+          label: isSigningOut ? 'Cerrando…' : 'Salir',
+          onPress: confirmSignOut,
+          danger: true,
+        }}
         secondaryActions={[
-          { icon: 'receipt-outline', label: 'Historial', onPress: () => router.push('/(cliente)/historial-canjes') },
-          { icon: 'log-out-outline', label: isSigningOut ? 'Cerrando…' : 'Salir', onPress: confirmSignOut, danger: true },
+          {
+            icon: 'create-outline',
+            label: isEditing ? 'Editando…' : 'Editar',
+            onPress: () => setIsEditing(true),
+          },
         ]}
       />
 
@@ -204,6 +221,10 @@ export default function PerfilScreen() {
               onPressCredentials={() => router.push('/(cliente)/(tabs)/credenciales')}
               onPressHistory={() => router.push('/(cliente)/historial-canjes')}
             />
+
+            <Button variant="secondary" onPress={openSupport}>
+              Contactá soporte
+            </Button>
 
             <Card>
               <Stack gap="md">

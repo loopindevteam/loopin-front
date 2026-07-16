@@ -2,6 +2,7 @@ import type {
   ClienteCardHistoryResponse,
   ClienteRedemptionHistoryResponse,
 } from '@loopin/api-contracts';
+import { formatFriendlyDate } from '@/utils/formatFriendlyDate';
 
 export type CardHistoryMovementKind = 'credit' | 'debit' | 'neutral';
 
@@ -46,13 +47,7 @@ export type RedemptionHistoryViewModel = {
 };
 
 export function formatHistoryDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Sin fecha';
-  return new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  return formatFriendlyDate(value);
 }
 
 export function formatHistoryTime(value: string): string {

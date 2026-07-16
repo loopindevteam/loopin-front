@@ -4,6 +4,7 @@ import { AppIcon, AppText, Stack } from '@/components/ui';
 import type { ClienteCouponViewModel } from '@/features/coupons/clienteCouponMapper';
 import type { BirthdayCouponViewModel } from '@/features/coupons/birthdayCouponMapper';
 import type { CommerceListItemViewModel } from '@/features/commerce/commerceMapper';
+import { ProductOfferCard } from '@/features/commerce/ProductOfferCard';
 import type { ProductListItemViewModel, PromotionListItemViewModel } from '@/features/commerce/commerceDetailMapper';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -49,13 +50,14 @@ function VisualCard({ imageUrl, title, badge, meta, fallbackIcon, onPress }: Vis
 
 export function HomeProductCard({ product, onPress }: { product: ProductListItemViewModel; onPress: () => void }) {
   return (
-    <VisualCard
-      imageUrl={product.imageUrl}
-      title={product.name}
-      badge={`${product.points} pts`}
-      fallbackIcon="fast-food-outline"
-      onPress={onPress}
-    />
+    <View style={styles.offerWrap}>
+      <ProductOfferCard
+        name={product.name}
+        points={product.points}
+        imageUrl={product.imageUrl}
+        onPress={onPress}
+      />
+    </View>
   );
 }
 
@@ -98,6 +100,9 @@ export function HomeBirthdayCard({ coupon, onPress }: { coupon: BirthdayCouponVi
 }
 
 const styles = StyleSheet.create({
+  offerWrap: {
+    width: 280,
+  },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,

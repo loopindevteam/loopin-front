@@ -18,6 +18,7 @@
     "@expo/vector-icons": "^14.1.0",
     "@loopin/api-client": "file:../packages/api-client",
     "@loopin/api-contracts": "file:../packages/api-contracts",
+    "@loopin/app-constants": "file:../packages/app-constants",
     "@loopin/auth-core": "file:../packages/auth-core",
     "@loopin/design-tokens": "file:../packages/design-tokens",
     "@loopin/query-core": "file:../packages/query-core",

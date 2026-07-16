@@ -83,6 +83,7 @@ export default function ExplorarScreen() {
             subtitle="Buscá por nombre, dirección o rubro"
             identityImage={profile.profile?.photoUrl}
             fallbackIcon="compass"
+            onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
           />
         }
         ItemSeparatorComponent={() => <Stack style={styles.separator} />}

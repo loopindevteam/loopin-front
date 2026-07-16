@@ -20,6 +20,9 @@ importers:
       '@loopin/api-contracts':
         specifier: file:../packages/api-contracts
         version: file:../packages/api-contracts
+      '@loopin/app-constants':
+        specifier: file:../packages/app-constants
+        version: file:../packages/app-constants
       '@loopin/auth-core':
         specifier: file:../packages/auth-core
         version: file:../packages/auth-core
@@ -984,6 +987,9 @@ packages:
 
   '@loopin/api-contracts@file:../packages/api-contracts':
     resolution: {directory: ../packages/api-contracts, type: directory}
+
+  '@loopin/app-constants@file:../packages/app-constants':
+    resolution: {directory: ../packages/app-constants, type: directory}
 
   '@loopin/auth-core@file:../packages/auth-core':
     resolution: {directory: ../packages/auth-core, type: directory}
@@ -4911,6 +4917,8 @@ snapshots:
   '@loopin/api-contracts@file:../packages/api-contracts':
     dependencies:
       zod: 3.25.76
+
+  '@loopin/app-constants@file:../packages/app-constants': {}
 
   '@loopin/auth-core@file:../packages/auth-core':
     dependencies:

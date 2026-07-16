@@ -85,6 +85,7 @@ export default function RedemptionHistoryScreen() {
               fallbackIcon="receipt"
               rightLabel={`${items.length}`}
               rightIcon="checkmark-circle"
+              onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
             />
             <Stack gap="md" style={styles.status}>
               {network.isOffline && hasCachedData ? <NetworkNotice mode="offline-cache" /> : null}

@@ -157,11 +157,12 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
-      setIsSigningIn(true);
-      setStatus('validating');
       setErrorMessage(null);
       try {
         const signedInUser = await signInWithEmail(email, password);
+        // Solo mostrar brand loader tras Firebase OK, durante validateCliente.
+        setIsSigningIn(true);
+        setStatus('validating');
         setUser(signedInUser);
         await applyValidatedUser(signedInUser, { recordLogin: true });
       } catch (error) {

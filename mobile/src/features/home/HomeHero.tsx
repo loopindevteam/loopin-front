@@ -8,7 +8,8 @@ type HomeHeroProps = {
   scrollY: Animated.Value;
   firstName: string;
   photoUrl?: string | null;
-  totalPoints: number;
+  /** Points of the selected commerce credential; omit when no selection. */
+  commercePoints?: number | null;
   commerces: CommerceListItemViewModel[];
   selectedCommerceId: string | null;
   onProfilePress: () => void;
@@ -19,12 +20,14 @@ export function HomeHero({
   scrollY,
   firstName,
   photoUrl,
-  totalPoints,
+  commercePoints,
   commerces,
   selectedCommerceId,
   onProfilePress,
   onCommercePress,
 }: HomeHeroProps) {
+  const showPoints = typeof commercePoints === 'number';
+
   return (
     <ClienteHeroHeader
       scrollY={scrollY}
@@ -32,8 +35,8 @@ export function HomeHero({
       title={firstName || 'Cliente'}
       identityImage={photoUrl}
       fallbackIcon="person"
-      rightIcon="star"
-      rightLabel={`${totalPoints.toLocaleString('es-AR')} pts`}
+      rightIcon={showPoints ? 'star' : undefined}
+      rightLabel={showPoints ? `${commercePoints.toLocaleString('es-AR')} pts` : undefined}
       onIdentityPress={onProfilePress}
       expandedContent={
         <>

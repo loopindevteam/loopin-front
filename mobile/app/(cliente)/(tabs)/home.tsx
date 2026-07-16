@@ -35,11 +35,24 @@ export default function ClienteHomeScreen() {
     ) ?? explore.commerces[0] ?? null;
   }, [credentials.credentials, explore.commerces]);
 
-  const selectedCommerce = explore.commerces.find((commerce) => commerce.id === selectedCommerceId) ?? defaultCommerce;
+  const selectedCommerce =
+    explore.commerces.find((commerce) => commerce.id === selectedCommerceId) ??
+    (selectedCommerceId ? null : defaultCommerce);
   const detail = useCommerceDetail({
     negocioId: selectedCommerce?.negocioId ?? 0,
     sucursalId: selectedCommerce?.sucursalId ?? 0,
   });
+
+  const selectedCredentialPoints = useMemo(() => {
+    if (!selectedCommerceId || !selectedCommerce) return null;
+    const credential = credentials.credentials.find(
+      (item) =>
+        item.negocioId === selectedCommerce.negocioId &&
+        item.sucursalId === selectedCommerce.sucursalId &&
+        item.isActive
+    );
+    return credential?.points ?? null;
+  }, [credentials.credentials, selectedCommerce, selectedCommerceId]);
 
   const isRefreshing = profile.isRefreshing || credentials.isRefreshing || coupons.isRefreshing || birthdayCoupons.isRefreshing || explore.isRefreshing || detail.isRefreshing;
 
@@ -79,9 +92,9 @@ export default function ClienteHomeScreen() {
           scrollY={scrollY}
           firstName={profile.profile?.firstName ?? ''}
           photoUrl={profile.profile?.photoUrl}
-          totalPoints={credentials.totalPoints}
+          commercePoints={selectedCredentialPoints}
           commerces={explore.commerces}
-          selectedCommerceId={selectedCommerce?.id ?? null}
+          selectedCommerceId={selectedCommerceId}
           onProfilePress={() => router.push('/(cliente)/(tabs)/perfil')}
           onCommercePress={(commerce) => setSelectedCommerceId(commerce.id)}
       />

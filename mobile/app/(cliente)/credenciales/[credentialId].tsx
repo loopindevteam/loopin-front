@@ -89,6 +89,7 @@ export default function CredentialHistoryScreen() {
               fallbackIcon="card"
               rightLabel={`${historyQuery.totalMovements} mov.`}
               rightIcon="swap-vertical"
+              onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
               expandedContent={<ClienteHeroStats items={[
                 { icon: 'add-circle-outline', label: 'Sumados', value: `+${historyQuery.creditedPoints.toLocaleString('es-AR')}` },
                 { icon: 'remove-circle-outline', label: 'Usados', value: `-${historyQuery.debitedPoints.toLocaleString('es-AR')}` },

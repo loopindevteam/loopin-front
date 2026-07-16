@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@loopin/app-constants": [
+        "./packages/app-constants/src/index.ts"
       ]
     }
   },

@@ -42,6 +42,21 @@ Preferir acciones densas (título + input + CTA) + info on-demand.
 Reutilizar InfoSheet antes de inventar otro modal/sheet de ayuda.
 ```
 
+## UI mobile — skins de oferta / ticket
+
+```text
+Producto pre-cupón / listados → ProductOfferCard (foto + nombre + pts + CTA opcional).
+Cupón activo / canjeado / historial de canjes → CouponTicketCard (ticket violeta + copy icon).
+No reinventar cards de producto/cupón por pantalla.
+```
+
+## Constantes compartidas (WhatsApp)
+
+```text
+Soporte WhatsApp vive en `@loopin/app-constants` (`LOOPIN_SUPPORT_WHATSAPP_*`, `buildWhatsAppUrl`).
+Web (useWhp) y mobile (perfil) deben importar de ahí; no hardcodear el número.
+```
+
 ## Gates obligatorios para mobile
 
 Cada feature mobile debe pasar por estos lentes, aunque lo implemente una sola persona/agente:

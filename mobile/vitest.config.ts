@@ -14,6 +14,10 @@ export default defineConfig({
         __dirname,
         '../packages/api-contracts/src/index.ts'
       ),
+      '@loopin/app-constants': path.resolve(
+        __dirname,
+        '../packages/app-constants/src/index.ts'
+      ),
       '@loopin/auth-core': path.resolve(__dirname, '../packages/auth-core/src/index.ts'),
       '@loopin/design-tokens': path.resolve(
         __dirname,

@@ -57,7 +57,7 @@ export function ClienteHeroHeader({
   const insets = useSafeAreaInsets();
   const [expandedHeight, setExpandedHeight] = useState(expandedContent || primaryAction ? 210 : 112);
   const compactHeight = 68;
-  const topInset = insets.top + spacing.md;
+  const topInset = insets.top + 4;
   const height = scrollY.interpolate({
     inputRange: [0, 120],
     outputRange: [
@@ -214,13 +214,14 @@ const styles = StyleSheet.create({
   action: {
     alignItems: 'center',
     backgroundColor: '#6A50E8',
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     flexDirection: 'row',
     flexGrow: 1,
-    gap: spacing.sm,
+    gap: spacing.xs,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
+    minHeight: 36,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   dangerAction: { backgroundColor: colors.danger },
   actionText: { color: colors.surface },

@@ -1,21 +1,19 @@
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { AppText, Button, Stack } from '@/components/ui';
-import { ProductCard } from '@/features/commerce/ProductCard';
+import { ProductOfferCard } from '@/features/commerce/ProductOfferCard';
 import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
 import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
 import { colors } from '@/theme/tokens';
+import { CouponTicketCard } from './CouponTicketCard';
 import { getProductCouponGenerationState } from './productCouponGeneration';
 
 type ProductCouponGenerationCardProps = {
   product: ProductListItemViewModel;
   credential: ClienteCredentialViewModel | null;
   isOffline: boolean;
-  isConfirming: boolean;
   isGenerating: boolean;
   generatedCode?: string | null;
   errorMessage?: string | null;
-  onStartConfirm: () => void;
-  onCancelConfirm: () => void;
   onConfirm: () => void;
   onViewGeneratedCoupon?: () => void;
 };
@@ -24,32 +22,52 @@ export function ProductCouponGenerationCard({
   product,
   credential,
   isOffline,
-  isConfirming,
   isGenerating,
   generatedCode,
   errorMessage,
-  onStartConfirm,
-  onCancelConfirm,
   onConfirm,
   onViewGeneratedCoupon,
 }: ProductCouponGenerationCardProps) {
   const state = getProductCouponGenerationState({ product, credential, isOffline });
 
-  return (
-    <ProductCard product={product}>
-      <Stack gap="sm">
-        {generatedCode ? (
-          <Stack gap="xs">
-            <AppText style={styles.success}>¡Listo! Mostrá este código:</AppText>
-            <AppText variant="title">{generatedCode}</AppText>
-            {onViewGeneratedCoupon ? (
-              <Button variant="secondary" onPress={onViewGeneratedCoupon}>
-                Ver en mis cupones
-              </Button>
-            ) : null}
-          </Stack>
-        ) : null}
+  function handleGeneratePress() {
+    if (!state.canStart || isGenerating) return;
 
+    Alert.alert(
+      'Generar cupón',
+      `¿Querés usar ${product.points.toLocaleString('es-AR')} pts para generar un cupón de ${product.name}?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Generar',
+          onPress: () => onConfirm(),
+        },
+      ]
+    );
+  }
+
+  if (generatedCode) {
+    return (
+      <Stack gap="sm">
+        <CouponTicketCard
+          productName={product.name}
+          branchName={credential?.branchName ?? 'Comercio'}
+          code={generatedCode}
+          points={product.points}
+          status="active"
+        />
+        {onViewGeneratedCoupon ? (
+          <Button variant="secondary" onPress={onViewGeneratedCoupon}>
+            Ver en mis cupones
+          </Button>
+        ) : null}
+      </Stack>
+    );
+  }
+
+  return (
+    <ProductOfferCard name={product.name} points={product.points} imageUrl={product.imageUrl}>
+      <Stack gap="sm">
         {errorMessage ? (
           <AppText variant="caption" style={styles.error}>
             {errorMessage}
@@ -62,34 +80,17 @@ export function ProductCouponGenerationCard({
           </AppText>
         ) : null}
 
-        {!isConfirming ? (
-          <Button disabled={!state.canStart || isGenerating} onPress={onStartConfirm}>
-            Generar cupón
-          </Button>
-        ) : (
-          <Stack gap="sm">
-            <AppText muted>
-              Confirmá que querés usar {product.points.toLocaleString('es-AR')} pts para generar un cupón de {product.name}.
-            </AppText>
-            <Button loading={isGenerating} disabled={!state.canStart} onPress={onConfirm}>
-              Confirmar generación
-            </Button>
-            <Button variant="secondary" disabled={isGenerating} onPress={onCancelConfirm}>
-              Cancelar
-            </Button>
-          </Stack>
-        )}
+        <Button disabled={!state.canStart || isGenerating} loading={isGenerating} onPress={handleGeneratePress}>
+          Generar cupón
+        </Button>
       </Stack>
-    </ProductCard>
+    </ProductOfferCard>
   );
 }
 
 const styles = StyleSheet.create({
   error: {
     color: colors.danger,
-  },
-  success: {
-    color: colors.success,
   },
   warning: {
     color: colors.warning,
