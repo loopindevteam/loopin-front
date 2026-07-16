@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Card, Inline, Stack, AppText } from '@/components/ui';
+import { AppIcon, Badge, Card, Inline, Stack, AppText } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { CommerceListItemViewModel } from './commerceMapper';
 
@@ -19,7 +19,7 @@ export function CommerceCard({ commerce, onPress }: CommerceCardProps) {
       style={({ pressed }) => [pressed && onPress ? styles.pressed : null]}
     >
       <Card elevated>
-        <Inline gap="md" align="center">
+        <Stack gap="md">
           <View style={[styles.logoFrame, commerce.color ? { backgroundColor: commerce.color } : null]}>
             {commerce.imageUrl ? (
               <Image
@@ -30,9 +30,7 @@ export function CommerceCard({ commerce, onPress }: CommerceCardProps) {
                 transition={140}
               />
             ) : (
-              <AppText variant="subtitle" style={styles.initials}>
-                {commerce.initials}
-              </AppText>
+              <AppIcon color={colors.primary} name="storefront" size={26} />
             )}
           </View>
 
@@ -43,14 +41,11 @@ export function CommerceCard({ commerce, onPress }: CommerceCardProps) {
               </AppText>
               <Badge tone="neutral">{commerce.rubroName}</Badge>
             </Inline>
-            {commerce.address ? <AppText muted>{commerce.address}</AppText> : null}
-            {commerce.phone ? (
-              <AppText variant="caption" muted>
-                Tel. {commerce.phone}
-              </AppText>
+            {commerce.address ? (
+              <Inline align="center" gap="xs"><AppIcon color={colors.textMuted} name="location-outline" size={16} /><AppText variant="caption" numberOfLines={1} muted>{commerce.address}</AppText></Inline>
             ) : null}
           </Stack>
-        </Inline>
+        </Stack>
       </Card>
     </Pressable>
   );
@@ -64,8 +59,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 72,
-    height: 72,
+    width: '100%',
+    height: 154,
     borderRadius: radius.xl,
     backgroundColor: colors.surfaceElevated,
   },

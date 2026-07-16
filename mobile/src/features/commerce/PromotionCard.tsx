@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 import { Badge, Card, Divider, Inline, Stack, AppText } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { PromotionListItemViewModel } from './commerceDetailMapper';
@@ -9,6 +10,7 @@ type PromotionCardProps = {
 };
 
 export function PromotionCard({ promotion }: PromotionCardProps) {
+  const [showTerms, setShowTerms] = useState(false);
   return (
     <Card elevated>
       <Stack gap="md">
@@ -39,11 +41,8 @@ export function PromotionCard({ promotion }: PromotionCardProps) {
           </AppText>
           <AppText variant="caption">{promotion.remainingUses}</AppText>
         </Inline>
-        {promotion.terms ? (
-          <AppText variant="caption" muted>
-            {promotion.terms}
-          </AppText>
-        ) : null}
+        {promotion.terms ? <Pressable accessibilityRole="button" onPress={() => setShowTerms((value) => !value)}><AppText variant="captionMedium" style={styles.termsLink}>{showTerms ? 'Ocultar condiciones' : 'Ver condiciones'}</AppText></Pressable> : null}
+        {showTerms && promotion.terms ? <AppText variant="caption" muted>{promotion.terms}</AppText> : null}
       </Stack>
     </Card>
   );
@@ -66,4 +65,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  termsLink: { color: colors.primary },
 });

@@ -12,7 +12,7 @@ export function ScreenHeader({ title, eyebrow, description }: ScreenHeaderProps)
   return (
     <Stack gap="xs" style={styles.root}>
       {eyebrow ? (
-        <AppText variant="caption" muted style={styles.eyebrow}>
+        <AppText variant="captionMedium" muted style={styles.eyebrow}>
           {eyebrow}
         </AppText>
       ) : null}
@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   eyebrow: {
-    fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },

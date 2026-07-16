@@ -1,21 +1,25 @@
 import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { Animated, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { useRef } from 'react';
 import {
-  Button,
   Card,
+  ClienteHeroHeader,
+  ClienteHeroStats,
   EmptyState,
   ErrorState,
   LoadingState,
   NetworkNotice,
   Screen,
-  ScreenHeader,
   Stack,
   AppText,
 } from '@/components/ui';
 import { CardHistoryMovementCard } from '@/features/history/CardHistoryMovementCard';
-import { useClienteCardHistory } from '@/hooks/cliente';
+import { useClienteCardHistory, useClienteCredentials } from '@/hooks/cliente';
+import { goBackOrReplace } from '@/navigation/goBackOrReplace';
 import { useNetworkStatus } from '@/network';
 import { colors, spacing } from '@/theme/tokens';
+
+const CREDENCIALES_FALLBACK = '/(cliente)/(tabs)/credenciales' as const;
 
 export default function CredentialHistoryScreen() {
   const router = useRouter();
@@ -24,6 +28,17 @@ export default function CredentialHistoryScreen() {
   const isValidCardId = Number.isInteger(cardId) && cardId > 0;
   const network = useNetworkStatus();
   const historyQuery = useClienteCardHistory({ cardId: isValidCardId ? cardId : 0 });
+  const credentialsQuery = useClienteCredentials();
+  const credential = credentialsQuery.credentials.find((item) => item.id === cardId);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const listItems = [
+    { type: 'status' as const, id: 'status' },
+    ...historyQuery.movements.map((movement) => ({ type: 'movement' as const, id: movement.id, movement })),
+  ];
+
+  function handleBack() {
+    goBackOrReplace(router, CREDENCIALES_FALLBACK);
+  }
 
   if (!isValidCardId) {
     return (
@@ -32,7 +47,7 @@ export default function CredentialHistoryScreen() {
           title="Credencial inválida"
           message="No pudimos identificar la credencial para cargar su historial."
           actionLabel="Volver"
-          onAction={() => router.back()}
+          onAction={handleBack}
         />
       </Screen>
     );
@@ -47,70 +62,38 @@ export default function CredentialHistoryScreen() {
   }
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <RouterStack.Screen options={{ title: 'Historial de credencial' }} />
       <FlatList
         contentContainerStyle={styles.content}
-        data={historyQuery.movements}
+        stickyHeaderIndices={[0]}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+        data={listItems}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <CardHistoryMovementCard movement={item} />}
+        renderItem={({ item }) => item.type === 'movement' ? <CardHistoryMovementCard movement={item.movement} /> : (
+          <Stack gap="md">
+            {network.isOffline && historyQuery.hasCachedData ? <NetworkNotice mode="offline-cache" /> : null}
+            {historyQuery.errorMessage && !historyQuery.hasCachedData ? <ErrorState title="No pudimos cargar el historial" message={historyQuery.errorMessage} actionLabel={network.isOffline ? undefined : 'Reintentar'} onAction={network.isOffline ? undefined : async () => { await historyQuery.refetch(); }} /> : null}
+            {historyQuery.isEmpty ? <EmptyState title="Sin movimientos" message={historyQuery.message ?? 'Tus próximos movimientos van a aparecer acá.'} /> : null}
+          </Stack>
+        )}
         ItemSeparatorComponent={() => <Stack gap="md" />}
         ListHeaderComponent={
-          <Stack gap="lg">
-            <ScreenHeader
-              eyebrow="Credencial"
-              title="Historial"
-              description="Movimientos de puntos de esta credencial."
+          <ClienteHeroHeader
+              scrollY={scrollY}
+              showBack
+              onBack={handleBack}
+              eyebrow={credential?.branchName ?? 'Credencial'}
+              title={`${historyQuery.currentBalance.toLocaleString('es-AR')} pts`}
+              fallbackIcon="card"
+              rightLabel={`${historyQuery.totalMovements} mov.`}
+              rightIcon="swap-vertical"
+              expandedContent={<ClienteHeroStats items={[
+                { icon: 'add-circle-outline', label: 'Sumados', value: `+${historyQuery.creditedPoints.toLocaleString('es-AR')}` },
+                { icon: 'remove-circle-outline', label: 'Usados', value: `-${historyQuery.debitedPoints.toLocaleString('es-AR')}` },
+              ]} />}
             />
-
-            {network.isOffline && historyQuery.hasCachedData ? (
-              <NetworkNotice mode="offline-cache" />
-            ) : null}
-
-            <Card>
-              <Stack gap="xs">
-                <AppText variant="caption" muted>
-                  Saldo actual
-                </AppText>
-                <AppText variant="title">
-                  {historyQuery.currentBalance.toLocaleString('es-AR')} pts
-                </AppText>
-                <AppText muted>
-                  {historyQuery.totalMovements} movimientos · +{historyQuery.creditedPoints.toLocaleString('es-AR')} / -{historyQuery.debitedPoints.toLocaleString('es-AR')} pts
-                </AppText>
-              </Stack>
-            </Card>
-
-            {historyQuery.errorMessage && !historyQuery.hasCachedData ? (
-              <ErrorState
-                title="No pudimos cargar el historial"
-                message={historyQuery.errorMessage}
-                actionLabel={network.isOffline ? undefined : 'Reintentar'}
-                onAction={
-                  network.isOffline
-                    ? undefined
-                    : async () => {
-                        await historyQuery.refetch();
-                      }
-                }
-              />
-            ) : null}
-
-            {historyQuery.isEmpty ? (
-              <EmptyState
-                title="Sin movimientos"
-                message={
-                  historyQuery.message ??
-                  'Cuando esta credencial tenga compras, canjes o ajustes, los vas a ver acá.'
-                }
-              />
-            ) : null}
-          </Stack>
-        }
-        ListFooterComponent={
-          <Button variant="secondary" onPress={() => router.back()}>
-            Volver
-          </Button>
         }
         refreshControl={
           <RefreshControl
@@ -132,6 +115,7 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     gap: spacing.md,
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing['2xl'],
   },
 });

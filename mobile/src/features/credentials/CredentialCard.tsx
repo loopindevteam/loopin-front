@@ -1,14 +1,21 @@
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Card, Divider, Inline, Stack, AppText } from '@/components/ui';
+import { AppIcon, AppText, Badge, Inline, Stack } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { ClienteCredentialViewModel } from './credentialMapper';
 
 type CredentialCardProps = {
   credential: ClienteCredentialViewModel;
+  holderName?: string;
+  imageUrl?: string | null;
+  accentColor?: string | null;
   onPress?: (credential: ClienteCredentialViewModel) => void;
 };
 
-export function CredentialCard({ credential, onPress }: CredentialCardProps) {
+const FALLBACK_COLORS = ['#5138C7', '#123B5D', '#8B3A62', '#176B57'];
+
+export function CredentialCard({ credential, holderName = 'Cliente Loopin', imageUrl, accentColor, onPress }: CredentialCardProps) {
+  const backgroundColor = normalizeColor(accentColor) ?? FALLBACK_COLORS[credential.negocioId % FALLBACK_COLORS.length];
   return (
     <Pressable
       accessibilityLabel={`Credencial de ${credential.branchName}, ${credential.pointsLabel}`}
@@ -17,64 +24,50 @@ export function CredentialCard({ credential, onPress }: CredentialCardProps) {
       onPress={onPress ? () => onPress(credential) : undefined}
       style={({ pressed }) => [pressed && onPress ? styles.pressed : null]}
     >
-      <Card elevated style={styles.card}>
-        <Stack gap="md">
-          <Inline justify="space-between" align="flex-start" gap="md">
-            <Stack gap="xs" style={styles.titleBlock}>
-              <AppText variant="subtitle">{credential.branchName}</AppText>
-              <AppText muted>{credential.maskedCardNumber}</AppText>
-            </Stack>
-            <Badge tone={credential.isActive ? 'success' : 'neutral'}>
-              {credential.isActive ? 'Activa' : 'Inactiva'}
-            </Badge>
+      <View style={[styles.card, { backgroundColor }, !credential.isActive && styles.inactive]}>
+        <View style={styles.orb} />
+        <Stack gap="lg">
+          <Inline justify="space-between" align="center" gap="md">
+            <View style={styles.logo}>
+              {imageUrl ? <Image source={{ uri: imageUrl }} contentFit="contain" style={styles.logoImage} /> : <AppIcon color={backgroundColor} name="storefront" size={23} />}
+            </View>
+            <Badge tone={credential.isActive ? 'success' : 'neutral'}>{credential.isActive ? 'ACTIVA' : 'INACTIVA'}</Badge>
           </Inline>
-
-          <View style={styles.pointsPanel}>
-            <AppText variant="caption" muted>
-              Puntos disponibles
-            </AppText>
-            <AppText variant="title">{credential.pointsLabel}</AppText>
-          </View>
-
-          <Divider />
-
-          <Inline justify="space-between" gap="md">
-            <Stack gap="xs" style={styles.metaBlock}>
-              <AppText variant="caption" muted>
-                Emitida
-              </AppText>
-              <AppText>{credential.issuedAt ?? 'Sin fecha'}</AppText>
+          <Stack gap="xs">
+            <AppText variant="subtitle" numberOfLines={1} style={styles.white}>{credential.branchName}</AppText>
+            <AppText variant="title" style={styles.white}>{credential.pointsLabel}</AppText>
+          </Stack>
+          <Inline justify="space-between" align="flex-end" gap="md">
+            <Stack gap="xs" style={styles.meta}>
+              <AppText variant="caption" style={styles.soft}>TITULAR</AppText>
+              <AppText variant="captionMedium" numberOfLines={1} style={styles.white}>{holderName}</AppText>
             </Stack>
-            <Stack gap="xs" style={styles.metaBlock}>
-              <AppText variant="caption" muted>
-                Sucursal
-              </AppText>
-              <AppText>#{credential.sucursalId}</AppText>
+            <Stack gap="xs" style={styles.number}>
+              <AppText variant="caption" style={styles.soft}>CREDENCIAL</AppText>
+              <AppText variant="captionMedium" style={styles.white}>{credential.maskedCardNumber}</AppText>
             </Stack>
           </Inline>
         </Stack>
-      </Card>
+      </View>
     </Pressable>
   );
 }
 
+function normalizeColor(value?: string | null) {
+  if (!value) return null;
+  const normalized = value.trim();
+  return /^#[0-9a-f]{6}$/i.test(normalized) ? normalized : null;
+}
+
 const styles = StyleSheet.create({
-  pressed: {
-    opacity: 0.86,
-  },
-  card: {
-    overflow: 'hidden',
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0,
-  },
-  pointsPanel: {
-    borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
-    padding: spacing.lg,
-  },
-  metaBlock: {
-    flex: 1,
-  },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
+  card: { aspectRatio: 1.62, borderRadius: radius.xl, elevation: 5, overflow: 'hidden', padding: spacing.lg, shadowColor: '#110D28', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 12 },
+  inactive: { opacity: 0.62 },
+  orb: { backgroundColor: 'rgba(255,255,255,0.09)', borderRadius: 140, height: 220, position: 'absolute', right: -75, top: -95, width: 220 },
+  logo: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, height: 48, justifyContent: 'center', overflow: 'hidden', padding: spacing.xs, width: 48 },
+  logoImage: { height: '100%', width: '100%' },
+  white: { color: colors.surface },
+  soft: { color: 'rgba(255,255,255,0.72)' },
+  meta: { flex: 1, minWidth: 0 },
+  number: { alignItems: 'flex-end' },
 });

@@ -5,8 +5,9 @@ export const mobileClienteRegisterFormSchema = z.object({
   email: z.string().trim().email('Ingresá un email válido.'),
   password: z.string()
     .min(6, 'La contraseña debe tener al menos 6 caracteres.')
+    .regex(/^\S+$/, 'La contraseña no puede contener espacios.')
     .regex(/[A-Z]/, 'La contraseña debe incluir una mayúscula.')
-    .regex(/[^a-zA-Z0-9]/, 'La contraseña debe incluir un carácter especial.'),
+    .regex(/[^a-zA-Z0-9\s]/, 'La contraseña debe incluir un carácter especial.'),
   confirmPassword: z.string().min(1, 'Confirmá la contraseña.'),
   firstName: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres.'),
   lastName: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres.'),
@@ -19,6 +20,8 @@ export const mobileClienteRegisterFormSchema = z.object({
   birthDate: z.string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Usá formato AAAA-MM-DD.'),
+  provinciaId: z.number().int().positive().optional(),
+  localidadId: z.number().int().positive('Elegí una localidad.'),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Las contraseñas no coinciden.',
   path: ['confirmPassword'],
@@ -39,6 +42,8 @@ export const initialClienteRegisterValues: MobileClienteRegisterFormValues = {
   dni: '',
   phone: '',
   birthDate: '',
+  provinciaId: undefined,
+  localidadId: 0,
 };
 
 export function validateClienteRegisterForm(values: MobileClienteRegisterFormValues) {
@@ -80,7 +85,7 @@ export function buildClienteRegisterRequest(
       usu_username: username,
       usu_cel: values.phone.trim(),
       usu_dni: values.dni.trim(),
-      usu_loc_id: 9999,
+      usu_loc_id: values.localidadId,
     },
     cliente: {
       cli_nom: values.firstName.trim(),

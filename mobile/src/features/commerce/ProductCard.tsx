@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
-import { Badge, Card, Divider, Inline, Stack, AppText } from '@/components/ui';
+import { Badge, Card, Inline, Stack, AppText } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { ProductListItemViewModel } from './commerceDetailMapper';
 
@@ -13,7 +13,7 @@ export function ProductCard({ product, children }: ProductCardProps) {
   return (
     <Card>
       <Stack gap="md">
-        <Inline gap="md" align="center">
+        <Inline align="center" gap="md">
           <View style={styles.imageFrame}>
             {product.imageUrl ? (
               <Image
@@ -25,29 +25,18 @@ export function ProductCard({ product, children }: ProductCardProps) {
               />
             ) : (
               <AppText variant="caption" muted>
-                Sin imagen
+                —
               </AppText>
             )}
           </View>
           <Stack gap="xs" style={styles.content}>
-            <Inline justify="space-between" align="flex-start" gap="sm">
-              <AppText variant="subtitle" style={styles.title}>
-                {product.name}
-              </AppText>
-              <Badge tone="success">{product.points} pts</Badge>
-            </Inline>
-            {product.category ? <AppText muted>{product.category}</AppText> : null}
-            <AppText variant="caption" muted>
-              Disponibles: {product.available}
+            <AppText variant="subtitle" numberOfLines={2} style={styles.title}>
+              {product.name}
             </AppText>
+            <Badge tone="success">{product.points} pts</Badge>
           </Stack>
         </Inline>
-        {children ? (
-          <>
-            <Divider />
-            {children}
-          </>
-        ) : null}
+        {children}
       </Stack>
     </Card>
   );
@@ -56,22 +45,22 @@ export function ProductCard({ product, children }: ProductCardProps) {
 const styles = StyleSheet.create({
   imageFrame: {
     alignItems: 'center',
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radius.md,
+    height: 72,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 76,
-    height: 76,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surfaceElevated,
-    padding: spacing.xs,
+    width: 72,
   },
   image: {
-    width: '100%',
     height: '100%',
+    width: '100%',
   },
   content: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
-    flex: 1,
+    flexShrink: 1,
   },
 });

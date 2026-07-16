@@ -1,20 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { mapPasswordResetError } from '@/auth/authErrors';
 import { sendFirebasePasswordReset } from '@/auth/authService';
-import {
-  AppText,
-  Button,
-  Card,
-  ErrorState,
-  Screen,
-  ScreenHeader,
-  Stack,
-  TextField,
-} from '@/components/ui';
+import { AuthLayout, AuthLink, AuthMessage } from '@/components/auth';
+import { normalizeEmailInput } from '@/components/auth/authInput';
+import { AppText, Button, TextField } from '@/components/ui';
+import { goBackOrReplace } from '@/navigation/goBackOrReplace';
 import { useNetworkStatus } from '@/network';
-import { colors, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -55,35 +49,36 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboard}
-      >
-        <Stack gap="xl" justify="center" style={styles.root}>
-          <ScreenHeader
-            eyebrow="Acceso"
-            title="Recuperar contraseña"
-            description="Te enviamos un correo de recuperación usando Firebase Auth."
-          />
-
-          {errorMessage ? (
-            <ErrorState title="No pudimos enviar el correo" message={errorMessage} />
-          ) : null}
-
-          <Card elevated>
-            <Stack gap="lg">
+    <AuthLayout
+      title="Recuperar contraseña"
+      subtitle="Ingresá tu email y te enviaremos las instrucciones."
+      footer={
+        <AuthLink
+          label="Volver a iniciar sesión"
+          onPress={() => goBackOrReplace(router, '/(auth)/login')}
+        />
+      }
+    >
+              {errorMessage ? <AuthMessage>{errorMessage}</AuthMessage> : null}
               <TextField
                 label="Email"
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
                 placeholder="tu@email.com"
+                returnKeyType="send"
+                textContentType="emailAddress"
+                autoComplete="email"
                 value={email}
                 onChangeText={(value) => {
-                  setEmail(value);
+                  setEmail(normalizeEmailInput(value));
                   setErrorMessage(null);
                   setSuccessMessage(null);
+                }}
+                onSubmitEditing={() => {
+                  if (email.trim() && !isSubmitting) {
+                    void handleSubmit();
+                  }
                 }}
               />
 
@@ -96,25 +91,11 @@ export default function ForgotPasswordScreen() {
               >
                 Enviar recuperación
               </Button>
-              <Button variant="secondary" onPress={() => router.replace('/(auth)/login')}>
-                Volver a login
-              </Button>
-            </Stack>
-          </Card>
-        </Stack>
-      </KeyboardAvoidingView>
-    </Screen>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  keyboard: {
-    flex: 1,
-  },
-  root: {
-    flex: 1,
-    paddingBottom: spacing.xl,
-  },
   success: {
     color: colors.success,
   },

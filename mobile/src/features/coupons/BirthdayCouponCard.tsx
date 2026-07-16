@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 import { Badge, Card, Divider, Inline, Stack, AppText } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { BirthdayCouponViewModel } from './birthdayCouponMapper';
@@ -9,6 +10,7 @@ type BirthdayCouponCardProps = {
 };
 
 export function BirthdayCouponCard({ coupon }: BirthdayCouponCardProps) {
+  const [showTerms, setShowTerms] = useState(false);
   return (
     <Card elevated accessibilityLabel={`Cupón ${coupon.title} en ${coupon.businessName}`}>
       <Stack gap="md">
@@ -55,14 +57,8 @@ export function BirthdayCouponCard({ coupon }: BirthdayCouponCardProps) {
           </Stack>
         </Inline>
 
-        {coupon.terms ? (
-          <>
-            <Divider />
-            <AppText variant="caption" muted>
-              {coupon.terms}
-            </AppText>
-          </>
-        ) : null}
+        {coupon.terms ? <Pressable accessibilityRole="button" onPress={() => setShowTerms((value) => !value)}><AppText variant="captionMedium" style={styles.termsLink}>{showTerms ? 'Ocultar condiciones' : 'Ver condiciones'}</AppText></Pressable> : null}
+        {showTerms && coupon.terms ? <AppText variant="caption" muted>{coupon.terms}</AppText> : null}
       </Stack>
     </Card>
   );
@@ -91,4 +87,5 @@ const styles = StyleSheet.create({
   metaBlock: {
     flex: 1,
   },
+  termsLink: { color: colors.primary },
 });

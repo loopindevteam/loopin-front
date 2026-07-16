@@ -1,15 +1,11 @@
 import { Redirect, useRouter } from 'expo-router';
 import { mapAuthIssue, type AuthRecoveryAction } from '@/auth/authErrors';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { AuthLayout, AuthLink, AuthMessage } from '@/components/auth';
 import {
-  AppText,
   Button,
-  Card,
-  ErrorState,
   LoadingState,
   Screen,
-  ScreenHeader,
-  Stack,
 } from '@/components/ui';
 
 export default function ForbiddenScreen() {
@@ -18,7 +14,7 @@ export default function ForbiddenScreen() {
   const issue = mapAuthIssue(errorMessage);
 
   if (status === 'cliente') {
-    return <Redirect href="/(cliente)/home" />;
+    return <Redirect href="/(cliente)/(tabs)/home" />;
   }
 
   if (status === 'signed_out') {
@@ -34,39 +30,22 @@ export default function ForbiddenScreen() {
   }
 
   return (
-    <Screen scroll>
-      <Stack gap="lg">
-        <ScreenHeader
-          eyebrow="Acceso"
-          title={issue.title}
-          description="Te guiamos según el estado real de Firebase y FastAPI."
-        />
-
-        <ErrorState title={issue.title} message={issue.message} />
-
-        <Card>
-          <Stack gap="md">
-            <AppText muted>
-              Firebase autentica la cuenta. FastAPI decide si esa cuenta tiene perfil cliente habilitado.
-            </AppText>
+    <AuthLayout
+      title={issue.title}
+      subtitle="Revisá el estado de tu cuenta para continuar."
+      footer={<AuthLink label="Cerrar sesión" onPress={() => void signOut()} />}
+    >
+            <AuthMessage>{issue.message}</AuthMessage>
             <Button onPress={() => void runAuthAction(issue.primaryAction, { refreshSession, signOut, router })}>
               {labelForAction(issue.primaryAction)}
             </Button>
             {issue.secondaryAction ? (
-              <Button
-                variant="secondary"
+              <AuthLink
+                label={labelForAction(issue.secondaryAction)}
                 onPress={() => void runAuthAction(issue.secondaryAction!, { refreshSession, signOut, router })}
-              >
-                {labelForAction(issue.secondaryAction)}
-              </Button>
+              />
             ) : null}
-            <Button variant="secondary" onPress={() => void signOut()}>
-              Cerrar sesión
-            </Button>
-          </Stack>
-        </Card>
-      </Stack>
-    </Screen>
+    </AuthLayout>
   );
 }
 

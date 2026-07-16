@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
-import { Badge, Inline, AppText } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { RubroFilterViewModel } from './commerceMapper';
 
@@ -53,15 +53,12 @@ function FilterChip({
       onPress={onPress}
       style={[styles.chip, selected ? styles.selected : null]}
     >
-      {selected ? (
-        <Badge tone="primary">{label}</Badge>
-      ) : (
-        <Inline>
-          <AppText variant="caption" muted>
-            {label}
-          </AppText>
-        </Inline>
-      )}
+      <AppText
+        variant="captionMedium"
+        style={selected ? styles.selectedLabel : styles.label}
+      >
+        {label}
+      </AppText>
     </Pressable>
   );
 }
@@ -73,17 +70,23 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 34,
-    borderWidth: 1,
+    backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radius.pill,
+    borderWidth: 1,
+    justifyContent: 'center',
+    minHeight: 36,
     paddingHorizontal: spacing.md,
-    backgroundColor: colors.surface,
+    paddingVertical: spacing.sm,
   },
   selected: {
+    backgroundColor: colors.primary,
     borderColor: colors.primary,
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: 0,
+  },
+  label: {
+    color: colors.textMuted,
+  },
+  selectedLabel: {
+    color: colors.surface,
   },
 });

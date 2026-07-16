@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import type { TextInput } from 'react-native';
 import { useClienteApi } from '@/api/useClienteApi';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
 import {
@@ -10,17 +10,24 @@ import {
   sendFirebaseEmailVerification,
 } from '@/auth/authService';
 import {
+  AuthLayout,
+  AuthLink,
+  AuthMessage,
+  BirthDateField,
+  PasswordField,
+} from '@/components/auth';
+import { normalizeEmailInput } from '@/components/auth/authInput';
+import {
   AppText,
   Button,
-  Card,
   Divider,
-  ErrorState,
   LoadingState,
   Screen,
-  ScreenHeader,
-  Stack,
+  SearchableSelect,
   TextField,
 } from '@/components/ui';
+import { goBackOrReplace } from '@/navigation/goBackOrReplace';
+import { filterLocalidadesByProvincia } from '@/features/profile/profileEditForm';
 import {
   buildClienteRegisterRequest,
   initialClienteRegisterValues,
@@ -29,8 +36,8 @@ import {
   type MobileClienteRegisterFieldErrors,
   type MobileClienteRegisterFormValues,
 } from '@/features/register/clienteRegisterForm';
+import { useLocationLookups } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
-import { colors, spacing } from '@/theme/tokens';
 
 type RegisterStep = 'account' | 'profile' | 'verify';
 
@@ -46,8 +53,34 @@ export default function RegisterScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdEmail, setCreatedEmail] = useState<string | null>(null);
 
+  const passwordRef = useRef<TextInput>(null);
+  const confirmPasswordRef = useRef<TextInput>(null);
+  const lastNameRef = useRef<TextInput>(null);
+  const dniRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
+  const birthDateRef = useRef<TextInput>(null);
+  const locationLookups = useLocationLookups({ enabled: step === 'profile' });
+
+  const provinciaOptions = useMemo(
+    () =>
+      locationLookups.provincias.map((provincia) => ({
+        id: provincia.pro_id,
+        label: provincia.pro_nom,
+      })),
+    [locationLookups.provincias]
+  );
+
+  const localidadOptions = useMemo(
+    () =>
+      filterLocalidadesByProvincia(locationLookups.localidades, values.provinciaId).map((localidad) => ({
+        id: localidad.loc_id,
+        label: localidad.loc_nom,
+      })),
+    [locationLookups.localidades, values.provinciaId]
+  );
+
   if (status === 'cliente') {
-    return <Redirect href="/(cliente)/home" />;
+    return <Redirect href="/(cliente)/(tabs)/home" />;
   }
 
   if (status === 'checking') {
@@ -58,6 +91,21 @@ export default function RegisterScreen() {
     );
   }
 
+  const copy = {
+    account: {
+      title: 'Crear tu cuenta',
+      subtitle: 'Empezá con tus datos de acceso.',
+    },
+    profile: {
+      title: 'Completá tu perfil',
+      subtitle: 'Contanos lo necesario para crear tu cuenta cliente.',
+    },
+    verify: {
+      title: 'Verificá tu email',
+      subtitle: `Te enviamos un correo a ${createdEmail ?? values.email}.`,
+    },
+  }[step];
+
   function setField<K extends keyof MobileClienteRegisterFormValues>(
     field: K,
     value: MobileClienteRegisterFormValues[K]
@@ -67,7 +115,7 @@ export default function RegisterScreen() {
     setSubmitError(null);
   }
 
-  function goToProfileStep() {
+  function validateAccountStep() {
     const partial = validateClienteRegisterForm({
       ...values,
       firstName: values.firstName || 'Temporal',
@@ -75,6 +123,7 @@ export default function RegisterScreen() {
       dni: values.dni || '1234567',
       phone: values.phone || '11111111',
       birthDate: values.birthDate || '2000-01-01',
+      localidadId: values.localidadId || 1,
     });
 
     if (!partial.ok) {
@@ -83,10 +132,10 @@ export default function RegisterScreen() {
         password: partial.errors.password,
         confirmPassword: partial.errors.confirmPassword,
       });
-      return;
+      return null;
     }
 
-    setStep('profile');
+    return partial.values;
   }
 
   async function createAccountAndSendVerification() {
@@ -97,17 +146,14 @@ export default function RegisterScreen() {
       return;
     }
 
-    const validation = validateClienteRegisterForm(values);
-    if (!validation.ok) {
-      setFieldErrors(validation.errors);
-      return;
-    }
+    const accountValues = validateAccountStep();
+    if (!accountValues) return;
 
     setIsSubmitting(true);
     try {
-      const user = await createFirebaseEmailAccount(validation.values.email, validation.values.password);
+      const user = await createFirebaseEmailAccount(accountValues.email, accountValues.password);
       await sendFirebaseEmailVerification(user);
-      setCreatedEmail(validation.values.email);
+      setCreatedEmail(accountValues.email);
       setStep('verify');
     } catch (error) {
       setSubmitError(mapFirebaseRegisterError(error));
@@ -116,11 +162,11 @@ export default function RegisterScreen() {
     }
   }
 
-  async function completeBackendRegistration() {
+  async function verifyEmailAndContinue() {
     setSubmitError(null);
 
     if (network.isOffline) {
-      setSubmitError('Necesitás conexión para finalizar el registro.');
+      setSubmitError('Necesitás conexión para verificar tu email.');
       return;
     }
 
@@ -141,9 +187,40 @@ export default function RegisterScreen() {
       }
 
       await firebaseUser.getIdToken(true);
+      setStep('profile');
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No pudimos verificar el email.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function completeBackendRegistration() {
+    setSubmitError(null);
+
+    if (network.isOffline) {
+      setSubmitError('Necesitás conexión para finalizar el registro.');
+      return;
+    }
+
+    const validation = validateClienteRegisterForm(values);
+    if (!validation.ok) {
+      setFieldErrors(validation.errors);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const firebaseUser = getCurrentFirebaseUser();
+      if (!firebaseUser?.emailVerified) {
+        setSubmitError('Primero verificá tu email.');
+        setStep('verify');
+        return;
+      }
+
       await api.registerCliente(buildClienteRegisterRequest(values));
       await refreshSession();
-      router.replace('/(cliente)/home');
+      router.replace('/(cliente)/(tabs)/home');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'No se pudo finalizar el registro.');
     } finally {
@@ -167,159 +244,192 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen scroll>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboard}
-      >
-        <Stack gap="xl" style={styles.root}>
-          <ScreenHeader
-            eyebrow="Loopin"
-            title="Crear cuenta cliente"
-            description="Alta mobile segura con Firebase Auth y registro cliente en la API."
+    <AuthLayout
+      title={copy.title}
+      subtitle={copy.subtitle}
+      footer={
+        step === 'account' ? (
+          <AuthLink
+            prefix="¿Ya tenés cuenta?"
+            label="Iniciá sesión"
+            onPress={() => goBackOrReplace(router, '/(auth)/login')}
           />
-
-          {submitError ? (
-            <ErrorState title="No pudimos continuar" message={submitError} />
-          ) : null}
+        ) : undefined
+      }
+    >
+          {submitError ? <AuthMessage>{submitError}</AuthMessage> : null}
 
           {step === 'account' ? (
-            <Card elevated>
-              <Stack gap="lg">
-                <AppText variant="subtitle">1. Datos de acceso</AppText>
+            <>
                 <TextField
                   label="Email"
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="email-address"
                   placeholder="tu@email.com"
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  textContentType="emailAddress"
+                  autoComplete="email"
                   value={values.email}
                   error={fieldErrors.email}
-                  onChangeText={(value) => setField('email', value)}
+                  onChangeText={(value) => setField('email', normalizeEmailInput(value))}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                 />
-                <TextField
+                <PasswordField
+                  ref={passwordRef}
                   label="Contraseña"
                   placeholder="Mínimo 6, una mayúscula y un símbolo"
-                  secureTextEntry
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  textContentType="newPassword"
+                  autoComplete="new-password"
                   value={values.password}
                   error={fieldErrors.password}
                   onChangeText={(value) => setField('password', value)}
+                  onSubmitEditing={() => confirmPasswordRef.current?.focus()}
                 />
-                <TextField
+                <PasswordField
+                  ref={confirmPasswordRef}
                   label="Confirmar contraseña"
                   placeholder="Repetí tu contraseña"
-                  secureTextEntry
+                  returnKeyType="go"
+                  textContentType="newPassword"
+                  autoComplete="new-password"
                   value={values.confirmPassword}
                   error={fieldErrors.confirmPassword}
                   onChangeText={(value) => setField('confirmPassword', value)}
+                  onSubmitEditing={() => {
+                    if (!isSubmitting) {
+                      void createAccountAndSendVerification();
+                    }
+                  }}
                 />
-                <Button onPress={goToProfileStep}>Continuar</Button>
-                <Button variant="secondary" onPress={() => router.replace('/(auth)/login')}>
-                  Ya tengo cuenta
+                <Button loading={isSubmitting} onPress={() => void createAccountAndSendVerification()}>
+                  Registrarme
                 </Button>
-              </Stack>
-            </Card>
+            </>
           ) : null}
 
           {step === 'profile' ? (
-            <Card elevated>
-              <Stack gap="lg">
-                <AppText variant="subtitle">2. Perfil cliente</AppText>
+            <>
                 <TextField
                   label="Nombre"
+                  placeholder="Tu nombre"
                   autoCapitalize="words"
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  textContentType="givenName"
                   value={values.firstName}
                   error={fieldErrors.firstName}
                   onChangeText={(value) => setField('firstName', value)}
+                  onSubmitEditing={() => lastNameRef.current?.focus()}
                 />
                 <TextField
+                  ref={lastNameRef}
                   label="Apellido"
+                  placeholder="Tu apellido"
                   autoCapitalize="words"
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  textContentType="familyName"
                   value={values.lastName}
                   error={fieldErrors.lastName}
                   onChangeText={(value) => setField('lastName', value)}
+                  onSubmitEditing={() => dniRef.current?.focus()}
                 />
                 <TextField
+                  ref={dniRef}
                   label="DNI"
+                  placeholder="12345678"
                   keyboardType="number-pad"
+                  returnKeyType="next"
+                  blurOnSubmit={false}
                   value={values.dni}
                   error={fieldErrors.dni}
                   onChangeText={(value) => setField('dni', value.replace(/\D/g, ''))}
+                  onSubmitEditing={() => phoneRef.current?.focus()}
                 />
                 <TextField
+                  ref={phoneRef}
                   label="Celular"
+                  placeholder="3511234567"
                   keyboardType="phone-pad"
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  textContentType="telephoneNumber"
                   value={values.phone}
                   error={fieldErrors.phone}
                   onChangeText={(value) => setField('phone', value.replace(/\D/g, ''))}
+                  onSubmitEditing={() => birthDateRef.current?.focus()}
                 />
-                <TextField
-                  label="Fecha de nacimiento"
-                  placeholder="AAAA-MM-DD"
-                  keyboardType="numbers-and-punctuation"
+                <BirthDateField
+                  ref={birthDateRef}
                   value={values.birthDate}
                   error={fieldErrors.birthDate}
+                  returnKeyType="done"
                   onChangeText={(value) => setField('birthDate', value)}
                 />
-                <Card>
-                  <AppText muted>
-                    La localidad se completa con el valor backend por defecto hasta exponer lookups públicos para pre-registro.
-                  </AppText>
-                </Card>
-                <Button loading={isSubmitting} onPress={() => void createAccountAndSendVerification()}>
-                  Crear cuenta
+                <SearchableSelect
+                  label="Provincia"
+                  options={provinciaOptions}
+                  value={values.provinciaId}
+                  placeholder={locationLookups.isLoading ? 'Cargando provincias…' : 'Elegí una provincia'}
+                  searchPlaceholder="Buscar provincia…"
+                  disabled={locationLookups.isLoading}
+                  onChange={(option) => {
+                    setField('provinciaId', Number(option.id));
+                    setField('localidadId', 0);
+                  }}
+                />
+                <SearchableSelect
+                  label="Localidad / ciudad"
+                  options={localidadOptions}
+                  value={values.localidadId > 0 ? values.localidadId : null}
+                  placeholder={values.provinciaId ? 'Elegí una localidad' : 'Primero elegí provincia'}
+                  searchPlaceholder="Buscar localidad…"
+                  disabled={!values.provinciaId || locationLookups.isLoading}
+                  error={fieldErrors.localidadId}
+                  emptyMessage="No encontramos localidades para esa provincia."
+                  onChange={(option) => {
+                    setField('localidadId', Number(option.id));
+                    const matched = locationLookups.localidades.find(
+                      (item) => item.loc_id === Number(option.id)
+                    );
+                    if (matched) setField('provinciaId', matched.pro_id);
+                  }}
+                />
+                {locationLookups.errorMessage ? (
+                  <AuthMessage>{locationLookups.errorMessage}</AuthMessage>
+                ) : null}
+                <Button loading={isSubmitting} onPress={() => void completeBackendRegistration()}>
+                  Finalizar registro
                 </Button>
-                <Button variant="secondary" onPress={() => setStep('account')}>
-                  Volver
-                </Button>
-              </Stack>
-            </Card>
+                <AuthLink label="Volver a verificar email" onPress={() => setStep('verify')} />
+            </>
           ) : null}
 
           {step === 'verify' ? (
-            <Card elevated>
-              <Stack gap="lg">
-                <AppText variant="subtitle">3. Verificá tu email</AppText>
+            <>
                 <AppText muted>
-                  Te enviamos un correo a {createdEmail ?? values.email}. Abrí el link de verificación y después tocá finalizar.
+                  Abrí el link de verificación y después volvé para finalizar el registro.
                 </AppText>
                 <Divider />
-                <Button loading={isSubmitting} onPress={() => void completeBackendRegistration()}>
-                  Ya verifiqué, finalizar registro
+                <Button loading={isSubmitting} onPress={() => void verifyEmailAndContinue()}>
+                  Ya verifiqué mi email
                 </Button>
-                <Button
-                  variant="secondary"
-                  onPress={() => void resendVerificationEmail()}
-                >
+                <Button variant="secondary" onPress={() => void resendVerificationEmail()}>
                   Reenviar email
                 </Button>
-                <Button
-                  variant="secondary"
+                <AuthLink
+                  label="Ir al inicio"
                   onPress={() => {
                     void signOut();
                     router.replace('/(auth)/login');
                   }}
-                >
-                  Ir a login
-                </Button>
-              </Stack>
-            </Card>
+                />
+            </>
           ) : null}
-        </Stack>
-      </KeyboardAvoidingView>
-    </Screen>
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  keyboard: {
-    flex: 1,
-  },
-  root: {
-    flex: 1,
-    paddingBottom: spacing.xl,
-  },
-  error: {
-    color: colors.danger,
-  },
-});

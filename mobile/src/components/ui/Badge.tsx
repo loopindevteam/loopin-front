@@ -12,9 +12,7 @@ type BadgeProps = PropsWithChildren<{
 export function Badge({ children, tone = 'neutral' }: BadgeProps) {
   return (
     <View style={[styles.root, styles[tone]]}>
-      <AppText variant="caption" style={styles.label}>
-        {children}
-      </AppText>
+      <AppText variant="captionMedium">{children}</AppText>
     </View>
   );
 }
@@ -25,9 +23,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
-  },
-  label: {
-    fontWeight: '700',
   },
   neutral: {
     backgroundColor: colors.surfaceElevated,

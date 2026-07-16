@@ -6,11 +6,13 @@ import {
   type PressableProps,
 } from 'react-native';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 
 type ButtonProps = PropsWithChildren<PressableProps> & {
   loading?: boolean;
   variant?: 'primary' | 'secondary' | 'danger';
+  icon?: AppIconName;
 };
 
 export function Button({
@@ -18,6 +20,7 @@ export function Button({
   disabled,
   loading = false,
   variant = 'primary',
+  icon,
   style,
   ...props
 }: ButtonProps) {
@@ -36,9 +39,20 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? colors.primary : colors.text} />
+        <ActivityIndicator color={variant === 'secondary' ? colors.primary : colors.surface} />
       ) : (
-        <AppText style={styles.label}>{children}</AppText>
+        <>
+          {icon ? (
+            <AppIcon
+              color={variant === 'secondary' ? colors.primary : colors.surface}
+              name={icon}
+              size={20}
+            />
+          ) : null}
+          <AppText style={[styles.label, variant === 'secondary' ? styles.secondaryLabel : null]}>
+            {children}
+          </AppText>
+        </>
       )}
     </Pressable>
   );
@@ -48,6 +62,8 @@ const styles = StyleSheet.create({
   base: {
     minHeight: 48,
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
     justifyContent: 'center',
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
@@ -72,6 +88,9 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.button,
-    color: colors.text,
+    color: colors.surface,
+  },
+  secondaryLabel: {
+    color: colors.primary,
   },
 });

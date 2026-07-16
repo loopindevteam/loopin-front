@@ -1,28 +1,60 @@
 import { useRouter } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { Animated, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { useMemo, useRef } from 'react';
 import {
-  Button,
-  Card,
+  ClienteHeroHeader,
   EmptyState,
   ErrorState,
   LoadingState,
   NetworkNotice,
   Screen,
-  ScreenHeader,
   Stack,
   AppText,
 } from '@/components/ui';
 import { RedemptionHistoryCard } from '@/features/history/RedemptionHistoryCard';
-import { useClienteRedemptionHistory } from '@/hooks/cliente';
+import { mergeRedemptionHistoryWithCoupons } from '@/features/history/historyMapper';
+import { useClienteCoupons, useClienteProfile, useClienteRedemptionHistory } from '@/hooks/cliente';
+import { goBackOrReplace } from '@/navigation/goBackOrReplace';
 import { useNetworkStatus } from '@/network';
 import { colors, spacing } from '@/theme/tokens';
+
+const PERFIL_FALLBACK = '/(cliente)/(tabs)/perfil' as const;
 
 export default function RedemptionHistoryScreen() {
   const router = useRouter();
   const network = useNetworkStatus();
   const historyQuery = useClienteRedemptionHistory();
+  const redeemedCouponsQuery = useClienteCoupons(2);
+  const profileQuery = useClienteProfile();
+  const scrollY = useRef(new Animated.Value(0)).current;
 
-  if (historyQuery.isInitialLoading) {
+  const items = useMemo(
+    () =>
+      mergeRedemptionHistoryWithCoupons(
+        historyQuery.redemptions,
+        redeemedCouponsQuery.coupons
+      ),
+    [historyQuery.redemptions, redeemedCouponsQuery.coupons]
+  );
+
+  const isInitialLoading =
+    historyQuery.isInitialLoading && redeemedCouponsQuery.isInitialLoading;
+  const isRefreshing = historyQuery.isRefreshing || redeemedCouponsQuery.isRefreshing;
+  const hasCachedData = historyQuery.hasCachedData || redeemedCouponsQuery.hasCachedData;
+  const errorMessage =
+    historyQuery.errorMessage && !historyQuery.hasCachedData
+      ? historyQuery.errorMessage
+      : null;
+
+  function handleBack() {
+    goBackOrReplace(router, PERFIL_FALLBACK);
+  }
+
+  async function refetchAll() {
+    await Promise.all([historyQuery.refetch(), redeemedCouponsQuery.refetch()]);
+  }
+
+  if (isInitialLoading) {
     return (
       <Screen>
         <LoadingState message="Cargando canjes..." />
@@ -31,79 +63,65 @@ export default function RedemptionHistoryScreen() {
   }
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <FlatList
         contentContainerStyle={styles.content}
-        data={historyQuery.redemptions}
+        stickyHeaderIndices={[0]}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+        data={items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <RedemptionHistoryCard redemption={item} />}
-        ItemSeparatorComponent={() => <Stack gap="md" />}
+        ItemSeparatorComponent={() => <Stack style={styles.separator} />}
         ListHeaderComponent={
           <Stack gap="lg">
-            <ScreenHeader
-              eyebrow="Beneficios"
+            <ClienteHeroHeader
+              scrollY={scrollY}
+              showBack
+              onBack={handleBack}
+              eyebrow={profileQuery.profile?.displayName ?? 'Tu actividad'}
               title="Historial de canjes"
-              description="Registro de beneficios canjeados por tu cuenta."
+              subtitle={`${items.length} ${items.length === 1 ? 'registro' : 'registros'}`}
+              identityImage={profileQuery.profile?.photoUrl}
+              fallbackIcon="receipt"
+              rightLabel={`${items.length}`}
+              rightIcon="checkmark-circle"
             />
-
-            {network.isOffline && historyQuery.hasCachedData ? (
-              <NetworkNotice mode="offline-cache" />
-            ) : null}
-
-            <Card>
-              <Stack gap="xs">
+            <Stack gap="md" style={styles.status}>
+              {network.isOffline && hasCachedData ? <NetworkNotice mode="offline-cache" /> : null}
+              {errorMessage ? (
+                <ErrorState
+                  title="No pudimos cargar tus canjes"
+                  message={errorMessage}
+                  actionLabel={network.isOffline ? undefined : 'Reintentar'}
+                  onAction={network.isOffline ? undefined : async () => { await refetchAll(); }}
+                />
+              ) : null}
+              {!errorMessage && items.length === 0 ? (
+                <EmptyState
+                  title="Todavía no hay canjes"
+                  message="Acá van a aparecer tus cupones canjeados y confirmados en comercios."
+                />
+              ) : null}
+              {items.length > 0 ? (
                 <AppText variant="caption" muted>
-                  Canjes registrados
+                  Incluye canjes confirmados y cupones ya utilizados.
                 </AppText>
-                <AppText variant="title">{historyQuery.totalRedemptions}</AppText>
-                <AppText muted>
-                  Esta pantalla es sólo lectura. Las próximas acciones de redención van a requerir conexión real.
-                </AppText>
-              </Stack>
-            </Card>
-
-            {historyQuery.errorMessage && !historyQuery.hasCachedData ? (
-              <ErrorState
-                title="No pudimos cargar tus canjes"
-                message={historyQuery.errorMessage}
-                actionLabel={network.isOffline ? undefined : 'Reintentar'}
-                onAction={
-                  network.isOffline
-                    ? undefined
-                    : async () => {
-                        await historyQuery.refetch();
-                      }
-                }
-              />
-            ) : null}
-
-            {historyQuery.isEmpty ? (
-              <EmptyState
-                title="Sin canjes registrados"
-                message={
-                  historyQuery.message ??
-                  'Cuando uses beneficios o productos canjeables, el historial va a aparecer acá.'
-                }
-              />
-            ) : null}
+              ) : null}
+            </Stack>
           </Stack>
         }
-        ListFooterComponent={
-          <Button variant="secondary" onPress={() => router.back()}>
-            Volver
-          </Button>
-        }
+        renderItem={({ item }) => <RedemptionHistoryCard redemption={item} />}
         refreshControl={
           <RefreshControl
-            refreshing={historyQuery.isRefreshing}
+            refreshing={isRefreshing}
             tintColor={colors.primary}
-            onRefresh={() => void historyQuery.refetch()}
+            onRefresh={() => void refetchAll()}
           />
         }
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
         updateCellsBatchingPeriod={50}
-        windowSize={7}
+        windowSize={9}
       />
     </Screen>
   );
@@ -112,7 +130,13 @@ export default function RedemptionHistoryScreen() {
 const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
-    gap: spacing.md,
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing['2xl'],
+  },
+  status: {
+    paddingTop: spacing.lg,
+  },
+  separator: {
+    height: spacing.md,
   },
 });

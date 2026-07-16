@@ -1,4 +1,5 @@
-import { StyleSheet } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { AppText, Badge, Card, Divider, Inline, Stack } from '@/components/ui';
 import { colors } from '@/theme/tokens';
 import type { ClienteCouponViewModel } from './clienteCouponMapper';
@@ -25,20 +26,21 @@ export function ClienteCouponCard({ coupon, status }: ClienteCouponCardProps) {
           <Badge tone="primary">{coupon.pointsLabel}</Badge>
         </Inline>
 
-        <Divider />
-
-        <Stack gap="xs">
-          <AppText variant="caption" muted>
-            Código
-          </AppText>
-          <AppText variant="title">{coupon.code}</AppText>
-        </Stack>
-
-        <AppText variant="caption" style={isActive ? styles.hint : styles.mutedHint}>
-          {isActive
-            ? 'Mostrá este código en el comercio para que confirmen el canje.'
-            : 'Este cupón ya figura como canjeado por el comercio.'}
-        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Copiar código ${coupon.code}`}
+          disabled={!isActive}
+          onPress={async () => {
+            await Clipboard.setStringAsync(coupon.code);
+            Alert.alert('Código copiado', coupon.code);
+          }}
+          style={[styles.codePanel, !isActive && styles.redeemedPanel]}
+        >
+          <View>
+            <AppText variant="caption" muted>{isActive ? 'TOCÁ PARA COPIAR' : 'CÓDIGO USADO'}</AppText>
+            <AppText variant="title">{coupon.code}</AppText>
+          </View>
+        </Pressable>
       </Stack>
     </Card>
   );
@@ -48,10 +50,6 @@ const styles = StyleSheet.create({
   titleBlock: {
     flex: 1,
   },
-  hint: {
-    color: colors.success,
-  },
-  mutedHint: {
-    color: colors.textMuted,
-  },
+  codePanel: { backgroundColor: colors.primarySoft, borderRadius: 16, padding: 16 },
+  redeemedPanel: { backgroundColor: colors.background },
 });

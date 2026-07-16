@@ -29,6 +29,8 @@ type AuthSessionContextValue = {
   status: MobileAuthStatus;
   user: User | null;
   errorMessage: string | null;
+  /** Splash de marca: cold start o login en curso. */
+  showBrandLoader: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -41,11 +43,23 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<MobileAuthStatus>('checking');
   const [user, setUser] = useState<User | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [bootSettled, setBootSettled] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   const clienteApi = useMemo(
     () => createClienteApi(() => getFirebaseIdToken()),
     []
   );
+
+  useEffect(() => {
+    if (status === 'checking' || status === 'validating') {
+      return;
+    }
+    setBootSettled(true);
+    setIsSigningIn(false);
+  }, [status]);
+
+  const showBrandLoader = !bootSettled || isSigningIn;
 
   const applyValidatedUser = useCallback(
     async (firebaseUser: User, options: { recordLogin?: boolean } = {}) => {
@@ -119,6 +133,17 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
         }
 
         setUser(firebaseUser);
+
+        // Firebase signs the user in as soon as an email account is created.
+        // Keep that session alive while registration waits for email verification;
+        // the backend cannot create/validate the cliente before that point.
+        if (!firebaseUser.emailVerified) {
+          validationSeq.current += 1;
+          setStatus('signed_out');
+          setErrorMessage(null);
+          return;
+        }
+
         void applyValidatedUser(firebaseUser);
       });
     } catch (error) {
@@ -132,22 +157,33 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
+      setIsSigningIn(true);
       setStatus('validating');
       setErrorMessage(null);
-      const signedInUser = await signInWithEmail(email, password);
-      setUser(signedInUser);
-      await applyValidatedUser(signedInUser, { recordLogin: true });
+      try {
+        const signedInUser = await signInWithEmail(email, password);
+        setUser(signedInUser);
+        await applyValidatedUser(signedInUser, { recordLogin: true });
+      } catch (error) {
+        setUser(null);
+        setStatus('signed_out');
+        setIsSigningIn(false);
+        throw error;
+      }
     },
     [applyValidatedUser]
   );
 
   const signOut = useCallback(async () => {
     validationSeq.current += 1;
-    await signOutFirebaseUser();
-    queryClient.clear();
-    setUser(null);
-    setStatus('signed_out');
-    setErrorMessage(null);
+    try {
+      await signOutFirebaseUser();
+    } finally {
+      queryClient.clear();
+      setUser(null);
+      setStatus('signed_out');
+      setErrorMessage(null);
+    }
   }, []);
 
   const refreshSession = useCallback(async () => {
@@ -168,11 +204,12 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       status,
       user,
       errorMessage,
+      showBrandLoader,
       signIn,
       signOut,
       refreshSession,
     }),
-    [errorMessage, refreshSession, signIn, signOut, status, user]
+    [errorMessage, refreshSession, showBrandLoader, signIn, signOut, status, user]
   );
 
   return (

@@ -34,6 +34,14 @@ Cache agresivo para lectura; conexión obligatoria para escrituras sensibles.
 Cada feature debe pasar por contrato -> mapper -> query/hook -> estados mobile -> tests.
 ```
 
+## UI mobile — ayuda contextual
+
+```text
+Copy de ayuda o explicación secundaria → InfoSheet (`@/components/ui/InfoSheet`), no párrafos densos en cards.
+Preferir acciones densas (título + input + CTA) + info on-demand.
+Reutilizar InfoSheet antes de inventar otro modal/sheet de ayuda.
+```
+
 ## Gates obligatorios para mobile
 
 Cada feature mobile debe pasar por estos lentes, aunque lo implemente una sola persona/agente:

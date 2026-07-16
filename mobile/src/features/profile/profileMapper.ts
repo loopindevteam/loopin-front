@@ -1,6 +1,7 @@
 import type { ClienteProfileResponse } from '@loopin/api-contracts';
 
 export type ClienteProfileViewModel = {
+  photoUrl: string | null;
   displayName: string;
   initials: string;
   firstName: string;
@@ -32,6 +33,7 @@ export function mapClienteProfile(
   const location = normalizeText(user.loc_nom);
 
   return {
+    photoUrl: null,
     displayName,
     initials: getInitials(displayName),
     firstName: firstName ?? '',

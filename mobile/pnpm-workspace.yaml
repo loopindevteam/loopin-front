@@ -1,3 +1,12 @@
+packages:
+  - '.'
+
 allowBuilds:
-  '@firebase/util': set this to true or false
-  protobufjs: set this to true or false
+  '@firebase/util': true
+  protobufjs: true
+
+# Expo + pnpm: hoist @expo/* para que Metro resuelva peers sin hierarchy lookup.
+publicHoistPattern:
+  - '*expo*'
+  - '@expo/*'
+  - '*react-native*'

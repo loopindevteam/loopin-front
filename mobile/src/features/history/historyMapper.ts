@@ -34,6 +34,9 @@ export type RedemptionHistoryItemViewModel = {
   ticket: string | null;
   dateLabel: string;
   timeLabel: string;
+  /** Epoch ms for sorting; 0 when unknown. */
+  occurredAt: number;
+  source: 'canje' | 'cupon';
 };
 
 export type RedemptionHistoryViewModel = {
@@ -107,19 +110,69 @@ export function mapCardHistory(response: ClienteCardHistoryResponse): CardHistor
 export function mapRedemptionHistory(
   response: ClienteRedemptionHistoryResponse
 ): RedemptionHistoryViewModel {
-  const redemptions = response.historial_canjes.map((item, index) => ({
-    id: `${item.can_fecha_canje}-${item.cod_publico ?? 'canje'}-${index}`,
-    productName: item.pro_nom?.trim() || 'Beneficio canjeado',
-    branchName: item.suc_nom?.trim() || 'Comercio adherido',
-    publicCode: item.cod_publico?.trim() || 'Sin código',
-    ticket: item.can_nro_ticket?.trim() || null,
-    dateLabel: formatHistoryDate(item.can_fecha_canje),
-    timeLabel: formatHistoryTime(item.can_fecha_canje),
-  }));
+  const redemptions = response.historial_canjes.map((item, index) => {
+    const occurredAt = parseHistoryTimestamp(item.can_fecha_canje);
+    return {
+      id: `${item.can_fecha_canje}-${item.cod_publico ?? 'canje'}-${index}`,
+      productName: item.pro_nom?.trim() || 'Beneficio canjeado',
+      branchName: item.suc_nom?.trim() || 'Comercio adherido',
+      publicCode: item.cod_publico?.trim() || 'Sin código',
+      ticket: item.can_nro_ticket?.trim() || null,
+      dateLabel: formatHistoryDate(item.can_fecha_canje),
+      timeLabel: formatHistoryTime(item.can_fecha_canje),
+      occurredAt,
+      source: 'canje' as const,
+    };
+  });
 
   return {
     redemptions,
     message: response.mensaje ?? null,
     totalRedemptions: redemptions.length,
   };
+}
+
+export function parseHistoryTimestamp(value: string): number {
+  const date = new Date(value);
+  const ms = date.getTime();
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+/** Unions confirmed canjes with redeemed coupons missing from the history API. */
+export function mergeRedemptionHistoryWithCoupons(
+  redemptions: RedemptionHistoryItemViewModel[],
+  redeemedCoupons: Array<{
+    code: string;
+    productName: string;
+    branchName: string;
+    pointsLabel: string;
+  }>
+): RedemptionHistoryItemViewModel[] {
+  const seenCodes = new Set(
+    redemptions
+      .map((item) => item.publicCode.trim().toUpperCase())
+      .filter((code) => code && code !== 'SIN CÓDIGO' && code !== 'SIN CODIGO')
+  );
+
+  const extras: RedemptionHistoryItemViewModel[] = redeemedCoupons
+    .filter((coupon) => {
+      const code = coupon.code.trim().toUpperCase();
+      return code && !seenCodes.has(code);
+    })
+    .map((coupon, index) => ({
+      id: `cupon-${coupon.code}-${index}`,
+      productName: coupon.productName,
+      branchName: coupon.branchName,
+      publicCode: coupon.code.trim().toUpperCase(),
+      ticket: null,
+      dateLabel: 'Cupón canjeado',
+      timeLabel: coupon.pointsLabel,
+      occurredAt: 0,
+      source: 'cupon' as const,
+    }));
+
+  return [...redemptions, ...extras].sort((a, b) => {
+    if (a.occurredAt !== b.occurredAt) return b.occurredAt - a.occurredAt;
+    return a.productName.localeCompare(b.productName, 'es');
+  });
 }

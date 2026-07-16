@@ -1,18 +1,18 @@
 export const colors = {
-  background: '#0F1115',
-  surface: '#171A21',
-  surfaceElevated: '#20242D',
-  primary: '#8B5CF6',
-  primarySoft: '#31264F',
-  text: '#F8FAFC',
-  textMuted: '#94A3B8',
-  border: '#2D3340',
-  success: '#22C55E',
-  successSoft: '#143B28',
+  background: '#F9F9F9',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F4F4F4',
+  primary: '#7B61FF',
+  primarySoft: '#E8E4FF',
+  text: '#2A2727',
+  textMuted: '#6C6C6C',
+  border: '#D0D0D0',
+  success: '#23D691',
+  successSoft: '#D1FAE5',
   warning: '#F59E0B',
-  warningSoft: '#3E2F12',
-  danger: '#EF4444',
-  dangerSoft: '#431D24',
+  warningSoft: '#FEF3C7',
+  danger: '#D41818',
+  dangerSoft: '#FEE2E2',
 } as const;
 
 export const spacing = {
@@ -36,27 +36,37 @@ export const typography = {
   title: {
     fontSize: 28,
     lineHeight: 34,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   subtitle: {
     fontSize: 20,
     lineHeight: 26,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   body: {
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '400',
   },
+  bodyMedium: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
+  },
   caption: {
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '400',
   },
+  captionMedium: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
   button: {
     fontSize: 16,
     lineHeight: 20,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 } as const;
 

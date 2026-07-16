@@ -35,7 +35,6 @@ export function CredentialEnrollmentCard({
           <AppText muted>{existingCredential.maskedCardNumber}</AppText>
           <Divider />
           <AppText variant="title">{existingCredential.pointsLabel}</AppText>
-          <AppText muted>Tenés beneficios activos y podés acumular puntos en este comercio.</AppText>
         </Stack>
       </Card>
     );
@@ -46,9 +45,7 @@ export function CredentialEnrollmentCard({
       <Stack gap="md">
         <Badge tone="primary">Beneficios</Badge>
         <AppText variant="subtitle">Sumarme a este comercio</AppText>
-        <AppText muted>
-          Al adherirte activás tu credencial de beneficios para esta sucursal. Desde ese momento podés acumular puntos y acceder a promociones disponibles.
-        </AppText>
+        <AppText muted>Activá tu credencial y empezá a sumar puntos.</AppText>
 
         {successMessage ? <AppText style={styles.success}>{successMessage}</AppText> : null}
 

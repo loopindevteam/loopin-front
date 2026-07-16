@@ -1,18 +1,13 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
-import { LoadingState } from '@/components/ui/LoadingState';
-import { Screen } from '@/components/ui/Screen';
 import { colors } from '@/theme/tokens';
 
-export default function ClienteTabsLayout() {
-  const { status } = useMobileAuthSession();
+export default function ClienteLayout() {
+  const { status, showBrandLoader } = useMobileAuthSession();
 
   if (status === 'checking' || status === 'validating') {
-    return (
-      <Screen>
-        <LoadingState message="Validando acceso cliente..." />
-      </Screen>
-    );
+    return <View style={styles.blank} />;
   }
 
   if (status === 'signed_out') {
@@ -23,26 +18,30 @@ export default function ClienteTabsLayout() {
     return <Redirect href="/(auth)/forbidden" />;
   }
 
+  // Evitar flash de tabs bajo el brand loader post-login.
+  if (showBrandLoader) {
+    return <View style={styles.blank} />;
+  }
+
   return (
-    <Tabs
+    <Stack
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-        },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        animation: 'slide_from_right',
+        animationTypeForReplace: 'pop',
       }}
     >
-      <Tabs.Screen name="home" options={{ title: 'Inicio' }} />
-      <Tabs.Screen name="explorar" options={{ title: 'Explorar' }} />
-      <Tabs.Screen name="cupones" options={{ title: 'Cupones' }} />
-      <Tabs.Screen name="credenciales" options={{ title: 'Credenciales' }} />
-      <Tabs.Screen name="perfil" options={{ title: 'Perfil' }} />
-      <Tabs.Screen name="comercios/[commerceId]" options={{ href: null }} />
-      <Tabs.Screen name="credenciales/[credentialId]" options={{ href: null }} />
-      <Tabs.Screen name="historial-canjes" options={{ href: null }} />
-    </Tabs>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="comercios/[commerceId]" />
+      <Stack.Screen name="credenciales/[credentialId]" />
+      <Stack.Screen name="historial-canjes" />
+    </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  blank: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+});

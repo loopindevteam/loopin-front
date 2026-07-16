@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, type TextInput } from 'react-native';
 import type { Localidad, Provincia } from '@loopin/api-contracts';
-import { AppText, Button, Card, Divider, Stack, TextField } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { AppText, Button, Card, Divider, SearchableSelect, Stack, TextField } from '@/components/ui';
+import { colors } from '@/theme/tokens';
 import type { ClienteProfileViewModel } from './profileMapper';
 import {
   buildProfileUpdateRequest,
   createProfileEditInitialValues,
   filterLocalidadesByProvincia,
   findProvinciaForLocalidad,
-  formatLocalidadLabel,
-  formatProvinciaLabel,
   validateProfileEditForm,
   type ProfileEditFieldErrors,
   type ProfileEditFormValues,
@@ -39,25 +37,32 @@ export function ProfileEditCard({
     createProfileEditInitialValues(profile, localidades)
   );
   const [errors, setErrors] = useState<ProfileEditFieldErrors>({});
-  const [localidadSearch, setLocalidadSearch] = useState('');
+  const lastNameRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
 
   useEffect(() => {
     setValues(createProfileEditInitialValues(profile, localidades));
   }, [localidades, profile]);
 
   const selectedProvinciaId = values.provinciaId ?? findProvinciaForLocalidad(localidades, values.localidadId);
-  const selectedProvincia = provincias.find((provincia) => provincia.pro_id === selectedProvinciaId);
-  const selectedLocalidad = localidades.find((localidad) => localidad.loc_id === values.localidadId);
 
-  const visibleLocalidades = useMemo(() => {
-    const byProvincia = filterLocalidadesByProvincia(localidades, selectedProvinciaId);
-    const normalizedSearch = localidadSearch.trim().toLowerCase();
-    const filtered = normalizedSearch
-      ? byProvincia.filter((localidad) => localidad.loc_nom.toLowerCase().includes(normalizedSearch))
-      : byProvincia;
+  const provinciaOptions = useMemo(
+    () =>
+      provincias.map((provincia) => ({
+        id: provincia.pro_id,
+        label: provincia.pro_nom,
+      })),
+    [provincias]
+  );
 
-    return filtered.slice(0, 10);
-  }, [localidadSearch, localidades, selectedProvinciaId]);
+  const localidadOptions = useMemo(
+    () =>
+      filterLocalidadesByProvincia(localidades, selectedProvinciaId).map((localidad) => ({
+        id: localidad.loc_id,
+        label: localidad.loc_nom,
+      })),
+    [localidades, selectedProvinciaId]
+  );
 
   function setField<K extends keyof ProfileEditFormValues>(field: K, value: ProfileEditFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -85,84 +90,71 @@ export function ProfileEditCard({
         <TextField
           label="Nombre"
           autoCapitalize="words"
+          returnKeyType="next"
+          blurOnSubmit={false}
+          textContentType="givenName"
           value={values.firstName}
           error={errors.firstName}
           onChangeText={(value) => setField('firstName', value)}
+          onSubmitEditing={() => lastNameRef.current?.focus()}
         />
         <TextField
+          ref={lastNameRef}
           label="Apellido"
           autoCapitalize="words"
+          returnKeyType="next"
+          blurOnSubmit={false}
+          textContentType="familyName"
           value={values.lastName}
           error={errors.lastName}
           onChangeText={(value) => setField('lastName', value)}
+          onSubmitEditing={() => phoneRef.current?.focus()}
         />
         <TextField
+          ref={phoneRef}
           label="Celular"
           keyboardType="phone-pad"
+          returnKeyType="done"
+          textContentType="telephoneNumber"
           value={values.phone}
           error={errors.phone}
           onChangeText={(value) => setField('phone', value.replace(/\D/g, ''))}
+          onSubmitEditing={() => {
+            if (!isSaving) {
+              void handleSubmit();
+            }
+          }}
         />
 
         <Divider />
 
-        <Stack gap="sm">
-          <AppText variant="caption" muted>
-            Provincia {selectedProvincia ? `· ${selectedProvincia.pro_nom}` : ''}
-          </AppText>
-          <View style={styles.optionWrap}>
-            {provincias.map((provincia) => (
-              <Button
-                key={provincia.pro_id}
-                variant={provincia.pro_id === selectedProvinciaId ? 'primary' : 'secondary'}
-                onPress={() => {
-                  setField('provinciaId', provincia.pro_id);
-                  setField('localidadId', 0);
-                  setLocalidadSearch('');
-                }}
-                style={styles.optionButton}
-              >
-                {formatProvinciaLabel(provincia)}
-              </Button>
-            ))}
-          </View>
-        </Stack>
-
-        <TextField
-          label="Buscar localidad"
-          placeholder="Ej: Córdoba"
-          value={localidadSearch}
-          onChangeText={setLocalidadSearch}
+        <SearchableSelect
+          label="Provincia"
+          options={provinciaOptions}
+          value={selectedProvinciaId}
+          placeholder="Elegí una provincia"
+          searchPlaceholder="Buscar provincia…"
+          onChange={(option) => {
+            setField('provinciaId', Number(option.id));
+            setField('localidadId', 0);
+          }}
         />
 
-        <Stack gap="sm">
-          <AppText variant="caption" muted>
-            Localidad {selectedLocalidad ? `· ${selectedLocalidad.loc_nom}` : ''}
-          </AppText>
-          {errors.localidadId ? (
-            <AppText variant="caption" style={styles.error}>
-              {errors.localidadId}
-            </AppText>
-          ) : null}
-          <View style={styles.optionWrap}>
-            {visibleLocalidades.map((localidad) => (
-              <Button
-                key={localidad.loc_id}
-                variant={localidad.loc_id === values.localidadId ? 'primary' : 'secondary'}
-                onPress={() => {
-                  setField('localidadId', localidad.loc_id);
-                  setField('provinciaId', localidad.pro_id);
-                }}
-                style={styles.optionButton}
-              >
-                {formatLocalidadLabel(localidad)}
-              </Button>
-            ))}
-          </View>
-          {visibleLocalidades.length === 0 ? (
-            <AppText muted>No encontramos localidades con ese filtro.</AppText>
-          ) : null}
-        </Stack>
+        <SearchableSelect
+          label="Localidad"
+          options={localidadOptions}
+          value={values.localidadId > 0 ? values.localidadId : null}
+          placeholder={selectedProvinciaId ? 'Elegí una localidad' : 'Primero elegí provincia'}
+          searchPlaceholder="Buscar localidad…"
+          disabled={!selectedProvinciaId}
+          error={errors.localidadId}
+          emptyMessage="No encontramos localidades para esa provincia."
+          onChange={(option) => {
+            setField('localidadId', Number(option.id));
+            const matched = localidades.find((item) => item.loc_id === Number(option.id));
+            if (matched) setField('provinciaId', matched.pro_id);
+          }}
+        />
 
         {errorMessage ? (
           <AppText variant="caption" style={styles.error}>
@@ -182,17 +174,6 @@ export function ProfileEditCard({
 }
 
 const styles = StyleSheet.create({
-  optionWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  optionButton: {
-    minHeight: 40,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
   error: {
     color: colors.danger,
   },

@@ -7,6 +7,7 @@ import {
   getMovementKind,
   mapCardHistory,
   mapRedemptionHistory,
+  mergeRedemptionHistoryWithCoupons,
 } from './historyMapper';
 
 describe('history mapper', () => {
@@ -77,6 +78,7 @@ describe('history mapper', () => {
       productName: 'Café gratis',
       branchName: 'Sucursal Centro',
       publicCode: 'ABC123',
+      source: 'canje',
     });
     expect(result.redemptions[1]).toMatchObject({
       productName: 'Beneficio canjeado',
@@ -85,6 +87,32 @@ describe('history mapper', () => {
       dateLabel: 'Sin fecha',
       timeLabel: 'Sin hora',
     });
+  });
+
+  it('merges redeemed coupons that are missing from the canje history API', () => {
+    const merged = mergeRedemptionHistoryWithCoupons(
+      [
+        {
+          id: '1',
+          productName: 'Café',
+          branchName: 'Centro',
+          publicCode: 'ABC123',
+          ticket: null,
+          dateLabel: '12 jul 2026',
+          timeLabel: '15:00',
+          occurredAt: 100,
+          source: 'canje',
+        },
+      ],
+      [
+        { code: 'ABC123', productName: 'Café', branchName: 'Centro', pointsLabel: '50 pts' },
+        { code: 'XYZ999', productName: 'Promo', branchName: 'Norte', pointsLabel: '100 pts' },
+      ]
+    );
+
+    expect(merged).toHaveLength(2);
+    expect(merged.map((item) => item.publicCode)).toEqual(['ABC123', 'XYZ999']);
+    expect(merged[1]?.source).toBe('cupon');
   });
 
   it('classifies movements by balance delta', () => {

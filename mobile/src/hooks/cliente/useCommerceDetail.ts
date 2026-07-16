@@ -22,7 +22,7 @@ export function useCommerceDetail({ negocioId, sucursalId }: UseCommerceDetailPa
   const api = useCommerceApi();
   const queryClient = useQueryClient();
   const { status } = useMobileAuthSession();
-  const enabled = status === 'cliente';
+  const enabled = status === 'cliente' && negocioId > 0 && sucursalId > 0;
 
   const cachedCommerce = useMemo(
     () => findCachedCommerce(queryClient.getQueryData(mobileQueryKeys.commerce.list()), {

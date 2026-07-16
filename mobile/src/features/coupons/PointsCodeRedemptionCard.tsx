@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { AppText, Button, Card, Divider, Stack, TextField } from '@/components/ui';
-import { colors } from '@/theme/tokens';
+import { Pressable, StyleSheet } from 'react-native';
 import {
-  normalizePointsCodeInput,
-  validatePointsCodeInput,
-} from './pointsCodeRedemption';
+  AppIcon,
+  AppText,
+  Button,
+  Card,
+  InfoSheet,
+  Inline,
+  Stack,
+  TextField,
+} from '@/components/ui';
+import { colors } from '@/theme/tokens';
+import { validatePointsCodeInput } from './pointsCodeRedemption';
 
 type PointsCodeRedemptionCardProps = {
   isOffline: boolean;
@@ -28,103 +34,99 @@ export function PointsCodeRedemptionCard({
 }: PointsCodeRedemptionCardProps) {
   const [code, setCode] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const [isConfirming, setIsConfirming] = useState(false);
-  const normalizedCode = normalizePointsCodeInput(code);
+  const [infoOpen, setInfoOpen] = useState(false);
 
-  function startConfirm() {
+  async function handleRedeem() {
     const validation = validatePointsCodeInput(code);
     if (!validation.ok) {
       setFieldError(validation.error);
-      setIsConfirming(false);
       return;
     }
 
     setFieldError(null);
-    setIsConfirming(true);
-  }
-
-  async function confirmRedeem() {
-    const validation = validatePointsCodeInput(code);
-    if (!validation.ok) {
-      setFieldError(validation.error);
-      setIsConfirming(false);
-      return;
-    }
-
     await onRedeem(validation.code);
-    setIsConfirming(false);
     setCode('');
   }
 
   return (
-    <Card elevated>
-      <Stack gap="md">
-        <Stack gap="xs">
-          <AppText variant="subtitle">Sumar puntos con código</AppText>
-          <AppText muted>
-            Ingresá un código de puntos entregado por un comercio. Esta acción requiere conexión y no se guarda offline.
-          </AppText>
-        </Stack>
+    <>
+      <Card elevated>
+        <Stack gap="md">
+          <Inline align="center" justify="space-between" gap="sm">
+            <AppText variant="subtitle">Sumar puntos</AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Más información"
+              hitSlop={8}
+              onPress={() => setInfoOpen(true)}
+            >
+              <AppIcon color={colors.primary} name="information-circle-outline" size={22} />
+            </Pressable>
+          </Inline>
 
-        <TextField
-          label="Código de puntos"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          editable={!isRedeeming}
-          placeholder="Ej: PUNTOS123"
-          value={code}
-          error={fieldError}
-          onChangeText={(value) => {
-            setCode(value);
-            setFieldError(null);
-            setIsConfirming(false);
-            onInputChange?.();
-          }}
-        />
+          <TextField
+            label="Código"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            editable={!isRedeeming}
+            placeholder="Ej: PUNTOS123"
+            returnKeyType="go"
+            value={code}
+            error={fieldError}
+            onChangeText={(value) => {
+              setCode(value);
+              setFieldError(null);
+              onInputChange?.();
+            }}
+            onSubmitEditing={() => {
+              if (!isOffline && !isRedeeming) {
+                void handleRedeem();
+              }
+            }}
+          />
 
-        {successMessage ? (
-          <Stack gap="sm">
-            <AppText style={styles.success}>{successMessage}</AppText>
-            {onViewCredentials ? (
-              <Button variant="secondary" onPress={onViewCredentials}>
-                Ver mis credenciales
-              </Button>
-            ) : null}
-          </Stack>
-        ) : null}
+          {successMessage ? (
+            <Stack gap="sm">
+              <AppText style={styles.success}>{successMessage}</AppText>
+              {onViewCredentials ? (
+                <Button variant="secondary" onPress={onViewCredentials}>
+                  Ver mis credenciales
+                </Button>
+              ) : null}
+            </Stack>
+          ) : null}
 
-        {errorMessage ? (
-          <AppText variant="caption" style={styles.error}>
-            {errorMessage}
-          </AppText>
-        ) : null}
-
-        {isOffline ? (
-          <AppText variant="caption" style={styles.error}>
-            Necesitás conexión para sumar puntos con un código.
-          </AppText>
-        ) : null}
-
-        {!isConfirming ? (
-          <Button disabled={isOffline || isRedeeming} onPress={startConfirm}>
-            Continuar
-          </Button>
-        ) : (
-          <Stack gap="sm">
-            <Divider />
-            <AppText muted>
-              Confirmá que querés usar el código {normalizedCode}. Si es válido, los puntos se acreditan en tu credencial.
+          {errorMessage ? (
+            <AppText variant="caption" style={styles.error}>
+              {errorMessage}
             </AppText>
-            <Button loading={isRedeeming} disabled={isOffline} onPress={() => void confirmRedeem()}>
-              Confirmar código
-            </Button>
-            <Button variant="secondary" disabled={isRedeeming} onPress={() => setIsConfirming(false)}>
-              Cancelar
-            </Button>
-          </Stack>
-        )}
-      </Stack>
-    </Card>
+          ) : null}
+
+          {isOffline ? (
+            <AppText variant="caption" style={styles.error}>
+              Necesitás conexión para sumar puntos.
+            </AppText>
+          ) : null}
+
+          <Button loading={isRedeeming} disabled={isOffline || isRedeeming} onPress={() => void handleRedeem()}>
+            Sumar puntos
+          </Button>
+        </Stack>
+      </Card>
+
+      <InfoSheet
+        visible={infoOpen}
+        title="Cómo sumar puntos"
+        onClose={() => setInfoOpen(false)}
+        primaryAction={{ label: 'Entendido', onPress: () => setInfoOpen(false) }}
+      >
+        <AppText muted>
+          Ingresá un código de puntos entregado por un comercio. Si es válido, los puntos se acreditan en tu
+          credencial.
+        </AppText>
+        <AppText muted>Esta acción requiere conexión y no se guarda offline.</AppText>
+      </InfoSheet>
+    </>
   );
 }
 

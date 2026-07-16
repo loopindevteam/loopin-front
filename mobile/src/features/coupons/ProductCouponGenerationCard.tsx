@@ -38,13 +38,9 @@ export function ProductCouponGenerationCard({
   return (
     <ProductCard product={product}>
       <Stack gap="sm">
-        <AppText variant="caption" muted>
-          Generá un cupón con tus puntos. El producto se entrega cuando el comercio confirme el código.
-        </AppText>
-
         {generatedCode ? (
           <Stack gap="xs">
-            <AppText style={styles.success}>Cupón generado. Mostrá este código en el comercio:</AppText>
+            <AppText style={styles.success}>¡Listo! Mostrá este código:</AppText>
             <AppText variant="title">{generatedCode}</AppText>
             {onViewGeneratedCoupon ? (
               <Button variant="secondary" onPress={onViewGeneratedCoupon}>

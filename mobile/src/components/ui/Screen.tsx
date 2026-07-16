@@ -6,35 +6,45 @@ import {
   type ScrollViewProps,
   type ViewProps,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme/tokens';
 
+type ScreenBase = {
+  padded?: boolean;
+  /** Defaults to all edges. Use without `top` when a sticky hero owns safe-area padding. */
+  edges?: readonly Edge[];
+};
+
 type ScreenProps = PropsWithChildren<
-  ViewProps & {
-    scroll?: false;
-    padded?: boolean;
-  }
+  ViewProps &
+    ScreenBase & {
+      scroll?: false;
+    }
 >;
 
 type ScrollScreenProps = PropsWithChildren<
-  ScrollViewProps & {
-    scroll: true;
-    padded?: boolean;
-  }
+  ScrollViewProps &
+    ScreenBase & {
+      scroll: true;
+    }
 >;
 
 export function Screen(props: ScreenProps | ScrollScreenProps) {
-  const { children, padded = true, style, ...rest } = props;
+  const { children, padded = true, edges, style, ...rest } = props;
+  const safeEdges = edges ?? (['top', 'right', 'bottom', 'left'] as const);
 
   if (props.scroll) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView edges={safeEdges} style={styles.safeArea}>
         <ScrollView
           {...(rest as ScrollViewProps)}
+          alwaysBounceVertical
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator
           contentContainerStyle={[
             styles.scrollContent,
-            padded ? styles.padded : null,
+            padded ? styles.paddedScroll : null,
             props.contentContainerStyle,
           ]}
           style={[styles.root, style]}
@@ -46,7 +56,7 @@ export function Screen(props: ScreenProps | ScrollScreenProps) {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={safeEdges} style={styles.safeArea}>
       <View {...(rest as ViewProps)} style={[styles.root, padded ? styles.padded : null, style]}>
         {children}
       </View>
@@ -65,6 +75,11 @@ const styles = StyleSheet.create({
   },
   padded: {
     padding: spacing.lg,
+  },
+  paddedScroll: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing['2xl'],
   },
   scrollContent: {
     flexGrow: 1,
