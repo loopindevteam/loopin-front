@@ -11,7 +11,7 @@ export type NetworkStatus = {
 };
 
 export const initialNetworkStatus: NetworkStatus = {
-  isOnline: true,
+  isOnline: false,
   isOffline: false,
   isInternetReachable: null,
   isChecking: true,
@@ -19,7 +19,7 @@ export const initialNetworkStatus: NetworkStatus = {
 
 export function mapNetInfoState(state: NetInfoLikeState): NetworkStatus {
   const isChecking = state.isInternetReachable === null;
-  const isOnline = Boolean(state.isConnected && state.isInternetReachable !== false);
+  const isOnline = Boolean(state.isConnected && state.isInternetReachable === true);
 
   return {
     isOnline,

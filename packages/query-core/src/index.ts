@@ -16,6 +16,10 @@ export const mobileQueryKeys = {
     detail: (id: string | number) => ['mobile', 'commerce', 'detail', id] as const,
     products: (id: string | number) => ['mobile', 'commerce', 'products', id] as const,
     promotions: (id: string | number) => ['mobile', 'commerce', 'promotions', id] as const,
+    publicProducts: (limite?: number) =>
+      ['mobile', 'commerce', 'public-products', limite ?? null] as const,
+    publicPromotions: (limite?: number) =>
+      ['mobile', 'commerce', 'public-promotions', limite ?? null] as const,
   },
   lookups: {
     rubros: () => ['mobile', 'lookups', 'rubros'] as const,

@@ -1,13 +1,19 @@
+import { getFirstPasswordError, isPasswordValid } from '@loopin/auth-core';
 import { z } from 'zod';
 import { clienteRegisterRequestSchema, type ClienteRegisterRequest } from '@loopin/api-contracts';
 
 export const mobileClienteRegisterFormSchema = z.object({
   email: z.string().trim().email('Ingresá un email válido.'),
-  password: z.string()
-    .min(6, 'La contraseña debe tener al menos 6 caracteres.')
-    .regex(/^\S+$/, 'La contraseña no puede contener espacios.')
-    .regex(/[A-Z]/, 'La contraseña debe incluir una mayúscula.')
-    .regex(/[^a-zA-Z0-9\s]/, 'La contraseña debe incluir un carácter especial.'),
+  password: z
+    .string()
+    .superRefine((value, ctx) => {
+      if (!isPasswordValid(value)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: getFirstPasswordError(value) ?? 'La contraseña no cumple los requisitos.',
+        });
+      }
+    }),
   confirmPassword: z.string().min(1, 'Confirmá la contraseña.'),
   firstName: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres.'),
   lastName: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres.'),
@@ -25,6 +31,23 @@ export const mobileClienteRegisterFormSchema = z.object({
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Las contraseñas no coinciden.',
   path: ['confirmPassword'],
+});
+
+/** Solo datos de perfil (step 2 / onboarding). No exige password. */
+export const mobileClienteRegisterProfileSchema = z.object({
+  firstName: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres.'),
+  lastName: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres.'),
+  dni: z.string()
+    .trim()
+    .regex(/^\d{7,8}$/, 'El DNI debe tener 7 u 8 dígitos.'),
+  phone: z.string()
+    .trim()
+    .regex(/^\d{8,15}$/, 'El celular debe tener sólo números, entre 8 y 15 dígitos.'),
+  birthDate: z.string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Usá el formato DD/MM/AAAA.'),
+  provinciaId: z.number().int().positive().optional(),
+  localidadId: z.number().int().positive('Elegí una localidad.'),
 });
 
 export type MobileClienteRegisterFormValues = z.infer<typeof mobileClienteRegisterFormSchema>;
@@ -48,6 +71,39 @@ export const initialClienteRegisterValues: MobileClienteRegisterFormValues = {
 
 export function validateClienteRegisterForm(values: MobileClienteRegisterFormValues) {
   const result = mobileClienteRegisterFormSchema.safeParse(values);
+
+  if (result.success) {
+    return {
+      ok: true as const,
+      values: result.data,
+      errors: {},
+    };
+  }
+
+  const errors: MobileClienteRegisterFieldErrors = {};
+  for (const issue of result.error.issues) {
+    const field = issue.path[0] as keyof MobileClienteRegisterFormValues | undefined;
+    if (field && !errors[field]) {
+      errors[field] = issue.message;
+    }
+  }
+
+  return {
+    ok: false as const,
+    errors,
+  };
+}
+
+export function validateClienteRegisterProfile(values: MobileClienteRegisterFormValues) {
+  const result = mobileClienteRegisterProfileSchema.safeParse({
+    firstName: values.firstName,
+    lastName: values.lastName,
+    dni: values.dni,
+    phone: values.phone,
+    birthDate: values.birthDate,
+    provinciaId: values.provinciaId,
+    localidadId: values.localidadId,
+  });
 
   if (result.success) {
     return {
@@ -103,7 +159,7 @@ export function mapFirebaseRegisterError(error: unknown): string {
 
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'Este email ya está registrado. Iniciá sesión o recuperá tu contraseña.';
+      return 'Este email ya está registrado. Iniciá sesión para continuar el registro.';
     case 'auth/weak-password':
       return 'La contraseña es muy débil.';
     case 'auth/invalid-email':

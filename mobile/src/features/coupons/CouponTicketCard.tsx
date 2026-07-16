@@ -1,7 +1,12 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { AppIcon, AppText, Badge, Inline, Stack } from '@/components/ui';
+import { AppIcon, AppText, Badge, InfoSheet, InfoSheetRow, Inline, Stack } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
 import { colors, radius, spacing } from '@/theme/tokens';
+
+export const COUPON_TICKET_COMPACT_WIDTH = 200;
+export const COUPON_TICKET_COMPACT_HEIGHT = 148;
 
 type CouponTicketCardProps = {
   productName: string;
@@ -9,10 +14,10 @@ type CouponTicketCardProps = {
   code: string;
   points: number;
   status: 'active' | 'redeemed';
-  /** Label shown under redeemed points (e.g. applied value). Defaults to points label. */
   appliedLabel?: string | null;
   meta?: string | null;
   copyEnabled?: boolean;
+  compact?: boolean;
 };
 
 export function CouponTicketCard({
@@ -24,7 +29,10 @@ export function CouponTicketCard({
   appliedLabel,
   meta,
   copyEnabled,
+  compact = false,
 }: CouponTicketCardProps) {
+  const overlay = useOverlay();
+  const [infoOpen, setInfoOpen] = useState(false);
   const isActive = status === 'active';
   const canCopy = copyEnabled ?? isActive;
   const pointsLabel = `${points.toLocaleString('es-AR')} pts`;
@@ -32,76 +40,107 @@ export function CouponTicketCard({
   async function handleCopy() {
     if (!canCopy) return;
     await Clipboard.setStringAsync(code);
-    Alert.alert('Código copiado', code);
+    overlay.toast({ message: 'Código copiado', variant: 'success' });
   }
 
-  return (
-    <View
-      accessibilityLabel={`Cupón ${productName} en ${branchName}`}
-      style={[styles.ticket, !isActive && styles.ticketRedeemed]}
-    >
-      <View style={styles.notchLeft} />
-      <View style={styles.notchRight} />
-
+  const infoSheet = (
+    <InfoSheet visible={infoOpen} onClose={() => setInfoOpen(false)} title={productName}>
       <Stack gap="md">
-        <Inline justify="space-between" align="flex-start" gap="md">
-          <Stack gap="xs" style={styles.titleBlock}>
+        <InfoSheetRow icon="storefront-outline" label="Comercio" value={branchName} />
+        <InfoSheetRow icon="barcode-outline" label="Código" value={code} />
+        <InfoSheetRow icon="star-outline" label="Puntos" value={pointsLabel} />
+        {meta ? <InfoSheetRow icon="calendar-outline" label="Detalle" value={meta} /> : null}
+        <InfoSheetRow
+          icon="checkmark-circle-outline"
+          label="Estado"
+          value={isActive ? 'Activo' : 'Canjeado'}
+        />
+        {appliedLabel && !isActive ? (
+          <InfoSheetRow icon="pricetag-outline" label="Aplicado" value={appliedLabel} />
+        ) : null}
+      </Stack>
+    </InfoSheet>
+  );
+
+  return (
+    <>
+      <View
+        accessibilityLabel={`Cupón ${productName}`}
+        style={[
+          styles.ticket,
+          compact && styles.ticketCompact,
+          !isActive && styles.ticketRedeemed,
+        ]}
+      >
+        <View style={[styles.notchLeft, !isActive && styles.notchRedeemed]} />
+        <View style={[styles.notchRight, !isActive && styles.notchRedeemed]} />
+
+        <Stack gap={compact ? 'sm' : 'md'} style={compact ? styles.compactBody : undefined}>
+          <Inline justify="space-between" align="center" gap="sm">
             <Badge tone={isActive ? 'success' : 'neutral'}>
-              {isActive ? 'Activo' : 'Canjeado'}
+              {isActive ? 'Activo' : 'CANJEADO'}
             </Badge>
-            <AppText variant="captionMedium" style={styles.valeLabel}>
-              VALE
-            </AppText>
-            <AppText variant="subtitle" style={styles.whiteText} numberOfLines={2}>
-              {productName}
-            </AppText>
-            <AppText variant="caption" style={styles.softText} numberOfLines={1}>
-              {branchName}
-            </AppText>
-            {meta ? (
-              <AppText variant="caption" style={styles.softText} numberOfLines={1}>
-                {meta}
-              </AppText>
-            ) : null}
-          </Stack>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Más información"
+              hitSlop={8}
+              onPress={() => setInfoOpen(true)}
+            >
+              <AppIcon
+                color={isActive ? colors.surface : colors.textMuted}
+                name="information-circle-outline"
+                size={20}
+              />
+            </Pressable>
+          </Inline>
 
-          {isActive ? (
-            <Badge tone="primary">{pointsLabel}</Badge>
-          ) : (
-            <Stack gap="xs" align="flex-end">
-              {points > 0 ? (
-                <AppText variant="caption" style={[styles.softText, styles.strike]}>
-                  {pointsLabel}
-                </AppText>
-              ) : null}
-              <AppText variant="captionMedium" style={styles.whiteText}>
-                {appliedLabel ?? (points > 0 ? pointsLabel : 'Canjeado')}
-              </AppText>
-            </Stack>
-          )}
-        </Inline>
-
-        <View style={styles.perforation} />
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={canCopy ? `Copiar código ${code}` : `Código ${code}`}
-          disabled={!canCopy}
-          onPress={() => void handleCopy()}
-          style={styles.codeRow}
-        >
-          <Stack gap="xs" style={styles.codeBlock}>
-            <AppText variant="caption" style={styles.softText}>
-              {isActive ? 'CÓDIGO' : 'CÓDIGO USADO'}
+          {!compact ? (
+            <AppText
+              variant="captionMedium"
+              style={isActive ? styles.valeLabel : styles.redeemedMuted}
+            >
+              {isActive ? 'VALE' : 'CANJEADO'}
             </AppText>
-            <AppText variant="title" style={styles.whiteText}>
+          ) : null}
+
+          <AppText
+            variant={compact ? 'bodyMedium' : 'subtitle'}
+            style={isActive ? styles.whiteText : styles.redeemedText}
+            numberOfLines={2}
+          >
+            {productName}
+          </AppText>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={canCopy ? `Copiar código ${code}` : `Código ${code}`}
+            disabled={!canCopy}
+            onPress={() => void handleCopy()}
+            style={[styles.codeRow, !isActive && styles.codeRowRedeemed]}
+          >
+            <AppText
+              variant="captionMedium"
+              style={isActive ? styles.whiteText : styles.redeemedText}
+              numberOfLines={1}
+            >
               {code}
             </AppText>
-          </Stack>
-          {canCopy ? <AppIcon color={colors.surface} name="copy-outline" size={22} /> : null}
-        </Pressable>
-      </Stack>
-    </View>
+            {canCopy ? (
+              <AppIcon
+                color={isActive ? colors.surface : colors.textMuted}
+                name="copy-outline"
+                size={16}
+              />
+            ) : null}
+          </Pressable>
+
+          <AppText variant="caption" style={isActive ? styles.softText : styles.redeemedMuted}>
+            {isActive ? pointsLabel : appliedLabel ?? pointsLabel}
+          </AppText>
+        </Stack>
+      </View>
+      {infoSheet}
+    </>
   );
 }
 
@@ -113,9 +152,32 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     position: 'relative',
   },
+  ticketCompact: {
+    height: COUPON_TICKET_COMPACT_HEIGHT,
+    padding: spacing.md,
+    width: COUPON_TICKET_COMPACT_WIDTH,
+  },
   ticketRedeemed: {
-    backgroundColor: '#5B48C7',
-    opacity: 0.92,
+    backgroundColor: colors.surfaceElevated,
+    borderColor: colors.border,
+    borderWidth: 1,
+  },
+  compactBody: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    gap: spacing.xs,
+  },
+  codeRow: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderRadius: radius.md,
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  codeRowRedeemed: {
+    backgroundColor: colors.background,
   },
   notchLeft: {
     backgroundColor: colors.background,
@@ -135,35 +197,12 @@ const styles = StyleSheet.create({
     top: '48%',
     width: 20,
   },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0,
+  notchRedeemed: {
+    backgroundColor: colors.background,
   },
-  whiteText: {
-    color: colors.surface,
-  },
-  valeLabel: {
-    color: '#FFCF5C',
-    letterSpacing: 1,
-  },
-  softText: {
-    color: '#EEEAFE',
-  },
-  strike: {
-    textDecorationLine: 'line-through',
-  },
-  perforation: {
-    borderStyle: 'dashed',
-    borderTopColor: 'rgba(255,255,255,0.35)',
-    borderTopWidth: 1,
-  },
-  codeRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  codeBlock: {
-    flex: 1,
-    minWidth: 0,
-  },
+  whiteText: { color: colors.surface },
+  redeemedText: { color: colors.text },
+  redeemedMuted: { color: colors.textMuted },
+  valeLabel: { color: '#FFCF5C', letterSpacing: 1 },
+  softText: { color: '#EEEAFE' },
 });

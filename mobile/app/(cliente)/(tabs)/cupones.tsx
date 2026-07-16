@@ -1,4 +1,4 @@
-import { Animated, RefreshControl } from 'react-native';
+import { Animated, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
@@ -7,7 +7,6 @@ import {
   CollapsibleSection,
   ErrorState,
   LoadingState,
-  NetworkNotice,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -17,7 +16,8 @@ import { ClienteCouponCard } from '@/features/coupons/ClienteCouponCard';
 import { PointsCodeRedemptionCard } from '@/features/coupons/PointsCodeRedemptionCard';
 import { useBirthdayCoupons, useClienteCoupons, useClienteProfile, useRedeemPointsCode } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
-import { colors } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
+import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 export default function CuponesScreen() {
   const router = useRouter();
@@ -44,10 +44,6 @@ export default function CuponesScreen() {
     birthdayCouponsQuery.isRefreshing ||
     activeCouponsQuery.isRefreshing ||
     redeemedCouponsQuery.isRefreshing;
-  const hasAnyCachedData =
-    birthdayCouponsQuery.hasCachedData ||
-    activeCouponsQuery.hasCachedData ||
-    redeemedCouponsQuery.hasCachedData;
 
   async function refetchAll() {
     await Promise.all([
@@ -70,13 +66,17 @@ export default function CuponesScreen() {
       scroll
       stickyHeaderIndices={[0]}
       scrollEventThrottle={16}
+      adjustContentInset={false}
       edges={['left', 'right', 'bottom']}
-      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+        useNativeDriver: false,
+      })}
       contentContainerStyle={{ paddingTop: 0 }}
       refreshControl={
         <RefreshControl
           refreshing={isRefreshing}
           tintColor={colors.primary}
+          progressViewOffset={96}
           onRefresh={() => void refetchAll()}
         />
       }
@@ -88,33 +88,46 @@ export default function CuponesScreen() {
         identityImage={profileQuery.profile?.photoUrl}
         fallbackIcon="person"
         rightIcon="ticket-outline"
-        rightLabel={`${totalBenefits} total`}
+        rightCount={totalBenefits}
+        rightCountSuffix=" total"
         onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
         expandedContent={
           <ClienteHeroStats
             items={[
-              { icon: 'flash-outline', label: 'Activos', value: String(activeCouponsQuery.coupons.length) },
-              { icon: 'checkmark-circle-outline', label: 'Canjeados', value: String(redeemedCouponsQuery.coupons.length) },
-              { icon: 'gift-outline', label: 'Cumple', value: String(birthdayCouponsQuery.coupons.length) },
+              { icon: 'flash-outline', label: 'Activos', value: activeCouponsQuery.coupons.length },
+              {
+                icon: 'checkmark-circle-outline',
+                label: 'Canjeados',
+                value: redeemedCouponsQuery.coupons.length,
+              },
+              { icon: 'gift-outline', label: 'Cumple', value: birthdayCouponsQuery.coupons.length },
             ]}
           />
         }
       />
 
-      <Stack gap="lg" style={{ paddingTop: 24 }}>
-        {network.isOffline && hasAnyCachedData ? <NetworkNotice mode="offline-cache" /> : null}
-
+      <Stack gap="lg" style={{ paddingTop: 12 }}>
         <CollapsibleSection
           title="Cupones activos"
           count={activeCouponsQuery.coupons.length}
-          caption={activeCouponsQuery.coupons.length > 0 ? `${activeCouponsQuery.coupons.length} disponibles` : null}
+          caption={
+            activeCouponsQuery.coupons.length > 0
+              ? `${activeCouponsQuery.coupons.length} disponibles`
+              : null
+          }
         >
           {activeCouponsQuery.errorMessage && !activeCouponsQuery.hasCachedData ? (
             <ErrorState
               title="No pudimos cargar tus cupones"
               message={activeCouponsQuery.errorMessage}
               actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={network.isOffline ? undefined : async () => { await activeCouponsQuery.refetch(); }}
+              onAction={
+                network.isOffline
+                  ? undefined
+                  : async () => {
+                      await activeCouponsQuery.refetch();
+                    }
+              }
             />
           ) : null}
           {!activeCouponsQuery.errorMessage && activeCouponsQuery.isEmpty ? (
@@ -125,9 +138,99 @@ export default function CuponesScreen() {
               onPress={() => router.push('/(cliente)/(tabs)/explorar')}
             />
           ) : null}
-          {activeCouponsQuery.coupons.map((coupon) => (
-            <ClienteCouponCard key={coupon.id} coupon={coupon} status="active" />
-          ))}
+          {activeCouponsQuery.coupons.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.track}
+            >
+              {activeCouponsQuery.coupons.map((coupon) => (
+                <ClienteCouponCard key={coupon.id} coupon={coupon} status="active" compact />
+              ))}
+            </ScrollView>
+          ) : null}
+        </CollapsibleSection>
+
+        <CollapsibleSection title="Sumar puntos" defaultCollapsed>
+          <PointsCodeRedemptionCard
+            isOffline={network.isOffline}
+            isRedeeming={redeemPointsCode.isPending}
+            errorMessage={
+              pointsCodeError ??
+              (redeemPointsCode.error instanceof Error ? redeemPointsCode.error.message : null)
+            }
+            successMessage={pointsCodeSuccess}
+            onInputChange={() => {
+              setPointsCodeError(null);
+              setPointsCodeSuccess(null);
+              redeemPointsCode.reset();
+            }}
+            onRedeem={async (code) => {
+              setPointsCodeError(null);
+              setPointsCodeSuccess(null);
+              try {
+                const result = await redeemPointsCode.mutateAsync(code);
+                setPointsCodeSuccess(
+                  `${result.assignedPointsLabel} acreditados en ${result.branchName}.`
+                );
+                await Promise.all([activeCouponsQuery.refetch(), redeemedCouponsQuery.refetch()]);
+              } catch (error) {
+                setPointsCodeError(
+                  error instanceof Error
+                    ? error.message
+                    : 'No se pudo sumar puntos con este código.'
+                );
+              }
+            }}
+          />
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          title="Regalos de cumpleaños"
+          count={birthdayCouponsQuery.coupons.length}
+          caption={
+            birthdayCouponsQuery.coupons.length > 0
+              ? `${birthdayCouponsQuery.coupons.length} disponibles`
+              : null
+          }
+          defaultCollapsed
+        >
+          {birthdayCouponsQuery.errorMessage && !birthdayCouponsQuery.hasCachedData ? (
+            <ErrorState
+              title="No pudimos cargar tus regalos"
+              message={birthdayCouponsQuery.errorMessage}
+              actionLabel={network.isOffline ? undefined : 'Reintentar'}
+              onAction={
+                network.isOffline
+                  ? undefined
+                  : async () => {
+                      await birthdayCouponsQuery.refetch();
+                    }
+              }
+            />
+          ) : null}
+          {!birthdayCouponsQuery.errorMessage && birthdayCouponsQuery.isEmpty ? (
+            <SectionEmptyCard
+              fullWidth
+              title={
+                birthdayCouponsQuery.message ??
+                'Cuando llegue tu mes, vas a encontrar beneficios especiales acá'
+              }
+              icon="gift-outline"
+              onPress={() => router.push('/(cliente)/(tabs)/perfil')}
+            />
+          ) : null}
+          {birthdayCouponsQuery.coupons.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.track}
+            >
+              {birthdayCouponsQuery.coupons.map((coupon) => (
+                <BirthdayCouponCard key={coupon.id} coupon={coupon} compact />
+              ))}
+            </ScrollView>
+          ) : null}
         </CollapsibleSection>
 
         <CollapsibleSection
@@ -152,79 +255,31 @@ export default function CuponesScreen() {
           {!redeemedCouponsQuery.errorMessage && redeemedCouponsQuery.isEmpty ? (
             <SectionEmptyCard
               fullWidth
-              title="Cuando un comercio confirme un cupón, aparecerá acá"
+              title={getHistoryEmptyLabel(null)}
               icon="checkmark-circle-outline"
               onPress={() => router.push('/(cliente)/(tabs)/explorar')}
             />
           ) : null}
-          {redeemedCouponsQuery.coupons.map((coupon) => (
-            <ClienteCouponCard key={coupon.id} coupon={coupon} status="redeemed" />
-          ))}
-        </CollapsibleSection>
-
-        <CollapsibleSection title="Sumar puntos" defaultCollapsed>
-          <PointsCodeRedemptionCard
-            isOffline={network.isOffline}
-            isRedeeming={redeemPointsCode.isPending}
-            errorMessage={
-              pointsCodeError ??
-              (redeemPointsCode.error instanceof Error ? redeemPointsCode.error.message : null)
-            }
-            successMessage={pointsCodeSuccess}
-            onInputChange={() => {
-              setPointsCodeError(null);
-              setPointsCodeSuccess(null);
-              redeemPointsCode.reset();
-            }}
-            onViewCredentials={() => router.push('/(cliente)/(tabs)/credenciales')}
-            onRedeem={async (code) => {
-              setPointsCodeError(null);
-              setPointsCodeSuccess(null);
-              try {
-                const result = await redeemPointsCode.mutateAsync(code);
-                setPointsCodeSuccess(
-                  `${result.assignedPointsLabel} acreditados en ${result.branchName}.`
-                );
-                await Promise.all([
-                  activeCouponsQuery.refetch(),
-                  redeemedCouponsQuery.refetch(),
-                ]);
-              } catch (error) {
-                setPointsCodeError(
-                  error instanceof Error ? error.message : 'No se pudo sumar puntos con este código.'
-                );
-              }
-            }}
-          />
-        </CollapsibleSection>
-
-        <CollapsibleSection
-          title="Regalos de cumpleaños"
-          count={birthdayCouponsQuery.coupons.length}
-          caption={birthdayCouponsQuery.coupons.length > 0 ? `${birthdayCouponsQuery.coupons.length} disponibles` : null}
-          defaultCollapsed
-        >
-          {birthdayCouponsQuery.errorMessage && !birthdayCouponsQuery.hasCachedData ? (
-            <ErrorState
-              title="No pudimos cargar tus regalos"
-              message={birthdayCouponsQuery.errorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={network.isOffline ? undefined : async () => { await birthdayCouponsQuery.refetch(); }}
-            />
+          {redeemedCouponsQuery.coupons.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.track}
+            >
+              {redeemedCouponsQuery.coupons.map((coupon) => (
+                <ClienteCouponCard key={coupon.id} coupon={coupon} status="redeemed" compact />
+              ))}
+            </ScrollView>
           ) : null}
-          {!birthdayCouponsQuery.errorMessage && birthdayCouponsQuery.isEmpty ? (
-            <SectionEmptyCard
-              fullWidth
-              title={birthdayCouponsQuery.message ?? 'Cuando llegue tu mes, vas a encontrar beneficios especiales acá'}
-              icon="gift-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/perfil')}
-            />
-          ) : null}
-          {birthdayCouponsQuery.coupons.map((coupon) => (
-            <BirthdayCouponCard key={coupon.id} coupon={coupon} />
-          ))}
         </CollapsibleSection>
       </Stack>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  track: {
+    gap: spacing.md,
+    paddingRight: spacing.lg,
+  },
+});

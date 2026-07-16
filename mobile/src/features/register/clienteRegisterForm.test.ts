@@ -4,6 +4,7 @@ import {
   initialClienteRegisterValues,
   mapFirebaseRegisterError,
   validateClienteRegisterForm,
+  validateClienteRegisterProfile,
 } from './clienteRegisterForm';
 
 describe('cliente mobile register form', () => {
@@ -55,7 +56,7 @@ describe('cliente mobile register form', () => {
   });
 
   it('maps known Firebase errors semantically', () => {
-    expect(mapFirebaseRegisterError({ code: 'auth/email-already-in-use' })).toContain('email ya está registrado');
+    expect(mapFirebaseRegisterError({ code: 'auth/email-already-in-use' })).toContain('Iniciá sesión');
     expect(mapFirebaseRegisterError({ code: 'auth/network-request-failed' })).toContain('internet');
   });
 
@@ -63,11 +64,47 @@ describe('cliente mobile register form', () => {
     const result = validateClienteRegisterForm({
       ...initialClienteRegisterValues,
       email: 'ana@example.com',
-      password: 'Abcde ',
-      confirmPassword: 'Abcde ',
+      password: 'Loopin!1 ',
+      confirmPassword: 'Loopin!1 ',
     });
 
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors.password).toContain('espacios');
+  });
+
+  it('validates profile without requiring password', () => {
+    const result = validateClienteRegisterProfile({
+      ...initialClienteRegisterValues,
+      password: '',
+      confirmPassword: '',
+      firstName: 'Ana',
+      lastName: 'Perez',
+      dni: '30111222',
+      phone: '1122334455',
+      birthDate: '1998-04-20',
+      localidadId: 42,
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects incomplete profile fields', () => {
+    const result = validateClienteRegisterProfile({
+      ...initialClienteRegisterValues,
+      firstName: 'A',
+      lastName: '',
+      dni: '12',
+      phone: '1',
+      birthDate: '01/01/1998',
+      localidadId: 0,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.firstName).toBeTruthy();
+      expect(result.errors.lastName).toBeTruthy();
+      expect(result.errors.dni).toBeTruthy();
+      expect(result.errors.localidadId).toBeTruthy();
+    }
   });
 });

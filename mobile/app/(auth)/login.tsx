@@ -1,6 +1,10 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
+import {
+  isEmailNotVerifiedReason,
+  isIncompleteClienteOnboardingReason,
+} from '@loopin/auth-core';
 import { mapFirebaseAuthError } from '@/auth/authErrors';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
 import { AuthLayout, AuthLink, AuthMessage, PasswordField, SocialSignInButton } from '@/components/auth';
@@ -12,21 +16,32 @@ import {
   TextField,
 } from '@/components/ui';
 import { colors, spacing } from '@/theme/tokens';
+import { useNetworkStatus } from '@/network';
 
 export default function LoginScreen() {
   const router = useRouter();
   const passwordRef = useRef<TextInput>(null);
-  const { status, errorMessage, showBrandLoader, signIn } = useMobileAuthSession();
+  const { status, errorMessage, showBrandLoader, signIn, signInGoogle } = useMobileAuthSession();
+  const network = useNetworkStatus();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [authWarning, setAuthWarning] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   if (status === 'cliente') {
     return <Redirect href="/(cliente)/(tabs)/home" />;
   }
 
-  // Brand overlay cubre cold start y login; no duplicar spinner.
+  if (status === 'forbidden' && isIncompleteClienteOnboardingReason(errorMessage)) {
+    return <Redirect href="/(auth)/register?resume=profile" />;
+  }
+
+  if (status === 'forbidden' && isEmailNotVerifiedReason(errorMessage)) {
+    return <Redirect href="/(auth)/register?resume=verify" />;
+  }
+
   if (status === 'checking' || (showBrandLoader && status === 'validating')) {
     return <View style={styles.blank} />;
   }
@@ -48,12 +63,68 @@ export default function LoginScreen() {
       setSubmitError('Ingresá un email y una contraseña válidos.');
       return;
     }
+    setIsSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      const outcome = await signIn(email.trim(), password);
+      if (outcome === 'onboarding') {
+        router.replace('/(auth)/register?resume=profile');
+        return;
+      }
+      if (outcome === 'verify_email') {
+        router.replace('/(auth)/register?resume=verify');
+        return;
+      }
+      if (outcome === 'forbidden') {
+        router.replace('/(auth)/forbidden');
+        return;
+      }
+      if (outcome === 'error') {
+        setSubmitError('No pudimos validar tu acceso. Intentá de nuevo.');
+      }
     } catch (error) {
       setSubmitError(mapFirebaseAuthError(error));
+    } finally {
+      setIsSubmitting(false);
     }
   }
+
+  async function handleGoogleSubmit() {
+    setSubmitError(null);
+    setAuthWarning(null);
+    if (!network.isOnline) {
+      setSubmitError('Necesitás conexión para continuar con Google.');
+      return;
+    }
+    setIsGoogleSubmitting(true);
+    try {
+      const outcome = await signInGoogle();
+      if (outcome === 'onboarding') {
+        router.replace('/(auth)/register?resume=profile');
+        return;
+      }
+      if (outcome === 'verify_email') {
+        router.replace('/(auth)/register?resume=verify');
+        return;
+      }
+      if (outcome === 'forbidden') {
+        router.replace('/(auth)/forbidden');
+        return;
+      }
+      if (outcome === 'error') {
+        setSubmitError('No pudimos validar tu acceso con Google.');
+      }
+    } catch (error) {
+      setSubmitError(mapFirebaseAuthError(error));
+    } finally {
+      setIsGoogleSubmitting(false);
+    }
+  }
+
+  const displayError =
+    submitError ??
+    (status === 'forbidden' || isIncompleteClienteOnboardingReason(errorMessage)
+      ? null
+      : errorMessage);
 
   return (
     <AuthLayout
@@ -68,10 +139,9 @@ export default function LoginScreen() {
       }
     >
       <SocialSignInButton
-        onPress={() => {
-          setSubmitError(null);
-          setAuthWarning('El inicio con Google necesita configurar OAuth para Android y iOS.');
-        }}
+        disabled={!network.isOnline || isSubmitting || isGoogleSubmitting}
+        loading={isGoogleSubmitting}
+        onPress={() => void handleGoogleSubmit()}
       />
 
       <View style={styles.dividerRow}>
@@ -105,7 +175,7 @@ export default function LoginScreen() {
         value={password}
         onChangeText={setPassword}
         onSubmitEditing={() => {
-          if (canSubmit) {
+          if (canSubmit && !isSubmitting) {
             void handleSubmit();
           }
         }}
@@ -114,9 +184,9 @@ export default function LoginScreen() {
       <AuthLink label="Olvidé mi contraseña" onPress={() => router.push('/(auth)/forgot-password')} />
 
       {authWarning ? <AuthMessage tone="warning">{authWarning}</AuthMessage> : null}
-      {submitError || errorMessage ? <AuthMessage>{submitError ?? errorMessage ?? ''}</AuthMessage> : null}
+      {displayError ? <AuthMessage>{displayError}</AuthMessage> : null}
 
-      <Button disabled={!canSubmit} onPress={() => void handleSubmit()}>
+      <Button disabled={!canSubmit || isSubmitting} loading={isSubmitting} onPress={() => void handleSubmit()}>
         Iniciar sesión
       </Button>
     </AuthLayout>

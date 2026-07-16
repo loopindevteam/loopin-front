@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import { env } from '@/config/env';
+import { createFirebaseAuth } from './firebaseAuth';
 
 let authInstance: Auth | null = null;
 
@@ -47,6 +48,11 @@ export function getFirebaseAuth(): Auth {
   if (authInstance) return authInstance;
 
   const app = getFirebaseApp();
-  authInstance = getAuth(app);
+  authInstance = createFirebaseAuth(app);
   return authInstance;
+}
+
+/** @internal Test hook — reset singleton between unit tests. */
+export function resetFirebaseAuthForTests() {
+  authInstance = null;
 }

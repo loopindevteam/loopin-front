@@ -21,8 +21,8 @@ describe('mobile auth error mappers', () => {
       primaryAction: 'retry',
     });
     expect(mapAuthIssue('Tu cuenta no tiene rol cliente para usar esta app.')).toMatchObject({
-      primaryAction: 'register',
-      secondaryAction: 'retry',
+      primaryAction: 'business_web',
+      secondaryAction: 'login',
     });
     expect(mapAuthIssue('La sesión expiró.')).toMatchObject({
       primaryAction: 'login',

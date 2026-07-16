@@ -30,6 +30,9 @@ export function HomeSection({ title, actionLabel, onAction, children }: HomeSect
       </Inline>
       <ScrollView
         horizontal
+        nestedScrollEnabled
+        directionalLockEnabled
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.track}
         showsHorizontalScrollIndicator={false}
       >

@@ -16,13 +16,16 @@ import {
   getCurrentFirebaseUser,
   getFirebaseIdToken,
   signInWithEmail,
+  signInWithGoogle,
   signOutFirebaseUser,
   subscribeToFirebaseAuth,
 } from './authService';
 import { getFirebaseConfigError } from './firebase';
+import { mapSignInOutcome, type SignInOutcome } from './signInOutcome';
 import {
   validateClienteSession,
   type MobileAuthStatus,
+  type MobileSessionValidationResult,
 } from './session';
 
 type AuthSessionContextValue = {
@@ -31,7 +34,8 @@ type AuthSessionContextValue = {
   errorMessage: string | null;
   /** Splash de marca: cold start o login en curso. */
   showBrandLoader: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<SignInOutcome>;
+  signInGoogle: () => Promise<SignInOutcome>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
 };
@@ -62,7 +66,10 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const showBrandLoader = !bootSettled || isSigningIn;
 
   const applyValidatedUser = useCallback(
-    async (firebaseUser: User, options: { recordLogin?: boolean } = {}) => {
+    async (
+      firebaseUser: User,
+      options: { recordLogin?: boolean } = {}
+    ): Promise<MobileSessionValidationResult | null> => {
       const seq = validationSeq.current + 1;
       validationSeq.current = seq;
 
@@ -71,7 +78,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
 
       const result = await validateClienteSession(firebaseUser, clienteApi, options);
 
-      if (validationSeq.current !== seq) return;
+      if (validationSeq.current !== seq) return null;
 
       if (result.status === 'cliente') {
         setUser(result.user);
@@ -87,7 +94,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
             setErrorMessage('Tu sesión expiró. Volvé a iniciar sesión.');
           }
         });
-        return;
+        return result;
       }
 
       if (result.status === 'signed_out') {
@@ -96,19 +103,20 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
         setUser(null);
         setStatus('signed_out');
         setErrorMessage(result.reason);
-        return;
+        return result;
       }
 
       if (result.status === 'forbidden') {
         setUser(result.user);
         setStatus('forbidden');
         setErrorMessage(result.reason);
-        return;
+        return result;
       }
 
       setUser(result.user);
       setStatus('error');
       setErrorMessage(result.reason);
+      return result;
     },
     [clienteApi]
   );
@@ -160,11 +168,11 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       setErrorMessage(null);
       try {
         const signedInUser = await signInWithEmail(email, password);
-        // Solo mostrar brand loader tras Firebase OK, durante validateCliente.
         setIsSigningIn(true);
         setStatus('validating');
         setUser(signedInUser);
-        await applyValidatedUser(signedInUser, { recordLogin: true });
+        const result = await applyValidatedUser(signedInUser, { recordLogin: true });
+        return mapSignInOutcome(result);
       } catch (error) {
         setUser(null);
         setStatus('signed_out');
@@ -174,6 +182,23 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
     },
     [applyValidatedUser]
   );
+
+  const signInGoogle = useCallback(async () => {
+    setErrorMessage(null);
+    try {
+      const signedInUser = await signInWithGoogle();
+      setIsSigningIn(true);
+      setStatus('validating');
+      setUser(signedInUser);
+      const result = await applyValidatedUser(signedInUser, { recordLogin: true });
+      return mapSignInOutcome(result);
+    } catch (error) {
+      setUser(null);
+      setStatus('signed_out');
+      setIsSigningIn(false);
+      throw error;
+    }
+  }, [applyValidatedUser]);
 
   const signOut = useCallback(async () => {
     validationSeq.current += 1;
@@ -207,10 +232,11 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       errorMessage,
       showBrandLoader,
       signIn,
+      signInGoogle,
       signOut,
       refreshSession,
     }),
-    [errorMessage, refreshSession, showBrandLoader, signIn, signOut, status, user]
+    [errorMessage, refreshSession, showBrandLoader, signIn, signInGoogle, signOut, status, user]
   );
 
   return (

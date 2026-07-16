@@ -1,3 +1,4 @@
+export { AnimatedCountText } from './AnimatedCountText';
 export { AppText } from './AppText';
 export { AppIcon, type AppIconName } from './AppIcon';
 export { Badge } from './Badge';
@@ -11,6 +12,7 @@ export { Divider } from './Divider';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { InfoSheet } from './InfoSheet';
+export { InfoSheetRow } from './InfoSheetRow';
 export { Inline } from './Inline';
 export { LoadingState } from './LoadingState';
 export { NetworkNotice } from './NetworkNotice';
@@ -20,3 +22,12 @@ export { SearchableSelect, type SearchableSelectOption } from './SearchableSelec
 export { SectionEmptyCard } from './SectionEmptyCard';
 export { Stack } from './Stack';
 export { TextField } from './TextField';
+export {
+  VisualCard,
+  VisualCardActionButton,
+  VISUAL_CARD_WIDTH,
+  VISUAL_CARD_HEIGHT,
+  VISUAL_CARD_IMAGE_HEIGHT,
+  VISUAL_CARD_OFFER_HEIGHT,
+  VISUAL_CARD_OFFER_IMAGE_HEIGHT,
+} from './VisualCard';

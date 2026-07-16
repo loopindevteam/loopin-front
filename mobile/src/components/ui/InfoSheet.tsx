@@ -1,12 +1,10 @@
 import type { PropsWithChildren } from 'react';
-import { useEffect, useRef } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, spacing } from '@/theme/tokens';
-import { AppIcon } from './AppIcon';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { ModalShell } from '@/components/modals/ModalShell';
+import { spacing } from '@/theme/tokens';
+import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 import { Button } from './Button';
-import { Inline } from './Inline';
 import { Stack } from './Stack';
 
 type InfoSheetAction = {
@@ -18,120 +16,91 @@ type InfoSheetProps = PropsWithChildren<{
   visible: boolean;
   onClose: () => void;
   title: string;
+  icon?: AppIconName;
   primaryAction?: InfoSheetAction;
   secondaryAction?: InfoSheetAction;
 }>;
 
+/** Bottom sheet info — built on ModalShell for consistent enter/exit animation. */
 export function InfoSheet({
   visible,
   onClose,
   title,
+  icon,
   children,
   primaryAction,
   secondaryAction,
 }: InfoSheetProps) {
-  const insets = useSafeAreaInsets();
-  const overlayOpacity = useRef(new Animated.Value(0)).current;
-  const sheetTranslate = useRef(new Animated.Value(40)).current;
-
-  useEffect(() => {
-    if (!visible) {
-      overlayOpacity.setValue(0);
-      sheetTranslate.setValue(40);
-      return;
-    }
-
-    Animated.parallel([
-      Animated.timing(overlayOpacity, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetTranslate, {
-        toValue: 0,
-        duration: 260,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [overlayOpacity, sheetTranslate, visible]);
-
   return (
-    <Modal animationType="none" transparent visible={visible} onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-          <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} />
-        </Animated.View>
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              paddingBottom: Math.max(insets.bottom, spacing.lg),
-              transform: [{ translateY: sheetTranslate }],
-            },
-          ]}
+    <ModalShell visible={visible} onClose={onClose} placement="bottom" size="md">
+      <Stack gap="md" style={styles.header}>
+        {icon ? (
+          <View style={styles.iconWrap}>
+            <AppIcon name={icon} size={32} />
+          </View>
+        ) : null}
+        <AppText variant="subtitle" style={styles.title}>
+          {title}
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+          hitSlop={8}
+          onPress={onClose}
+          style={styles.closeBtn}
         >
-          <Inline align="center" justify="space-between" gap="md">
-            <AppText variant="subtitle" style={styles.title}>
-              {title}
-            </AppText>
-            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={8} onPress={onClose}>
-              <AppIcon name="close" size={22} />
-            </Pressable>
-          </Inline>
+          <AppIcon name="close" size={22} />
+        </Pressable>
+      </Stack>
 
-          <View style={styles.body}>{children}</View>
+      <View style={styles.body}>{children}</View>
 
-          {primaryAction || secondaryAction ? (
-            <Stack gap="sm">
-              {primaryAction ? (
-                <Button
-                  onPress={() => {
-                    primaryAction.onPress();
-                  }}
-                >
-                  {primaryAction.label}
-                </Button>
-              ) : null}
-              {secondaryAction ? (
-                <Button
-                  variant="secondary"
-                  onPress={() => {
-                    secondaryAction.onPress();
-                  }}
-                >
-                  {secondaryAction.label}
-                </Button>
-              ) : null}
-            </Stack>
+      {primaryAction || secondaryAction ? (
+        <Stack gap="sm">
+          {primaryAction ? (
+            <Button
+              onPress={() => {
+                primaryAction.onPress();
+              }}
+            >
+              {primaryAction.label}
+            </Button>
           ) : null}
-        </Animated.View>
-      </View>
-    </Modal>
+          {secondaryAction ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                secondaryAction.onPress();
+              }}
+            >
+              {secondaryAction.label}
+            </Button>
+          ) : null}
+        </Stack>
+      ) : null}
+    </ModalShell>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
+  header: {
+    alignItems: 'center',
+    position: 'relative',
   },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-  },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    gap: spacing.md,
-    maxHeight: '80%',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+  iconWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    flex: 1,
+    paddingHorizontal: spacing.xl,
+    textAlign: 'center',
+  },
+  closeBtn: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   body: {
-    gap: spacing.sm,
+    gap: spacing.md,
   },
 });

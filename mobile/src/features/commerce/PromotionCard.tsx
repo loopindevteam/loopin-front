@@ -1,8 +1,9 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
-import { Image } from 'expo-image';
 import { useState } from 'react';
-import { AppIcon, Badge, Card, Divider, Inline, Stack, AppText } from '@/components/ui';
+import { Pressable, StyleSheet } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { AppIcon, AppText, InfoSheet, InfoSheetRow, VisualCard } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
+import { formatOfferExpiryLabel } from '@/utils/formatApiDateFriendly';
 import { colors, radius, spacing } from '@/theme/tokens';
 import type { PromotionListItemViewModel } from './commerceDetailMapper';
 
@@ -11,104 +12,77 @@ type PromotionCardProps = {
 };
 
 export function PromotionCard({ promotion }: PromotionCardProps) {
-  const [showTerms, setShowTerms] = useState(false);
+  const overlay = useOverlay();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const expiryLabel = formatOfferExpiryLabel(promotion.expiresAt);
 
   async function handleCopy() {
     await Clipboard.setStringAsync(promotion.code);
-    Alert.alert('Código copiado', promotion.code);
+    overlay.toast({ message: 'Código copiado', variant: 'success' });
+  }
+
+  function openSheet() {
+    setInfoOpen(true);
   }
 
   return (
-    <Card elevated>
-      <Stack gap="md">
-        <View style={styles.imageFrame}>
-          {promotion.imageUrl ? (
-            <Image
-              accessibilityLabel={`Imagen de ${promotion.title}`}
-              contentFit="cover"
-              source={{ uri: promotion.imageUrl }}
-              style={styles.image}
-              transition={140}
-            />
-          ) : (
-            <AppText muted>Sin imagen</AppText>
-          )}
-        </View>
-        <Inline justify="space-between" align="flex-start" gap="md">
-          <Stack gap="xs" style={styles.content}>
-            <AppText variant="subtitle">{promotion.title}</AppText>
-            <AppText muted>Vence: {promotion.expiresAt ?? 'Sin fecha'}</AppText>
-          </Stack>
-          <Badge tone="primary">Promo</Badge>
-        </Inline>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Copiar código ${promotion.code}`}
-          onPress={() => void handleCopy()}
-          style={styles.codePanel}
-        >
-          <Stack gap="xs" style={styles.codeBlock}>
-            <AppText variant="caption" muted>
-              Presentá este código en el local
+    <>
+      <VisualCard
+        emphasis
+        metaLines={2}
+        imageUrl={promotion.imageUrl}
+        title={promotion.title}
+        badge="OFERTA"
+        meta={expiryLabel}
+        fallbackIcon="pricetag-outline"
+        onPress={openSheet}
+        onInfoPress={openSheet}
+        footer={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Copiar código ${promotion.code}`}
+            onPress={() => void handleCopy()}
+            style={styles.codeChip}
+          >
+            <AppText variant="captionMedium" style={styles.codeText} numberOfLines={1}>
+              {promotion.code}
             </AppText>
-            <AppText variant="title">{promotion.code}</AppText>
-          </Stack>
-          <AppIcon color={colors.primary} name="copy-outline" size={22} />
-        </Pressable>
-
-        <Divider />
-        <Inline justify="space-between">
-          <AppText variant="caption" muted>
-            Usos disponibles
-          </AppText>
-          <AppText variant="caption">{promotion.remainingUses}</AppText>
-        </Inline>
-        {promotion.terms ? (
-          <Pressable accessibilityRole="button" onPress={() => setShowTerms((value) => !value)}>
-            <AppText variant="captionMedium" style={styles.termsLink}>
-              {showTerms ? 'Ocultar condiciones' : 'Ver condiciones'}
-            </AppText>
+            <AppIcon color={colors.primary} name="copy-outline" size={15} />
           </Pressable>
+        }
+      />
+      <InfoSheet
+        visible={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        title={promotion.title}
+        icon="pricetag-outline"
+        primaryAction={{
+          label: 'Copiar código',
+          onPress: () => void handleCopy(),
+        }}
+      >
+        <InfoSheetRow icon="barcode-outline" label="Código" value={promotion.code} />
+        <InfoSheetRow icon="calendar-outline" label="Vencimiento" value={expiryLabel} />
+        {promotion.terms ? (
+          <InfoSheetRow icon="document-text-outline" label="Condiciones" value={promotion.terms} />
         ) : null}
-        {showTerms && promotion.terms ? (
-          <AppText variant="caption" muted>
-            {promotion.terms}
-          </AppText>
-        ) : null}
-      </Stack>
-    </Card>
+      </InfoSheet>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  imageFrame: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    minHeight: 132,
-    padding: spacing.lg,
-  },
-  image: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-  },
-  content: {
-    flex: 1,
-  },
-  codePanel: {
+  codeChip: {
     alignItems: 'center',
     backgroundColor: colors.primarySoft,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
+    gap: spacing.xs,
+    justifyContent: 'center',
+    minHeight: 32,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    width: '100%',
   },
-  codeBlock: {
-    flex: 1,
-    minWidth: 0,
-  },
-  termsLink: { color: colors.primary },
+  codeText: { color: colors.primary, flexShrink: 1 },
 });

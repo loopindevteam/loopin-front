@@ -23,6 +23,18 @@ Estos documentos definen el marco obligatorio para:
 - orden vivo de features mobile;
 - revisión por agentes especializados.
 
+## Whitelist de roles (front)
+
+Fuente de verdad: `@loopin/auth-core` → `APP_ROLE_WHITELIST`.
+
+```text
+mobile → solo cliente
+web    → cliente + encargado
+admin / operativo → no habilitados en estas superficies (por ahora)
+```
+
+Barrera actual en front (`validateClienteSession` / `AuthContext.validateUserRole`). No abrir encargado en mobile sin cambiar la whitelist.
+
 ## Regla corta
 
 ```text

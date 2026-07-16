@@ -1,4 +1,6 @@
 import type { PublicSucursalesResponse, RubrosResponse } from '@loopin/api-contracts';
+import { formatStreetAddress } from '@/utils/formatStreetAddress';
+import { normalizeSearchText } from '@/utils/normalizeSearchText';
 
 export type CommerceListItemViewModel = {
   id: string;
@@ -20,6 +22,8 @@ export type RubroFilterViewModel = {
   label: string;
 };
 
+export type CommerceScopeFilter = 'all' | 'adhered';
+
 export type CommerceListViewModel = {
   message: string;
   commerces: CommerceListItemViewModel[];
@@ -32,7 +36,7 @@ export function mapPublicSucursales(
     message: response.mensaje,
     commerces: response.sucursales.map((sucursal) => {
       const name = normalizeText(sucursal.suc_nom) ?? 'Comercio';
-      const address = normalizeText(sucursal.suc_dir);
+      const address = formatStreetAddress(sucursal.suc_dir);
       const rubroName = normalizeText(sucursal.rub_nom) ?? 'Comercio';
 
       return {
@@ -64,14 +68,23 @@ export function mapRubros(response: RubrosResponse): RubroFilterViewModel[] {
 
 export function filterCommerces(
   commerces: CommerceListItemViewModel[],
-  filters: { search?: string; rubroId?: number | null }
+  filters: {
+    search?: string;
+    rubroId?: number | null;
+    scope?: CommerceScopeFilter;
+    adheredCommerceIds?: ReadonlySet<string>;
+  }
 ) {
   const search = normalizeSearchText(filters.search ?? '');
 
   return commerces.filter((commerce) => {
     const matchesSearch = search ? commerce.searchText.includes(search) : true;
     const matchesRubro = filters.rubroId ? commerce.rubroId === filters.rubroId : true;
-    return matchesSearch && matchesRubro;
+    const matchesScope =
+      filters.scope === 'adhered'
+        ? Boolean(filters.adheredCommerceIds?.has(commerce.id))
+        : true;
+    return matchesSearch && matchesRubro && matchesScope;
   });
 }
 
@@ -103,12 +116,4 @@ function getInitials(value: string) {
     .join('');
 
   return initials || 'CO';
-}
-
-function normalizeSearchText(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
 }

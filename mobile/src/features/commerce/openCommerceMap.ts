@@ -1,4 +1,4 @@
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 export async function openCommerceMap(businessName: string, address: string) {
   const query = encodeURIComponent(`${businessName}, ${address}`);
@@ -16,6 +16,6 @@ export async function openCommerceMap(businessName: string, address: string) {
     }
     await Linking.openURL(fallback);
   } catch {
-    Alert.alert('No pudimos abrir el mapa', 'Copiá la dirección e intentá nuevamente.');
+    throw new Error('No pudimos abrir el mapa');
   }
 }

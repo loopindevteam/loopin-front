@@ -40,6 +40,9 @@ describe('commerce detail contracts and mappers', () => {
       category: 'Bebidas',
       type: 'Canje',
       terms: 'Un café por persona.',
+      negocioId: 10,
+      sucursalId: 1,
+      branchName: 'Loopin Café',
     });
   });
 
@@ -67,10 +70,13 @@ describe('commerce detail contracts and mappers', () => {
       code: 'PROMO10',
       title: 'Promo Café',
       imageUrl: null,
-      expiresAt: '31/12/2026',
+      expiresAt: 'jueves 31 de diciembre',
       remainingUses: 2,
       status: 'Activo',
       terms: 'Tyc cupón',
+      negocioId: null,
+      sucursalId: null,
+      branchName: 'Loopin Café',
     });
   });
 

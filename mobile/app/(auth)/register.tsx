@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
+import { isPasswordValid } from '@loopin/auth-core';
 import { useClienteApi } from '@/api/useClienteApi';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
 import {
@@ -14,11 +15,13 @@ import {
   AuthLink,
   AuthMessage,
   BirthDateField,
-  PasswordField,
+  RegisterConfirmPasswordField,
+  RegisterPasswordField,
 } from '@/components/auth';
 import { normalizeEmailInput } from '@/components/auth/authInput';
 import {
   AppText,
+  AppIcon,
   Button,
   Divider,
   LoadingState,
@@ -33,11 +36,14 @@ import {
   initialClienteRegisterValues,
   mapFirebaseRegisterError,
   validateClienteRegisterForm,
+  validateClienteRegisterProfile,
   type MobileClienteRegisterFieldErrors,
   type MobileClienteRegisterFormValues,
 } from '@/features/register/clienteRegisterForm';
+import { useRegisterResume } from '@/features/register/useRegisterResume';
 import { useLocationLookups } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
+import { colors } from '@/theme/tokens';
 
 type RegisterStep = 'account' | 'profile' | 'verify';
 
@@ -46,8 +52,23 @@ export default function RegisterScreen() {
   const api = useClienteApi();
   const network = useNetworkStatus();
   const { status, refreshSession, signOut } = useMobileAuthSession();
-  const [step, setStep] = useState<RegisterStep>('account');
-  const [values, setValues] = useState<MobileClienteRegisterFormValues>(initialClienteRegisterValues);
+  const googleUser = getCurrentFirebaseUser();
+  const isGoogleOnboarding = Boolean(
+    googleUser?.emailVerified && googleUser.providerData.some((provider) => provider.providerId === 'google.com')
+  );
+  const [step, setStep] = useState<RegisterStep>(isGoogleOnboarding ? 'profile' : 'account');
+  const [values, setValues] = useState<MobileClienteRegisterFormValues>(() => {
+    if (!isGoogleOnboarding || !googleUser) return initialClienteRegisterValues;
+    const [firstName = '', ...lastNameParts] = (googleUser.displayName ?? '').trim().split(/\s+/);
+    return {
+      ...initialClienteRegisterValues,
+      email: googleUser.email ?? '',
+      password: 'Google#OAuth1',
+      confirmPassword: 'Google#OAuth1',
+      firstName,
+      lastName: lastNameParts.join(' '),
+    };
+  });
   const [fieldErrors, setFieldErrors] = useState<MobileClienteRegisterFieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +81,30 @@ export default function RegisterScreen() {
   const phoneRef = useRef<TextInput>(null);
   const birthDateRef = useRef<TextInput>(null);
   const locationLookups = useLocationLookups({ enabled: step === 'profile' });
+
+  const resumeProfile = useCallback((email: string) => {
+    setStep('profile');
+    setCreatedEmail(email || null);
+    setValues((current) => ({ ...current, email: email || current.email }));
+    setSubmitError(null);
+  }, []);
+
+  const resumeVerify = useCallback((email: string) => {
+    setStep('verify');
+    setCreatedEmail(email || null);
+    setValues((current) => ({ ...current, email: email || current.email }));
+    setSubmitError(null);
+  }, []);
+
+  useRegisterResume({
+    onResumeProfile: resumeProfile,
+    onResumeVerify: resumeVerify,
+  });
+
+  const canCreateAccount =
+    Boolean(values.email.trim()) &&
+    isPasswordValid(values.password) &&
+    values.password === values.confirmPassword;
 
   const provinciaOptions = useMemo(
     () =>
@@ -98,7 +143,7 @@ export default function RegisterScreen() {
     },
     profile: {
       title: 'Completá tu perfil',
-      subtitle: 'Contanos lo necesario para crear tu cuenta cliente.',
+      subtitle: isGoogleOnboarding ? 'Sólo faltan algunos datos para activar tu cuenta.' : 'Contanos lo necesario para crear tu cuenta cliente.',
     },
     verify: {
       title: 'Verificá tu email',
@@ -203,9 +248,13 @@ export default function RegisterScreen() {
       return;
     }
 
-    const validation = validateClienteRegisterForm(values);
+    const validation = validateClienteRegisterProfile(values);
     if (!validation.ok) {
       setFieldErrors(validation.errors);
+      const firstError = Object.values(validation.errors).find(Boolean);
+      if (firstError) {
+        setSubmitError(firstError);
+      }
       return;
     }
 
@@ -273,13 +322,13 @@ export default function RegisterScreen() {
                   autoComplete="email"
                   value={values.email}
                   error={fieldErrors.email}
+                  leftAccessory={<AppIcon color={colors.textMuted} name="mail-outline" size={18} />}
                   onChangeText={(value) => setField('email', normalizeEmailInput(value))}
                   onSubmitEditing={() => passwordRef.current?.focus()}
                 />
-                <PasswordField
+                <RegisterPasswordField
                   ref={passwordRef}
-                  label="Contraseña"
-                  placeholder="Mínimo 6, una mayúscula y un símbolo"
+                  placeholder="Mínimo 8, mayúscula, minúscula y símbolo"
                   returnKeyType="next"
                   blurOnSubmit={false}
                   textContentType="newPassword"
@@ -289,9 +338,9 @@ export default function RegisterScreen() {
                   onChangeText={(value) => setField('password', value)}
                   onSubmitEditing={() => confirmPasswordRef.current?.focus()}
                 />
-                <PasswordField
+                <RegisterConfirmPasswordField
                   ref={confirmPasswordRef}
-                  label="Confirmar contraseña"
+                  password={values.password}
                   placeholder="Repetí tu contraseña"
                   returnKeyType="go"
                   textContentType="newPassword"
@@ -300,12 +349,16 @@ export default function RegisterScreen() {
                   error={fieldErrors.confirmPassword}
                   onChangeText={(value) => setField('confirmPassword', value)}
                   onSubmitEditing={() => {
-                    if (!isSubmitting) {
+                    if (!isSubmitting && canCreateAccount) {
                       void createAccountAndSendVerification();
                     }
                   }}
                 />
-                <Button loading={isSubmitting} onPress={() => void createAccountAndSendVerification()}>
+                <Button
+                  disabled={!canCreateAccount}
+                  loading={isSubmitting}
+                  onPress={() => void createAccountAndSendVerification()}
+                >
                   Registrarme
                 </Button>
             </>
@@ -322,6 +375,7 @@ export default function RegisterScreen() {
                   textContentType="givenName"
                   value={values.firstName}
                   error={fieldErrors.firstName}
+                  leftAccessory={<AppIcon color={colors.textMuted} name="person-outline" size={18} />}
                   onChangeText={(value) => setField('firstName', value)}
                   onSubmitEditing={() => lastNameRef.current?.focus()}
                 />
@@ -335,6 +389,7 @@ export default function RegisterScreen() {
                   textContentType="familyName"
                   value={values.lastName}
                   error={fieldErrors.lastName}
+                  leftAccessory={<AppIcon color={colors.textMuted} name="people-outline" size={18} />}
                   onChangeText={(value) => setField('lastName', value)}
                   onSubmitEditing={() => dniRef.current?.focus()}
                 />
@@ -347,6 +402,7 @@ export default function RegisterScreen() {
                   blurOnSubmit={false}
                   value={values.dni}
                   error={fieldErrors.dni}
+                  leftAccessory={<AppIcon color={colors.textMuted} name="card-outline" size={18} />}
                   onChangeText={(value) => setField('dni', value.replace(/\D/g, ''))}
                   onSubmitEditing={() => phoneRef.current?.focus()}
                 />
@@ -360,6 +416,7 @@ export default function RegisterScreen() {
                   textContentType="telephoneNumber"
                   value={values.phone}
                   error={fieldErrors.phone}
+                  leftAccessory={<AppIcon color={colors.textMuted} name="call-outline" size={18} />}
                   onChangeText={(value) => setField('phone', value.replace(/\D/g, ''))}
                   onSubmitEditing={() => birthDateRef.current?.focus()}
                 />
@@ -368,6 +425,7 @@ export default function RegisterScreen() {
                   value={values.birthDate}
                   error={fieldErrors.birthDate}
                   returnKeyType="done"
+                  leftAccessory={<AppIcon color={colors.textMuted} name="calendar-outline" size={18} />}
                   onChangeText={(value) => setField('birthDate', value)}
                 />
                 <SearchableSelect

@@ -3,12 +3,34 @@ import type { AuthRole } from '@loopin/api-contracts';
 export const CLIENT_HOME_ROUTE = '/home';
 export const MOBILE_CLIENT_HOME_ROUTE = '/(cliente)/(tabs)/home';
 
-export function isClienteRole(role: AuthRole | null | undefined): role is 'cliente' {
-  return role === 'cliente';
-}
+export {
+  APP_ROLE_WHITELIST,
+  assertClienteRole,
+  assertRoleAllowed,
+  getRoleAccessDeniedMessage,
+  getWhitelistedRoles,
+  isClienteRole,
+  isRoleAllowed,
+  type AppSurface,
+  type WhitelistedRole,
+} from './roleWhitelist';
 
-export function assertClienteRole(role: AuthRole | null | undefined): asserts role is 'cliente' {
-  if (!isClienteRole(role)) {
-    throw new Error('La app mobile inicial solo admite rol cliente');
-  }
-}
+export type { AuthRole };
+
+export {
+  PASSWORD_RULES,
+  evaluatePasswordRules,
+  getFirstPasswordError,
+  getPasswordStrength,
+  isPasswordValid,
+  passwordsMatch,
+  type PasswordRuleDefinition,
+  type PasswordRuleId,
+  type PasswordRuleState,
+  type PasswordStrength,
+} from './passwordPolicy';
+
+export {
+  isEmailNotVerifiedReason,
+  isIncompleteClienteOnboardingReason,
+} from './onboarding';

@@ -27,7 +27,7 @@ describe('mapNetInfoState', () => {
     expect(
       mapNetInfoState({ isConnected: true, isInternetReachable: null })
     ).toMatchObject({
-      isOnline: true,
+      isOnline: false,
       isOffline: false,
       isChecking: true,
     });

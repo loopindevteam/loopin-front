@@ -1,18 +1,15 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import {
   AppIcon,
   AppText,
   Card,
   ClienteHeroHeader,
-  EmptyState,
   ErrorState,
   LoadingState,
-  NetworkNotice,
   Screen,
+  SectionEmptyCard,
   Stack,
 } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
 import { PromotionCard } from '@/features/commerce/PromotionCard';
 import { openCommerceMap } from '@/features/commerce/openCommerceMap';
 import { parseCommerceRouteId } from '@/features/commerce/commerceRoute';
@@ -23,9 +20,13 @@ import {
   useCreateClienteCredential,
   useGenerateClienteCoupon,
 } from '@/hooks/cliente';
-import { goBackOrReplace } from '@/navigation/goBackOrReplace';
+import { useNavigateBack } from '@/navigation/useNavigateBack';
 import { requireOnlineForSensitiveAction, useNetworkStatus } from '@/network';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { hapticSuccess } from '@/utils/haptics';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 const EXPLORAR_FALLBACK = '/(cliente)/(tabs)/explorar' as const;
 
@@ -49,6 +50,7 @@ function CommerceDetailContent({
 }) {
   const network = useNetworkStatus();
   const router = useRouter();
+  const overlay = useOverlay();
   const detail = useCommerceDetail({ negocioId, sucursalId });
   const credentials = useClienteCredentials();
   const createCredential = useCreateClienteCredential();
@@ -57,12 +59,10 @@ function CommerceDetailContent({
     productId: string;
     message: string;
   } | null>(null);
-  const [generatedCoupon, setGeneratedCoupon] = useState<{
-    productId: string;
-    code: string;
-  } | null>(null);
+  const [generatedCoupons, setGeneratedCoupons] = useState<Record<string, string>>({});
   const [generatingProductId, setGeneratingProductId] = useState<string | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const goBack = useNavigateBack(EXPLORAR_FALLBACK);
 
   const existingCredential = useMemo(
     () =>
@@ -77,44 +77,52 @@ function CommerceDetailContent({
 
   const hasAddress = Boolean(detail.commerce?.address);
 
-  function handleEnroll() {
+  function handleEnrollPress() {
     if (existingCredential) {
       router.push(`/(cliente)/credenciales/${existingCredential.id}`);
       return;
     }
 
-    Alert.alert(
-      'Adherirte a este comercio',
-      'Vas a crear tu credencial para sumar puntos y canjear beneficios acá.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Adherirme',
-          onPress: () => {
-            void (async () => {
-              try {
-                requireOnlineForSensitiveAction(network);
-                await createCredential.mutateAsync({
-                  neg_id: negocioId,
-                  suc_id: sucursalId,
-                });
-                await credentials.refetch();
-              } catch (error) {
-                Alert.alert(
-                  'No se pudo adherir',
-                  error instanceof Error ? error.message : 'Intentá de nuevo en unos minutos.'
-                );
-              }
-            })();
-          },
-        },
-      ]
-    );
+    overlay.confirm({
+      title: 'Adherirte a este comercio',
+      message: 'Vas a crear tu credencial para sumar puntos y canjear beneficios acá.',
+      confirmLabel: 'Adherirme',
+      onConfirm: async () => {
+        try {
+          requireOnlineForSensitiveAction(network);
+          await createCredential.mutateAsync({
+            neg_id: negocioId,
+            suc_id: sucursalId,
+          });
+          await credentials.refetch();
+          overlay.result({
+            variant: 'success',
+            title: '¡Listo!',
+            message: 'Ya estás adherido a este comercio. Podés sumar puntos y generar cupones.',
+            primaryLabel: 'Continuar',
+          });
+        } catch (error) {
+          overlay.result({
+            variant: 'error',
+            title: 'No se pudo adherir',
+            message: error instanceof Error ? error.message : 'Intentá de nuevo en unos minutos.',
+            primaryLabel: 'Entendido',
+          });
+        }
+      },
+    });
   }
 
   function handleOpenMap() {
     if (!detail.commerce?.address) return;
-    void openCommerceMap(detail.commerce.name, detail.commerce.address);
+    void openCommerceMap(detail.commerce.name, detail.commerce.address).catch(() => {
+      overlay.result({
+        variant: 'error',
+        title: 'No pudimos abrir el mapa',
+        message: 'Copiá la dirección e intentá nuevamente.',
+        primaryLabel: 'Entendido',
+      });
+    });
   }
 
   if (detail.isInitialLoading && !detail.hasCachedData) {
@@ -130,13 +138,17 @@ function CommerceDetailContent({
       scroll
       stickyHeaderIndices={[0]}
       scrollEventThrottle={16}
+      adjustContentInset={false}
       edges={['left', 'right', 'bottom']}
-      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+        useNativeDriver: false,
+      })}
       contentContainerStyle={{ paddingTop: 0 }}
       refreshControl={
         <RefreshControl
           refreshing={detail.isRefreshing || credentials.isRefreshing}
           tintColor={colors.primary}
+          progressViewOffset={96}
           onRefresh={() => void Promise.all([detail.refetch(), credentials.refetch()])}
         />
       }
@@ -144,25 +156,24 @@ function CommerceDetailContent({
       <ClienteHeroHeader
         scrollY={scrollY}
         showBack
-        onBack={() => goBackOrReplace(router, EXPLORAR_FALLBACK)}
+        onBack={goBack}
         fallbackIcon="storefront"
         identityImage={detail.commerce?.imageUrl}
         eyebrow={detail.commerce?.rubroName ?? 'Comercio'}
         title={detail.commerce?.name ?? 'Comercio'}
         subtitle={detail.commerce?.address}
         rightIcon={existingCredential ? 'heart' : 'heart-outline'}
-        rightLabel={existingCredential ? existingCredential.pointsLabel : undefined}
-        onRightPress={existingCredential ? () => router.push(`/(cliente)/credenciales/${existingCredential.id}`) : undefined}
-        onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
-        primaryAction={
-          !existingCredential
-            ? {
-                icon: 'heart-outline',
-                label: createCredential.isPending ? 'Adhiriendo…' : 'Adherirme',
-                onPress: handleEnroll,
-              }
-            : undefined
+        rightCount={existingCredential ? existingCredential.points : undefined}
+        rightCountSuffix=" pts"
+        rightLabel={
+          existingCredential
+            ? undefined
+            : createCredential.isPending
+              ? 'Adhiriendo…'
+              : 'Adherirme'
         }
+        onRightPress={handleEnrollPress}
+        onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
         expandedContent={
           hasAddress ? (
             <Pressable
@@ -188,11 +199,7 @@ function CommerceDetailContent({
         }
       />
 
-      <Stack gap="lg" style={{ paddingTop: 24 }}>
-        {network.isOffline && detail.hasCachedData ? (
-          <NetworkNotice mode="offline-cache" />
-        ) : null}
-
+      <Stack gap="lg" style={{ paddingTop: 12 }}>
         {!detail.commerce ? (
           <Card>
             <AppText muted>No encontramos la información de este comercio.</AppText>
@@ -206,24 +213,28 @@ function CommerceDetailContent({
               title="No pudimos cargar promociones"
               message={detail.promotionsErrorMessage}
               actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={
-                network.isOffline
-                  ? undefined
-                  : async () => {
-                      await detail.refetch();
-                    }
-              }
+              onAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
             />
           ) : null}
           {!detail.promotionsErrorMessage && detail.promotions.length === 0 ? (
-            <EmptyState
-              title="Sin promociones"
-              message="Este comercio no tiene promociones activas por ahora."
+            <SectionEmptyCard
+              fullWidth
+              title="Este comercio no tiene promociones activas por ahora"
+              icon="pricetag-outline"
+              onPress={goBack}
             />
           ) : null}
-          {detail.promotions.map((promotion) => (
-            <PromotionCard key={promotion.id} promotion={promotion} />
-          ))}
+          {detail.promotions.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.track}
+            >
+              {detail.promotions.map((promotion) => (
+                <PromotionCard key={promotion.id} promotion={promotion} />
+              ))}
+            </ScrollView>
+          ) : null}
         </Stack>
 
         <Stack gap="md">
@@ -233,64 +244,77 @@ function CommerceDetailContent({
               title="No pudimos cargar productos"
               message={detail.productsErrorMessage}
               actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={
-                network.isOffline
-                  ? undefined
-                  : async () => {
-                      await detail.refetch();
-                    }
-              }
+              onAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
             />
           ) : null}
           {!detail.productsErrorMessage && detail.products.length === 0 ? (
-            <EmptyState
-              title="Sin productos"
-              message="Este comercio no tiene productos publicados disponibles."
+            <SectionEmptyCard
+              fullWidth
+              title="Este comercio no tiene productos publicados disponibles"
+              icon="fast-food-outline"
+              onPress={goBack}
             />
           ) : null}
-          {detail.products.map((product) => (
-            <ProductCouponGenerationCard
-              key={product.id}
-              product={product}
-              credential={existingCredential}
-              isOffline={network.isOffline}
-              isGenerating={generateCoupon.isPending && generatingProductId === product.id}
-              generatedCode={generatedCoupon?.productId === product.id ? generatedCoupon.code : null}
-              errorMessage={couponActionError?.productId === product.id ? couponActionError.message : null}
-              onViewGeneratedCoupon={() => router.push('/(cliente)/(tabs)/cupones')}
-              onConfirm={async () => {
-                setCouponActionError(null);
-                setGeneratedCoupon(null);
-                setGeneratingProductId(product.id);
-                try {
-                  requireOnlineForSensitiveAction(network);
-                  const productId = Number(product.id);
-                  if (!Number.isInteger(productId)) {
-                    throw new Error('No pudimos identificar el producto para generar el cupón.');
+          {detail.products.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.track}
+            >
+              {detail.products.map((product) => (
+                <ProductCouponGenerationCard
+                  key={product.id}
+                  compact
+                  product={product}
+                  credential={existingCredential}
+                  isOffline={network.isOffline}
+                  isGenerating={generateCoupon.isPending && generatingProductId === product.id}
+                  generatedCode={generatedCoupons[product.id] ?? null}
+                  errorMessage={
+                    couponActionError?.productId === product.id ? couponActionError.message : null
                   }
+                  onViewGeneratedCoupon={() => router.push('/(cliente)/(tabs)/cupones')}
+                  onConfirm={async () => {
+                    setCouponActionError(null);
+                    setGeneratingProductId(product.id);
+                    try {
+                      requireOnlineForSensitiveAction(network);
+                      const productId = Number(product.id);
+                      if (!Number.isInteger(productId)) {
+                        throw new Error('No pudimos identificar el producto para generar el cupón.');
+                      }
 
-                  const result = await generateCoupon.mutateAsync({
-                    pro_id: productId,
-                    neg_id: negocioId,
-                    suc_id: sucursalId,
-                  });
+                      const result = await generateCoupon.mutateAsync({
+                        pro_id: productId,
+                        neg_id: negocioId,
+                        suc_id: sucursalId,
+                      });
 
-                  setGeneratedCoupon({
-                    productId: product.id,
-                    code: result.code,
-                  });
-                  await Promise.all([credentials.refetch(), detail.refetch()]);
-                } catch (error) {
-                  setCouponActionError({
-                    productId: product.id,
-                    message: error instanceof Error ? error.message : 'No se pudo generar el cupón.',
-                  });
-                } finally {
-                  setGeneratingProductId(null);
-                }
-              }}
-            />
-          ))}
+                      setGeneratedCoupons((current) => ({
+                        ...current,
+                        [product.id]: result.code,
+                      }));
+                      await Promise.all([credentials.refetch(), detail.refetch()]);
+                      hapticSuccess();
+                      overlay.toast({ message: 'Cupón generado con éxito', variant: 'success' });
+                    } catch (error) {
+                      const message =
+                        error instanceof Error ? error.message : 'No se pudo generar el cupón.';
+                      setCouponActionError({ productId: product.id, message });
+                      overlay.result({
+                        variant: 'error',
+                        title: 'No se pudo generar',
+                        message,
+                        primaryLabel: 'Entendido',
+                      });
+                    } finally {
+                      setGeneratingProductId(null);
+                    }
+                  }}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
         </Stack>
       </Stack>
     </Screen>
@@ -309,6 +333,10 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
 }
 
 const styles = StyleSheet.create({
+  track: {
+    gap: spacing.md,
+    paddingRight: spacing.lg,
+  },
   mapPreview: {
     alignItems: 'center',
     backgroundColor: '#6A50E8',
@@ -337,4 +365,3 @@ const styles = StyleSheet.create({
     color: '#EEEAFE',
   },
 });
-

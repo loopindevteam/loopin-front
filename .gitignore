@@ -44,6 +44,8 @@ ts_errors.txt
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!**/.env.example
 
 # vercel
 .vercel
@@ -58,3 +60,5 @@ next-env.d.ts
 !/docs/
 !/docs/MOBILE_*.md
 .agents/
+
+**/node_modules/

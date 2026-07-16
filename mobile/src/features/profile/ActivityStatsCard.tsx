@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { AppIcon, AppText, Card, Divider, Inline, Stack } from '@/components/ui';
+import { AppIcon, AnimatedCountText, AppText, Card, Divider, Inline, Stack } from '@/components/ui';
 import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { EMPTY_HISTORY_MESSAGE } from '@/utils/historyEmptyLabel';
 import { readPointsSnapshot, writePointsSnapshot } from './activitySnapshot';
 
 type ActivityStatsCardProps = {
+  userKey: string;
   totalPoints: number;
   credentials: ClienteCredentialViewModel[];
   onPressCredentials: () => void;
@@ -13,6 +15,7 @@ type ActivityStatsCardProps = {
 };
 
 export function ActivityStatsCard({
+  userKey,
   totalPoints,
   credentials,
   onPressCredentials,
@@ -20,19 +23,27 @@ export function ActivityStatsCard({
 }: ActivityStatsCardProps) {
   const [baseline, setBaseline] = useState<number | null>(null);
   const topCredentials = credentials.slice(0, 3);
-  const delta = baseline == null ? null : totalPoints - baseline;
+  const rawDelta = baseline == null ? null : totalPoints - baseline;
+  // Hide scary down-trend on empty accounts (e.g. leftover baseline from another device state).
+  const delta =
+    rawDelta != null && totalPoints === 0 && rawDelta < 0 ? null : rawDelta;
 
   useEffect(() => {
     let active = true;
-    void readPointsSnapshot().then((value) => {
+    if (!userKey) {
+      setBaseline(null);
+      return;
+    }
+
+    void readPointsSnapshot(userKey).then((value) => {
       if (!active) return;
       setBaseline(value);
-      void writePointsSnapshot(totalPoints);
+      void writePointsSnapshot(userKey, totalPoints);
     });
     return () => {
       active = false;
     };
-  }, [totalPoints]);
+  }, [totalPoints, userKey]);
 
   return (
     <Card elevated>
@@ -43,7 +54,7 @@ export function ActivityStatsCard({
               Tu actividad
             </AppText>
             <Inline align="center" gap="sm">
-              <AppText variant="title">{totalPoints.toLocaleString('es-AR')}</AppText>
+              <AnimatedCountText value={totalPoints} variant="title" />
               <AppText variant="captionMedium" muted>
                 pts
               </AppText>
@@ -80,7 +91,7 @@ export function ActivityStatsCard({
         </Inline>
 
         {topCredentials.length === 0 ? (
-          <AppText muted>Todavía no te sumaste a ningún comercio.</AppText>
+          <AppText muted>{EMPTY_HISTORY_MESSAGE}</AppText>
         ) : (
           <Stack gap="sm">
             {topCredentials.map((credential) => (

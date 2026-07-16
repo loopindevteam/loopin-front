@@ -2,6 +2,7 @@ import type {
   PublicProductsBySucursalResponse,
   PublicPromotionsBySucursalResponse,
 } from '@loopin/api-contracts';
+import { formatApiDateFriendly } from '@/utils/formatApiDateFriendly';
 
 export type ProductListItemViewModel = {
   id: string;
@@ -12,6 +13,9 @@ export type ProductListItemViewModel = {
   category: string | null;
   type: string | null;
   terms: string | null;
+  negocioId: number;
+  sucursalId: number;
+  branchName: string | null;
 };
 
 export type PromotionListItemViewModel = {
@@ -23,6 +27,9 @@ export type PromotionListItemViewModel = {
   remainingUses: number;
   status: string | null;
   terms: string | null;
+  negocioId: number | null;
+  sucursalId: number | null;
+  branchName: string | null;
 };
 
 export function mapSucursalProducts(response: PublicProductsBySucursalResponse) {
@@ -37,6 +44,9 @@ export function mapSucursalProducts(response: PublicProductsBySucursalResponse) 
       category: normalizeText(product.cat_tip_nom),
       type: normalizeText(product.pro_tip_nom),
       terms: normalizeText(product.pro_tyc),
+      negocioId: product.neg_id,
+      sucursalId: product.suc_id,
+      branchName: normalizeText(product.suc_nom),
     })),
   };
 }
@@ -52,10 +62,13 @@ export function mapSucursalPromotions(response: PublicPromotionsBySucursalRespon
         code,
         title: promotion.pro_nom.trim(),
         imageUrl: normalizeImageUrl(promotion.pro_url_foto),
-        expiresAt: formatDate(promotion.cod_prom_fecha_expiracion),
+        expiresAt: formatApiDateFriendly(promotion.cod_prom_fecha_expiracion),
         remainingUses: promotion.cod_prom_uso_max,
         status: normalizeText(promotion.est_cod_nom),
         terms: normalizeText(promotion.cod_prom_tyc) ?? normalizeText(promotion.pro_tyc),
+        negocioId: promotion.neg_id ?? null,
+        sucursalId: promotion.suc_id ?? null,
+        branchName: normalizeText(promotion.suc_nom),
       };
     }),
   };
@@ -71,24 +84,4 @@ function normalizeImageUrl(value: string | null | undefined) {
   if (!normalized || normalized === 'URL') return null;
   if (!/^https?:\/\//i.test(normalized)) return null;
   return normalized;
-}
-
-function formatDate(value: string | null | undefined) {
-  const normalized = normalizeText(value);
-  if (!normalized) return null;
-
-  const dateOnly = normalized.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (dateOnly) {
-    const [, year, month, day] = dateOnly;
-    return `${day}/${month}/${year}`;
-  }
-
-  const date = new Date(normalized);
-  if (Number.isNaN(date.getTime())) return normalized;
-
-  return new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date);
 }

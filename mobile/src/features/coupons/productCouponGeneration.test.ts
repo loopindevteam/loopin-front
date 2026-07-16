@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
 import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
-import { getProductCouponGenerationState } from './productCouponGeneration';
+import { getProductCouponConfirmMessage, getProductCouponGenerationState } from './productCouponGeneration';
 
 const product: ProductListItemViewModel = {
   id: '5',
@@ -12,6 +12,9 @@ const product: ProductListItemViewModel = {
   category: 'Bebidas',
   type: 'Canje',
   terms: null,
+  negocioId: 10,
+  sucursalId: 1,
+  branchName: 'Loopin Café',
 };
 
 const credential: ClienteCredentialViewModel = {
@@ -76,6 +79,16 @@ describe('product coupon generation state', () => {
         credential: { ...credential, points: 10 },
         isOffline: false,
       }).disabledReason
-    ).toContain('Necesitás');
+    ).toContain('Te faltan');
+  });
+
+  it('builds confirm message with remaining points', () => {
+    expect(
+      getProductCouponConfirmMessage({
+        productName: 'Café gratis',
+        productPoints: 150,
+        userPoints: 200,
+      })
+    ).toContain('Te quedan 50 pts');
   });
 });

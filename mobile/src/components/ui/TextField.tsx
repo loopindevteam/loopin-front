@@ -6,31 +6,37 @@ import { AppText } from './AppText';
 type TextFieldProps = TextInputProps & {
   label: string;
   error?: string | null;
+  leftAccessory?: ReactNode;
   rightAccessory?: ReactNode;
 };
 
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
-  { label, error, rightAccessory, style, ...props },
+  { label, error, leftAccessory, rightAccessory, style, ...props },
   ref
 ) {
+  const hasLeftAccessory = Boolean(leftAccessory);
+  const hasRightAccessory = Boolean(rightAccessory);
+
   return (
     <View style={styles.root}>
       <AppText variant="caption" muted>
         {label}
       </AppText>
       <View style={styles.inputContainer}>
+        {hasLeftAccessory ? <View style={styles.leftAccessory}>{leftAccessory}</View> : null}
         <TextInput
           ref={ref}
           {...props}
           placeholderTextColor={colors.textMuted}
           style={[
             styles.input,
-            rightAccessory ? styles.inputWithAccessory : null,
+            hasLeftAccessory ? styles.inputWithLeftAccessory : null,
+            hasRightAccessory ? styles.inputWithRightAccessory : null,
             error ? styles.inputError : null,
             style,
           ]}
         />
-        {rightAccessory ? <View style={styles.accessory}>{rightAccessory}</View> : null}
+        {hasRightAccessory ? <View style={styles.rightAccessory}>{rightAccessory}</View> : null}
       </View>
       {error ? (
         <AppText variant="caption" style={styles.error}>
@@ -58,17 +64,30 @@ const styles = StyleSheet.create({
   inputContainer: {
     position: 'relative',
   },
-  inputWithAccessory: {
-    paddingRight: 60,
+  inputWithLeftAccessory: {
+    paddingLeft: 44,
   },
-  accessory: {
+  inputWithRightAccessory: {
+    paddingRight: 72,
+  },
+  leftAccessory: {
+    alignItems: 'center',
+    bottom: 0,
+    justifyContent: 'center',
+    left: spacing.sm,
+    position: 'absolute',
+    top: 0,
+    width: 32,
+    zIndex: 2,
+  },
+  rightAccessory: {
     alignItems: 'center',
     bottom: 0,
     justifyContent: 'center',
     position: 'absolute',
     right: spacing.sm,
     top: 0,
-    width: 44,
+    zIndex: 2,
   },
   inputError: {
     borderColor: colors.danger,

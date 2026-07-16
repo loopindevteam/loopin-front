@@ -1,12 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { AnimatedCountText } from './AnimatedCountText';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 
 type HeroStat = {
   icon: AppIconName;
   label: string;
-  value: string;
+  /** Prefer number for animated count; string for static labels. */
+  value: number | string;
+  valuePrefix?: string;
+  valueSuffix?: string;
 };
 
 export function ClienteHeroStats({ items }: { items: HeroStat[] }) {
@@ -15,8 +19,22 @@ export function ClienteHeroStats({ items }: { items: HeroStat[] }) {
       {items.map((item) => (
         <View key={item.label} style={styles.stat}>
           <AppIcon color="#EEEAFE" name={item.icon} size={18} />
-          <AppText variant="subtitle" numberOfLines={1} style={styles.value}>{item.value}</AppText>
-          <AppText variant="caption" numberOfLines={1} style={styles.label}>{item.label}</AppText>
+          {typeof item.value === 'number' ? (
+            <AnimatedCountText
+              value={item.value}
+              prefix={item.valuePrefix}
+              suffix={item.valueSuffix}
+              variant="subtitle"
+              style={styles.value}
+            />
+          ) : (
+            <AppText variant="subtitle" numberOfLines={1} style={styles.value}>
+              {item.value}
+            </AppText>
+          )}
+          <AppText variant="caption" numberOfLines={1} style={styles.label}>
+            {item.label}
+          </AppText>
         </View>
       ))}
     </View>

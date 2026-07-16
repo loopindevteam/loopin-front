@@ -1,3 +1,5 @@
+import { getRoleAccessDeniedMessage } from '@loopin/auth-core';
+
 export type AuthRecoveryAction =
   | 'login'
   | 'register'
@@ -32,6 +34,14 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'Demasiados intentos. Probá más tarde.';
     case 'auth/user-disabled':
       return 'Esta cuenta está deshabilitada.';
+    case 'auth/google-sign-in-cancelled':
+      return 'Inicio con Google cancelado.';
+    case 'auth/google-oauth-not-configured':
+      return 'Falta completar la configuración OAuth de Google.';
+    case 'auth/google-development-build-required':
+      return 'Google necesita un development build de Loopin; no funciona dentro de Expo Go.';
+    case 'auth/google-token-missing':
+      return 'Google no devolvió una credencial válida. Intentá nuevamente.';
     default:
       return error instanceof Error ? error.message : 'No pudimos completar la acción.';
   }
@@ -69,19 +79,29 @@ export function mapAuthIssue(reason: string | null | undefined): AuthIssueViewMo
     };
   }
 
-  if (normalized.includes('no tiene rol cliente') || normalized.includes('no tiene acceso')) {
+  if (
+    normalized.includes('completá tu perfil') ||
+    normalized.includes('completa tu perfil') ||
+    normalized.includes('usuario no encontrado')
+  ) {
     return {
-      title: 'Cuenta sin perfil cliente',
-      message: 'Tu sesión existe en Firebase, pero FastAPI todavía no encuentra un perfil cliente habilitado para esta app.',
+      title: 'Registro incompleto',
+      message: 'Tu cuenta ya existe en Firebase, pero falta completar el perfil cliente. Podés retomarlo sin volver a crear la cuenta.',
       primaryAction: 'register',
-      secondaryAction: 'retry',
+      secondaryAction: 'login',
     };
   }
 
-  if (normalized.includes('negocio') || normalized.includes('encargado')) {
+  if (
+    normalized.includes('no tiene rol cliente') ||
+    normalized.includes('solo para clientes') ||
+    normalized.includes('panel web') ||
+    normalized.includes('negocio') ||
+    normalized.includes('encargado')
+  ) {
     return {
-      title: 'Cuenta de negocio',
-      message: 'Esta app mobile inicial está pensada para clientes. Para operar un negocio, seguí usando el panel web.',
+      title: 'Cuenta no habilitada en mobile',
+      message: getRoleAccessDeniedMessage('mobile', 'encargado'),
       primaryAction: 'business_web',
       secondaryAction: 'login',
     };

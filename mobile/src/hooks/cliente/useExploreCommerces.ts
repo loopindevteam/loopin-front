@@ -7,14 +7,18 @@ import {
   filterCommerces,
   mapPublicSucursales,
   mapRubros,
+  type CommerceScopeFilter,
 } from '@/features/commerce/commerceMapper';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useClienteCredentials } from './useClienteCredentials';
 
 export function useExploreCommerces() {
   const api = useCommerceApi();
   const { status } = useMobileAuthSession();
+  const credentials = useClienteCredentials();
   const [search, setSearch] = useState('');
   const [selectedRubroId, setSelectedRubroId] = useState<number | null>(null);
+  const [selectedScope, setSelectedScope] = useState<CommerceScopeFilter>('all');
   const debouncedSearch = useDebouncedValue(search, 250);
   const enabled = status === 'cliente';
 
@@ -35,13 +39,25 @@ export function useExploreCommerces() {
   });
 
   const commerces = commercesQuery.data?.commerces ?? [];
+  const adheredCommerceIds = useMemo(
+    () =>
+      new Set(
+        credentials.credentials
+          .filter((credential) => credential.isActive)
+          .map((credential) => `${credential.negocioId}:${credential.sucursalId}`)
+      ),
+    [credentials.credentials]
+  );
+
   const filteredCommerces = useMemo(
     () =>
       filterCommerces(commerces, {
         search: debouncedSearch,
         rubroId: selectedRubroId,
+        scope: selectedScope,
+        adheredCommerceIds,
       }),
-    [commerces, debouncedSearch, selectedRubroId]
+    [commerces, debouncedSearch, selectedRubroId, selectedScope, adheredCommerceIds]
   );
 
   const error = commercesQuery.error ?? rubrosQuery.error;
@@ -51,10 +67,13 @@ export function useExploreCommerces() {
     setSearch,
     selectedRubroId,
     setSelectedRubroId,
+    selectedScope,
+    setSelectedScope,
     rubros: rubrosQuery.data ?? [],
     commerces,
     filteredCommerces,
     totalCommerces: commerces.length,
+    adheredCount: adheredCommerceIds.size,
     isInitialLoading: commercesQuery.isLoading && !commercesQuery.data,
     isRefreshing: commercesQuery.isRefetching || rubrosQuery.isRefetching,
     hasCachedData: Boolean(commercesQuery.data),

@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
   FlatList,
-  Modal,
   Pressable,
   StyleSheet,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { normalizeSearchText } from '@/utils/normalizeSearchText';
+import { ModalShell } from '@/components/modals/ModalShell';
 import { AppIcon } from './AppIcon';
 import { AppText } from './AppText';
 import { Inline } from './Inline';
@@ -41,7 +41,6 @@ export function SearchableSelect({
   searchPlaceholder = 'Buscar…',
   emptyMessage = 'No encontramos resultados.',
 }: SearchableSelectProps) {
-  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -51,9 +50,9 @@ export function SearchableSelect({
   );
 
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const normalized = normalizeSearchText(query);
     if (!normalized) return options;
-    return options.filter((option) => option.label.toLowerCase().includes(normalized));
+    return options.filter((option) => normalizeSearchText(option.label).includes(normalized));
   }, [options, query]);
 
   function close() {
@@ -91,63 +90,58 @@ export function SearchableSelect({
         </AppText>
       ) : null}
 
-      <Modal animationType="slide" transparent visible={open} onRequestClose={close}>
-        <View style={styles.backdrop}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={close} />
-          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-            <Inline align="center" justify="space-between" gap="md">
-              <AppText variant="subtitle">{label}</AppText>
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={close}>
-                <AppIcon name="close" size={22} />
-              </Pressable>
-            </Inline>
+      <ModalShell visible={open} onClose={close} placement="bottom" size="md">
+        <Inline align="center" justify="space-between" gap="md">
+          <AppText variant="subtitle">{label}</AppText>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={close}>
+            <AppIcon name="close" size={22} />
+          </Pressable>
+        </Inline>
 
-            <TextField
-              autoFocus
-              label="Buscar"
-              placeholder={searchPlaceholder}
-              value={query}
-              onChangeText={setQuery}
-              returnKeyType="search"
-            />
+        <TextField
+          autoFocus
+          label="Buscar"
+          placeholder={searchPlaceholder}
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+        />
 
-            <FlatList
-              data={filtered}
-              keyExtractor={(item) => String(item.id)}
-              keyboardShouldPersistTaps="handled"
-              style={styles.list}
-              ListEmptyComponent={
-                <AppText muted style={styles.empty}>
-                  {emptyMessage}
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => String(item.id)}
+          keyboardShouldPersistTaps="handled"
+          style={styles.list}
+          ListEmptyComponent={
+            <AppText muted style={styles.empty}>
+              {emptyMessage}
+            </AppText>
+          }
+          renderItem={({ item }) => {
+            const isSelected = item.id === value;
+            return (
+              <Pressable
+                onPress={() => {
+                  onChange(item);
+                  close();
+                }}
+                style={({ pressed }) => [
+                  styles.option,
+                  isSelected ? styles.optionSelected : null,
+                  pressed ? styles.optionPressed : null,
+                ]}
+              >
+                <AppText style={isSelected ? styles.optionSelectedText : undefined}>
+                  {item.label}
                 </AppText>
-              }
-              renderItem={({ item }) => {
-                const isSelected = item.id === value;
-                return (
-                  <Pressable
-                    onPress={() => {
-                      onChange(item);
-                      close();
-                    }}
-                    style={({ pressed }) => [
-                      styles.option,
-                      isSelected ? styles.optionSelected : null,
-                      pressed ? styles.optionPressed : null,
-                    ]}
-                  >
-                    <AppText style={isSelected ? styles.optionSelectedText : undefined}>
-                      {item.label}
-                    </AppText>
-                    {isSelected ? (
-                      <AppIcon color={colors.primary} name="checkmark" size={18} />
-                    ) : null}
-                  </Pressable>
-                );
-              }}
-            />
-          </View>
-        </View>
-      </Modal>
+                {isSelected ? (
+                  <AppIcon color={colors.primary} name="checkmark" size={18} />
+                ) : null}
+              </Pressable>
+            );
+          }}
+        />
+      </ModalShell>
     </View>
   );
 }
@@ -185,20 +179,6 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.danger,
-  },
-  backdrop: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    gap: spacing.md,
-    maxHeight: '80%',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
   },
   list: {
     flexGrow: 0,

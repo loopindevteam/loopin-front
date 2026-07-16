@@ -5,20 +5,24 @@ import { GoogleIcon } from './GoogleIcon';
 
 type SocialSignInButtonProps = {
   onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
 };
 
-export function SocialSignInButton({ onPress }: SocialSignInButtonProps) {
+export function SocialSignInButton({ onPress, disabled = false, loading = false }: SocialSignInButtonProps) {
   return (
     <Pressable
       accessibilityLabel="Continuar con Google"
       accessibilityRole="button"
+      accessibilityState={{ disabled, busy: loading }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [styles.button, pressed ? styles.pressed : null, disabled ? styles.disabled : null]}
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.googleMark}>
         <GoogleIcon size={20} />
       </View>
-      <AppText style={styles.label}>Continuar con Google</AppText>
+      <AppText style={styles.label}>{loading ? 'Conectando con Google…' : 'Continuar con Google'}</AppText>
     </Pressable>
   );
 }
@@ -38,6 +42,7 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.75,
   },
+  disabled: { opacity: 0.55 },
   googleMark: {
     alignItems: 'center',
     height: 24,

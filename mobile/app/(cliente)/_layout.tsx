@@ -1,6 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { stackGestureScreenOptions } from '@/navigation/stackScreenOptions';
 import { colors } from '@/theme/tokens';
 
 export default function ClienteLayout() {
@@ -24,14 +25,8 @@ export default function ClienteLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-        animationTypeForReplace: 'pop',
-      }}
-    >
-      <Stack.Screen name="(tabs)" />
+    <Stack screenOptions={stackGestureScreenOptions}>
+      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="comercios/[commerceId]" />
       <Stack.Screen name="credenciales/[credentialId]" />
       <Stack.Screen name="historial-canjes" />

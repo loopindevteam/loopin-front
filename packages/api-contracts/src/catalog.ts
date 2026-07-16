@@ -34,6 +34,8 @@ export const publicPromotionSchema = z.object({
   pro_url_foto: z.string().nullable().optional(),
   est_cod_nom: z.string().nullable().optional(),
   suc_nom: z.string().nullable().optional(),
+  neg_id: numericIdSchema.optional(),
+  suc_id: numericIdSchema.optional(),
   pro_tyc: z.string().nullable().optional(),
   cod_prom_tyc: z.string().nullable().optional(),
 }).passthrough();

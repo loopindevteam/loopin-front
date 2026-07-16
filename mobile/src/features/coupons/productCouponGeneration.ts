@@ -25,7 +25,7 @@ export function getProductCouponGenerationState({
   if (!credential) {
     return {
       canStart: false,
-      disabledReason: 'Adherite a este comercio para generar cupones con puntos.',
+      disabledReason: 'Adherite a este comercio para canjear con tus puntos.',
     };
   }
 
@@ -37,9 +37,10 @@ export function getProductCouponGenerationState({
   }
 
   if (credential.points < product.points) {
+    const missing = product.points - credential.points;
     return {
       canStart: false,
-      disabledReason: `Necesitás ${product.points.toLocaleString('es-AR')} pts y tenés ${credential.points.toLocaleString('es-AR')} pts.`,
+      disabledReason: `Te faltan ${missing.toLocaleString('es-AR')} pts para canjear este producto.`,
     };
   }
 
@@ -47,4 +48,20 @@ export function getProductCouponGenerationState({
     canStart: true,
     disabledReason: null,
   };
+}
+
+export function getProductCouponConfirmMessage({
+  productName,
+  productPoints,
+  userPoints,
+}: {
+  productName: string;
+  productPoints: number;
+  userPoints: number;
+}) {
+  const remaining = userPoints - productPoints;
+  return (
+    `¿Generar cupón de ${productName} por ${productPoints.toLocaleString('es-AR')} pts?\n` +
+    `Te quedan ${remaining.toLocaleString('es-AR')} pts después de este canje.`
+  );
 }

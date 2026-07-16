@@ -33,7 +33,7 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
           <AppIcon
             color={colors.textMuted}
             name={isVisible ? 'eye-off-outline' : 'eye-outline'}
-            size={22}
+            size={18}
           />
         </Pressable>
       }
@@ -44,8 +44,8 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
 const styles = StyleSheet.create({
   toggle: {
     alignItems: 'center',
-    height: 44,
+    height: 36,
     justifyContent: 'center',
-    width: 44,
+    width: 36,
   },
 });

@@ -28,6 +28,12 @@
       ],
       "@loopin/app-constants": [
         "./packages/app-constants/src/index.ts"
+      ],
+      "@loopin/auth-core": [
+        "./packages/auth-core/src/index.ts"
+      ],
+      "@loopin/api-contracts": [
+        "./packages/api-contracts/src/index.ts"
       ]
     }
   },

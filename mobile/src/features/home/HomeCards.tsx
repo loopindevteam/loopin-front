@@ -1,136 +1,136 @@
-import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { AppIcon, AppText, Stack } from '@/components/ui';
-import type { ClienteCouponViewModel } from '@/features/coupons/clienteCouponMapper';
+import { AppIcon, AppText, Stack, VisualCard, VisualCardActionButton } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
 import type { BirthdayCouponViewModel } from '@/features/coupons/birthdayCouponMapper';
-import type { CommerceListItemViewModel } from '@/features/commerce/commerceMapper';
-import { ProductOfferCard } from '@/features/commerce/ProductOfferCard';
-import type { ProductListItemViewModel, PromotionListItemViewModel } from '@/features/commerce/commerceDetailMapper';
-import { colors, radius, spacing } from '@/theme/tokens';
+import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
+import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
+import { renderProductPointsMeta } from '@/features/coupons/ProductPointsMeta';
+import { hapticWarning } from '@/utils/haptics';
+import { getProductCouponConfirmMessage } from '@/features/coupons/productCouponGeneration';
+import { formatOfferExpiryLabel } from '@/utils/formatApiDateFriendly';
+import { colors } from '@/theme/tokens';
 
-type VisualCardProps = {
-  imageUrl: string | null;
-  title: string;
-  badge?: string;
-  meta?: string;
-  fallbackIcon: 'fast-food-outline' | 'pricetag-outline' | 'ticket-outline' | 'gift-outline';
-  onPress: () => void;
-};
-
-function VisualCard({ imageUrl, title, badge, meta, fallbackIcon, onPress }: VisualCardProps) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.imageFrame}>
-        {imageUrl ? (
-          <Image source={{ uri: imageUrl }} contentFit="cover" style={styles.image} transition={140} />
-        ) : (
-          <AppIcon color={colors.primary} name={fallbackIcon} size={38} />
-        )}
-        {badge ? (
-          <View style={styles.badge}>
-            <AppText variant="captionMedium" style={styles.badgeText}>
-              {badge}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
-      <Stack gap="xs" style={styles.copy}>
-        <AppText numberOfLines={2} variant="bodyMedium">
-          {title}
-        </AppText>
-        {meta ? (
-          <AppText numberOfLines={1} variant="caption" muted>
-            {meta}
-          </AppText>
-        ) : null}
-      </Stack>
-    </Pressable>
-  );
-}
-
-export function HomeProductCard({ product, onPress }: { product: ProductListItemViewModel; onPress: () => void }) {
-  return (
-    <View style={styles.offerWrap}>
-      <ProductOfferCard
-        name={product.name}
-        points={product.points}
-        imageUrl={product.imageUrl}
-        onPress={onPress}
-      />
-    </View>
-  );
-}
-
-export function HomeOfferCard({ offer, onPress }: { offer: PromotionListItemViewModel; onPress: () => void }) {
-  return (
-    <VisualCard
-      imageUrl={offer.imageUrl}
-      title={offer.title}
-      badge="OFERTA"
-      meta={offer.expiresAt ? `Hasta ${offer.expiresAt}` : 'Disponible ahora'}
-      fallbackIcon="pricetag-outline"
-      onPress={onPress}
-    />
-  );
-}
-
-export function HomeCouponCard({
-  coupon,
-  commerce,
+export function HomeProductCard({
+  product,
+  credential,
+  isOffline,
   onPress,
+  onGenerate,
+  onViewCoupons,
+  canGenerate,
+  isGenerating,
+  disabledReason,
+  generatedCode,
 }: {
-  coupon: ClienteCouponViewModel;
-  commerce?: CommerceListItemViewModel;
-  onPress: () => void;
+  product: ProductListItemViewModel;
+  credential: ClienteCredentialViewModel | null;
+  isOffline: boolean;
+  onPress?: () => void;
+  onGenerate?: () => void | Promise<void>;
+  onViewCoupons?: () => void;
+  canGenerate?: boolean;
+  isGenerating?: boolean;
+  disabledReason?: string | null;
+  generatedCode?: string | null;
 }) {
+  const overlay = useOverlay();
+  const isGenerated = Boolean(generatedCode);
+
+  function requestGenerate() {
+    if (!onGenerate) return;
+    if (!canGenerate) {
+      hapticWarning();
+      overlay.result({
+        variant: 'error',
+        title: 'No se puede generar',
+        message: disabledReason ?? 'Revisá tus puntos o adhesión a este comercio.',
+        primaryLabel: 'Entendido',
+      });
+      return;
+    }
+
+    overlay.confirm({
+      title: 'Generar cupón',
+      message: getProductCouponConfirmMessage({
+        productName: product.name,
+        productPoints: product.points,
+        userPoints: credential!.points,
+      }),
+      confirmLabel: 'Generar',
+      onConfirm: async () => {
+        await onGenerate();
+      },
+    });
+  }
+
   return (
     <VisualCard
-      imageUrl={commerce?.imageUrl ?? null}
-      title={coupon.productName}
-      badge={coupon.code}
-      meta={coupon.branchName}
-      fallbackIcon="ticket-outline"
+      imageUrl={product.imageUrl}
+      title={product.name}
+      badge={`${product.points.toLocaleString('es-AR')} pts`}
+      metaContent={renderProductPointsMeta({
+        neededPoints: product.points,
+        userPoints: credential?.points ?? null,
+        hasCredential: Boolean(credential),
+        isOffline,
+        hasStock: product.available > 0,
+      })}
+      fallbackIcon="fast-food-outline"
       onPress={onPress}
+      cardOverlayVariant="success"
+      cardOverlay={
+        isGenerated ? (
+          <Stack gap="md" style={{ alignItems: 'center', width: '100%' }}>
+            <AppIcon color={colors.surface} name="checkmark-circle" size={40} />
+            <AppText variant="subtitle" style={{ color: colors.surface, textAlign: 'center' }}>
+              Cupón generado
+            </AppText>
+            <AppText variant="captionMedium" style={{ color: '#E8F8EE', textAlign: 'center' }}>
+              {generatedCode}
+            </AppText>
+            <VisualCardActionButton
+              label="Generar de nuevo"
+              loading={isGenerating}
+              visuallyDisabled={!canGenerate}
+              light
+              onPress={requestGenerate}
+            />
+            {onViewCoupons ? (
+              <VisualCardActionButton
+                label="Ver cupones"
+                variant="secondary"
+                light
+                onPress={onViewCoupons}
+              />
+            ) : null}
+          </Stack>
+        ) : undefined
+      }
+      footer={
+        onGenerate && !isGenerated ? (
+          <VisualCardActionButton
+            label="Generar cupón"
+            loading={isGenerating}
+            visuallyDisabled={!canGenerate}
+            onPress={requestGenerate}
+          />
+        ) : null
+      }
     />
   );
 }
 
 export function HomeBirthdayCard({ coupon, onPress }: { coupon: BirthdayCouponViewModel; onPress: () => void }) {
-  return <VisualCard imageUrl={coupon.imageUrl} title={coupon.title} badge="REGALO" meta={coupon.businessName} fallbackIcon="gift-outline" onPress={onPress} />;
+  return (
+    <VisualCard
+      emphasis
+      layout="offer"
+      metaLines={2}
+      imageUrl={coupon.imageUrl}
+      title={coupon.title}
+      badge="REGALO"
+      meta={formatOfferExpiryLabel(coupon.expiresAt)}
+      fallbackIcon="gift-outline"
+      onPress={onPress}
+    />
+  );
 }
-
-const styles = StyleSheet.create({
-  offerWrap: {
-    width: 280,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    overflow: 'hidden',
-    width: 172,
-  },
-  imageFrame: {
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    height: 128,
-    justifyContent: 'center',
-    position: 'relative',
-    width: '100%',
-  },
-  image: { height: '100%', width: '100%' },
-  badge: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    bottom: spacing.sm,
-    left: spacing.sm,
-    maxWidth: 150,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    position: 'absolute',
-  },
-  badgeText: { color: colors.surface },
-  copy: { minHeight: 72, padding: spacing.md },
-  pressed: { opacity: 0.82 },
-});

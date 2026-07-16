@@ -1,4 +1,6 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, RefObject } from 'react';
+import { useRef } from 'react';
+import { useScrollToTop } from '@react-navigation/native';
 import {
   ScrollView,
   StyleSheet,
@@ -7,12 +9,22 @@ import {
   type ViewProps,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { useClienteTabBarInset } from '@/navigation/ClienteTabBarInset';
 import { colors, spacing } from '@/theme/tokens';
 
 type ScreenBase = {
   padded?: boolean;
+  /** Optional imperative ref when `scroll` is true. */
+  scrollRef?: RefObject<ScrollView | null>;
   /** Defaults to all edges. Use without `top` when a sticky hero owns safe-area padding. */
   edges?: readonly Edge[];
+  /**
+   * When false, disables iOS automatic content inset (use with custom sticky heroes).
+   * @default true
+   */
+  adjustContentInset?: boolean;
+  /** Enable nested horizontal scroll views inside vertical scroll. */
+  nestedScrollEnabled?: boolean;
 };
 
 type ScreenProps = PropsWithChildren<
@@ -30,21 +42,44 @@ type ScrollScreenProps = PropsWithChildren<
 >;
 
 export function Screen(props: ScreenProps | ScrollScreenProps) {
-  const { children, padded = true, edges, style, ...rest } = props;
+  const clienteTabBarInset = useClienteTabBarInset();
+  const {
+    children,
+    padded = true,
+    edges,
+    scrollRef,
+    adjustContentInset = true,
+    nestedScrollEnabled = false,
+    style,
+    ...rest
+  } = props;
   const safeEdges = edges ?? (['top', 'right', 'bottom', 'left'] as const);
+  const internalScrollRef = useRef<ScrollView>(null);
+  const resolvedScrollRef = scrollRef ?? internalScrollRef;
+  useScrollToTop(resolvedScrollRef);
 
   if (props.scroll) {
     return (
       <SafeAreaView edges={safeEdges} style={styles.safeArea}>
         <ScrollView
+          ref={resolvedScrollRef}
           {...(rest as ScrollViewProps)}
           alwaysBounceVertical
-          contentInsetAdjustmentBehavior="automatic"
+          contentInsetAdjustmentBehavior={adjustContentInset ? 'automatic' : 'never'}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          nestedScrollEnabled={nestedScrollEnabled}
           showsVerticalScrollIndicator
+          overScrollMode="always"
           contentContainerStyle={[
             styles.scrollContent,
             padded ? styles.paddedScroll : null,
+            clienteTabBarInset > 0
+              ? {
+                  paddingBottom:
+                    clienteTabBarInset + (padded ? spacing['2xl'] : 0),
+                }
+              : null,
             props.contentContainerStyle,
           ]}
           style={[styles.root, style]}

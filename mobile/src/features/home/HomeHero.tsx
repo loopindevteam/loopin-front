@@ -1,14 +1,19 @@
 import { Image } from 'expo-image';
-import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, ClienteHeroHeader } from '@/components/ui';
 import type { CommerceListItemViewModel } from '@/features/commerce/commerceMapper';
 import { colors, spacing } from '@/theme/tokens';
+
+const LOGO_ITEM_WIDTH = 66;
+const LOGO_GAP = spacing.md;
+const STEP = LOGO_ITEM_WIDTH + LOGO_GAP;
+const PX_PER_SECOND = 22;
 
 type HomeHeroProps = {
   scrollY: Animated.Value;
   firstName: string;
   photoUrl?: string | null;
-  /** Points of the selected commerce credential; omit when no selection. */
   commercePoints?: number | null;
   commerces: CommerceListItemViewModel[];
   selectedCommerceId: string | null;
@@ -26,7 +31,38 @@ export function HomeHero({
   onProfilePress,
   onCommercePress,
 }: HomeHeroProps) {
+  const marqueeX = useRef(new Animated.Value(0)).current;
   const showPoints = typeof commercePoints === 'number';
+  const visibleCommerces = commerces.slice(0, 12);
+  const loopItems = useMemo(
+    () => (visibleCommerces.length > 1 ? [...visibleCommerces, ...visibleCommerces] : visibleCommerces),
+    [visibleCommerces]
+  );
+  const loopWidth = visibleCommerces.length * STEP;
+
+  useEffect(() => {
+    if (visibleCommerces.length <= 1) {
+      marqueeX.setValue(0);
+      return;
+    }
+
+    marqueeX.setValue(0);
+    const durationMs = Math.round((loopWidth / PX_PER_SECOND) * 1000);
+    const loop = Animated.loop(
+      Animated.timing(marqueeX, {
+        toValue: -loopWidth,
+        duration: durationMs,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+
+    loop.start();
+    return () => {
+      loop.stop();
+      marqueeX.setValue(0);
+    };
+  }, [loopWidth, marqueeX, visibleCommerces.length]);
 
   return (
     <ClienteHeroHeader
@@ -36,28 +72,47 @@ export function HomeHero({
       identityImage={photoUrl}
       fallbackIcon="person"
       rightIcon={showPoints ? 'star' : undefined}
-      rightLabel={showPoints ? `${commercePoints.toLocaleString('es-AR')} pts` : undefined}
+      rightCount={showPoints ? commercePoints : undefined}
+      rightCountSuffix=" pts"
       onIdentityPress={onProfilePress}
       expandedContent={
         <>
-          <AppText variant="caption" style={styles.selectorLabel}>Elegí un comercio</AppText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.commerceTrack}>
-            {commerces.slice(0, 10).map((commerce) => {
-              const selected = commerce.id === selectedCommerceId;
-              return (
-                <Pressable key={commerce.id} onPress={() => onCommercePress(commerce)} style={styles.commerceItem}>
-                  <View style={[styles.commerceLogo, selected && styles.commerceLogoSelected]}>
-                    {commerce.imageUrl ? (
-                      <Image source={{ uri: commerce.imageUrl }} contentFit="cover" style={styles.image} />
-                    ) : (
-                      <AppText variant="captionMedium" style={styles.commerceInitials}>{commerce.initials}</AppText>
-                    )}
-                  </View>
-                  <AppText numberOfLines={1} variant="caption" style={styles.commerceName}>{commerce.name}</AppText>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          <AppText variant="caption" style={styles.selectorLabel}>
+            Elegí un comercio
+          </AppText>
+          <View style={styles.marqueeClip}>
+            <Animated.View
+              style={[styles.commerceTrack, { transform: [{ translateX: marqueeX }] }]}
+            >
+              {loopItems.map((commerce, index) => {
+                const selected = commerce.id === selectedCommerceId;
+                return (
+                  <Pressable
+                    key={`${commerce.id}-${index}`}
+                    onPress={() => onCommercePress(commerce)}
+                    style={styles.commerceItem}
+                  >
+                    <View style={[styles.commerceLogo, selected && styles.commerceLogoSelected]}>
+                      {commerce.imageUrl ? (
+                        <Image
+                          source={{ uri: commerce.imageUrl }}
+                          contentFit="cover"
+                          style={styles.image}
+                        />
+                      ) : (
+                        <AppText variant="captionMedium" style={styles.commerceInitials}>
+                          {commerce.initials}
+                        </AppText>
+                      )}
+                    </View>
+                    <AppText numberOfLines={1} variant="caption" style={styles.commerceName}>
+                      {commerce.name}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </Animated.View>
+          </View>
         </>
       }
     />
@@ -66,8 +121,16 @@ export function HomeHero({
 
 const styles = StyleSheet.create({
   selectorLabel: { color: '#EEEAFE', marginBottom: spacing.sm },
-  commerceTrack: { gap: spacing.md, paddingRight: spacing.lg },
-  commerceItem: { alignItems: 'center', gap: spacing.xs, width: 66 },
+  marqueeClip: {
+    overflow: 'hidden',
+    width: '100%',
+  },
+  commerceTrack: {
+    flexDirection: 'row',
+    gap: LOGO_GAP,
+    paddingRight: spacing.lg,
+  },
+  commerceItem: { alignItems: 'center', gap: spacing.xs, width: LOGO_ITEM_WIDTH },
   commerceLogo: {
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -82,5 +145,5 @@ const styles = StyleSheet.create({
   commerceLogoSelected: { borderColor: '#FFCF5C' },
   image: { height: '100%', width: '100%' },
   commerceInitials: { color: colors.primary },
-  commerceName: { color: colors.surface, maxWidth: 66, textAlign: 'center' },
+  commerceName: { color: colors.surface, maxWidth: LOGO_ITEM_WIDTH, textAlign: 'center' },
 });

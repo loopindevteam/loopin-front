@@ -8,6 +8,7 @@ export { prefetchCommerceDetail, useCommerceDetail } from './useCommerceDetail';
 export { useCreateClienteCredential } from './useCreateClienteCredential';
 export { useExploreCommerces } from './useExploreCommerces';
 export { useGenerateClienteCoupon } from './useGenerateClienteCoupon';
+export { useHomeCatalog } from './useHomeCatalog';
 export { useLocationLookups, useProfileLookups } from './useLookups';
 export { useRedeemPointsCode } from './useRedeemPointsCode';
 export { useUpdateClienteProfile } from './useUpdateClienteProfile';

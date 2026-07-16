@@ -103,6 +103,45 @@ describe('commerce contract and mapper', () => {
     );
   });
 
+  it('filters by adhered commerce ids', () => {
+    const { commerces } = mapPublicSucursales(
+      publicSucursalesResponseSchema.parse({
+        sucursales: [
+          {
+            suc_id: 1,
+            neg_id: 10,
+            suc_nom: 'Café Río',
+            suc_dir: null,
+            suc_cel: null,
+            suc_url_foto: null,
+            suc_color: null,
+            rub_id: 2,
+            rub_nom: 'Cafetería',
+          },
+          {
+            suc_id: 2,
+            neg_id: 20,
+            suc_nom: 'Pizza Loop',
+            suc_dir: null,
+            suc_cel: null,
+            suc_url_foto: null,
+            suc_color: null,
+            rub_id: 3,
+            rub_nom: 'Pizzería',
+          },
+        ],
+        mensaje: 'ok',
+      })
+    );
+
+    expect(
+      filterCommerces(commerces, {
+        scope: 'adhered',
+        adheredCommerceIds: new Set(['10:1']),
+      })
+    ).toEqual([commerces[0]]);
+  });
+
   it('maps rubros sorted by label', () => {
     const response = rubrosResponseSchema.parse({
       rubros: [

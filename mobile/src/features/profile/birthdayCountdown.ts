@@ -1,3 +1,5 @@
+import { formatDayMonthFriendly } from '@/utils/formatFriendlyDate';
+
 export type BirthdayCountdown =
   | { status: 'missing' }
   | { status: 'today'; label: string }
@@ -34,7 +36,7 @@ export function getBirthdayCountdown(
   const hours = Math.floor((totalSeconds % 86_400) / 3_600);
   const minutes = Math.floor((totalSeconds % 3_600) / 60);
   const seconds = totalSeconds % 60;
-  const nextDateLabel = formatDayMonth(parts.day, parts.month);
+  const nextDateLabel = formatDayMonthFriendly(parts.day, parts.month);
 
   return {
     status: 'countdown',
@@ -90,10 +92,6 @@ function isSameCalendarDay(a: Date, b: Date) {
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate()
   );
-}
-
-function formatDayMonth(day: number, month: number) {
-  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
 }
 
 function formatCountdownHeadline(days: number, hours: number, minutes: number, seconds: number) {

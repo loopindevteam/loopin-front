@@ -5,19 +5,19 @@ import {
   Card,
   ClienteHeroHeader,
   ClienteHeroStats,
-  EmptyState,
   ErrorState,
   LoadingState,
-  NetworkNotice,
   Screen,
+  SectionEmptyCard,
   Stack,
   AppText,
 } from '@/components/ui';
 import { CardHistoryMovementCard } from '@/features/history/CardHistoryMovementCard';
 import { useClienteCardHistory, useClienteCredentials } from '@/hooks/cliente';
-import { goBackOrReplace } from '@/navigation/goBackOrReplace';
+import { useNavigateBack } from '@/navigation/useNavigateBack';
 import { useNetworkStatus } from '@/network';
 import { colors, spacing } from '@/theme/tokens';
+import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 const CREDENCIALES_FALLBACK = '/(cliente)/(tabs)/credenciales' as const;
 
@@ -31,14 +31,11 @@ export default function CredentialHistoryScreen() {
   const credentialsQuery = useClienteCredentials();
   const credential = credentialsQuery.credentials.find((item) => item.id === cardId);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const handleBack = useNavigateBack(CREDENCIALES_FALLBACK);
   const listItems = [
     { type: 'status' as const, id: 'status' },
     ...historyQuery.movements.map((movement) => ({ type: 'movement' as const, id: movement.id, movement })),
   ];
-
-  function handleBack() {
-    goBackOrReplace(router, CREDENCIALES_FALLBACK);
-  }
 
   if (!isValidCardId) {
     return (
@@ -65,6 +62,7 @@ export default function CredentialHistoryScreen() {
     <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <RouterStack.Screen options={{ title: 'Historial de credencial' }} />
       <FlatList
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={styles.content}
         stickyHeaderIndices={[0]}
         scrollEventThrottle={16}
@@ -73,9 +71,15 @@ export default function CredentialHistoryScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => item.type === 'movement' ? <CardHistoryMovementCard movement={item.movement} /> : (
           <Stack gap="md">
-            {network.isOffline && historyQuery.hasCachedData ? <NetworkNotice mode="offline-cache" /> : null}
             {historyQuery.errorMessage && !historyQuery.hasCachedData ? <ErrorState title="No pudimos cargar el historial" message={historyQuery.errorMessage} actionLabel={network.isOffline ? undefined : 'Reintentar'} onAction={network.isOffline ? undefined : async () => { await historyQuery.refetch(); }} /> : null}
-            {historyQuery.isEmpty ? <EmptyState title="Sin movimientos" message={historyQuery.message ?? 'Tus próximos movimientos van a aparecer acá.'} /> : null}
+            {historyQuery.isEmpty ? (
+              <SectionEmptyCard
+                fullWidth
+                title={getHistoryEmptyLabel(historyQuery.message)}
+                icon="swap-vertical-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            ) : null}
           </Stack>
         )}
         ItemSeparatorComponent={() => <Stack gap="md" />}
@@ -85,14 +89,26 @@ export default function CredentialHistoryScreen() {
               showBack
               onBack={handleBack}
               eyebrow={credential?.branchName ?? 'Credencial'}
-              title={`${historyQuery.currentBalance.toLocaleString('es-AR')} pts`}
+              title="Saldo"
+              titleCount={historyQuery.currentBalance}
+              titleCountSuffix=" pts"
               fallbackIcon="card"
               rightLabel={`${historyQuery.totalMovements} mov.`}
               rightIcon="swap-vertical"
               onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
               expandedContent={<ClienteHeroStats items={[
-                { icon: 'add-circle-outline', label: 'Sumados', value: `+${historyQuery.creditedPoints.toLocaleString('es-AR')}` },
-                { icon: 'remove-circle-outline', label: 'Usados', value: `-${historyQuery.debitedPoints.toLocaleString('es-AR')}` },
+                {
+                  icon: 'add-circle-outline',
+                  label: 'Sumados',
+                  value: historyQuery.creditedPoints,
+                  valuePrefix: '+',
+                },
+                {
+                  icon: 'remove-circle-outline',
+                  label: 'Usados',
+                  value: historyQuery.debitedPoints,
+                  valuePrefix: '-',
+                },
               ]} />}
             />
         }
@@ -100,6 +116,7 @@ export default function CredentialHistoryScreen() {
           <RefreshControl
             refreshing={historyQuery.isRefreshing}
             tintColor={colors.primary}
+            progressViewOffset={96}
             onRefresh={() => void historyQuery.refetch()}
           />
         }

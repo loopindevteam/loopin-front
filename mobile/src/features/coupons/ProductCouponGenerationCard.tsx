@@ -1,11 +1,10 @@
-import { Alert, StyleSheet } from 'react-native';
-import { AppText, Button, Stack } from '@/components/ui';
-import { ProductOfferCard } from '@/features/commerce/ProductOfferCard';
+import { AppIcon, AppText, Stack, VisualCard, VisualCardActionButton } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
+import { renderProductPointsMeta } from './ProductPointsMeta';
+import { getProductCouponConfirmMessage, getProductCouponGenerationState } from './productCouponGeneration';
 import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
 import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
 import { colors } from '@/theme/tokens';
-import { CouponTicketCard } from './CouponTicketCard';
-import { getProductCouponGenerationState } from './productCouponGeneration';
 
 type ProductCouponGenerationCardProps = {
   product: ProductListItemViewModel;
@@ -14,8 +13,9 @@ type ProductCouponGenerationCardProps = {
   isGenerating: boolean;
   generatedCode?: string | null;
   errorMessage?: string | null;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   onViewGeneratedCoupon?: () => void;
+  compact?: boolean;
 };
 
 export function ProductCouponGenerationCard({
@@ -27,72 +27,93 @@ export function ProductCouponGenerationCard({
   errorMessage,
   onConfirm,
   onViewGeneratedCoupon,
+  compact = false,
 }: ProductCouponGenerationCardProps) {
+  const overlay = useOverlay();
   const state = getProductCouponGenerationState({ product, credential, isOffline });
+  const isGenerated = Boolean(generatedCode);
 
-  function handleGeneratePress() {
-    if (!state.canStart || isGenerating) return;
+  function requestGenerate() {
+    if (!state.canStart || isGenerating) {
+      if (state.disabledReason) {
+        overlay.result({
+          variant: 'error',
+          title: 'No se puede generar',
+          message: state.disabledReason,
+          primaryLabel: 'Entendido',
+        });
+      }
+      return;
+    }
 
-    Alert.alert(
-      'Generar cupón',
-      `¿Querés usar ${product.points.toLocaleString('es-AR')} pts para generar un cupón de ${product.name}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Generar',
-          onPress: () => onConfirm(),
-        },
-      ]
-    );
-  }
-
-  if (generatedCode) {
-    return (
-      <Stack gap="sm">
-        <CouponTicketCard
-          productName={product.name}
-          branchName={credential?.branchName ?? 'Comercio'}
-          code={generatedCode}
-          points={product.points}
-          status="active"
-        />
-        {onViewGeneratedCoupon ? (
-          <Button variant="secondary" onPress={onViewGeneratedCoupon}>
-            Ver en mis cupones
-          </Button>
-        ) : null}
-      </Stack>
-    );
+    overlay.confirm({
+      title: 'Generar cupón',
+      message: getProductCouponConfirmMessage({
+        productName: product.name,
+        productPoints: product.points,
+        userPoints: credential!.points,
+      }),
+      confirmLabel: 'Generar',
+      onConfirm: async () => {
+        await onConfirm();
+      },
+    });
   }
 
   return (
-    <ProductOfferCard name={product.name} points={product.points} imageUrl={product.imageUrl}>
-      <Stack gap="sm">
-        {errorMessage ? (
-          <AppText variant="caption" style={styles.error}>
-            {errorMessage}
-          </AppText>
-        ) : null}
-
-        {state.disabledReason ? (
-          <AppText variant="caption" style={styles.warning}>
-            {state.disabledReason}
-          </AppText>
-        ) : null}
-
-        <Button disabled={!state.canStart || isGenerating} loading={isGenerating} onPress={handleGeneratePress}>
-          Generar cupón
-        </Button>
-      </Stack>
-    </ProductOfferCard>
+    <VisualCard
+      fullWidth={!compact}
+      imageUrl={product.imageUrl}
+      title={product.name}
+      badge={`${product.points.toLocaleString('es-AR')} pts`}
+      metaContent={renderProductPointsMeta({
+          neededPoints: product.points,
+          userPoints: credential?.points ?? null,
+          hasCredential: Boolean(credential),
+          isOffline,
+          hasStock: product.available > 0,
+          errorMessage,
+        })}
+      fallbackIcon="fast-food-outline"
+      cardOverlayVariant="success"
+      cardOverlay={
+        isGenerated ? (
+          <Stack gap="md" style={{ alignItems: 'center', width: '100%' }}>
+            <AppIcon color={colors.surface} name="checkmark-circle" size={40} />
+            <AppText variant="subtitle" style={{ color: colors.surface, textAlign: 'center' }}>
+              Cupón generado
+            </AppText>
+            <AppText variant="captionMedium" style={{ color: '#E8F8EE', textAlign: 'center' }}>
+              {generatedCode}
+            </AppText>
+            <VisualCardActionButton
+              label="Generar de nuevo"
+              loading={isGenerating}
+              visuallyDisabled={!state.canStart}
+              light
+              onPress={requestGenerate}
+            />
+            {onViewGeneratedCoupon ? (
+              <VisualCardActionButton
+                label="Ver cupones"
+                variant="secondary"
+                light
+                onPress={onViewGeneratedCoupon}
+              />
+            ) : null}
+          </Stack>
+        ) : undefined
+      }
+      footer={
+        !isGenerated ? (
+          <VisualCardActionButton
+            label="Generar cupón"
+            loading={isGenerating}
+            visuallyDisabled={!state.canStart}
+            onPress={requestGenerate}
+          />
+        ) : null
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  error: {
-    color: colors.danger,
-  },
-  warning: {
-    color: colors.warning,
-  },
-});

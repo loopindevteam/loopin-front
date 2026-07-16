@@ -23,10 +23,21 @@ const MONTHS = [
   'diciembre',
 ] as const;
 
+export { MONTHS, WEEKDAYS };
+
 type FormatFriendlyDateOptions = {
   /** Include hour:minute when the source has a meaningful time. Default false. */
   includeTime?: boolean;
 };
+
+/**
+ * Formats day/month as "9 de agosto" (no weekday, no zero-pad).
+ */
+export function formatDayMonthFriendly(day: number, month: number): string {
+  const monthName = MONTHS[month - 1];
+  if (!monthName || day < 1 || day > 31) return `${day}/${month}`;
+  return `${day} de ${monthName}`;
+}
 
 /**
  * Formats a date as "lunes 5 de mayo" (es-AR friendly).

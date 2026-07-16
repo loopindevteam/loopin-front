@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, type TextInput } from 'react-native';
 import type { Localidad, Provincia } from '@loopin/api-contracts';
-import { AppText, Button, Card, Divider, SearchableSelect, Stack, TextField } from '@/components/ui';
+import {
+  AppIcon,
+  AppText,
+  Button,
+  Card,
+  Divider,
+  SearchableSelect,
+  Stack,
+  TextField,
+} from '@/components/ui';
 import { colors } from '@/theme/tokens';
 import type { ClienteProfileViewModel } from './profileMapper';
+import { ProfileInfoRow } from './ProfileInfoRow';
 import {
   buildProfileUpdateRequest,
   createProfileEditInitialValues,
@@ -16,6 +26,7 @@ import {
 
 type ProfileEditCardProps = {
   profile: ClienteProfileViewModel;
+  isEditing: boolean;
   provincias: Provincia[];
   localidades: Localidad[];
   isSaving: boolean;
@@ -24,8 +35,9 @@ type ProfileEditCardProps = {
   onSubmit: (request: ReturnType<typeof buildProfileUpdateRequest>) => Promise<void>;
 };
 
-export function ProfileEditCard({
+export function ProfileDataCard({
   profile,
+  isEditing,
   provincias,
   localidades,
   isSaving,
@@ -80,94 +92,130 @@ export function ProfileEditCard({
   }
 
   return (
-    <Card elevated>
-      <Stack gap="lg">
+    <Card elevated={isEditing}>
+      <Stack gap={isEditing ? 'lg' : 'md'}>
         <Stack gap="xs">
-          <AppText variant="subtitle">Editar perfil</AppText>
-          <AppText muted>Actualizá datos básicos y resolvé tu ubicación real.</AppText>
+          <AppText variant="subtitle">Datos personales</AppText>
+          {isEditing ? (
+            <AppText muted>Modificá los datos habilitados y guardá los cambios.</AppText>
+          ) : null}
         </Stack>
 
-        <TextField
-          label="Nombre"
-          autoCapitalize="words"
-          returnKeyType="next"
-          blurOnSubmit={false}
-          textContentType="givenName"
-          value={values.firstName}
-          error={errors.firstName}
-          onChangeText={(value) => setField('firstName', value)}
-          onSubmitEditing={() => lastNameRef.current?.focus()}
-        />
-        <TextField
-          ref={lastNameRef}
-          label="Apellido"
-          autoCapitalize="words"
-          returnKeyType="next"
-          blurOnSubmit={false}
-          textContentType="familyName"
-          value={values.lastName}
-          error={errors.lastName}
-          onChangeText={(value) => setField('lastName', value)}
-          onSubmitEditing={() => phoneRef.current?.focus()}
-        />
-        <TextField
-          ref={phoneRef}
-          label="Celular"
-          keyboardType="phone-pad"
-          returnKeyType="done"
-          textContentType="telephoneNumber"
-          value={values.phone}
-          error={errors.phone}
-          onChangeText={(value) => setField('phone', value.replace(/\D/g, ''))}
-          onSubmitEditing={() => {
-            if (!isSaving) {
-              void handleSubmit();
-            }
-          }}
-        />
+        {isEditing ? (
+          <>
+            <TextField
+              label="Nombre"
+              autoCapitalize="words"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              textContentType="givenName"
+              value={values.firstName}
+              error={errors.firstName}
+              leftAccessory={<AppIcon color={colors.textMuted} name="person-outline" size={18} />}
+              onChangeText={(value) => setField('firstName', value)}
+              onSubmitEditing={() => lastNameRef.current?.focus()}
+            />
+            <TextField
+              ref={lastNameRef}
+              label="Apellido"
+              autoCapitalize="words"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              textContentType="familyName"
+              value={values.lastName}
+              error={errors.lastName}
+              leftAccessory={<AppIcon color={colors.textMuted} name="person-outline" size={18} />}
+              onChangeText={(value) => setField('lastName', value)}
+              onSubmitEditing={() => phoneRef.current?.focus()}
+            />
+            <Divider />
+            <ProfileInfoRow icon="mail-outline" label="Email" value={profile.email} />
+            <Divider />
+            <TextField
+              ref={phoneRef}
+              label="Teléfono"
+              keyboardType="phone-pad"
+              returnKeyType="done"
+              textContentType="telephoneNumber"
+              value={values.phone}
+              error={errors.phone}
+              leftAccessory={<AppIcon color={colors.textMuted} name="call-outline" size={18} />}
+              onChangeText={(value) => setField('phone', value.replace(/\D/g, ''))}
+            />
+            <Divider />
+            <ProfileInfoRow icon="id-card-outline" label="DNI" value={profile.dni} />
+            <Divider />
+            <ProfileInfoRow
+              icon="calendar-outline"
+              label="Fecha de nacimiento"
+              value={profile.birthDate}
+            />
+            <Divider />
+            <SearchableSelect
+              label="Provincia"
+              options={provinciaOptions}
+              value={selectedProvinciaId}
+              placeholder="Elegí una provincia"
+              searchPlaceholder="Buscar provincia…"
+              onChange={(option) => {
+                setField('provinciaId', Number(option.id));
+                setField('localidadId', 0);
+              }}
+            />
+            <SearchableSelect
+              label="Localidad"
+              options={localidadOptions}
+              value={values.localidadId > 0 ? values.localidadId : null}
+              placeholder={selectedProvinciaId ? 'Elegí una localidad' : 'Primero elegí provincia'}
+              searchPlaceholder="Buscar localidad…"
+              disabled={!selectedProvinciaId}
+              error={errors.localidadId}
+              emptyMessage="No encontramos localidades para esa provincia."
+              onChange={(option) => {
+                setField('localidadId', Number(option.id));
+                const matched = localidades.find((item) => item.loc_id === Number(option.id));
+                if (matched) setField('provinciaId', matched.pro_id);
+              }}
+            />
 
-        <Divider />
+            {errorMessage ? (
+              <AppText variant="caption" style={styles.error}>
+                {errorMessage}
+              </AppText>
+            ) : null}
 
-        <SearchableSelect
-          label="Provincia"
-          options={provinciaOptions}
-          value={selectedProvinciaId}
-          placeholder="Elegí una provincia"
-          searchPlaceholder="Buscar provincia…"
-          onChange={(option) => {
-            setField('provinciaId', Number(option.id));
-            setField('localidadId', 0);
-          }}
-        />
-
-        <SearchableSelect
-          label="Localidad"
-          options={localidadOptions}
-          value={values.localidadId > 0 ? values.localidadId : null}
-          placeholder={selectedProvinciaId ? 'Elegí una localidad' : 'Primero elegí provincia'}
-          searchPlaceholder="Buscar localidad…"
-          disabled={!selectedProvinciaId}
-          error={errors.localidadId}
-          emptyMessage="No encontramos localidades para esa provincia."
-          onChange={(option) => {
-            setField('localidadId', Number(option.id));
-            const matched = localidades.find((item) => item.loc_id === Number(option.id));
-            if (matched) setField('provinciaId', matched.pro_id);
-          }}
-        />
-
-        {errorMessage ? (
-          <AppText variant="caption" style={styles.error}>
-            {errorMessage}
-          </AppText>
-        ) : null}
-
-        <Button loading={isSaving} onPress={() => void handleSubmit()}>
-          Guardar cambios
-        </Button>
-        <Button variant="secondary" onPress={onCancel}>
-          Cancelar
-        </Button>
+            <Stack gap="sm">
+              <Button loading={isSaving} onPress={() => void handleSubmit()}>
+                Guardar cambios
+              </Button>
+              <Button variant="secondary" disabled={isSaving} onPress={onCancel}>
+                Cancelar
+              </Button>
+            </Stack>
+          </>
+        ) : (
+          <>
+            <ProfileInfoRow
+              icon="person-outline"
+              label="Nombre y apellido"
+              value={profile.displayName}
+            />
+            <Divider />
+            <ProfileInfoRow icon="mail-outline" label="Email" value={profile.email} />
+            <Divider />
+            <ProfileInfoRow icon="call-outline" label="Teléfono" value={profile.phone} />
+            <Divider />
+            <ProfileInfoRow icon="id-card-outline" label="DNI" value={profile.dni} />
+            <Divider />
+            <ProfileInfoRow
+              icon="calendar-outline"
+              label="Fecha de nacimiento"
+              value={profile.birthDate}
+            />
+            <Divider />
+            <ProfileInfoRow icon="location-outline" label="Localidad" value={profile.location} />
+          </>
+        )}
       </Stack>
     </Card>
   );

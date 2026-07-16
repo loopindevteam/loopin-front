@@ -56,14 +56,18 @@ type ActionContext = {
 };
 
 async function runAuthAction(action: AuthRecoveryAction, context: ActionContext) {
-  if (action === 'retry' || action === 'verify_email') {
+  if (action === 'retry') {
     await context.refreshSession();
     return;
   }
 
+  if (action === 'verify_email') {
+    context.router.replace('/(auth)/register?resume=verify');
+    return;
+  }
+
   if (action === 'register') {
-    await context.signOut();
-    context.router.replace('/(auth)/register');
+    context.router.replace('/(auth)/register?resume=profile');
     return;
   }
 
@@ -77,7 +81,7 @@ function labelForAction(action: AuthRecoveryAction) {
     case 'verify_email':
       return 'Revalidar acceso';
     case 'register':
-      return 'Completar registro cliente';
+      return 'Completar registro';
     case 'business_web':
       return 'Volver a login';
     case 'login':

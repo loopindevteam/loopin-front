@@ -23,6 +23,11 @@ export class ClienteApi {
     return this.api.post('/usuarios/login', usuarioLoginResponseSchema);
   }
 
+  /** True si el UID ya existe en la BD (mismo contrato que web `/usuarios/validate`). */
+  validateUsuarioExists() {
+    return this.api.get('/usuarios/validate', roleValidationResponseSchema);
+  }
+
   validateCliente() {
     return this.api.get('/usuarios/validate_cliente', roleValidationResponseSchema);
   }

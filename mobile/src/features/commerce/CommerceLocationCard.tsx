@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { WebView } from 'react-native-webview';
 import { AppIcon, AppText, Card, Inline, Stack } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { openCommerceMap } from './openCommerceMap';
 
@@ -13,12 +14,22 @@ type CommerceLocationCardProps = {
 };
 
 export function CommerceLocationCard({ address, businessName, phone }: CommerceLocationCardProps) {
+  const overlay = useOverlay();
   const [mapFailed, setMapFailed] = useState(false);
   const query = encodeURIComponent(`${businessName}, ${address}`);
   const embedUrl = `https://www.google.com/maps?q=${query}&output=embed`;
 
   async function openMap() {
-    await openCommerceMap(businessName, address);
+    try {
+      await openCommerceMap(businessName, address);
+    } catch {
+      overlay.result({
+        variant: 'error',
+        title: 'No pudimos abrir el mapa',
+        message: 'Copiá la dirección e intentá nuevamente.',
+        primaryLabel: 'Entendido',
+      });
+    }
   }
 
   async function callBusiness() {
@@ -29,7 +40,7 @@ export function CommerceLocationCard({ address, businessName, phone }: CommerceL
 
   async function copyAddress() {
     await Clipboard.setStringAsync(address);
-    Alert.alert('Dirección copiada', address);
+    overlay.toast({ message: 'Dirección copiada', variant: 'success' });
   }
 
   return (

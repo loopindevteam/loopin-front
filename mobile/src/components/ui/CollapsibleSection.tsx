@@ -1,15 +1,13 @@
 import type { PropsWithChildren } from 'react';
-import { useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, UIManager } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet } from 'react-native';
 import { AppIcon } from './AppIcon';
 import { AppText } from './AppText';
 import { Inline } from './Inline';
 import { Stack } from './Stack';
 import { colors } from '@/theme/tokens';
 
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+const EXPANDED_MAX_HEIGHT = 900;
 
 type CollapsibleSectionProps = PropsWithChildren<{
   title: string;
@@ -26,12 +24,26 @@ export function CollapsibleSection({
   children,
 }: CollapsibleSectionProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const progress = useRef(new Animated.Value(defaultCollapsed ? 0 : 1)).current;
   const countLabel = typeof count === 'number' ? ` · ${count}` : '';
 
-  function toggle() {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setCollapsed((value) => !value);
-  }
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: collapsed ? 0 : 1,
+      duration: 280,
+      useNativeDriver: false,
+    }).start();
+  }, [collapsed, progress]);
+
+  const maxHeight = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, EXPANDED_MAX_HEIGHT],
+  });
+
+  const opacity = progress.interpolate({
+    inputRange: [0, 0.35, 1],
+    outputRange: [0, 0.85, 1],
+  });
 
   return (
     <Stack gap="md">
@@ -39,10 +51,10 @@ export function CollapsibleSection({
         accessibilityRole="button"
         accessibilityState={{ expanded: !collapsed }}
         hitSlop={8}
-        onPress={toggle}
+        onPress={() => setCollapsed((value) => !value)}
       >
         <Inline align="center" justify="space-between" gap="sm">
-          <Stack gap="xs" style={{ flex: 1 }}>
+          <Stack gap="xs" style={styles.titleBlock}>
             <AppText variant="subtitle">
               {title}
               {countLabel}
@@ -60,7 +72,19 @@ export function CollapsibleSection({
           />
         </Inline>
       </Pressable>
-      {collapsed ? null : children}
+
+      <Animated.View style={{ maxHeight, opacity, overflow: 'hidden' }}>
+        <Stack gap="md" style={styles.content}>
+          {children}
+        </Stack>
+      </Animated.View>
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  titleBlock: { flex: 1 },
+  content: {
+    paddingBottom: 2,
+  },
+});

@@ -3,20 +3,20 @@ import { Animated, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useMemo, useRef } from 'react';
 import {
   ClienteHeroHeader,
-  EmptyState,
   ErrorState,
   LoadingState,
-  NetworkNotice,
   Screen,
+  SectionEmptyCard,
   Stack,
   AppText,
 } from '@/components/ui';
 import { RedemptionHistoryCard } from '@/features/history/RedemptionHistoryCard';
 import { mergeRedemptionHistoryWithCoupons } from '@/features/history/historyMapper';
 import { useClienteCoupons, useClienteProfile, useClienteRedemptionHistory } from '@/hooks/cliente';
-import { goBackOrReplace } from '@/navigation/goBackOrReplace';
+import { useNavigateBack } from '@/navigation/useNavigateBack';
 import { useNetworkStatus } from '@/network';
 import { colors, spacing } from '@/theme/tokens';
+import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 const PERFIL_FALLBACK = '/(cliente)/(tabs)/perfil' as const;
 
@@ -27,6 +27,7 @@ export default function RedemptionHistoryScreen() {
   const redeemedCouponsQuery = useClienteCoupons(2);
   const profileQuery = useClienteProfile();
   const scrollY = useRef(new Animated.Value(0)).current;
+  const handleBack = useNavigateBack(PERFIL_FALLBACK);
 
   const items = useMemo(
     () =>
@@ -40,15 +41,10 @@ export default function RedemptionHistoryScreen() {
   const isInitialLoading =
     historyQuery.isInitialLoading && redeemedCouponsQuery.isInitialLoading;
   const isRefreshing = historyQuery.isRefreshing || redeemedCouponsQuery.isRefreshing;
-  const hasCachedData = historyQuery.hasCachedData || redeemedCouponsQuery.hasCachedData;
   const errorMessage =
     historyQuery.errorMessage && !historyQuery.hasCachedData
       ? historyQuery.errorMessage
       : null;
-
-  function handleBack() {
-    goBackOrReplace(router, PERFIL_FALLBACK);
-  }
 
   async function refetchAll() {
     await Promise.all([historyQuery.refetch(), redeemedCouponsQuery.refetch()]);
@@ -62,60 +58,85 @@ export default function RedemptionHistoryScreen() {
     );
   }
 
+  // Hero + status as first list rows so sticky index 0 is the hero — never a coupon row.
+  const listData = [
+    { type: 'hero' as const, id: 'hero' },
+    { type: 'status' as const, id: 'status' },
+    ...items.map((item) => ({ type: 'item' as const, id: item.id, item })),
+  ];
+
   return (
     <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <FlatList
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={styles.content}
         stickyHeaderIndices={[0]}
         scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
-        data={items}
-        keyExtractor={(item) => item.id}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: false,
+        })}
+        data={listData}
+        keyExtractor={(row) => row.id}
         ItemSeparatorComponent={() => <Stack style={styles.separator} />}
-        ListHeaderComponent={
-          <Stack gap="lg">
-            <ClienteHeroHeader
-              scrollY={scrollY}
-              showBack
-              onBack={handleBack}
-              eyebrow={profileQuery.profile?.displayName ?? 'Tu actividad'}
-              title="Historial de canjes"
-              subtitle={`${items.length} ${items.length === 1 ? 'registro' : 'registros'}`}
-              identityImage={profileQuery.profile?.photoUrl}
-              fallbackIcon="receipt"
-              rightLabel={`${items.length}`}
-              rightIcon="checkmark-circle"
-              onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
-            />
-            <Stack gap="md" style={styles.status}>
-              {network.isOffline && hasCachedData ? <NetworkNotice mode="offline-cache" /> : null}
-              {errorMessage ? (
-                <ErrorState
-                  title="No pudimos cargar tus canjes"
-                  message={errorMessage}
-                  actionLabel={network.isOffline ? undefined : 'Reintentar'}
-                  onAction={network.isOffline ? undefined : async () => { await refetchAll(); }}
-                />
-              ) : null}
-              {!errorMessage && items.length === 0 ? (
-                <EmptyState
-                  title="Todavía no hay canjes"
-                  message="Acá van a aparecer tus cupones canjeados y confirmados en comercios."
-                />
-              ) : null}
-              {items.length > 0 ? (
-                <AppText variant="caption" muted>
-                  Incluye canjes confirmados y cupones ya utilizados.
-                </AppText>
-              ) : null}
-            </Stack>
-          </Stack>
-        }
-        renderItem={({ item }) => <RedemptionHistoryCard redemption={item} />}
+        renderItem={({ item: row }) => {
+          if (row.type === 'hero') {
+            return (
+              <ClienteHeroHeader
+                scrollY={scrollY}
+                showBack
+                onBack={handleBack}
+                eyebrow={profileQuery.profile?.displayName ?? 'Tu actividad'}
+                title="Historial de canjes"
+                subtitle={`${items.length} ${items.length === 1 ? 'registro' : 'registros'}`}
+                identityImage={profileQuery.profile?.photoUrl}
+                fallbackIcon="receipt"
+                rightCount={items.length}
+                rightCountSuffix=""
+                rightIcon="checkmark-circle"
+                onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
+              />
+            );
+          }
+          if (row.type === 'status') {
+            return (
+              <Stack gap="md" style={styles.status}>
+                {errorMessage ? (
+                  <ErrorState
+                    title="No pudimos cargar tus canjes"
+                    message={errorMessage}
+                    actionLabel={network.isOffline ? undefined : 'Reintentar'}
+                    onAction={
+                      network.isOffline
+                        ? undefined
+                        : async () => {
+                            await refetchAll();
+                          }
+                    }
+                  />
+                ) : null}
+                {!errorMessage && items.length === 0 ? (
+                  <SectionEmptyCard
+                    fullWidth
+                    title={getHistoryEmptyLabel(historyQuery.message)}
+                    icon="receipt-outline"
+                    onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+                  />
+                ) : null}
+                {items.length > 0 ? (
+                  <AppText variant="caption" muted>
+                    Incluye canjes confirmados y cupones ya utilizados.
+                  </AppText>
+                ) : null}
+              </Stack>
+            );
+          }
+          return <RedemptionHistoryCard redemption={row.item} />;
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             tintColor={colors.primary}
+            progressViewOffset={96}
             onRefresh={() => void refetchAll()}
           />
         }
@@ -135,7 +156,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing['2xl'],
   },
   status: {
-    paddingTop: spacing.lg,
+    paddingTop: spacing.md,
   },
   separator: {
     height: spacing.md,

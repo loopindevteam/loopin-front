@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AuthSessionProvider, useMobileAuthSession } from '@/auth/AuthSessionProvider';
 import { BrandLoadingOverlay } from '@/components/brand';
+import { OverlayProvider } from '@/context/OverlayContext';
+import { stackGestureScreenOptions } from '@/navigation/stackScreenOptions';
 import { bindOnlineManager, queryClient } from '@/query/client';
 import { mobilePersistOptions } from '@/query/persistence';
 
@@ -17,7 +19,9 @@ export default function RootLayout() {
       onSuccess={() => queryClient.resumePausedMutations()}
     >
       <AuthSessionProvider>
-        <RootNavigator />
+        <OverlayProvider>
+          <RootNavigator />
+        </OverlayProvider>
       </AuthSessionProvider>
     </PersistQueryClientProvider>
   );
@@ -28,12 +32,7 @@ function RootNavigator() {
 
   return (
     <View style={styles.root}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-        }}
-      />
+      <Stack screenOptions={stackGestureScreenOptions} />
       <BrandLoadingOverlay visible={showBrandLoader} />
     </View>
   );

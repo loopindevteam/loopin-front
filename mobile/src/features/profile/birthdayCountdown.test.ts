@@ -20,7 +20,7 @@ describe('getBirthdayCountdown', () => {
     expect(result.status).toBe('countdown');
     if (result.status !== 'countdown') return;
     expect(result.days).toBe(101);
-    expect(result.nextDateLabel).toBe('12/04');
+    expect(result.nextDateLabel).toBe('12 de abril');
     expect(result.headline).toBe('Faltan 101 días');
   });
 
@@ -29,7 +29,16 @@ describe('getBirthdayCountdown', () => {
     const result = getBirthdayCountdown('12/04/1995', now);
     expect(result.status).toBe('countdown');
     if (result.status !== 'countdown') return;
-    expect(result.nextDateLabel).toBe('12/04');
+    expect(result.nextDateLabel).toBe('12 de abril');
     expect(result.days).toBeGreaterThan(200);
+  });
+
+  it('formats single-digit days without zero pad', () => {
+    const now = new Date(2026, 6, 16, 12, 0, 0);
+    const result = getBirthdayCountdown('09/08/1995', now);
+    expect(result.status).toBe('countdown');
+    if (result.status !== 'countdown') return;
+    expect(result.nextDateLabel).toBe('9 de agosto');
+    expect(result.detail).toContain('9 de agosto');
   });
 });

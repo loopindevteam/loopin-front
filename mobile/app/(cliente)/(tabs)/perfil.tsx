@@ -1,4 +1,13 @@
-import { Alert, Animated, Linking, RefreshControl, StyleSheet } from 'react-native';
+import {
+  Animated,
+  LayoutAnimation,
+  Linking,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  findNodeHandle,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -10,20 +19,18 @@ import {
   Button,
   Card,
   ClienteHeroHeader,
-  Divider,
-  EmptyState,
   ErrorState,
   LoadingState,
-  NetworkNotice,
   Screen,
+  SectionEmptyCard,
   Stack,
   AppText,
 } from '@/components/ui';
+import { useOverlay } from '@/context/OverlayContext';
 import { ActivityStatsCard } from '@/features/profile/ActivityStatsCard';
 import { getBirthdayCountdown } from '@/features/profile/birthdayCountdown';
 import { ProfileCompletion } from '@/features/profile/ProfileCompletion';
-import { ProfileEditCard } from '@/features/profile/ProfileEditCard';
-import { ProfileInfoRow } from '@/features/profile/ProfileInfoRow';
+import { ProfileDataCard } from '@/features/profile/ProfileEditCard';
 import { BirthdayCouponCard } from '@/features/coupons/BirthdayCouponCard';
 import { useBirthdayCoupons, useClienteCredentials, useClienteProfile, useProfileLookups, useUpdateClienteProfile } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
@@ -31,11 +38,14 @@ import { colors } from '@/theme/tokens';
 
 export default function PerfilScreen() {
   const router = useRouter();
-  const { signOut } = useMobileAuthSession();
+  const overlay = useOverlay();
+  const { signOut, user } = useMobileAuthSession();
   const [isEditing, setIsEditing] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  const profileDataRef = useRef<View>(null);
   const network = useNetworkStatus();
   const profileQuery = useClienteProfile();
   const lookupsQuery = useProfileLookups();
@@ -54,34 +64,52 @@ export default function PerfilScreen() {
   }, [countdownDays]);
 
   function confirmSignOut() {
-    Alert.alert(
-      'Cerrar sesión',
-      '¿Querés cerrar tu sesión en este dispositivo?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Cerrar sesión',
-          style: 'destructive',
-          onPress: () => {
-            setIsSigningOut(true);
-            void signOut()
-              .then(() => router.replace('/(auth)/login'))
-              .catch(() => {
-                router.replace('/(auth)/login');
-                Alert.alert(
-                  'Sesión cerrada',
-                  'La sesión local se cerró, aunque Firebase no pudo confirmar el cierre remoto.'
-                );
-              })
-              .finally(() => setIsSigningOut(false));
-          },
-        },
-      ]
-    );
+    overlay.confirm({
+      title: 'Cerrar sesión',
+      message: '¿Querés cerrar tu sesión en este dispositivo?',
+      confirmLabel: 'Cerrar sesión',
+      variant: 'danger',
+      onConfirm: async () => {
+        setIsSigningOut(true);
+        try {
+          await signOut();
+          router.replace('/(auth)/login');
+        } catch {
+          router.replace('/(auth)/login');
+          overlay.toast({
+            message: 'Sesión local cerrada. Firebase no confirmó el cierre remoto.',
+            variant: 'info',
+          });
+        } finally {
+          setIsSigningOut(false);
+        }
+      },
+    });
   }
 
   function openSupport() {
     void Linking.openURL(buildWhatsAppUrl(LOOPIN_SUPPORT_WHATSAPP_CLIENT_MESSAGE));
+  }
+
+  function scrollToProfileData() {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const node = findNodeHandle(profileDataRef.current);
+        if (node == null) return;
+        scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(node, 20, true);
+      });
+    });
+  }
+
+  function startEditing() {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setIsEditing(true);
+    scrollToProfileData();
+  }
+
+  function stopEditing() {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setIsEditing(false);
   }
 
   if (profileQuery.isInitialLoading) {
@@ -95,16 +123,31 @@ export default function PerfilScreen() {
   return (
     <Screen
       scroll
+      scrollRef={scrollRef}
       stickyHeaderIndices={[0]}
       scrollEventThrottle={16}
+      adjustContentInset={false}
       edges={['left', 'right', 'bottom']}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
       contentContainerStyle={{ paddingTop: 0 }}
       refreshControl={
         <RefreshControl
-          refreshing={profileQuery.isRefreshing}
+          refreshing={
+            profileQuery.isRefreshing ||
+            credentials.isRefreshing ||
+            birthdayCoupons.isRefreshing ||
+            lookupsQuery.isRefreshing
+          }
           tintColor={colors.primary}
-          onRefresh={() => void profileQuery.refetch()}
+          progressViewOffset={96}
+          onRefresh={() =>
+            void Promise.all([
+              profileQuery.refetch(),
+              credentials.refetch(),
+              birthdayCoupons.refetch(),
+              lookupsQuery.refetch(),
+            ])
+          }
         />
       }
     >
@@ -128,16 +171,12 @@ export default function PerfilScreen() {
           {
             icon: 'create-outline',
             label: isEditing ? 'Editando…' : 'Editar',
-            onPress: () => setIsEditing(true),
+            onPress: startEditing,
           },
         ]}
       />
 
-      <Stack gap="lg" style={{ paddingTop: 24 }}>
-
-        {network.isOffline && profileQuery.hasCachedData ? (
-          <NetworkNotice mode="offline-cache" />
-        ) : null}
+      <Stack gap="lg" style={{ paddingTop: 12 }}>
 
         {profileQuery.errorMessage && !profile ? (
           <ErrorState
@@ -155,30 +194,16 @@ export default function PerfilScreen() {
         ) : null}
 
         {!profile && !profileQuery.errorMessage ? (
-          <EmptyState
-            title="Perfil sin datos"
-            message="No encontramos tus datos. Probá actualizar la pantalla."
+          <SectionEmptyCard
+            fullWidth
+            title="No encontramos tus datos. Tocá para reintentar"
+            icon="person-outline"
+            onPress={() => void profileQuery.refetch()}
           />
         ) : null}
 
         {profile ? (
           <>
-            {isEditing ? (
-              <ProfileEditCard
-                profile={profile}
-                provincias={lookupsQuery.provincias}
-                localidades={lookupsQuery.localidades}
-                isSaving={updateProfile.isPending}
-                errorMessage={updateProfile.error instanceof Error ? updateProfile.error.message : lookupsQuery.errorMessage}
-                onCancel={() => setIsEditing(false)}
-                onSubmit={async (request) => {
-                  await updateProfile.mutateAsync(request);
-                  await profileQuery.refetch();
-                  setIsEditing(false);
-                }}
-              />
-            ) : null}
-
             <Card elevated style={styles.birthdayCard}>
               <Stack gap="sm">
                 <AppText variant="captionMedium" style={styles.birthdayEyebrow}>🎁 TU REGALO</AppText>
@@ -216,31 +241,39 @@ export default function PerfilScreen() {
             {birthdayCoupons.coupons[0] ? <BirthdayCouponCard coupon={birthdayCoupons.coupons[0]} /> : null}
 
             <ActivityStatsCard
+              userKey={user?.uid ?? profile?.email ?? ''}
               totalPoints={credentials.totalPoints}
               credentials={credentials.credentials}
               onPressCredentials={() => router.push('/(cliente)/(tabs)/credenciales')}
               onPressHistory={() => router.push('/(cliente)/historial-canjes')}
             />
 
+            <View ref={profileDataRef} collapsable={false}>
+              <ProfileDataCard
+                profile={profile}
+                isEditing={isEditing}
+                provincias={lookupsQuery.provincias}
+                localidades={lookupsQuery.localidades}
+                isSaving={updateProfile.isPending}
+                errorMessage={
+                  updateProfile.error instanceof Error
+                    ? updateProfile.error.message
+                    : lookupsQuery.errorMessage
+                }
+                onCancel={stopEditing}
+                onSubmit={async (request) => {
+                  await updateProfile.mutateAsync(request);
+                  await profileQuery.refetch();
+                  stopEditing();
+                }}
+              />
+            </View>
+
+            <ProfileCompletion items={profile.completionItems} />
+
             <Button variant="secondary" onPress={openSupport}>
               Contactá soporte
             </Button>
-
-            <Card>
-              <Stack gap="md">
-                <ProfileInfoRow icon="mail-outline" label="Email" value={profile.email} />
-                <Divider />
-                <ProfileInfoRow icon="call-outline" label="Teléfono" value={profile.phone} />
-                <Divider />
-                <ProfileInfoRow icon="id-card-outline" label="DNI" value={profile.dni} />
-                <Divider />
-                <ProfileInfoRow icon="calendar-outline" label="Fecha de nacimiento" value={profile.birthDate} />
-                <Divider />
-                <ProfileInfoRow icon="location-outline" label="Localidad" value={profile.location} />
-              </Stack>
-            </Card>
-
-            <ProfileCompletion items={profile.completionItems} />
           </>
         ) : null}
 

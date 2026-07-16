@@ -47,6 +47,7 @@ La app ya tiene:
 - Estado online/offline con NetInfo.
 - Prefetch post-auth de perfil y cupones de cumpleaños.
 - Helper para bloquear acciones sensibles sin conexión.
+- Sesión Firebase persistida en dispositivo con `@react-native-async-storage/async-storage`.
 
 ## Validaciones
 
@@ -56,4 +57,4 @@ pnpm --ignore-workspace --dir mobile run test
 pnpm --ignore-workspace --dir mobile exec expo install --check
 ```
 
-Nota: esta versión usa el Firebase JS SDK disponible en el proyecto. La persistencia nativa fina de sesión queda para una fase posterior si adoptamos un adapter compatible o React Native Firebase.
+La sesión de Firebase Auth se persiste en iOS/Android con AsyncStorage; al reabrir la app deberías entrar directo si el token sigue válido y el usuario es cliente.
