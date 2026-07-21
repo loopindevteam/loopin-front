@@ -1,8 +1,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { Animated, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, Stack } from '@/components/ui';
+import {
+  AsyncSection,
+  CouponTicketSkeleton,
+  RepeatSkeleton,
+  Screen,
+  Stack,
+  VisualCardSkeleton,
+} from '@/components/ui';
 import { useOverlay } from '@/context/OverlayContext';
+import { RESULT_PRESETS } from '@/components/modals/resultPresets';
 import { HomeBirthdayCard, HomeProductCard } from '@/features/home/HomeCards';
 import { PromotionCard } from '@/features/commerce/PromotionCard';
 import { buildCommerceRouteId } from '@/features/commerce/commerceRoute';
@@ -21,7 +29,6 @@ import {
 } from '@/hooks/cliente';
 import { requireOnlineForSensitiveAction, useNetworkStatus } from '@/network';
 import { colors } from '@/theme/tokens';
-import { hapticSuccess } from '@/utils/haptics';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
@@ -136,9 +143,13 @@ export default function ClienteHomeScreen() {
         suc_id: product.sucursalId,
       });
       setGeneratedProducts((current) => ({ ...current, [key]: result.code }));
-      await Promise.all([credentials.refetch(), coupons.refetch(), catalog.refetch()]);
-      overlay.toast({ message: 'Cupón generado con éxito', variant: 'success' });
-      hapticSuccess();
+      await Promise.all([credentials.refetch(), coupons.refetch()]);
+      overlay.result({
+        ...RESULT_PRESETS.couponGenerated,
+        code: result.code,
+        onPrimary: () => router.push('/(cliente)/(tabs)/cupones'),
+        secondaryLabel: 'Listo',
+      });
     } catch (error) {
       overlay.result({
         variant: 'error',
@@ -200,21 +211,35 @@ export default function ClienteHomeScreen() {
           actionLabel="Ver regalos"
           onAction={() => router.push('/(cliente)/(tabs)/cupones')}
         >
-          {birthdayCoupons.coupons.length > 0 ? (
-            birthdayCoupons.coupons.slice(0, 6).map((coupon) => (
+          <AsyncSection
+            isLoading={birthdayCoupons.isInitialLoading}
+            isEmpty={birthdayCoupons.coupons.length === 0}
+            errorMessage={birthdayCoupons.errorMessage}
+            errorTitle="No pudimos cargar regalos"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await birthdayCoupons.refetch(); }}
+            skeleton={
+              <RepeatSkeleton
+                count={3}
+                renderItem={() => <CouponTicketSkeleton compact />}
+              />
+            }
+            empty={
+              <HomeFallbackCard
+                title="Guardamos algo especial para tu mes"
+                icon="gift-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/perfil')}
+              />
+            }
+          >
+            {birthdayCoupons.coupons.slice(0, 6).map((coupon) => (
               <HomeBirthdayCard
                 key={coupon.id}
                 coupon={coupon}
                 onPress={() => router.push('/(cliente)/(tabs)/cupones')}
               />
-            ))
-          ) : (
-            <HomeFallbackCard
-              title="Guardamos algo especial para tu mes"
-              icon="gift-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/perfil')}
-            />
-          )}
+            ))}
+          </AsyncSection>
         </HomeSection>
 
         <HomeSection
@@ -222,8 +247,28 @@ export default function ClienteHomeScreen() {
           actionLabel="Ver todos"
           onAction={() => router.push('/(cliente)/(tabs)/cupones')}
         >
-          {coupons.coupons.length > 0 ? (
-            coupons.coupons.slice(0, 6).map((coupon) => (
+          <AsyncSection
+            isLoading={coupons.isInitialLoading}
+            isEmpty={coupons.coupons.length === 0}
+            errorMessage={coupons.errorMessage}
+            errorTitle="No pudimos cargar cupones"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await coupons.refetch(); }}
+            skeleton={
+              <RepeatSkeleton
+                count={3}
+                renderItem={() => <CouponTicketSkeleton compact />}
+              />
+            }
+            empty={
+              <HomeFallbackCard
+                title="Descubrí beneficios y generá tu primer cupón"
+                icon="ticket-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            }
+          >
+            {coupons.coupons.slice(0, 6).map((coupon) => (
               <CouponTicketCard
                 key={coupon.id}
                 compact
@@ -233,19 +278,30 @@ export default function ClienteHomeScreen() {
                 points={coupon.points}
                 status="active"
               />
-            ))
-          ) : (
-            <HomeFallbackCard
-              title="Descubrí beneficios y generá tu primer cupón"
-              icon="ticket-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-            />
-          )}
+            ))}
+          </AsyncSection>
         </HomeSection>
 
         <HomeSection title="Productos" actionLabel="Ver comercio" onAction={openSelectedCommerce}>
-          {catalog.products.length > 0 ? (
-            catalog.products.map((product) => {
+          <AsyncSection
+            isLoading={catalog.isProductsLoading}
+            isEmpty={catalog.products.length === 0}
+            errorMessage={catalog.productsErrorMessage}
+            errorTitle="No pudimos cargar productos"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await catalog.refetch(); }}
+            skeleton={
+              <RepeatSkeleton count={4} renderItem={() => <VisualCardSkeleton />} />
+            }
+            empty={
+              <HomeFallbackCard
+                title="Explorá productos de comercios cerca tuyo"
+                icon="compass-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            }
+          >
+            {catalog.products.map((product) => {
               const key = productKey(product);
               const productCredential =
                 credentials.credentials.find(
@@ -274,28 +330,44 @@ export default function ClienteHomeScreen() {
                   onGenerate={() => handleGenerateProduct(product)}
                 />
               );
-            })
-          ) : (
-            <HomeFallbackCard
-              title="Explorá productos de comercios cerca tuyo"
-              icon="compass-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-            />
-          )}
+            })}
+          </AsyncSection>
         </HomeSection>
 
         <HomeSection title="Ofertas para vos" actionLabel="Ver más" onAction={openSelectedCommerce}>
-          {catalog.promotions.length > 0 ? (
-            catalog.promotions.map((offer) => (
-              <PromotionCard key={offer.id} promotion={offer} />
-            ))
-          ) : (
-            <HomeFallbackCard
-              title="Nuevas ofertas aparecen todos los días"
-              icon="sparkles-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-            />
-          )}
+          <AsyncSection
+            isLoading={catalog.isPromotionsLoading}
+            isEmpty={catalog.promotions.length === 0}
+            errorMessage={catalog.promotionsErrorMessage}
+            errorTitle="No pudimos cargar ofertas"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await catalog.refetch(); }}
+            skeleton={
+              <RepeatSkeleton
+                count={4}
+                renderItem={() => <VisualCardSkeleton layout="offer" />}
+              />
+            }
+            empty={
+              <HomeFallbackCard
+                title="Nuevas ofertas aparecen todos los días"
+                icon="sparkles-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            }
+          >
+            {catalog.promotions.map((offer) => (
+              <PromotionCard
+                key={offer.id}
+                promotion={offer}
+                onOpenCommerce={(promotion) => {
+                  if (promotion.negocioId != null && promotion.sucursalId != null) {
+                    openCommerce(promotion.negocioId, promotion.sucursalId);
+                  }
+                }}
+              />
+            ))}
+          </AsyncSection>
         </HomeSection>
       </Stack>
     </Screen>

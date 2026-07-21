@@ -4,18 +4,32 @@ import { Animated, Easing } from 'react-native';
 /**
  * Parity with web `useAnimatedModal`: keep mounted while closing animates out.
  */
-export function useAnimatedOverlay(isOpen: boolean, onClose: () => void, duration = 320) {
+export const OVERLAY_ANIMATION_MS = 320;
+
+export function useAnimatedOverlay(
+  isOpen: boolean,
+  onClose: () => void,
+  duration = OVERLAY_ANIMATION_MS
+) {
   const [isMounted, setIsMounted] = useState(isOpen);
   const [isClosing, setIsClosing] = useState(false);
   const progress = useRef(new Animated.Value(isOpen ? 1 : 0)).current;
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(isOpen);
+  const isClosingRef = useRef(false);
+  const openGeneration = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = isMounted;
+  }, [isMounted]);
+
+  useEffect(() => {
+    isClosingRef.current = isClosing;
+  }, [isClosing]);
 
   useEffect(() => {
     if (isOpen) {
-      if (closeTimer.current) {
-        clearTimeout(closeTimer.current);
-        closeTimer.current = null;
-      }
+      openGeneration.current += 1;
+      progress.stopAnimation();
       setIsMounted(true);
       setIsClosing(false);
       Animated.timing(progress, {
@@ -27,33 +41,27 @@ export function useAnimatedOverlay(isOpen: boolean, onClose: () => void, duratio
       return;
     }
 
-    if (!isMounted) return;
+    if (!isMountedRef.current) return;
 
+    const generation = openGeneration.current;
     setIsClosing(true);
     Animated.timing(progress, {
       toValue: 0,
       duration,
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
-    }).start();
-
-    closeTimer.current = setTimeout(() => {
+    }).start(({ finished }) => {
+      // Ignore stale close animations after a re-open.
+      if (!finished || generation !== openGeneration.current) return;
       setIsMounted(false);
       setIsClosing(false);
-      closeTimer.current = null;
-    }, duration);
-
-    return () => {
-      if (closeTimer.current) {
-        clearTimeout(closeTimer.current);
-        closeTimer.current = null;
-      }
-    };
-  }, [duration, isMounted, isOpen, progress]);
+    });
+    // Do not depend on isMounted — that cancelled close timers and left ghost Modals.
+  }, [duration, isOpen, progress]);
 
   const handleClose = useCallback(() => {
-    if (!isClosing) onClose();
-  }, [isClosing, onClose]);
+    if (!isClosingRef.current) onClose();
+  }, [onClose]);
 
   const isVisible = isMounted && !isClosing;
 

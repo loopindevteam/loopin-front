@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import {
   ClienteHeroHeader,
   ErrorState,
-  LoadingState,
+  ListRowSkeleton,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -19,6 +19,16 @@ import { colors, spacing } from '@/theme/tokens';
 import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 const PERFIL_FALLBACK = '/(cliente)/(tabs)/perfil' as const;
+
+type ListRow =
+  | { type: 'hero'; id: string }
+  | { type: 'status'; id: string }
+  | { type: 'skeleton'; id: string }
+  | {
+      type: 'item';
+      id: string;
+      item: ReturnType<typeof mergeRedemptionHistoryWithCoupons>[number];
+    };
 
 export default function RedemptionHistoryScreen() {
   const router = useRouter();
@@ -42,7 +52,7 @@ export default function RedemptionHistoryScreen() {
     historyQuery.isInitialLoading && redeemedCouponsQuery.isInitialLoading;
   const isRefreshing = historyQuery.isRefreshing || redeemedCouponsQuery.isRefreshing;
   const errorMessage =
-    historyQuery.errorMessage && !historyQuery.hasCachedData
+    !isInitialLoading && historyQuery.errorMessage && !historyQuery.hasCachedData
       ? historyQuery.errorMessage
       : null;
 
@@ -50,19 +60,16 @@ export default function RedemptionHistoryScreen() {
     await Promise.all([historyQuery.refetch(), redeemedCouponsQuery.refetch()]);
   }
 
-  if (isInitialLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Cargando canjes..." />
-      </Screen>
-    );
-  }
-
   // Hero + status as first list rows so sticky index 0 is the hero — never a coupon row.
-  const listData = [
-    { type: 'hero' as const, id: 'hero' },
-    { type: 'status' as const, id: 'status' },
-    ...items.map((item) => ({ type: 'item' as const, id: item.id, item })),
+  const listData: ListRow[] = [
+    { type: 'hero', id: 'hero' },
+    { type: 'status', id: 'status' },
+    ...(isInitialLoading
+      ? Array.from({ length: 5 }, (_, index) => ({
+          type: 'skeleton' as const,
+          id: `skeleton-${index}`,
+        }))
+      : items.map((item) => ({ type: 'item' as const, id: item.id, item }))),
   ];
 
   return (
@@ -87,10 +94,14 @@ export default function RedemptionHistoryScreen() {
                 onBack={handleBack}
                 eyebrow={profileQuery.profile?.displayName ?? 'Tu actividad'}
                 title="Historial de canjes"
-                subtitle={`${items.length} ${items.length === 1 ? 'registro' : 'registros'}`}
+                subtitle={
+                  isInitialLoading
+                    ? 'Cargando…'
+                    : `${items.length} ${items.length === 1 ? 'registro' : 'registros'}`
+                }
                 identityImage={profileQuery.profile?.photoUrl}
                 fallbackIcon="receipt"
-                rightCount={items.length}
+                rightCount={isInitialLoading ? undefined : items.length}
                 rightCountSuffix=""
                 rightIcon="checkmark-circle"
                 onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
@@ -114,7 +125,7 @@ export default function RedemptionHistoryScreen() {
                     }
                   />
                 ) : null}
-                {!errorMessage && items.length === 0 ? (
+                {!isInitialLoading && !errorMessage && items.length === 0 ? (
                   <SectionEmptyCard
                     fullWidth
                     title={getHistoryEmptyLabel(historyQuery.message)}
@@ -122,13 +133,16 @@ export default function RedemptionHistoryScreen() {
                     onPress={() => router.push('/(cliente)/(tabs)/explorar')}
                   />
                 ) : null}
-                {items.length > 0 ? (
+                {!isInitialLoading && items.length > 0 ? (
                   <AppText variant="caption" muted>
                     Incluye canjes confirmados y cupones ya utilizados.
                   </AppText>
                 ) : null}
               </Stack>
             );
+          }
+          if (row.type === 'skeleton') {
+            return <ListRowSkeleton />;
           }
           return <RedemptionHistoryCard redemption={row.item} />;
         }}

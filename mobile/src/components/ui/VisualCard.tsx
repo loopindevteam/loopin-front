@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, radius, resolveBrandColor, spacing } from '@/theme/tokens';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 import { Stack } from './Stack';
@@ -32,6 +32,7 @@ type VisualCardProps = PropsWithChildren<{
   cardOverlay?: ReactNode;
   cardOverlayVariant?: 'default' | 'success';
   footer?: ReactNode;
+  accentColor?: string | null;
 }>;
 
 export function VisualCardActionButton({
@@ -42,6 +43,7 @@ export function VisualCardActionButton({
   loading,
   variant = 'primary',
   light,
+  accentColor,
 }: {
   label: string;
   onPress: () => void;
@@ -52,7 +54,10 @@ export function VisualCardActionButton({
   variant?: 'primary' | 'secondary';
   /** Use on success/green overlays */
   light?: boolean;
+  accentColor?: string | null;
 }) {
+  const brandColor = resolveBrandColor(accentColor);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,13 +69,14 @@ export function VisualCardActionButton({
         variant === 'secondary' && styles.actionBtnSecondary,
         light && styles.actionBtnLight,
         light && variant === 'secondary' && styles.actionBtnLightSecondary,
+        !light && variant === 'primary' && { backgroundColor: brandColor },
         (disabled || visuallyDisabled || loading) && styles.actionBtnDisabled,
         pressed && !disabled && !loading && styles.pressed,
       ]}
     >
       {loading ? (
         <ActivityIndicator
-          color={light ? colors.surface : variant === 'secondary' ? colors.primary : colors.surface}
+          color={light ? colors.surface : variant === 'secondary' ? brandColor : colors.surface}
           size="small"
         />
       ) : (
@@ -80,6 +86,8 @@ export function VisualCardActionButton({
             variant === 'secondary' ? styles.actionLabelSecondary : styles.actionLabel,
             light && styles.actionLabelLight,
             light && variant === 'secondary' && styles.actionLabelLightSecondary,
+            !light && variant === 'secondary' && { color: brandColor },
+            light && variant === 'primary' && { color: brandColor },
           ]}
         >
           {label}
@@ -105,6 +113,7 @@ export function VisualCard({
   cardOverlay,
   cardOverlayVariant = 'default',
   footer,
+  accentColor,
   children,
 }: VisualCardProps) {
   const isOfferLayout = layout === 'offer';
@@ -113,6 +122,8 @@ export function VisualCard({
   const isSuccessOverlay = cardOverlayVariant === 'success';
   const hasFooter = !cardOverlay && Boolean(footer || children);
   const hasMeta = Boolean(metaContent || meta);
+  const brandColor = resolveBrandColor(accentColor);
+  const brandColorSoft = `${brandColor}24`;
 
   const media = (
     <View
@@ -120,6 +131,7 @@ export function VisualCard({
         styles.imageFrame,
         { height: imageHeight },
         emphasis && styles.imageFrameEmphasis,
+        emphasis && { backgroundColor: brandColorSoft },
       ]}
     >
       {imageUrl ? (
@@ -131,10 +143,16 @@ export function VisualCard({
           transition={140}
         />
       ) : (
-        <AppIcon color={colors.primary} name={fallbackIcon} size={36} />
+        <AppIcon color={brandColor} name={fallbackIcon} size={36} />
       )}
       {badge ? (
-        <View style={[styles.badge, emphasis && styles.badgeEmphasis]}>
+        <View
+          style={[
+            styles.badge,
+            emphasis && styles.badgeEmphasis,
+            emphasis && { backgroundColor: brandColor },
+          ]}
+        >
           <AppText variant="captionMedium" style={styles.badgeText} numberOfLines={1}>
             {badge}
           </AppText>
@@ -182,6 +200,7 @@ export function VisualCard({
         { height: cardHeight },
         fullWidth ? styles.fullWidth : styles.fixedWidth,
         emphasis && styles.emphasis,
+        emphasis && { borderColor: brandColor, shadowColor: brandColor },
       ]}
     >
       {onPress ? (

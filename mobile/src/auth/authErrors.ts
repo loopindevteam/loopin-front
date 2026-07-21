@@ -1,10 +1,11 @@
-import { getRoleAccessDeniedMessage } from '@loopin/auth-core';
+import { getRoleAccessDeniedMessage, isAccountInactiveReason } from '@loopin/auth-core';
 
 export type AuthRecoveryAction =
   | 'login'
   | 'register'
   | 'retry'
   | 'verify_email'
+  | 'reactivate'
   | 'business_web'
   | 'support';
 
@@ -69,6 +70,16 @@ export function mapPasswordResetError(error: unknown): string {
 
 export function mapAuthIssue(reason: string | null | undefined): AuthIssueViewModel {
   const normalized = (reason ?? '').toLowerCase();
+
+  if (isAccountInactiveReason(reason)) {
+    return {
+      title: 'Cuenta desactivada',
+      message:
+        'Tu cuenta está dada de baja. Podés reactivarla para recuperar tu perfil, tarjetas y cupones.',
+      primaryAction: 'reactivate',
+      secondaryAction: 'login',
+    };
+  }
 
   if (normalized.includes('correo') && normalized.includes('verificado')) {
     return {

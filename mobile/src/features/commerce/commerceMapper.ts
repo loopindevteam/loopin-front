@@ -1,4 +1,5 @@
 import type { PublicSucursalesResponse, RubrosResponse } from '@loopin/api-contracts';
+import { resolveBrandColor } from '@loopin/design-tokens';
 import { formatStreetAddress } from '@/utils/formatStreetAddress';
 import { normalizeSearchText } from '@/utils/normalizeSearchText';
 
@@ -10,7 +11,8 @@ export type CommerceListItemViewModel = {
   address: string | null;
   phone: string | null;
   imageUrl: string | null;
-  color: string | null;
+  /** Always a display-ready color (Loopin fallback or softened brand). */
+  color: string;
   rubroId: number;
   rubroName: string;
   initials: string;
@@ -47,7 +49,7 @@ export function mapPublicSucursales(
         address,
         phone: normalizeText(sucursal.suc_cel),
         imageUrl: normalizeImageUrl(sucursal.suc_url_foto),
-        color: normalizeHexColor(sucursal.suc_color),
+        color: resolveBrandColor(sucursal.suc_color),
         rubroId: sucursal.rub_id,
         rubroName,
         initials: getInitials(name),
@@ -97,13 +99,6 @@ function normalizeImageUrl(value: string | null | undefined) {
   const normalized = normalizeText(value);
   if (!normalized || normalized === 'URL') return null;
   if (!/^https?:\/\//i.test(normalized)) return null;
-  return normalized;
-}
-
-function normalizeHexColor(value: string | null | undefined) {
-  const normalized = normalizeText(value);
-  if (!normalized || normalized === '#FFFFF') return null;
-  if (!/^#[0-9a-f]{6}$/i.test(normalized)) return null;
   return normalized;
 }
 

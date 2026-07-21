@@ -4,6 +4,8 @@ import { createClienteApi, createCommerceApi } from '@/api/client';
 import { getFirebaseIdToken } from '@/auth/authService';
 import { queryClient } from './client';
 
+const HOME_FEED_LIMIT = 20;
+
 type BootstrapResult = PromiseSettledResult<unknown>;
 
 export async function prefetchClienteBootstrap(
@@ -32,6 +34,16 @@ export async function prefetchClienteBootstrap(
       queryKey: mobileQueryKeys.lookups.rubros(),
       queryFn: () => commerceApi.getRubros(),
       staleTime: mobileStaleTime.lookups,
+    }),
+    targetQueryClient.fetchQuery({
+      queryKey: mobileQueryKeys.commerce.publicProducts(HOME_FEED_LIMIT),
+      queryFn: () => commerceApi.getPublicProducts(HOME_FEED_LIMIT),
+      staleTime: mobileStaleTime.publicProducts,
+    }),
+    targetQueryClient.fetchQuery({
+      queryKey: mobileQueryKeys.commerce.publicPromotions(HOME_FEED_LIMIT),
+      queryFn: () => commerceApi.getPublicPromotions(HOME_FEED_LIMIT),
+      staleTime: mobileStaleTime.publicPromotions,
     }),
   ]);
 

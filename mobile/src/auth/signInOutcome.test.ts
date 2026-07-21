@@ -21,4 +21,24 @@ describe('mapSignInOutcome', () => {
       })
     ).toBe('verify_email');
   });
+
+  it('routes inactive status to inactive outcome', () => {
+    expect(
+      mapSignInOutcome({
+        status: 'inactive',
+        reason: 'La cuenta se encuentra desactivada',
+        user: {} as never,
+      })
+    ).toBe('inactive');
+  });
+
+  it('does not treat inactive reason as onboarding', () => {
+    expect(
+      mapSignInOutcome({
+        status: 'forbidden',
+        reason: 'La cuenta se encuentra desactivada. ¿Querés reactivarla?',
+        user: {} as never,
+      })
+    ).toBe('inactive');
+  });
 });

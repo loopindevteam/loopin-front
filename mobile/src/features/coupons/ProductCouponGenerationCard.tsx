@@ -16,6 +16,7 @@ type ProductCouponGenerationCardProps = {
   onConfirm: () => void | Promise<void>;
   onViewGeneratedCoupon?: () => void;
   compact?: boolean;
+  accentColor?: string | null;
 };
 
 export function ProductCouponGenerationCard({
@@ -28,6 +29,7 @@ export function ProductCouponGenerationCard({
   onConfirm,
   onViewGeneratedCoupon,
   compact = false,
+  accentColor,
 }: ProductCouponGenerationCardProps) {
   const overlay = useOverlay();
   const state = getProductCouponGenerationState({ product, credential, isOffline });
@@ -75,6 +77,7 @@ export function ProductCouponGenerationCard({
           errorMessage,
         })}
       fallbackIcon="fast-food-outline"
+      accentColor={accentColor}
       cardOverlayVariant="success"
       cardOverlay={
         isGenerated ? (
@@ -91,6 +94,7 @@ export function ProductCouponGenerationCard({
               loading={isGenerating}
               visuallyDisabled={!state.canStart}
               light
+              accentColor={accentColor}
               onPress={requestGenerate}
             />
             {onViewGeneratedCoupon ? (
@@ -110,6 +114,7 @@ export function ProductCouponGenerationCard({
             label="Generar cupón"
             loading={isGenerating}
             visuallyDisabled={!state.canStart}
+            accentColor={accentColor}
             onPress={requestGenerate}
           />
         ) : null

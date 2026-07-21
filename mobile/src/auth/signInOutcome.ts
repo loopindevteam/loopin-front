@@ -1,4 +1,5 @@
 import {
+  isAccountInactiveReason,
   isEmailNotVerifiedReason,
   isIncompleteClienteOnboardingReason,
 } from '@loopin/auth-core';
@@ -8,6 +9,7 @@ export type SignInOutcome =
   | 'cliente'
   | 'onboarding'
   | 'verify_email'
+  | 'inactive'
   | 'forbidden'
   | 'error';
 
@@ -17,11 +19,13 @@ export function mapSignInOutcome(
   if (!result) return 'error';
 
   if (result.status === 'cliente') return 'cliente';
+  if (result.status === 'inactive') return 'inactive';
   if (result.status === 'signed_out') return 'error';
   if (result.status === 'error') return 'error';
 
   if (result.status === 'forbidden') {
     if (isEmailNotVerifiedReason(result.reason)) return 'verify_email';
+    if (isAccountInactiveReason(result.reason)) return 'inactive';
     if (isIncompleteClienteOnboardingReason(result.reason)) return 'onboarding';
     return 'forbidden';
   }

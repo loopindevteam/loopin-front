@@ -56,9 +56,15 @@ export function mapSucursalPromotions(response: PublicPromotionsBySucursalRespon
     message: response.mensaje,
     promotions: response.codigos_promocionales.map((promotion): PromotionListItemViewModel => {
       const code = promotion.cod_prom_publico.trim().toUpperCase();
+      const negocioId = promotion.neg_id ?? null;
+      const sucursalId = promotion.suc_id ?? null;
+      const id =
+        negocioId != null && sucursalId != null
+          ? `${negocioId}:${sucursalId}:${code}`
+          : code;
 
       return {
-        id: code,
+        id,
         code,
         title: promotion.pro_nom.trim(),
         imageUrl: normalizeImageUrl(promotion.pro_url_foto),
@@ -66,8 +72,8 @@ export function mapSucursalPromotions(response: PublicPromotionsBySucursalRespon
         remainingUses: promotion.cod_prom_uso_max,
         status: normalizeText(promotion.est_cod_nom),
         terms: normalizeText(promotion.cod_prom_tyc) ?? normalizeText(promotion.pro_tyc),
-        negocioId: promotion.neg_id ?? null,
-        sucursalId: promotion.suc_id ?? null,
+        negocioId,
+        sucursalId,
         branchName: normalizeText(promotion.suc_nom),
       };
     }),

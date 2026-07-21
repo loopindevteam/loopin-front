@@ -9,12 +9,17 @@ import {
   useState,
 } from 'react';
 import type { User } from 'firebase/auth';
+import { ApiDomainError } from '@loopin/api-client';
 import { createClienteApi } from '@/api/client';
 import { prefetchClienteBootstrap } from '@/query/clienteBootstrap';
 import { queryClient } from '@/query/client';
 import {
   getCurrentFirebaseUser,
   getFirebaseIdToken,
+  hasGoogleProvider,
+  hasPasswordProvider,
+  reauthenticateWithEmailPassword,
+  reauthenticateWithGoogle,
   signInWithEmail,
   signInWithGoogle,
   signOutFirebaseUser,
@@ -32,12 +37,28 @@ type AuthSessionContextValue = {
   status: MobileAuthStatus;
   user: User | null;
   errorMessage: string | null;
-  /** Splash de marca: cold start o login en curso. */
+  /** Splash de marca: cold start o login en curso; se mantiene hasta terminar el intro. */
   showBrandLoader: boolean;
+  /** Marca el intro de marca como terminado (permite navegar si auth ya settled). */
+  markBrandIntroComplete: () => void;
   signIn: (email: string, password: string) => Promise<SignInOutcome>;
   signInGoogle: () => Promise<SignInOutcome>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  /** Baja logica; deja la sesion lista para signOut del caller tras 200. */
+  deactivateAccount: () => Promise<void>;
+  /**
+   * Reactiva cuenta inactiva. Reautentica segun proveedor y vuelve a validar sesion.
+   * `password` requerido si method es password (o la cuenta solo tiene email/password).
+   */
+  reactivateAccount: (options?: {
+    password?: string;
+    method?: 'password' | 'google' | 'auto';
+  }) => Promise<SignInOutcome>;
+  canReactivateWithPassword: boolean;
+  canReactivateWithGoogle: boolean;
+  /** Marca la sesion como inactiva (p. ej. ante USER_INACTIVE en una mutacion). */
+  markAccountInactive: (reason?: string) => void;
 };
 
 const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
@@ -49,6 +70,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [bootSettled, setBootSettled] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [brandIntroDone, setBrandIntroDone] = useState(false);
 
   const clienteApi = useMemo(
     () => createClienteApi(() => getFirebaseIdToken()),
@@ -63,7 +85,12 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
     setIsSigningIn(false);
   }, [status]);
 
-  const showBrandLoader = !bootSettled || isSigningIn;
+  const markBrandIntroComplete = useCallback(() => {
+    setBrandIntroDone(true);
+  }, []);
+
+  /** Visible hasta auth settled y un intro completo (no navegar a mitad de animación). */
+  const showBrandLoader = !bootSettled || isSigningIn || !brandIntroDone;
 
   const applyValidatedUser = useCallback(
     async (
@@ -92,8 +119,23 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
             setUser(null);
             setStatus('signed_out');
             setErrorMessage('Tu sesión expiró. Volvé a iniciar sesión.');
+            return;
+          }
+          if (isUserInactiveError(error)) {
+            setUser(result.user);
+            setStatus('inactive');
+            setErrorMessage(
+              'La cuenta se encuentra desactivada. ¿Querés reactivarla?'
+            );
           }
         });
+        return result;
+      }
+
+      if (result.status === 'inactive') {
+        setUser(result.user);
+        setStatus('inactive');
+        setErrorMessage(result.reason);
         return result;
       }
 
@@ -169,6 +211,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       try {
         const signedInUser = await signInWithEmail(email, password);
         setIsSigningIn(true);
+        setBrandIntroDone(false);
         setStatus('validating');
         setUser(signedInUser);
         const result = await applyValidatedUser(signedInUser, { recordLogin: true });
@@ -188,6 +231,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
     try {
       const signedInUser = await signInWithGoogle();
       setIsSigningIn(true);
+      setBrandIntroDone(false);
       setStatus('validating');
       setUser(signedInUser);
       const result = await applyValidatedUser(signedInUser, { recordLogin: true });
@@ -225,18 +269,127 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
     await applyValidatedUser(firebaseUser);
   }, [applyValidatedUser]);
 
+  const deactivateAccount = useCallback(async () => {
+    await clienteApi.deactivateCliente();
+  }, [clienteApi]);
+
+  const markAccountInactive = useCallback((reason?: string) => {
+    queryClient.clear();
+    setStatus('inactive');
+    setErrorMessage(
+      reason || 'La cuenta se encuentra desactivada. ¿Querés reactivarla?'
+    );
+  }, []);
+
+  const reactivateAccount = useCallback(
+    async (
+      options: {
+        password?: string;
+        method?: 'password' | 'google' | 'auto';
+      } = {}
+    ) => {
+      const firebaseUser = getCurrentFirebaseUser();
+      if (!firebaseUser) {
+        setStatus('signed_out');
+        return 'error' as SignInOutcome;
+      }
+
+      setStatus('validating');
+      setErrorMessage(null);
+
+      const method =
+        options.method ??
+        (options.password
+          ? 'password'
+          : hasGoogleProvider(firebaseUser)
+            ? 'google'
+            : hasPasswordProvider(firebaseUser)
+              ? 'password'
+              : 'auto');
+
+      try {
+        if (method === 'password') {
+          if (!options.password?.trim()) {
+            setStatus('inactive');
+            setErrorMessage('Ingresá tu contraseña para reactivar la cuenta.');
+            return 'inactive';
+          }
+          await reauthenticateWithEmailPassword(options.password);
+        } else if (method === 'google') {
+          await reauthenticateWithGoogle();
+        } else {
+          await firebaseUser.getIdToken(true);
+        }
+
+        try {
+          await clienteApi.reactivateCliente();
+        } catch (error) {
+          if (error instanceof ApiDomainError && error.code === 'RECENT_LOGIN_REQUIRED') {
+            setStatus('inactive');
+            setErrorMessage(
+              'Debés volver a iniciar sesión para reactivar la cuenta.'
+            );
+            return 'inactive';
+          }
+          if (error instanceof ApiDomainError && error.status === 503) {
+            await firebaseUser.getIdToken(true);
+            await clienteApi.reactivateCliente();
+          } else {
+            throw error;
+          }
+        }
+
+        const result = await applyValidatedUser(firebaseUser, { recordLogin: true });
+        return mapSignInOutcome(result);
+      } catch (error) {
+        setStatus('inactive');
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : 'No pudimos reactivar la cuenta. Intentá de nuevo.'
+        );
+        throw error;
+      }
+    },
+    [applyValidatedUser, clienteApi]
+  );
+
+  const canReactivateWithPassword = hasPasswordProvider(user);
+  const canReactivateWithGoogle = hasGoogleProvider(user);
+
   const value = useMemo<AuthSessionContextValue>(
     () => ({
       status,
       user,
       errorMessage,
       showBrandLoader,
+      markBrandIntroComplete,
       signIn,
       signInGoogle,
       signOut,
       refreshSession,
+      deactivateAccount,
+      reactivateAccount,
+      canReactivateWithPassword,
+      canReactivateWithGoogle,
+      markAccountInactive,
     }),
-    [errorMessage, refreshSession, showBrandLoader, signIn, signInGoogle, signOut, status, user]
+    [
+      canReactivateWithGoogle,
+      canReactivateWithPassword,
+      deactivateAccount,
+      errorMessage,
+      markAccountInactive,
+      markBrandIntroComplete,
+      reactivateAccount,
+      refreshSession,
+      showBrandLoader,
+      signIn,
+      signInGoogle,
+      signOut,
+      status,
+      user,
+    ]
   );
 
   return (
@@ -252,6 +405,13 @@ function isUnauthenticatedError(error: unknown) {
     error !== null &&
     'status' in error &&
     error.status === 401
+  );
+}
+
+function isUserInactiveError(error: unknown) {
+  return (
+    error instanceof ApiDomainError &&
+    (error.code === 'USER_INACTIVE' || error.code === 'ACCOUNT_INACTIVE')
   );
 }
 

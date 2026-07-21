@@ -21,6 +21,8 @@ module.exports = () => {
       iosBundleIdentifier: 'com.loopin.app',
       androidPackage: 'com.loopin.app',
       scheme: 'loopin',
+      iosGoogleServicesFile: './GoogleService-Info.plist',
+      androidGoogleServicesFile: './google-services.json',
     },
   };
   const selected = variants[variant];
@@ -46,10 +48,16 @@ module.exports = () => {
     ios: {
       ...base.expo.ios,
       bundleIdentifier: selected.iosBundleIdentifier,
+      ...(selected.iosGoogleServicesFile
+        ? { googleServicesFile: selected.iosGoogleServicesFile }
+        : {}),
     },
     android: {
       ...base.expo.android,
       package: selected.androidPackage,
+      ...(selected.androidGoogleServicesFile
+        ? { googleServicesFile: selected.androidGoogleServicesFile }
+        : {}),
     },
     extra: {
       ...base.expo.extra,

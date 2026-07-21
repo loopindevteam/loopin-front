@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RedeemPointsCodeRequest } from '@loopin/api-contracts';
 import { useClienteApi } from '@/api/useClienteApi';
+import { useRedirectOnClienteInactive } from '@/auth/useRedirectOnClienteInactive';
 import { mapRedeemedPointsCode } from '@/features/coupons/clienteCouponMapper';
 import {
   buildRedeemPointsCodeRequest,
@@ -15,6 +16,7 @@ export function useRedeemPointsCode() {
   const api = useClienteApi();
   const queryClient = useQueryClient();
   const networkStatus = useNetworkStatus();
+  const redirectOnInactive = useRedirectOnClienteInactive();
 
   return useMutation({
     mutationFn: async (input: RedeemPointsCodeInput) => {
@@ -28,6 +30,9 @@ export function useRedeemPointsCode() {
     retry: 0,
     onSuccess: async () => {
       await invalidateRedeemedPointsCodeQueries(queryClient);
+    },
+    onError: (error) => {
+      redirectOnInactive(error);
     },
   });
 }

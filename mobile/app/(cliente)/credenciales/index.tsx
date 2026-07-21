@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useHistoryApi } from '@/api/useHistoryApi';
 import {
+  AsyncSection,
   ClienteHeroHeader,
   ClienteHeroStats,
-  ErrorState,
-  LoadingState,
+  CredentialCardSkeleton,
+  RepeatSkeleton,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -31,14 +32,6 @@ export default function CredencialesScreen() {
   const profileQuery = useClienteProfile();
   const explore = useExploreCommerces();
   const scrollY = useRef(new Animated.Value(0)).current;
-
-  if (credentialsQuery.isInitialLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Cargando tus credenciales..." />
-      </Screen>
-    );
-  }
 
   return (
     <Screen
@@ -88,55 +81,59 @@ export default function CredencialesScreen() {
       />
 
       <Stack gap="lg" style={{ paddingTop: 12 }}>
-        {credentialsQuery.errorMessage && !credentialsQuery.hasCachedData ? (
-          <ErrorState
-            title="No pudimos cargar tus credenciales"
-            message={credentialsQuery.errorMessage}
-            actionLabel={network.isOffline ? undefined : 'Reintentar'}
-            onAction={
-              network.isOffline
-                ? undefined
-                : async () => {
-                    await credentialsQuery.refetch();
-                  }
-            }
-          />
-        ) : null}
-
-        {credentialsQuery.isEmpty ? (
-          <SectionEmptyCard
-            fullWidth
-            title="Todavía no tenés credenciales — explorá comercios y adherite"
-            icon="card-outline"
-            onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-          />
-        ) : null}
-
-        {credentialsQuery.credentials.map((credential) => (
-          <CredentialCard
-            key={credential.id}
-            credential={credential}
-            holderName={profileQuery.profile?.displayName}
-            imageUrl={
-              explore.commerces.find(
-                (commerce) =>
-                  commerce.negocioId === credential.negocioId &&
-                  commerce.sucursalId === credential.sucursalId
-              )?.imageUrl
-            }
-            accentColor={
-              explore.commerces.find(
-                (commerce) =>
-                  commerce.negocioId === credential.negocioId &&
-                  commerce.sucursalId === credential.sucursalId
-              )?.color
-            }
-            onPress={(selectedCredential) => {
-              void prefetchClienteCardHistory(queryClient, historyApi, selectedCredential.id);
-              router.push(`/(cliente)/credenciales/${selectedCredential.id}`);
-            }}
-          />
-        ))}
+        <AsyncSection
+          isLoading={credentialsQuery.isInitialLoading}
+          isEmpty={credentialsQuery.isEmpty}
+          errorMessage={
+            credentialsQuery.errorMessage && !credentialsQuery.hasCachedData
+              ? credentialsQuery.errorMessage
+              : null
+          }
+          errorTitle="No pudimos cargar tus credenciales"
+          errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+          onErrorAction={
+            network.isOffline ? undefined : async () => { await credentialsQuery.refetch(); }
+          }
+          skeleton={
+            <Stack gap="lg">
+              <RepeatSkeleton count={3} renderItem={() => <CredentialCardSkeleton />} />
+            </Stack>
+          }
+          empty={
+            <SectionEmptyCard
+              fullWidth
+              title="Todavía no tenés credenciales — explorá comercios y adherite"
+              icon="card-outline"
+              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+            />
+          }
+        >
+          {credentialsQuery.credentials.map((credential) => (
+            <CredentialCard
+              key={credential.id}
+              credential={credential}
+              holderName={profileQuery.profile?.displayName}
+              imageUrl={
+                explore.commerces.find(
+                  (commerce) =>
+                    commerce.negocioId === credential.negocioId &&
+                    commerce.sucursalId === credential.sucursalId
+                )?.imageUrl
+              }
+              accentColor={
+                explore.commerces.find(
+                  (commerce) =>
+                    commerce.negocioId === credential.negocioId &&
+                    commerce.sucursalId === credential.sucursalId
+                )?.color
+              }
+              onPress={(selectedCredential) => {
+                void prefetchClienteCardHistory(queryClient, historyApi, selectedCredential.id);
+                router.push(`/(cliente)/credenciales/${selectedCredential.id}`);
+              }}
+            />
+          ))}
+        </AsyncSection>
       </Stack>
     </Screen>
   );

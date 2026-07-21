@@ -39,9 +39,9 @@ export function ModalShell({
   children,
 }: ModalShellProps) {
   const insets = useSafeAreaInsets();
-  const { isMounted, handleClose, progress } = useAnimatedOverlay(visible, onClose);
+  const { isMounted, isClosing, handleClose, progress } = useAnimatedOverlay(visible, onClose);
   const dragY = useRef(new Animated.Value(0)).current;
-  const allowSwipe = placement === 'bottom' && swipeToDismiss && closeOnBackdrop;
+  const allowSwipe = placement === 'bottom' && swipeToDismiss && closeOnBackdrop && !isClosing;
 
   const panResponder = useMemo(
     () =>
@@ -117,6 +117,7 @@ export function ModalShell({
   return (
     <Modal animationType="none" transparent visible={isMounted} onRequestClose={handleClose}>
       <View
+        pointerEvents={isClosing || !visible ? 'none' : 'auto'}
         style={[
           styles.backdrop,
           placement === 'bottom' ? styles.backdropBottom : styles.backdropCenter,

@@ -10,8 +10,8 @@ export type ResultPreset = {
 export const RESULT_PRESETS = {
   couponGenerated: {
     variant: 'success',
-    title: '¡Felicitaciones!',
-    message: 'Tu cupón se generó con éxito. Presentalo en el comercio para canjearlo.',
+    title: '¡Enhorabuena!',
+    message: 'Cupón generado con éxito. Presentalo en el comercio para canjearlo.',
     primaryLabel: 'Ver cupones',
   },
   redemptionConfirmed: {

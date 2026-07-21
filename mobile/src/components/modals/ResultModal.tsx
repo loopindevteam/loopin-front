@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Stack } from '@/components/ui/Stack';
+import { useClosingSnapshot } from '@/hooks/useClosingSnapshot';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { ModalShell } from './ModalShell';
 import type { ResultVariant } from './resultPresets';
@@ -14,6 +16,9 @@ export type ResultModalProps = {
   variant?: ResultVariant;
   title: string;
   message: string;
+  /** Optional code shown for copy (e.g. coupon generated) */
+  code?: string | null;
+  onCodeCopied?: () => void;
   primaryLabel?: string;
   onPrimary?: () => void;
   secondaryLabel?: string;
@@ -26,6 +31,8 @@ export function ResultModal({
   variant = 'success',
   title,
   message,
+  code,
+  onCodeCopied,
   primaryLabel = 'Listo',
   onPrimary,
   secondaryLabel,
@@ -33,14 +40,28 @@ export function ResultModal({
 }: ResultModalProps) {
   const checkScale = useRef(new Animated.Value(0)).current;
   const checkOpacity = useRef(new Animated.Value(0)).current;
-  const isSuccess = variant === 'success';
+
+  const display = useClosingSnapshot(visible, {
+    variant,
+    title,
+    message,
+    code,
+    primaryLabel,
+    secondaryLabel,
+    onPrimary,
+    onSecondary,
+    onCodeCopied,
+  });
+
+  const isSuccess = display.variant === 'success';
+  const displayCode = display.code?.trim() ? display.code.trim() : null;
 
   useEffect(() => {
-    if (!visible) {
-      checkScale.setValue(0);
-      checkOpacity.setValue(0);
-      return;
-    }
+    if (!visible) return;
+
+    // Reset only on open so exit keeps icon visible while the shell slides away.
+    checkScale.setValue(0);
+    checkOpacity.setValue(0);
 
     Animated.sequence([
       Animated.delay(80),
@@ -59,6 +80,12 @@ export function ResultModal({
       ]),
     ]).start();
   }, [checkOpacity, checkScale, visible]);
+
+  async function handleCopyCode() {
+    if (!displayCode) return;
+    await Clipboard.setStringAsync(displayCode);
+    display.onCodeCopied?.();
+  }
 
   return (
     <ModalShell visible={visible} onClose={onClose} placement="bottom" size="sm">
@@ -79,31 +106,52 @@ export function ResultModal({
 
         <Stack gap="sm" style={styles.copy}>
           <AppText variant="title" style={styles.title}>
-            {title}
+            {display.title}
           </AppText>
           <AppText muted style={styles.message}>
-            {message}
+            {display.message}
           </AppText>
         </Stack>
+
+        {displayCode ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Copiar código ${displayCode}`}
+            onPress={() => {
+              void handleCopyCode();
+            }}
+            style={({ pressed }) => [styles.codeBlock, pressed && styles.codeBlockPressed]}
+          >
+            <AppText variant="caption" muted style={styles.codeLabel}>
+              Código
+            </AppText>
+            <View style={styles.codeRow}>
+              <AppText variant="subtitle" style={styles.codeValue}>
+                {displayCode}
+              </AppText>
+              <AppIcon color={colors.primary} name="copy-outline" size={20} />
+            </View>
+          </Pressable>
+        ) : null}
 
         <Stack gap="sm" style={styles.actions}>
           <Button
             onPress={() => {
-              onPrimary?.();
+              display.onPrimary?.();
               onClose();
             }}
           >
-            {primaryLabel}
+            {display.primaryLabel}
           </Button>
-          {secondaryLabel && onSecondary ? (
+          {display.secondaryLabel ? (
             <Button
               variant="secondary"
               onPress={() => {
-                onSecondary();
+                display.onSecondary?.();
                 onClose();
               }}
             >
-              {secondaryLabel}
+              {display.secondaryLabel}
             </Button>
           ) : null}
         </Stack>
@@ -138,6 +186,33 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: {
+    textAlign: 'center',
+  },
+  codeBlock: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceElevated,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    width: '100%',
+  },
+  codeBlockPressed: {
+    opacity: 0.85,
+  },
+  codeLabel: {
+    textAlign: 'center',
+  },
+  codeRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
+    justifyContent: 'center',
+  },
+  codeValue: {
+    letterSpacing: 1.2,
     textAlign: 'center',
   },
   actions: {

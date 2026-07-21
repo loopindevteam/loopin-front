@@ -7,27 +7,26 @@ export type MobileAuthStatus =
   | 'signed_out'
   | 'validating'
   | 'cliente'
+  | 'inactive'
   | 'forbidden'
   | 'error';
 
 export type MobileSessionValidationResult =
   | { status: 'cliente'; user: User }
+  | { status: 'inactive'; user: User; reason: string }
   | { status: 'forbidden'; reason: string; user: User }
   | { status: 'signed_out'; reason: string }
   | { status: 'error'; reason: string; error: unknown; user: User };
 
 /**
- * Mismo orden que web AuthContext:
  * 1) email verificado
- * 2) GET /usuarios/validate → si no existe → onboarding (sin llamar /login)
- * 3) GET /usuarios/validate_cliente
- * 4) whitelist mobile (solo cliente)
- * 5) POST /usuarios/login (solo si es cliente)
+ * 2) POST /usuarios/login → distingue inexistente (404), inactivo (ACCOUNT_INACTIVE) y activo
+ * 3) GET /usuarios/validate_cliente + whitelist mobile
  */
 export async function validateClienteSession(
   user: User,
   api: ClienteApi,
-  options: { recordLogin?: boolean } = {}
+  _options: { recordLogin?: boolean } = {}
 ): Promise<MobileSessionValidationResult> {
   try {
     if (!user.emailVerified) {
@@ -40,13 +39,35 @@ export async function validateClienteSession(
 
     await user.getIdToken();
 
-    const userExists = await api.validateUsuarioExists();
-    if (!userExists) {
-      return {
-        status: 'forbidden',
-        reason: 'Completá tu perfil cliente para continuar.',
-        user,
-      };
+    try {
+      await api.recordLogin();
+    } catch (error) {
+      if (error instanceof ApiDomainError && error.status === 404) {
+        return {
+          status: 'forbidden',
+          reason: 'Completá tu perfil cliente para continuar.',
+          user,
+        };
+      }
+
+      if (error instanceof ApiDomainError && error.code === 'ACCOUNT_INACTIVE') {
+        return {
+          status: 'inactive',
+          reason:
+            error.message ||
+            'La cuenta se encuentra desactivada. ¿Querés reactivarla?',
+          user,
+        };
+      }
+
+      if (error instanceof ApiDomainError && error.status === 401) {
+        return {
+          status: 'signed_out',
+          reason: 'La sesión expiró. Volvé a iniciar sesión.',
+        };
+      }
+
+      throw error;
     }
 
     const isCliente = await api.validateCliente();
@@ -58,14 +79,6 @@ export async function validateClienteSession(
         reason: getRoleAccessDeniedMessage('mobile', role),
         user,
       };
-    }
-
-    if (options.recordLogin) {
-      try {
-        await api.recordLogin();
-      } catch {
-        // No bloquear acceso si falla el contador de login.
-      }
     }
 
     return { status: 'cliente', user };
@@ -81,6 +94,16 @@ export async function validateClienteSession(
       return {
         status: 'forbidden',
         reason: 'Completá tu perfil cliente para continuar.',
+        user,
+      };
+    }
+
+    if (error instanceof ApiDomainError && error.code === 'ACCOUNT_INACTIVE') {
+      return {
+        status: 'inactive',
+        reason:
+          error.message ||
+          'La cuenta se encuentra desactivada. ¿Querés reactivarla?',
         user,
       };
     }

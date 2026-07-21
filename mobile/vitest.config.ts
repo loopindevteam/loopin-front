@@ -4,7 +4,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      '../packages/api-client/src/**/*.test.ts',
+      '../packages/auth-core/src/**/*.test.ts',
+    ],
   },
   resolve: {
     alias: {

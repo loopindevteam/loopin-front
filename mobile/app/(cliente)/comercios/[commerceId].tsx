@@ -1,13 +1,14 @@
 import {
   AppIcon,
   AppText,
+  AsyncSection,
   Card,
   ClienteHeroHeader,
-  ErrorState,
-  LoadingState,
+  RepeatSkeleton,
   Screen,
   SectionEmptyCard,
   Stack,
+  VisualCardSkeleton,
 } from '@/components/ui';
 import { useOverlay } from '@/context/OverlayContext';
 import { PromotionCard } from '@/features/commerce/PromotionCard';
@@ -23,7 +24,7 @@ import {
 import { useNavigateBack } from '@/navigation/useNavigateBack';
 import { requireOnlineForSensitiveAction, useNetworkStatus } from '@/network';
 import { colors, radius, spacing } from '@/theme/tokens';
-import { hapticSuccess } from '@/utils/haptics';
+import { RESULT_PRESETS } from '@/components/modals/resultPresets';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -52,6 +53,7 @@ function CommerceDetailContent({
   const router = useRouter();
   const overlay = useOverlay();
   const detail = useCommerceDetail({ negocioId, sucursalId });
+  const commerceColor = detail.commerce?.color ?? colors.primary;
   const credentials = useClienteCredentials();
   const createCredential = useCreateClienteCredential();
   const generateCoupon = useGenerateClienteCoupon();
@@ -125,14 +127,6 @@ function CommerceDetailContent({
     });
   }
 
-  if (detail.isInitialLoading && !detail.hasCachedData) {
-    return (
-      <Screen>
-        <LoadingState message="Cargando comercio..." />
-      </Screen>
-    );
-  }
-
   return (
     <Screen
       scroll
@@ -147,7 +141,7 @@ function CommerceDetailContent({
       refreshControl={
         <RefreshControl
           refreshing={detail.isRefreshing || credentials.isRefreshing}
-          tintColor={colors.primary}
+          tintColor={commerceColor}
           progressViewOffset={96}
           onRefresh={() => void Promise.all([detail.refetch(), credentials.refetch()])}
         />
@@ -162,6 +156,7 @@ function CommerceDetailContent({
         eyebrow={detail.commerce?.rubroName ?? 'Comercio'}
         title={detail.commerce?.name ?? 'Comercio'}
         subtitle={detail.commerce?.address}
+        accentColor={commerceColor}
         rightIcon={existingCredential ? 'heart' : 'heart-outline'}
         rightCount={existingCredential ? existingCredential.points : undefined}
         rightCountSuffix=" pts"
@@ -180,10 +175,10 @@ function CommerceDetailContent({
               accessibilityRole="button"
               accessibilityLabel="Abrir mapa"
               onPress={handleOpenMap}
-              style={styles.mapPreview}
+              style={[styles.mapPreview, { backgroundColor: commerceColor }]}
             >
               <View style={styles.mapIcon}>
-                <AppIcon color={colors.primary} name="map" size={22} />
+                <AppIcon color={commerceColor} name="map" size={22} />
               </View>
               <Stack gap="xs" style={styles.mapCopy}>
                 <AppText variant="captionMedium" style={styles.mapTitle}>
@@ -207,55 +202,84 @@ function CommerceDetailContent({
         ) : null}
 
         <Stack gap="md">
-          <SectionHeader title="Promociones" count={detail.promotions.length} />
-          {detail.promotionsErrorMessage ? (
-            <ErrorState
-              title="No pudimos cargar promociones"
-              message={detail.promotionsErrorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
-            />
-          ) : null}
-          {!detail.promotionsErrorMessage && detail.promotions.length === 0 ? (
-            <SectionEmptyCard
-              fullWidth
-              title="Este comercio no tiene promociones activas por ahora"
-              icon="pricetag-outline"
-              onPress={goBack}
-            />
-          ) : null}
-          {detail.promotions.length > 0 ? (
+          <SectionHeader
+            title="Promociones"
+            count={detail.isPromotionsLoading ? null : detail.promotions.length}
+          />
+          <AsyncSection
+            isLoading={detail.isPromotionsLoading}
+            isEmpty={detail.promotions.length === 0}
+            errorMessage={detail.promotionsErrorMessage}
+            errorTitle="No pudimos cargar promociones"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
+            skeleton={
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton
+                  count={3}
+                  renderItem={() => <VisualCardSkeleton layout="offer" />}
+                />
+              </ScrollView>
+            }
+            empty={
+              <SectionEmptyCard
+                fullWidth
+                title="Este comercio no tiene promociones activas por ahora"
+                icon="pricetag-outline"
+                onPress={goBack}
+              />
+            }
+          >
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.track}
             >
               {detail.promotions.map((promotion) => (
-                <PromotionCard key={promotion.id} promotion={promotion} />
+                <PromotionCard
+                  key={promotion.id}
+                  promotion={promotion}
+                  accentColor={commerceColor}
+                />
               ))}
             </ScrollView>
-          ) : null}
+          </AsyncSection>
         </Stack>
 
         <Stack gap="md">
-          <SectionHeader title="Productos" count={detail.products.length} />
-          {detail.productsErrorMessage ? (
-            <ErrorState
-              title="No pudimos cargar productos"
-              message={detail.productsErrorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
-            />
-          ) : null}
-          {!detail.productsErrorMessage && detail.products.length === 0 ? (
-            <SectionEmptyCard
-              fullWidth
-              title="Este comercio no tiene productos publicados disponibles"
-              icon="fast-food-outline"
-              onPress={goBack}
-            />
-          ) : null}
-          {detail.products.length > 0 ? (
+          <SectionHeader
+            title="Productos"
+            count={detail.isProductsLoading ? null : detail.products.length}
+          />
+          <AsyncSection
+            isLoading={detail.isProductsLoading}
+            isEmpty={detail.products.length === 0}
+            errorMessage={detail.productsErrorMessage}
+            errorTitle="No pudimos cargar productos"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
+            skeleton={
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton count={3} renderItem={() => <VisualCardSkeleton />} />
+              </ScrollView>
+            }
+            empty={
+              <SectionEmptyCard
+                fullWidth
+                title="Este comercio no tiene productos publicados disponibles"
+                icon="fast-food-outline"
+                onPress={goBack}
+              />
+            }
+          >
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -266,6 +290,7 @@ function CommerceDetailContent({
                   key={product.id}
                   compact
                   product={product}
+                  accentColor={commerceColor}
                   credential={existingCredential}
                   isOffline={network.isOffline}
                   isGenerating={generateCoupon.isPending && generatingProductId === product.id}
@@ -294,9 +319,13 @@ function CommerceDetailContent({
                         ...current,
                         [product.id]: result.code,
                       }));
-                      await Promise.all([credentials.refetch(), detail.refetch()]);
-                      hapticSuccess();
-                      overlay.toast({ message: 'Cupón generado con éxito', variant: 'success' });
+                      await credentials.refetch();
+                      overlay.result({
+                        ...RESULT_PRESETS.couponGenerated,
+                        code: result.code,
+                        onPrimary: () => router.push('/(cliente)/(tabs)/cupones'),
+                        secondaryLabel: 'Listo',
+                      });
                     } catch (error) {
                       const message =
                         error instanceof Error ? error.message : 'No se pudo generar el cupón.';
@@ -314,20 +343,22 @@ function CommerceDetailContent({
                 />
               ))}
             </ScrollView>
-          ) : null}
+          </AsyncSection>
         </Stack>
       </Stack>
     </Screen>
   );
 }
 
-function SectionHeader({ title, count }: { title: string; count: number }) {
+function SectionHeader({ title, count }: { title: string; count: number | null }) {
   return (
     <Stack gap="xs">
       <AppText variant="subtitle">{title}</AppText>
-      <AppText variant="caption" muted>
-        {count} disponibles
-      </AppText>
+      {count != null ? (
+        <AppText variant="caption" muted>
+          {count} disponibles
+        </AppText>
+      ) : null}
     </Stack>
   );
 }
@@ -339,7 +370,6 @@ const styles = StyleSheet.create({
   },
   mapPreview: {
     alignItems: 'center',
-    backgroundColor: '#6A50E8',
     borderRadius: radius.lg,
     flexDirection: 'row',
     gap: spacing.md,

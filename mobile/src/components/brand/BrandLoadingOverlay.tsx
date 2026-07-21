@@ -9,31 +9,28 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 type BrandLoadingOverlayProps = {
   /** Pedido externo: arranque o login en curso. */
   visible: boolean;
+  /** Auth puede navegar cuando el intro terminó. */
+  onIntroComplete?: () => void;
 };
 
 /**
  * Overlay de carga de marca: splash nativo → logo animado.
- * Se mantiene al menos un intro completo aunque auth termine antes.
+ * El padre mantiene `visible` hasta `onIntroComplete` (+ auth listo).
  */
-export function BrandLoadingOverlay({ visible }: BrandLoadingOverlayProps) {
+export function BrandLoadingOverlay({ visible, onIntroComplete }: BrandLoadingOverlayProps) {
   const [mounted, setMounted] = useState(visible);
-  const introCompleteRef = useRef(false);
-  const pendingHideRef = useRef(false);
   const splashHiddenRef = useRef(false);
+  const notifiedRef = useRef(false);
+  const onIntroCompleteRef = useRef(onIntroComplete);
+  onIntroCompleteRef.current = onIntroComplete;
 
   useEffect(() => {
     if (visible) {
-      introCompleteRef.current = false;
-      pendingHideRef.current = false;
+      notifiedRef.current = false;
       setMounted(true);
       return;
     }
-
-    if (introCompleteRef.current) {
-      setMounted(false);
-    } else {
-      pendingHideRef.current = true;
-    }
+    setMounted(false);
   }, [visible]);
 
   useEffect(() => {
@@ -56,10 +53,9 @@ export function BrandLoadingOverlay({ visible }: BrandLoadingOverlayProps) {
       <View style={styles.inner}>
         <AnimatedLoopinLogo
           onIntroComplete={() => {
-            introCompleteRef.current = true;
-            if (pendingHideRef.current || !visible) {
-              setMounted(false);
-            }
+            if (notifiedRef.current) return;
+            notifiedRef.current = true;
+            onIntroCompleteRef.current?.();
           }}
         />
       </View>
@@ -76,8 +72,6 @@ const styles = StyleSheet.create({
     zIndex: 9999,
   },
   inner: {
-    maxWidth: 320,
-    paddingHorizontal: 40,
     width: '100%',
   },
 });

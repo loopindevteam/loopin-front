@@ -1,6 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { REACTIVATE_HREF } from '@/auth/routes';
 import { stackGestureScreenOptions } from '@/navigation/stackScreenOptions';
 import { colors } from '@/theme/tokens';
 
@@ -13,6 +14,10 @@ export default function ClienteLayout() {
 
   if (status === 'signed_out') {
     return <Redirect href="/(auth)/login" />;
+  }
+
+  if (status === 'inactive') {
+    return <Redirect href={REACTIVATE_HREF} />;
   }
 
   if (status === 'forbidden' || status === 'error') {

@@ -34,10 +34,17 @@ export function useLocationLookups(options?: UseLocationLookupsOptions) {
 
   const error = provinciasQuery.error ?? localidadesQuery.error;
 
+  const isInitialLoading =
+    enabled &&
+    hasFirebaseUser &&
+    ((provinciasQuery.isLoading && !provinciasQuery.data) ||
+      (localidadesQuery.isLoading && !localidadesQuery.data));
+
   return {
     provincias: provinciasQuery.data ?? [],
     localidades: localidadesQuery.data ?? [],
-    isLoading: enabled && hasFirebaseUser && (provinciasQuery.isLoading || localidadesQuery.isLoading),
+    isLoading: isInitialLoading,
+    isInitialLoading,
     isRefreshing: provinciasQuery.isRefetching || localidadesQuery.isRefetching,
     hasCachedData: Boolean(provinciasQuery.data || localidadesQuery.data),
     errorMessage:

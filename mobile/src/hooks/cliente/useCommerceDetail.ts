@@ -48,15 +48,18 @@ export function useCommerceDetail({ negocioId, sucursalId }: UseCommerceDetailPa
     select: mapSucursalPromotions,
   });
 
+  const isProductsLoading = productsQuery.isLoading && !productsQuery.data;
+  const isPromotionsLoading = promotionsQuery.isLoading && !promotionsQuery.data;
+
   return {
     commerce: cachedCommerce,
     products: productsQuery.data?.products ?? [],
     promotions: promotionsQuery.data?.promotions ?? [],
     productsErrorMessage: errorToMessage(productsQuery.error),
     promotionsErrorMessage: errorToMessage(promotionsQuery.error),
-    isInitialLoading:
-      (productsQuery.isLoading && !productsQuery.data) ||
-      (promotionsQuery.isLoading && !promotionsQuery.data),
+    isProductsLoading,
+    isPromotionsLoading,
+    isInitialLoading: isProductsLoading || isPromotionsLoading,
     isRefreshing: productsQuery.isRefetching || promotionsQuery.isRefetching,
     hasCachedData: Boolean(productsQuery.data || promotionsQuery.data || cachedCommerce),
     refetch: async () => {

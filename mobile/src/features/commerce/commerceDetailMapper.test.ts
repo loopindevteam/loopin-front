@@ -58,6 +58,8 @@ describe('commerce detail contracts and mappers', () => {
           pro_url_foto: 'URL',
           est_cod_nom: 'Activo',
           suc_nom: 'Loopin Café',
+          neg_id: '10',
+          suc_id: '1',
           pro_tyc: 'Tyc producto',
           cod_prom_tyc: 'Tyc cupón',
         },
@@ -66,7 +68,7 @@ describe('commerce detail contracts and mappers', () => {
     });
 
     expect(mapSucursalPromotions(response).promotions[0]).toMatchObject({
-      id: 'PROMO10',
+      id: '10:1:PROMO10',
       code: 'PROMO10',
       title: 'Promo Café',
       imageUrl: null,
@@ -74,8 +76,8 @@ describe('commerce detail contracts and mappers', () => {
       remainingUses: 2,
       status: 'Activo',
       terms: 'Tyc cupón',
-      negocioId: null,
-      sucursalId: null,
+      negocioId: 10,
+      sucursalId: 1,
       branchName: 'Loopin Café',
     });
   });

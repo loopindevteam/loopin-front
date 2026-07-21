@@ -20,7 +20,12 @@ export function CommerceCard({ commerce, onPress }: CommerceCardProps) {
     >
       <Card elevated>
         <Stack gap="md">
-          <View style={[styles.logoFrame, commerce.color ? { backgroundColor: commerce.color } : null]}>
+          <View
+            style={[
+              styles.logoFrame,
+              { backgroundColor: commerce.imageUrl ? colors.surface : commerce.color },
+            ]}
+          >
             {commerce.imageUrl ? (
               <Image
                 accessibilityLabel={`Imagen de ${commerce.name}`}
@@ -30,7 +35,7 @@ export function CommerceCard({ commerce, onPress }: CommerceCardProps) {
                 transition={140}
               />
             ) : (
-              <AppIcon color={colors.primary} name="storefront" size={26} />
+              <AppIcon color={colors.surface} name="storefront" size={26} />
             )}
           </View>
 

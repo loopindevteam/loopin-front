@@ -3,7 +3,8 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Stack } from '@/components/ui/Stack';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { useClosingSnapshot } from '@/hooks/useClosingSnapshot';
+import { colors, spacing } from '@/theme/tokens';
 import { ModalShell } from './ModalShell';
 
 export type ConfirmVariant = 'default' | 'danger';
@@ -31,7 +32,14 @@ export function ConfirmModal({
   loading = false,
   onConfirm,
 }: ConfirmModalProps) {
-  const isDanger = variant === 'danger';
+  const display = useClosingSnapshot(visible, {
+    title,
+    message,
+    confirmLabel,
+    cancelLabel,
+    variant,
+  });
+  const isDanger = display.variant === 'danger';
 
   return (
     <ModalShell
@@ -49,10 +57,10 @@ export function ConfirmModal({
             size={44}
           />
           <AppText variant="title" style={styles.title}>
-            {title}
+            {display.title}
           </AppText>
           <AppText muted style={styles.message}>
-            {message}
+            {display.message}
           </AppText>
         </Stack>
 
@@ -62,10 +70,10 @@ export function ConfirmModal({
             loading={loading}
             onPress={() => void onConfirm()}
           >
-            {confirmLabel}
+            {display.confirmLabel}
           </Button>
           <Button variant="secondary" disabled={loading} onPress={onClose}>
-            {cancelLabel}
+            {display.cancelLabel}
           </Button>
         </Stack>
       </Stack>

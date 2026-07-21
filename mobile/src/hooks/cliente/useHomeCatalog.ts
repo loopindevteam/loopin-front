@@ -71,13 +71,31 @@ export function useHomeCatalog({
     return detailFallback.promotions.slice(0, HOME_DISPLAY_LIMIT);
   }, [detailFallback.promotions, publicPromotions]);
 
+  const isProductsQueryLoading = productsQuery.isLoading && !productsQuery.data;
+  const isPromotionsQueryLoading = promotionsQuery.isLoading && !promotionsQuery.data;
+  const isProductsLoading =
+    isProductsQueryLoading ||
+    (needProductFallback && detailFallback.isProductsLoading && products.length === 0);
+  const isPromotionsLoading =
+    isPromotionsQueryLoading ||
+    (needPromoFallback && detailFallback.isPromotionsLoading && promotions.length === 0);
+
   return {
     products,
     promotions,
-    isInitialLoading:
-      (productsQuery.isLoading && !productsQuery.data) ||
-      (promotionsQuery.isLoading && !promotionsQuery.data) ||
-      (useFallback && detailFallback.isInitialLoading),
+    isProductsLoading,
+    isPromotionsLoading,
+    productsErrorMessage:
+      !isProductsLoading && products.length === 0
+        ? errorToMessage(productsQuery.error) ??
+          (needProductFallback ? detailFallback.productsErrorMessage : null)
+        : null,
+    promotionsErrorMessage:
+      !isPromotionsLoading && promotions.length === 0
+        ? errorToMessage(promotionsQuery.error) ??
+          (needPromoFallback ? detailFallback.promotionsErrorMessage : null)
+        : null,
+    isInitialLoading: isProductsLoading || isPromotionsLoading,
     isRefreshing:
       productsQuery.isRefetching ||
       promotionsQuery.isRefetching ||
@@ -93,4 +111,9 @@ export function useHomeCatalog({
       ]);
     },
   };
+}
+
+function errorToMessage(error: unknown) {
+  if (!error) return null;
+  return error instanceof Error ? error.message : 'No se pudo cargar esta sección.';
 }

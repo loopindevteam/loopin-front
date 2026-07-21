@@ -9,6 +9,8 @@ const ROSE = '#ff6b81';
 const VIOLET = '#7b61ff';
 const VIEW_W = 447.65;
 const VIEW_H = 146.94;
+const VIEW_PAD_X = 24;
+const VIEW_PAD_Y = 16;
 
 /** Longitud aprox. del path del infinito (equivalente a getTotalLength en web). */
 const INFINITY_LENGTH = 900;
@@ -150,7 +152,7 @@ export function AnimatedLoopinLogo({
       <Svg
         width="100%"
         height="100%"
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        viewBox={`${-VIEW_PAD_X} ${-VIEW_PAD_Y} ${VIEW_W + VIEW_PAD_X * 2} ${VIEW_H + VIEW_PAD_Y * 2}`}
         preserveAspectRatio="xMidYMid meet"
       >
         {letterAnims.map(({ letter, dx, dy, progress }, index) => {
@@ -216,8 +218,9 @@ export function AnimatedLoopinLogo({
 
 const styles = StyleSheet.create({
   wrap: {
-    aspectRatio: VIEW_W / VIEW_H,
+    alignSelf: 'center',
+    aspectRatio: (VIEW_W + VIEW_PAD_X * 2) / (VIEW_H + VIEW_PAD_Y * 2),
     overflow: 'visible',
-    width: '100%',
+    width: '85%',
   },
 });

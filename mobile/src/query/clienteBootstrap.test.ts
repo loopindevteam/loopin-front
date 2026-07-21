@@ -6,6 +6,8 @@ const getProfile = vi.fn();
 const getBirthdayCoupons = vi.fn();
 const getPublicSucursales = vi.fn();
 const getRubros = vi.fn();
+const getPublicProducts = vi.fn();
+const getPublicPromotions = vi.fn();
 
 vi.mock('@react-native-community/netinfo', () => ({
   default: {
@@ -25,6 +27,8 @@ vi.mock('@/api/client', () => ({
   createCommerceApi: vi.fn(() => ({
     getPublicSucursales,
     getRubros,
+    getPublicProducts,
+    getPublicPromotions,
   })),
 }));
 
@@ -36,6 +40,8 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockReset();
     getPublicSucursales.mockReset();
     getRubros.mockReset();
+    getPublicProducts.mockReset();
+    getPublicPromotions.mockReset();
   });
 
   it('prefetches cliente bootstrap data', async () => {
@@ -44,6 +50,8 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockResolvedValueOnce({ cupones_cumpleanos: [], mensaje: 'ok' });
     getPublicSucursales.mockResolvedValueOnce({ sucursales: [], mensaje: 'ok' });
     getRubros.mockResolvedValueOnce({ rubros: [], mensaje: 'ok' });
+    getPublicProducts.mockResolvedValueOnce({ productos: [], mensaje: 'ok' });
+    getPublicPromotions.mockResolvedValueOnce({ codigos_promocionales: [], mensaje: 'ok' });
 
     await prefetchClienteBootstrap(queryClient);
 
@@ -51,6 +59,8 @@ describe('prefetchClienteBootstrap', () => {
     expect(getBirthdayCoupons).toHaveBeenCalledTimes(1);
     expect(getPublicSucursales).toHaveBeenCalledTimes(1);
     expect(getRubros).toHaveBeenCalledTimes(1);
+    expect(getPublicProducts).toHaveBeenCalledTimes(1);
+    expect(getPublicPromotions).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryData(mobileQueryKeys.auth.profile())).toEqual({
       email: 'cliente@loopin.test',
     });
@@ -66,6 +76,14 @@ describe('prefetchClienteBootstrap', () => {
       rubros: [],
       mensaje: 'ok',
     });
+    expect(queryClient.getQueryData(mobileQueryKeys.commerce.publicProducts(20))).toEqual({
+      productos: [],
+      mensaje: 'ok',
+    });
+    expect(queryClient.getQueryData(mobileQueryKeys.commerce.publicPromotions(20))).toEqual({
+      codigos_promocionales: [],
+      mensaje: 'ok',
+    });
   });
 
   it('throws unauthenticated bootstrap errors', async () => {
@@ -76,6 +94,8 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockResolvedValueOnce({ cupones_cumpleanos: [], mensaje: 'ok' });
     getPublicSucursales.mockResolvedValueOnce({ sucursales: [], mensaje: 'ok' });
     getRubros.mockResolvedValueOnce({ rubros: [], mensaje: 'ok' });
+    getPublicProducts.mockResolvedValueOnce({ productos: [], mensaje: 'ok' });
+    getPublicPromotions.mockResolvedValueOnce({ codigos_promocionales: [], mensaje: 'ok' });
 
     await expect(prefetchClienteBootstrap(queryClient)).rejects.toBe(error);
   });
@@ -87,6 +107,8 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockRejectedValueOnce(new Error('network'));
     getPublicSucursales.mockRejectedValueOnce(new Error('network'));
     getRubros.mockRejectedValueOnce(new Error('network'));
+    getPublicProducts.mockRejectedValueOnce(new Error('network'));
+    getPublicPromotions.mockRejectedValueOnce(new Error('network'));
 
     await expect(prefetchClienteBootstrap(queryClient)).resolves.toBeUndefined();
   });

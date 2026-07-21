@@ -7,6 +7,7 @@ import {
 } from '@loopin/auth-core';
 import { mapFirebaseAuthError } from '@/auth/authErrors';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { REACTIVATE_HREF } from '@/auth/routes';
 import { AuthLayout, AuthLink, AuthMessage, PasswordField, SocialSignInButton } from '@/components/auth';
 import { hasMeaningfulPassword, normalizeEmailInput } from '@/components/auth/authInput';
 import {
@@ -31,7 +32,14 @@ export default function LoginScreen() {
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   if (status === 'cliente') {
+    if (showBrandLoader) {
+      return <View style={styles.blank} />;
+    }
     return <Redirect href="/(cliente)/(tabs)/home" />;
+  }
+
+  if (status === 'inactive') {
+    return <Redirect href={REACTIVATE_HREF} />;
   }
 
   if (status === 'forbidden' && isIncompleteClienteOnboardingReason(errorMessage)) {
@@ -74,6 +82,10 @@ export default function LoginScreen() {
         router.replace('/(auth)/register?resume=verify');
         return;
       }
+      if (outcome === 'inactive') {
+        router.replace(REACTIVATE_HREF);
+        return;
+      }
       if (outcome === 'forbidden') {
         router.replace('/(auth)/forbidden');
         return;
@@ -104,6 +116,10 @@ export default function LoginScreen() {
       }
       if (outcome === 'verify_email') {
         router.replace('/(auth)/register?resume=verify');
+        return;
+      }
+      if (outcome === 'inactive') {
+        router.replace(REACTIVATE_HREF);
         return;
       }
       if (outcome === 'forbidden') {

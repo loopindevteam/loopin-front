@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "631866053733",
+    "project_id": "testloopinservices",
+    "storage_bucket": "testloopinservices.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631866053733:android:bb21ff73a73844cc95a28c",
+        "android_client_info": {
+          "package_name": "com.loopin.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "631866053733-vvalj3g0flub8tl3l7j3qmm6refinupc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzWbFeOPp2uE7z9uZCVazCkTPH16A_He8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "631866053733-vvalj3g0flub8tl3l7j3qmm6refinupc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "631866053733-h2mv0hv8ngi3q0b3liqba7uoqcrae66s.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.loopin.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

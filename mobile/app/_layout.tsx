@@ -28,12 +28,15 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { showBrandLoader } = useMobileAuthSession();
+  const { showBrandLoader, markBrandIntroComplete } = useMobileAuthSession();
 
   return (
     <View style={styles.root}>
       <Stack screenOptions={stackGestureScreenOptions} />
-      <BrandLoadingOverlay visible={showBrandLoader} />
+      <BrandLoadingOverlay
+        visible={showBrandLoader}
+        onIntroComplete={markBrandIntroComplete}
+      />
     </View>
   );
 }

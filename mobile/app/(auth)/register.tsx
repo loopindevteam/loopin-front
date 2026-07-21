@@ -4,6 +4,7 @@ import type { TextInput } from 'react-native';
 import { isPasswordValid } from '@loopin/auth-core';
 import { useClienteApi } from '@/api/useClienteApi';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { REACTIVATE_HREF } from '@/auth/routes';
 import {
   createFirebaseEmailAccount,
   getCurrentFirebaseUser,
@@ -126,6 +127,10 @@ export default function RegisterScreen() {
 
   if (status === 'cliente') {
     return <Redirect href="/(cliente)/(tabs)/home" />;
+  }
+
+  if (status === 'inactive') {
+    return <Redirect href={REACTIVATE_HREF} />;
   }
 
   if (status === 'checking') {

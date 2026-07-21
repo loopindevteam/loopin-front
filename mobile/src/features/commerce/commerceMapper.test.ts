@@ -32,11 +32,12 @@ describe('commerce contract and mapper', () => {
       address: 'Av. Siempre Viva 123',
       phone: '1122334455',
       imageUrl: 'https://example.com/cafe.jpg',
-      color: '#123ABC',
       rubroId: 2,
       rubroName: 'Cafetería',
       initials: 'CR',
     });
+    expect(mapPublicSucursales(response).commerces[0]?.color).toMatch(/^#[0-9A-F]{6}$/);
+    expect(mapPublicSucursales(response).commerces[0]?.color).not.toBe('#123ABC');
   });
 
   it('normalizes placeholder images and invalid colors', () => {
@@ -59,7 +60,7 @@ describe('commerce contract and mapper', () => {
 
     expect(mapPublicSucursales(response).commerces[0]).toMatchObject({
       imageUrl: null,
-      color: null,
+      color: '#7B61FF',
       phone: null,
       address: null,
       rubroName: 'Comercio',

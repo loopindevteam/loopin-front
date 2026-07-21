@@ -123,15 +123,11 @@ describe('cliente coupon contracts and mappers', () => {
     });
   });
 
-  it('invalidates the affected coupon, credential, history and commerce product caches', async () => {
+  it('invalidates coupon, credential and history caches (not commerce products)', async () => {
     const queryClient = new QueryClient();
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
 
-    await invalidateGeneratedClienteCouponQueries(queryClient, {
-      pro_id: 5,
-      neg_id: 10,
-      suc_id: 1,
-    });
+    await invalidateGeneratedClienteCouponQueries(queryClient);
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: mobileQueryKeys.cliente.coupons(1) });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: mobileQueryKeys.cliente.coupons(2) });
@@ -139,7 +135,7 @@ describe('cliente coupon contracts and mappers', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: mobileQueryKeys.cliente.redemptionHistory(),
     });
-    expect(invalidateSpy).toHaveBeenCalledWith({
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
       queryKey: mobileQueryKeys.commerce.products('10:1'),
     });
   });

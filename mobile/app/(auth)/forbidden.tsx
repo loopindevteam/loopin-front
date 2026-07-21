@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
 import { mapAuthIssue, type AuthRecoveryAction } from '@/auth/authErrors';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
+import { REACTIVATE_HREF } from '@/auth/routes';
 import { AuthLayout, AuthLink, AuthMessage } from '@/components/auth';
 import {
   Button,
@@ -15,6 +16,10 @@ export default function ForbiddenScreen() {
 
   if (status === 'cliente') {
     return <Redirect href="/(cliente)/(tabs)/home" />;
+  }
+
+  if (status === 'inactive') {
+    return <Redirect href={REACTIVATE_HREF} />;
   }
 
   if (status === 'signed_out') {
@@ -71,6 +76,11 @@ async function runAuthAction(action: AuthRecoveryAction, context: ActionContext)
     return;
   }
 
+  if (action === 'reactivate') {
+    context.router.replace(REACTIVATE_HREF);
+    return;
+  }
+
   await context.signOut();
   context.router.replace('/(auth)/login');
 }
@@ -82,6 +92,8 @@ function labelForAction(action: AuthRecoveryAction) {
       return 'Revalidar acceso';
     case 'register':
       return 'Completar registro';
+    case 'reactivate':
+      return 'Reactivar cuenta';
     case 'business_web':
       return 'Volver a login';
     case 'login':

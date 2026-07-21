@@ -2,15 +2,13 @@ import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-rout
 import { Animated, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useRef } from 'react';
 import {
-  Card,
   ClienteHeroHeader,
   ClienteHeroStats,
   ErrorState,
-  LoadingState,
+  ListRowSkeleton,
   Screen,
   SectionEmptyCard,
   Stack,
-  AppText,
 } from '@/components/ui';
 import { CardHistoryMovementCard } from '@/features/history/CardHistoryMovementCard';
 import { useClienteCardHistory, useClienteCredentials } from '@/hooks/cliente';
@@ -20,6 +18,15 @@ import { colors, spacing } from '@/theme/tokens';
 import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 const CREDENCIALES_FALLBACK = '/(cliente)/(tabs)/credenciales' as const;
+
+type ListItem =
+  | { type: 'status'; id: string }
+  | { type: 'skeleton'; id: string }
+  | {
+      type: 'movement';
+      id: string;
+      movement: ReturnType<typeof useClienteCardHistory>['movements'][number];
+    };
 
 export default function CredentialHistoryScreen() {
   const router = useRouter();
@@ -32,9 +39,19 @@ export default function CredentialHistoryScreen() {
   const credential = credentialsQuery.credentials.find((item) => item.id === cardId);
   const scrollY = useRef(new Animated.Value(0)).current;
   const handleBack = useNavigateBack(CREDENCIALES_FALLBACK);
-  const listItems = [
-    { type: 'status' as const, id: 'status' },
-    ...historyQuery.movements.map((movement) => ({ type: 'movement' as const, id: movement.id, movement })),
+
+  const listItems: ListItem[] = [
+    { type: 'status', id: 'status' },
+    ...(historyQuery.isInitialLoading
+      ? Array.from({ length: 5 }, (_, index) => ({
+          type: 'skeleton' as const,
+          id: `skeleton-${index}`,
+        }))
+      : historyQuery.movements.map((movement) => ({
+          type: 'movement' as const,
+          id: movement.id,
+          movement,
+        }))),
   ];
 
   if (!isValidCardId) {
@@ -50,14 +67,6 @@ export default function CredentialHistoryScreen() {
     );
   }
 
-  if (historyQuery.isInitialLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Cargando movimientos..." />
-      </Screen>
-    );
-  }
-
   return (
     <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <RouterStack.Screen options={{ title: 'Historial de credencial' }} />
@@ -66,51 +75,80 @@ export default function CredentialHistoryScreen() {
         contentContainerStyle={styles.content}
         stickyHeaderIndices={[0]}
         scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: false,
+        })}
         data={listItems}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => item.type === 'movement' ? <CardHistoryMovementCard movement={item.movement} /> : (
-          <Stack gap="md">
-            {historyQuery.errorMessage && !historyQuery.hasCachedData ? <ErrorState title="No pudimos cargar el historial" message={historyQuery.errorMessage} actionLabel={network.isOffline ? undefined : 'Reintentar'} onAction={network.isOffline ? undefined : async () => { await historyQuery.refetch(); }} /> : null}
-            {historyQuery.isEmpty ? (
-              <SectionEmptyCard
-                fullWidth
-                title={getHistoryEmptyLabel(historyQuery.message)}
-                icon="swap-vertical-outline"
-                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-              />
-            ) : null}
-          </Stack>
-        )}
+        renderItem={({ item }) => {
+          if (item.type === 'skeleton') {
+            return <ListRowSkeleton />;
+          }
+          if (item.type === 'movement') {
+            return <CardHistoryMovementCard movement={item.movement} />;
+          }
+          return (
+            <Stack gap="md">
+              {!historyQuery.isInitialLoading &&
+              historyQuery.errorMessage &&
+              !historyQuery.hasCachedData ? (
+                <ErrorState
+                  title="No pudimos cargar el historial"
+                  message={historyQuery.errorMessage}
+                  actionLabel={network.isOffline ? undefined : 'Reintentar'}
+                  onAction={
+                    network.isOffline
+                      ? undefined
+                      : async () => {
+                          await historyQuery.refetch();
+                        }
+                  }
+                />
+              ) : null}
+              {!historyQuery.isInitialLoading && historyQuery.isEmpty ? (
+                <SectionEmptyCard
+                  fullWidth
+                  title={getHistoryEmptyLabel(historyQuery.message)}
+                  icon="swap-vertical-outline"
+                  onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+                />
+              ) : null}
+            </Stack>
+          );
+        }}
         ItemSeparatorComponent={() => <Stack gap="md" />}
         ListHeaderComponent={
           <ClienteHeroHeader
-              scrollY={scrollY}
-              showBack
-              onBack={handleBack}
-              eyebrow={credential?.branchName ?? 'Credencial'}
-              title="Saldo"
-              titleCount={historyQuery.currentBalance}
-              titleCountSuffix=" pts"
-              fallbackIcon="card"
-              rightLabel={`${historyQuery.totalMovements} mov.`}
-              rightIcon="swap-vertical"
-              onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
-              expandedContent={<ClienteHeroStats items={[
-                {
-                  icon: 'add-circle-outline',
-                  label: 'Sumados',
-                  value: historyQuery.creditedPoints,
-                  valuePrefix: '+',
-                },
-                {
-                  icon: 'remove-circle-outline',
-                  label: 'Usados',
-                  value: historyQuery.debitedPoints,
-                  valuePrefix: '-',
-                },
-              ]} />}
-            />
+            scrollY={scrollY}
+            showBack
+            onBack={handleBack}
+            eyebrow={credential?.branchName ?? 'Credencial'}
+            title="Saldo"
+            titleCount={historyQuery.currentBalance}
+            titleCountSuffix=" pts"
+            fallbackIcon="card"
+            rightLabel={`${historyQuery.totalMovements} mov.`}
+            rightIcon="swap-vertical"
+            onIdentityPress={() => router.push('/(cliente)/(tabs)/perfil')}
+            expandedContent={
+              <ClienteHeroStats
+                items={[
+                  {
+                    icon: 'add-circle-outline',
+                    label: 'Sumados',
+                    value: historyQuery.creditedPoints,
+                    valuePrefix: '+',
+                  },
+                  {
+                    icon: 'remove-circle-outline',
+                    label: 'Usados',
+                    value: historyQuery.debitedPoints,
+                    valuePrefix: '-',
+                  },
+                ]}
+              />
+            }
+          />
         }
         refreshControl={
           <RefreshControl

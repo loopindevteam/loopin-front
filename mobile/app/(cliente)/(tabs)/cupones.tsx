@@ -2,11 +2,12 @@ import { Animated, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
+  AsyncSection,
   ClienteHeroHeader,
   ClienteHeroStats,
   CollapsibleSection,
-  ErrorState,
-  LoadingState,
+  CouponTicketSkeleton,
+  RepeatSkeleton,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -36,10 +37,6 @@ export default function CuponesScreen() {
     activeCouponsQuery.coupons.length +
     redeemedCouponsQuery.coupons.length;
 
-  const isInitialLoading =
-    birthdayCouponsQuery.isInitialLoading &&
-    activeCouponsQuery.isInitialLoading &&
-    redeemedCouponsQuery.isInitialLoading;
   const isRefreshing =
     birthdayCouponsQuery.isRefreshing ||
     activeCouponsQuery.isRefreshing ||
@@ -51,14 +48,6 @@ export default function CuponesScreen() {
       activeCouponsQuery.refetch(),
       redeemedCouponsQuery.refetch(),
     ]);
-  }
-
-  if (isInitialLoading) {
-    return (
-      <Screen>
-        <LoadingState message="Buscando tus cupones..." />
-      </Screen>
-    );
   }
 
   return (
@@ -109,36 +98,44 @@ export default function CuponesScreen() {
       <Stack gap="lg" style={{ paddingTop: 12 }}>
         <CollapsibleSection
           title="Cupones activos"
-          count={activeCouponsQuery.coupons.length}
+          count={activeCouponsQuery.isInitialLoading ? undefined : activeCouponsQuery.coupons.length}
           caption={
-            activeCouponsQuery.coupons.length > 0
+            !activeCouponsQuery.isInitialLoading && activeCouponsQuery.coupons.length > 0
               ? `${activeCouponsQuery.coupons.length} disponibles`
               : null
           }
         >
-          {activeCouponsQuery.errorMessage && !activeCouponsQuery.hasCachedData ? (
-            <ErrorState
-              title="No pudimos cargar tus cupones"
-              message={activeCouponsQuery.errorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={
-                network.isOffline
-                  ? undefined
-                  : async () => {
-                      await activeCouponsQuery.refetch();
-                    }
-              }
-            />
-          ) : null}
-          {!activeCouponsQuery.errorMessage && activeCouponsQuery.isEmpty ? (
-            <SectionEmptyCard
-              fullWidth
-              title="Explorá productos y elegí tu próximo beneficio"
-              icon="ticket-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-            />
-          ) : null}
-          {activeCouponsQuery.coupons.length > 0 ? (
+          <AsyncSection
+            isLoading={activeCouponsQuery.isInitialLoading}
+            isEmpty={activeCouponsQuery.isEmpty}
+            errorMessage={
+              activeCouponsQuery.errorMessage && !activeCouponsQuery.hasCachedData
+                ? activeCouponsQuery.errorMessage
+                : null
+            }
+            errorTitle="No pudimos cargar tus cupones"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={
+              network.isOffline ? undefined : async () => { await activeCouponsQuery.refetch(); }
+            }
+            skeleton={
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
+              </ScrollView>
+            }
+            empty={
+              <SectionEmptyCard
+                fullWidth
+                title="Explorá productos y elegí tu próximo beneficio"
+                icon="ticket-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            }
+          >
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -148,7 +145,7 @@ export default function CuponesScreen() {
                 <ClienteCouponCard key={coupon.id} coupon={coupon} status="active" compact />
               ))}
             </ScrollView>
-          ) : null}
+          </AsyncSection>
         </CollapsibleSection>
 
         <CollapsibleSection title="Sumar puntos" defaultCollapsed>
@@ -187,40 +184,50 @@ export default function CuponesScreen() {
 
         <CollapsibleSection
           title="Regalos de cumpleaños"
-          count={birthdayCouponsQuery.coupons.length}
+          count={
+            birthdayCouponsQuery.isInitialLoading ? undefined : birthdayCouponsQuery.coupons.length
+          }
           caption={
-            birthdayCouponsQuery.coupons.length > 0
+            !birthdayCouponsQuery.isInitialLoading && birthdayCouponsQuery.coupons.length > 0
               ? `${birthdayCouponsQuery.coupons.length} disponibles`
               : null
           }
           defaultCollapsed
         >
-          {birthdayCouponsQuery.errorMessage && !birthdayCouponsQuery.hasCachedData ? (
-            <ErrorState
-              title="No pudimos cargar tus regalos"
-              message={birthdayCouponsQuery.errorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={
-                network.isOffline
-                  ? undefined
-                  : async () => {
-                      await birthdayCouponsQuery.refetch();
-                    }
-              }
-            />
-          ) : null}
-          {!birthdayCouponsQuery.errorMessage && birthdayCouponsQuery.isEmpty ? (
-            <SectionEmptyCard
-              fullWidth
-              title={
-                birthdayCouponsQuery.message ??
-                'Cuando llegue tu mes, vas a encontrar beneficios especiales acá'
-              }
-              icon="gift-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/perfil')}
-            />
-          ) : null}
-          {birthdayCouponsQuery.coupons.length > 0 ? (
+          <AsyncSection
+            isLoading={birthdayCouponsQuery.isInitialLoading}
+            isEmpty={birthdayCouponsQuery.isEmpty}
+            errorMessage={
+              birthdayCouponsQuery.errorMessage && !birthdayCouponsQuery.hasCachedData
+                ? birthdayCouponsQuery.errorMessage
+                : null
+            }
+            errorTitle="No pudimos cargar tus regalos"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={
+              network.isOffline ? undefined : async () => { await birthdayCouponsQuery.refetch(); }
+            }
+            skeleton={
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
+              </ScrollView>
+            }
+            empty={
+              <SectionEmptyCard
+                fullWidth
+                title={
+                  birthdayCouponsQuery.message ??
+                  'Cuando llegue tu mes, vas a encontrar beneficios especiales acá'
+                }
+                icon="gift-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/perfil')}
+              />
+            }
+          >
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -230,37 +237,47 @@ export default function CuponesScreen() {
                 <BirthdayCouponCard key={coupon.id} coupon={coupon} compact />
               ))}
             </ScrollView>
-          ) : null}
+          </AsyncSection>
         </CollapsibleSection>
 
         <CollapsibleSection
           title="Canjeados"
-          count={redeemedCouponsQuery.coupons.length}
+          count={
+            redeemedCouponsQuery.isInitialLoading ? undefined : redeemedCouponsQuery.coupons.length
+          }
           defaultCollapsed
         >
-          {redeemedCouponsQuery.errorMessage && !redeemedCouponsQuery.hasCachedData ? (
-            <ErrorState
-              title="No pudimos cargar tus cupones canjeados"
-              message={redeemedCouponsQuery.errorMessage}
-              actionLabel={network.isOffline ? undefined : 'Reintentar'}
-              onAction={
-                network.isOffline
-                  ? undefined
-                  : async () => {
-                      await redeemedCouponsQuery.refetch();
-                    }
-              }
-            />
-          ) : null}
-          {!redeemedCouponsQuery.errorMessage && redeemedCouponsQuery.isEmpty ? (
-            <SectionEmptyCard
-              fullWidth
-              title={getHistoryEmptyLabel(null)}
-              icon="checkmark-circle-outline"
-              onPress={() => router.push('/(cliente)/(tabs)/explorar')}
-            />
-          ) : null}
-          {redeemedCouponsQuery.coupons.length > 0 ? (
+          <AsyncSection
+            isLoading={redeemedCouponsQuery.isInitialLoading}
+            isEmpty={redeemedCouponsQuery.isEmpty}
+            errorMessage={
+              redeemedCouponsQuery.errorMessage && !redeemedCouponsQuery.hasCachedData
+                ? redeemedCouponsQuery.errorMessage
+                : null
+            }
+            errorTitle="No pudimos cargar tus cupones canjeados"
+            errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
+            onErrorAction={
+              network.isOffline ? undefined : async () => { await redeemedCouponsQuery.refetch(); }
+            }
+            skeleton={
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
+              </ScrollView>
+            }
+            empty={
+              <SectionEmptyCard
+                fullWidth
+                title={getHistoryEmptyLabel(null)}
+                icon="checkmark-circle-outline"
+                onPress={() => router.push('/(cliente)/(tabs)/explorar')}
+              />
+            }
+          >
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -270,7 +287,7 @@ export default function CuponesScreen() {
                 <ClienteCouponCard key={coupon.id} coupon={coupon} status="redeemed" compact />
               ))}
             </ScrollView>
-          ) : null}
+          </AsyncSection>
         </CollapsibleSection>
       </Stack>
     </Screen>

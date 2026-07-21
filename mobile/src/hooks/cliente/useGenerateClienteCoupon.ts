@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { GenerateClienteCouponRequest } from '@loopin/api-contracts';
 import { useClienteApi } from '@/api/useClienteApi';
+import { useRedirectOnClienteInactive } from '@/auth/useRedirectOnClienteInactive';
 import { invalidateGeneratedClienteCouponQueries } from '@/features/coupons/clienteCouponInvalidation';
 import { mapGeneratedClienteCoupon } from '@/features/coupons/clienteCouponMapper';
 import { requireOnlineForSensitiveAction } from '@/network/sensitiveAction';
@@ -10,6 +11,7 @@ export function useGenerateClienteCoupon() {
   const api = useClienteApi();
   const queryClient = useQueryClient();
   const networkStatus = useNetworkStatus();
+  const redirectOnInactive = useRedirectOnClienteInactive();
 
   return useMutation({
     mutationFn: async (request: GenerateClienteCouponRequest) => {
@@ -18,8 +20,11 @@ export function useGenerateClienteCoupon() {
       return mapGeneratedClienteCoupon(response);
     },
     retry: 0,
-    onSuccess: async (_response, request) => {
-      await invalidateGeneratedClienteCouponQueries(queryClient, request);
+    onSuccess: async () => {
+      await invalidateGeneratedClienteCouponQueries(queryClient);
+    },
+    onError: (error) => {
+      redirectOnInactive(error);
     },
   });
 }

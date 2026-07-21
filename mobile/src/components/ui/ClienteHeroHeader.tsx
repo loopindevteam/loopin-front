@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetworkStatus } from '@/network';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, radius, resolveBrandColor, spacing } from '@/theme/tokens';
 import { AnimatedCountText } from './AnimatedCountText';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
@@ -41,8 +41,18 @@ type ClienteHeroHeaderProps = {
   secondaryActions?: HeroAction[];
   showBack?: boolean;
   onBack?: () => void;
+  /** Optional brand color for this surface (e.g. commerce page). */
+  accentColor?: string | null;
 };
 
+const COLLAPSE_RANGE = 140;
+const SUPPORTING_GAP = 1;
+const COMPACT_TOP_ROW_MIN = 52;
+
+/**
+ * Unified sticky hero with accordion collapse on scroll (all cliente screens).
+ * Heights are measured once and locked so mid-scroll layout churn doesn't yank the list.
+ */
 export function ClienteHeroHeader({
   scrollY,
   eyebrow,
@@ -64,24 +74,54 @@ export function ClienteHeroHeader({
   secondaryActions = [],
   showBack = false,
   onBack,
+  accentColor,
 }: ClienteHeroHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { isOffline } = useNetworkStatus();
-  const hasExpanded = Boolean(expandedContent || primaryAction || secondaryActions.length);
-  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 88 : 0);
-  const [topRowHeight, setTopRowHeight] = useState(52);
-  const compactHeight = topRowHeight;
-  const expandedHeight = topRowHeight + expandedBlockHeight + spacing.md;
+  const actions = primaryAction ? [primaryAction, ...secondaryActions] : secondaryActions;
+  const hasExpanded = Boolean(expandedContent || actions.length);
+  const hasEyebrow = Boolean(eyebrow);
+  const hasSubtitle = Boolean(subtitle);
+  const hasRightCount = typeof rightCount === 'number';
+  const showRightPill = Boolean(
+    compactContent || rightIcon || rightLabel || hasRightCount || onRightPress
+  );
+  const heroColor = resolveBrandColor(accentColor);
   const topInset = insets.top + spacing.xs;
+
+  const [topRowHeight, setTopRowHeight] = useState(COMPACT_TOP_ROW_MIN);
+  const [eyebrowHeight, setEyebrowHeight] = useState(hasEyebrow ? 17 : 0);
+  const [subtitleHeight, setSubtitleHeight] = useState(hasSubtitle ? 17 : 0);
+  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 88 : 0);
+  const topRowLocked = useRef(false);
+  const eyebrowLocked = useRef(false);
+  const subtitleLocked = useRef(false);
+  const expandedLocked = useRef(false);
+  const [expandedInteractive, setExpandedInteractive] = useState(true);
+
+  const supportingCollapse =
+    (hasEyebrow ? eyebrowHeight + SUPPORTING_GAP : 0) +
+    (hasSubtitle ? subtitleHeight + SUPPORTING_GAP : 0);
+  const expandedTopRow = topRowHeight;
+  const compactTopRow = Math.max(COMPACT_TOP_ROW_MIN, topRowHeight - supportingCollapse);
+  const compactHeight = compactTopRow;
+  const expandedHeight =
+    expandedTopRow + (hasExpanded ? expandedBlockHeight + spacing.md : 0);
+
   const height = scrollY.interpolate({
-    inputRange: [0, 140],
-    outputRange: [Math.max(expandedHeight, compactHeight) + topInset, compactHeight + topInset],
+    inputRange: [0, COLLAPSE_RANGE],
+    outputRange: [expandedHeight + topInset, compactHeight + topInset],
     extrapolate: 'clamp',
   });
   const bodyMaxHeight = scrollY.interpolate({
-    inputRange: [0, 140],
+    inputRange: [0, COLLAPSE_RANGE],
     outputRange: [expandedHeight, compactHeight],
+    extrapolate: 'clamp',
+  });
+  const bodyPaddingBottom = scrollY.interpolate({
+    inputRange: [0, COLLAPSE_RANGE],
+    outputRange: [spacing.lg, spacing.sm],
     extrapolate: 'clamp',
   });
   const expandedOpacity = scrollY.interpolate({
@@ -90,26 +130,33 @@ export function ClienteHeroHeader({
     extrapolate: 'clamp',
   });
   const expandedTranslate = scrollY.interpolate({
-    inputRange: [0, 140],
-    outputRange: [0, -6],
+    inputRange: [0, COLLAPSE_RANGE],
+    outputRange: [0, -8],
+    extrapolate: 'clamp',
+  });
+  const eyebrowMaxHeight = scrollY.interpolate({
+    inputRange: [0, 110],
+    outputRange: [Math.max(eyebrowHeight, 1), 0],
+    extrapolate: 'clamp',
+  });
+  const subtitleMaxHeight = scrollY.interpolate({
+    inputRange: [0, 110],
+    outputRange: [Math.max(subtitleHeight, 1), 0],
     extrapolate: 'clamp',
   });
   const avatarSize = scrollY.interpolate({
-    inputRange: [0, 140],
+    inputRange: [0, COLLAPSE_RANGE],
     outputRange: [44, 36],
     extrapolate: 'clamp',
   });
 
-  const actions = primaryAction ? [primaryAction, ...secondaryActions] : secondaryActions;
-  const hasRightCount = typeof rightCount === 'number';
-  const showRightPill = Boolean(
-    compactContent || rightIcon || rightLabel || hasRightCount || onRightPress
-  );
-  const [expandedInteractive, setExpandedInteractive] = useState(true);
-
   useEffect(() => {
+    let wasInteractive = true;
     const listenerId = scrollY.addListener(({ value }) => {
-      setExpandedInteractive(value < 90);
+      const next = value < 90;
+      if (next === wasInteractive) return;
+      wasInteractive = next;
+      setExpandedInteractive(next);
     });
 
     return () => {
@@ -118,10 +165,23 @@ export function ClienteHeroHeader({
   }, [scrollY]);
 
   return (
-    <Animated.View style={[styles.hero, { height, paddingTop: topInset }]}>
-      <Animated.View style={[styles.bodyClip, { maxHeight: bodyMaxHeight }]}>
+    <Animated.View
+      style={[
+        styles.hero,
+        { backgroundColor: heroColor, height, paddingTop: topInset },
+      ]}
+    >
+      <Animated.View
+        style={[styles.bodyClip, { maxHeight: bodyMaxHeight, paddingBottom: bodyPaddingBottom }]}
+      >
         <View
-          onLayout={(event) => setTopRowHeight(Math.ceil(event.nativeEvent.layout.height))}
+          onLayout={(event) => {
+            if (topRowLocked.current) return;
+            const next = Math.ceil(event.nativeEvent.layout.height);
+            if (next <= 0) return;
+            topRowLocked.current = true;
+            setTopRowHeight(next);
+          }}
           style={styles.topRow}
         >
           {showBack ? (
@@ -138,7 +198,10 @@ export function ClienteHeroHeader({
 
           <Pressable disabled={!onIdentityPress} onPress={onIdentityPress} style={styles.identity}>
             <Animated.View
-              style={[styles.avatar, { height: avatarSize, width: avatarSize, borderRadius: avatarSize }]}
+              style={[
+                styles.avatar,
+                { borderRadius: avatarSize, height: avatarSize, width: avatarSize },
+              ]}
             >
               {identityImage ? (
                 <Image
@@ -148,14 +211,28 @@ export function ClienteHeroHeader({
                   transition={120}
                 />
               ) : (
-                <AppIcon color={colors.primary} name={fallbackIcon} size={22} />
+                <AppIcon color={heroColor} name={fallbackIcon} size={22} />
               )}
             </Animated.View>
             <View style={styles.identityCopy}>
-              {eyebrow ? (
-                <AppText variant="caption" numberOfLines={1} style={styles.softText}>
-                  {eyebrow}
-                </AppText>
+              {hasEyebrow ? (
+                <Animated.View
+                  onLayout={(event) => {
+                    if (eyebrowLocked.current) return;
+                    const next = Math.ceil(event.nativeEvent.layout.height);
+                    if (next <= 0) return;
+                    eyebrowLocked.current = true;
+                    setEyebrowHeight(next);
+                  }}
+                  style={[
+                    styles.supportingTextClip,
+                    { maxHeight: eyebrowMaxHeight, opacity: expandedOpacity },
+                  ]}
+                >
+                  <AppText variant="caption" numberOfLines={1} style={styles.softText}>
+                    {eyebrow}
+                  </AppText>
+                </Animated.View>
               ) : null}
               {typeof titleCount === 'number' ? (
                 <AnimatedCountText
@@ -169,8 +246,20 @@ export function ClienteHeroHeader({
                   {title}
                 </AppText>
               )}
-              {subtitle ? (
-                <Animated.View style={{ opacity: expandedOpacity }}>
+              {hasSubtitle ? (
+                <Animated.View
+                  onLayout={(event) => {
+                    if (subtitleLocked.current) return;
+                    const next = Math.ceil(event.nativeEvent.layout.height);
+                    if (next <= 0) return;
+                    subtitleLocked.current = true;
+                    setSubtitleHeight(next);
+                  }}
+                  style={[
+                    styles.supportingTextClip,
+                    { maxHeight: subtitleMaxHeight, opacity: expandedOpacity },
+                  ]}
+                >
                   <AppText variant="caption" numberOfLines={1} style={styles.softText}>
                     {subtitle}
                   </AppText>
@@ -198,7 +287,7 @@ export function ClienteHeroHeader({
                 <Pressable
                   disabled={!onRightPress}
                   onPress={onRightPress}
-                  style={styles.rightPill}
+                  style={[styles.rightPill, accentColor ? styles.brandedControl : null]}
                   accessibilityRole="button"
                   accessibilityLabel={
                     hasRightCount
@@ -224,10 +313,16 @@ export function ClienteHeroHeader({
           </View>
         </View>
 
-        {expandedContent || actions.length ? (
+        {hasExpanded ? (
           <Animated.View
             pointerEvents={expandedInteractive ? 'auto' : 'none'}
-            onLayout={(event) => setExpandedBlockHeight(Math.ceil(event.nativeEvent.layout.height))}
+            onLayout={(event) => {
+              if (expandedLocked.current) return;
+              const next = Math.ceil(event.nativeEvent.layout.height);
+              if (next <= 0) return;
+              expandedLocked.current = true;
+              setExpandedBlockHeight(next);
+            }}
             style={[
               styles.expanded,
               { opacity: expandedOpacity, transform: [{ translateY: expandedTranslate }] },
@@ -241,7 +336,11 @@ export function ClienteHeroHeader({
                     accessibilityLabel={action.label}
                     key={action.label}
                     onPress={action.onPress}
-                    style={[styles.action, action.danger && styles.dangerAction]}
+                    style={[
+                      styles.action,
+                      accentColor ? styles.brandedControl : null,
+                      action.danger && styles.dangerAction,
+                    ]}
                   >
                     <AppIcon color={colors.surface} name={action.icon} size={18} />
                     <AppText variant="captionMedium" numberOfLines={1} style={styles.actionText}>
@@ -261,7 +360,6 @@ export function ClienteHeroHeader({
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: colors.primary,
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
     marginHorizontal: -spacing.lg,
@@ -270,9 +368,13 @@ const styles = StyleSheet.create({
   },
   bodyClip: {
     overflow: 'hidden',
-    paddingBottom: spacing.lg,
   },
-  topRow: { alignItems: 'center', flexDirection: 'row', minHeight: 52, paddingBottom: spacing.sm },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    minHeight: COMPACT_TOP_ROW_MIN,
+    paddingBottom: spacing.sm,
+  },
   back: {
     alignItems: 'center',
     height: 40,
@@ -296,9 +398,10 @@ const styles = StyleSheet.create({
   avatarImage: { height: '100%', width: '100%' },
   identityCopy: {
     flex: 1,
-    gap: 1,
+    gap: SUPPORTING_GAP,
     minWidth: 0,
   },
+  supportingTextClip: { overflow: 'hidden' },
   whiteText: { color: colors.surface },
   softText: { color: '#EEEAFE' },
   trailing: {
@@ -330,6 +433,9 @@ const styles = StyleSheet.create({
     maxWidth: 148,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+  },
+  brandedControl: {
+    backgroundColor: 'rgba(0, 0, 0, 0.14)',
   },
   rightLabel: { color: colors.surface },
   expanded: { gap: spacing.sm, paddingTop: spacing.sm },
