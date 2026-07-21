@@ -1,6 +1,9 @@
 import {
     adminRequestSubjectLabel,
+    canAdminDecideRequest,
+    emptyMessageForAdminFilter,
     filterAdminRequests,
+    idEstSolForStatusFilter,
     tipSolForScope,
 } from '../filterAdminRequests';
 import {
@@ -36,6 +39,44 @@ describe('tipSolForScope', () => {
     it('maps scopes to tip sol', () => {
         expect(tipSolForScope('comercios')).toBe(1);
         expect(tipSolForScope('productos')).toBe(2);
+    });
+});
+
+describe('idEstSolForStatusFilter', () => {
+    it('maps filters to status ids', () => {
+        expect(idEstSolForStatusFilter('under_review')).toBe(10);
+        expect(idEstSolForStatusFilter('published')).toBe(9);
+        expect(idEstSolForStatusFilter('rejected')).toBe(11);
+        expect(idEstSolForStatusFilter('not_published')).toBe(12);
+        expect(idEstSolForStatusFilter('all')).toBeUndefined();
+    });
+});
+
+describe('canAdminDecideRequest', () => {
+    it('allows decide only while under review', () => {
+        expect(canAdminDecideRequest(baseRequest({ id_est_sol: 10 }))).toBe(
+            true
+        );
+        expect(canAdminDecideRequest(baseRequest({ id_est_sol: 9 }))).toBe(
+            false
+        );
+        expect(canAdminDecideRequest(baseRequest({ id_est_sol: 11 }))).toBe(
+            false
+        );
+    });
+});
+
+describe('emptyMessageForAdminFilter', () => {
+    it('returns under-review hint by default', () => {
+        expect(emptyMessageForAdminFilter('comercios', 'under_review')).toBe(
+            ADMIN_MODERATION_COPY.comercios.emptyUnderReview
+        );
+    });
+
+    it('returns all-states empty copy', () => {
+        expect(emptyMessageForAdminFilter('productos', 'all')).toBe(
+            ADMIN_MODERATION_COPY.productos.emptyAll
+        );
     });
 });
 

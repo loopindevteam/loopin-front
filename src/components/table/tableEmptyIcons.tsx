@@ -5,6 +5,7 @@ import {
     Ticket,
     Gift,
     ChefHat,
+    Shield,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -22,4 +23,5 @@ export const TABLE_EMPTY_ICONS = {
     codigos: <TableEmptyIcon icon={Ticket} />,
     canjes: <TableEmptyIcon icon={Gift} />,
     productos: <TableEmptyIcon icon={ChefHat} />,
+    moderacion: <TableEmptyIcon icon={Shield} />,
 } as const;

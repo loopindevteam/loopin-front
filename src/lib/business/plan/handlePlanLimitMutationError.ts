@@ -1,6 +1,10 @@
 import { ApiDomainError, toApiDomainError } from '@/types/api/domain-error';
 import { isApiHttpError } from '@/types/api/api-error';
-import { getPlanLimitLabel, PLAN_LIMIT_ERROR_COPY } from './planCopy';
+import {
+    getPlanLimitLabel,
+    PLAN_LIMIT_ERROR_COPY,
+    PLAN_UPGRADE_REQUIRED_COPY,
+} from './planCopy';
 import type { PlanLimitCode } from './constants';
 
 export type PlanLimitMutationContext =
@@ -12,6 +16,14 @@ export type PlanLimitMutationContext =
     | 'producto_publicar'
     | 'producto';
 
+export type PlanUpgradeRequiredKind = 'feature' | 'limit';
+
+export interface PlanUpgradeRequiredPrompt {
+    kind: PlanUpgradeRequiredKind;
+    title: string;
+    message: string;
+}
+
 const CONTEXT_LIMIT_CODE: Partial<Record<PlanLimitMutationContext, PlanLimitCode>> = {
     venta: 'compras_mes_max',
     cupon_promocion: 'cupones_promocion_activos_max',
@@ -22,23 +34,56 @@ const CONTEXT_LIMIT_CODE: Partial<Record<PlanLimitMutationContext, PlanLimitCode
     producto: 'productos_publicados_max',
 };
 
-function normalizePlanLimitError(error: unknown): ApiDomainError | null {
-    const domain =
-        error instanceof ApiDomainError ? error : isApiHttpError(error) ? toApiDomainError(error) : null;
+function isPlanLimitDomainCode(code: ApiDomainError['code']): boolean {
+    return (
+        code === 'PLAN_LIMIT_REACHED' ||
+        code === 'CONFLICT' ||
+        code === 'FEATURE_NOT_INCLUDED' ||
+        code === 'FORBIDDEN'
+    );
+}
 
-    if (!domain) return null;
-    if (!isPlanLimitMutationError(domain)) return null;
-    return domain;
+/** Errores de Server Actions suelen llegar sin clase; inferimos por mensaje. */
+function inferPlanLimitDomainFromMessage(error: Error): ApiDomainError | null {
+    const msg = error.message.toLocaleLowerCase('es');
+    if (msg.includes('no esta disponible') || msg.includes('no está disponible')) {
+        return new ApiDomainError({
+            code: 'FEATURE_NOT_INCLUDED',
+            message: error.message,
+            status: 403,
+            cause: error,
+        });
+    }
+    if (msg.includes('limite') || msg.includes('límite')) {
+        return new ApiDomainError({
+            code: 'PLAN_LIMIT_REACHED',
+            message: error.message,
+            status: 409,
+            cause: error,
+        });
+    }
+    return null;
+}
+
+function normalizePlanLimitError(error: unknown): ApiDomainError | null {
+    if (error instanceof ApiDomainError) {
+        return isPlanLimitDomainCode(error.code) ? error : null;
+    }
+
+    if (isApiHttpError(error)) {
+        const domain = toApiDomainError(error);
+        return isPlanLimitDomainCode(domain.code) ? domain : null;
+    }
+
+    if (error instanceof Error) {
+        return inferPlanLimitDomainFromMessage(error);
+    }
+
+    return null;
 }
 
 export function isPlanLimitMutationError(error: unknown): boolean {
-    const domain = error instanceof ApiDomainError ? error : null;
-    if (!domain) return false;
-    return (
-        domain.code === 'PLAN_LIMIT_REACHED' ||
-        domain.code === 'CONFLICT' ||
-        domain.code === 'FEATURE_NOT_INCLUDED'
-    );
+    return normalizePlanLimitError(error) != null;
 }
 
 export function resolvePlanLimitMutationMessage(
@@ -55,4 +100,29 @@ export function resolvePlanLimitMutationMessage(
     const limitCode = CONTEXT_LIMIT_CODE[context];
     const label = limitCode ? getPlanLimitLabel(limitCode) : 'tu plan';
     return PLAN_LIMIT_ERROR_COPY.reached(label);
+}
+
+/** Contenido del modal de upgrade; `null` si el error no es de plan. */
+export function resolvePlanUpgradeRequiredPrompt(
+    error: unknown,
+    context: PlanLimitMutationContext
+): PlanUpgradeRequiredPrompt | null {
+    const domain = normalizePlanLimitError(error);
+    if (!domain) return null;
+
+    if (domain.code === 'FEATURE_NOT_INCLUDED' || domain.code === 'FORBIDDEN') {
+        return {
+            kind: 'feature',
+            title: PLAN_UPGRADE_REQUIRED_COPY.title,
+            message: PLAN_UPGRADE_REQUIRED_COPY.bodyFeature,
+        };
+    }
+
+    const limitCode = CONTEXT_LIMIT_CODE[context];
+    const label = limitCode ? getPlanLimitLabel(limitCode) : 'tu plan';
+    return {
+        kind: 'limit',
+        title: PLAN_UPGRADE_REQUIRED_COPY.titleLimit,
+        message: PLAN_UPGRADE_REQUIRED_COPY.bodyLimit(label),
+    };
 }

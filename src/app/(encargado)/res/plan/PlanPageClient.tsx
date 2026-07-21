@@ -79,7 +79,10 @@ export default function PlanPageClient() {
                     <PlanLimitUsagePanel items={limitUsage} />
 
                     {canManageBilling ? (
-                        <SubscriptionStatusPanel showCancel />
+                        <SubscriptionStatusPanel
+                            showCancel
+                            operatingPlanName={context.planName}
+                        />
                     ) : null}
 
                     <PlanPricingStack

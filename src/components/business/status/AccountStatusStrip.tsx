@@ -2,10 +2,16 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { useSidebar } from '@/context/SideBarContext';
 import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
-import { ACCOUNT_STATUS_STRIP_HEIGHT } from '@/lib/business/accountStatus';
+import {
+    ACCOUNT_STATUS_STRIP_HEIGHT,
+    COMMERCE_PUBLICATION_STATUS_HREF,
+    COMMERCE_PUBLICATION_STATUS_ID,
+    scrollToCommercePublicationStatus,
+} from '@/lib/business/accountStatus';
 import type { AccountStatusVariant } from '@/lib/business/accountStatus';
 
 const VARIANT_STYLES: Record<AccountStatusVariant, string> = {
@@ -26,11 +32,18 @@ interface AccountStatusStripProps {
     onRepublishCommerce?: () => void;
 }
 
+function isConfigPath(pathname: string): boolean {
+    return pathname === '/res/config' || pathname.startsWith('/res/config/');
+}
+
 export default function AccountStatusStrip({
     onRepublishCommerce,
 }: AccountStatusStripProps) {
     const { isExpanded } = useSidebar();
     const { primary } = useAccountStatusStrip();
+    const pathname = usePathname();
+    const router = useRouter();
+    const searchParams = useSearchParams();
 
     useEffect(() => {
         const root = document.documentElement;
@@ -55,14 +68,38 @@ export default function AccountStatusStrip({
         }
     };
 
+    const handleViewRequestClick = (
+        event: React.MouseEvent<HTMLAnchorElement>
+    ) => {
+        if (!isConfigPath(pathname)) return;
+
+        event.preventDefault();
+        const tab = searchParams.get('tab');
+        const needsNegocioTab = Boolean(tab && tab !== 'negocio');
+
+        if (needsNegocioTab) {
+            const next = new URLSearchParams(searchParams.toString());
+            next.delete('tab');
+            const query = next.toString();
+            const url = query
+                ? `/res/config?${query}#${COMMERCE_PUBLICATION_STATUS_ID}`
+                : COMMERCE_PUBLICATION_STATUS_HREF;
+            router.replace(url, { scroll: false });
+            window.setTimeout(() => scrollToCommercePublicationStatus(), 80);
+            return;
+        }
+
+        scrollToCommercePublicationStatus();
+    };
+
     return (
         <div
-            className={`fixed top-0 right-0 left-0 z-9902 min-h-[var(--account-status-h,2.75rem)] min-w-0 shrink-0 transition-[padding-left] duration-300 ${
+            className={`fixed top-0 right-0 left-0 z-9902 min-h-[var(--account-status-h,3rem)] min-w-0 shrink-0 transition-[padding-left] duration-300 ${
                 isExpanded ? 'md:pl-80' : 'md:pl-20'
             }`}
         >
             <div
-                className={`flex w-full items-center justify-between gap-3 px-4 py-2 ${VARIANT_STYLES[primary.variant]}`}
+                className={`flex min-h-[var(--account-status-h,3rem)] w-full items-center justify-between gap-3 px-[var(--encargado-gutter)] py-2 ${VARIANT_STYLES[primary.variant]}`}
                 role="status"
             >
                 <p className="min-w-0 truncate text-sm font-medium">{primary.label}</p>
@@ -80,6 +117,13 @@ export default function AccountStatusStrip({
                     ) : (
                         <Link
                             href={primary.cta.href}
+                            onClick={
+                                primary.cta.href.includes(
+                                    COMMERCE_PUBLICATION_STATUS_ID
+                                )
+                                    ? handleViewRequestClick
+                                    : undefined
+                            }
                             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${CTA_STYLES[primary.variant]}`}
                         >
                             {primary.cta.label}

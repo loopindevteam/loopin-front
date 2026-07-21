@@ -72,11 +72,11 @@ export default function CuponModal() {
     if (loadingGeneracion || !codigoResponse) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+                className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={closeAndClearCuponModal}
             />
                 <div
@@ -98,11 +98,11 @@ export default function CuponModal() {
     if (errorGeneracion) {
         return (
             <div
-                className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+                className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={closeAndClearCuponModal}
             />
                 <div
@@ -144,11 +144,11 @@ export default function CuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={closeAndClearCuponModal}
             />
             <div
@@ -165,32 +165,20 @@ export default function CuponModal() {
                 </button>
 
                 <div className="flex flex-col gap-3">
-                    <span
-                        className={`bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg w-fit font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg w-fit font-bold text-lg">
                         CUPÓN GENERADO
                     </span>
 
-                    <h2
-                        className={`text-xl font-semibold transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <h2 className="text-xl font-semibold">
                         {producto?.pro_nom} por {producto?.pro_puntos_canje} puntos
                     </h2>
 
-                    <div
-                        className={`flex items-star flex-col transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="flex items-star flex-col">
                         <p className="text-sm font-medium text-[var(--violet-100)]">Válido hasta:</p>
                         <p className="text-lg font-semibold">{fechaExpiracion}</p>
                     </div>
 
-                    <div
-                        className={`flex flex-col gap-2 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="flex flex-col gap-2">
                         <p className="text-sm font-semibold text-[var(--violet-100)] flex flex-col items-start ">Código:</p>
                         <div className="bg-[var(--violet-600)] rounded-lg text-start">
                             <p className="text-3xl font-bold tracking-widest text-start">
@@ -199,17 +187,11 @@ export default function CuponModal() {
                         </div>
                     </div>
 
-                    <div
-                        className={`pt-4 mt-2 border-t border-[var(--violet-200)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="pt-4 mt-2 border-t border-[var(--violet-200)] text-sm text-[var(--violet-100)]">
                         Acércale este código al gerente o cajero para canjear tu cupón.
                     </div>
 
-                    <div
-                        className={`flex gap-3 pt-4 transition-all duration-500 delay-350 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="flex gap-3 pt-4">
                         <Button
                             onClick={closeAndClearCuponModal}
                             variant="success"

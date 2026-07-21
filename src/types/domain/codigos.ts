@@ -91,7 +91,7 @@ export interface ValidacionCodigo {
 // Tipos unificados para manejo
 export type TipoCupon = 'promocion' | 'puntos';
 
-/** Subtipo al crear cupón promoción: cumpleaños solo productos regalo; descuento excluye regalo */
+/** Subtipo al crear cupón promoción: cumpleaños solo productos regalo (`pro_tip_id === 3`); descuento excluye regalo */
 export type PromocionSubtipo = 'cumpleanos' | 'descuento';
 
 export interface CuponUnificado {
@@ -194,6 +194,9 @@ export interface CodigoPromocional {
     suc_nom: string;
     pro_tyc: string;
     cod_prom_tyc: string | null;
+    /** Present on `GET /codigos_promocion/publicos`; use with suc_id as composite key. */
+    neg_id?: number;
+    suc_id?: number;
 }
 
 export interface CodigoPuntos {

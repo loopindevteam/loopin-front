@@ -6,6 +6,7 @@ import AccountStatusStripContainer from "@/components/business/status/AccountSta
 import EncargadoLayout from "@/components/layouts/EncargadoLayout";
 import EncargadoMobileNav from "@/components/layouts/encargado/EncargadoMobileNav";
 import { EncargadoNavProvider } from "@/components/layouts/encargado/EncargadoNavProvider";
+import { UnsavedEditGuardProvider } from "@/context/UnsavedEditGuardContext";
 
 const ManagerSidebar = dynamic(
     () => import("@/components/SideBarEncargado"),
@@ -25,12 +26,14 @@ export default function EncargadoLayoutShell({
     children: React.ReactNode;
 }) {
     return (
-        <EncargadoNavProvider>
-            <AccountStatusStripContainer />
-            <PlanUpgradeStrip />
-            <EncargadoMobileNav />
-            <ManagerSidebar />
-            <EncargadoLayout>{children}</EncargadoLayout>
-        </EncargadoNavProvider>
+        <UnsavedEditGuardProvider>
+            <EncargadoNavProvider>
+                <AccountStatusStripContainer />
+                <PlanUpgradeStrip />
+                <EncargadoMobileNav />
+                <ManagerSidebar />
+                <EncargadoLayout>{children}</EncargadoLayout>
+            </EncargadoNavProvider>
+        </UnsavedEditGuardProvider>
     );
 }

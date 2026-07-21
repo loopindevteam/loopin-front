@@ -19,7 +19,7 @@ export default function ModalScrim({
     onDismiss,
     dismissLabel = 'Cerrar',
     containerClassName = '',
-    scrimClassName = 'backdrop-blur-sm bg-black/60',
+    scrimClassName = 'bg-black/40',
     panelClassName = '',
     children,
 }: ModalScrimProps) {

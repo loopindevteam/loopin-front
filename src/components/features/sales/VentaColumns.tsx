@@ -61,7 +61,7 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
     },
     {
         accessorKey: 'com_fecha_compra',
-        header: 'Fecha de compra',
+        header: 'Fecha de venta',
         size: 180,
         cell: ({ row }) => {
             const fecha = row.getValue('com_fecha_compra') as string;
@@ -87,11 +87,12 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         accessorKey: 'usu_cli_dni',
         header: 'DNI del cliente',
         cell: ({ row }) => {
-            const dni = row.getValue('usu_cli_dni') as string;
-            const maskedDNI = maskDNI(dni);
+            const dni = row.getValue('usu_cli_dni') as string | number;
             return (
                 <div className="text-start">
-                    <span className="text-xs font-mono px-2 py-1 text-[var(--gray-400)]">{maskedDNI}</span>
+                    <span className="text-xs font-mono px-2 py-1 text-[var(--gray-400)]">
+                        {maskDNI(dni)}
+                    </span>
                 </div>
             );
         },

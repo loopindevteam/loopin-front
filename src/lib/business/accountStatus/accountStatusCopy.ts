@@ -12,13 +12,22 @@ export const ACCOUNT_STATUS_COPY = {
         ok: 'Cuenta al día',
     },
     cta: {
-        requests: 'Ver solicitudes',
+        /** Estado de publicación del comercio → config (tab Negocio). */
+        viewRequest: 'Ver solicitud',
         plan: 'Ver plan',
         republish: 'Enviar a revisión',
     },
 } as const;
 
-export const ACCOUNT_STATUS_STRIP_HEIGHT = '2.75rem';
+/** Anchor on CommerceEditForm publication status block. */
+export const COMMERCE_PUBLICATION_STATUS_ID = 'commerce-publication-status';
+
+/** Config negocio tab + scroll to publication status. */
+export const COMMERCE_PUBLICATION_STATUS_HREF =
+    `/res/config#${COMMERCE_PUBLICATION_STATUS_ID}` as const;
+
+/** Shared visual height with the plan strip so stacked banners touch exactly. */
+export const ACCOUNT_STATUS_STRIP_HEIGHT = '3rem';
 
 /** Short labels for sidebar chip next to plan name. */
 export const SIDEBAR_PUBLICATION_CHIP = {
@@ -28,3 +37,14 @@ export const SIDEBAR_PUBLICATION_CHIP = {
     published: 'Publicado',
     unknown: null,
 } as const;
+
+export function scrollToCommercePublicationStatus(
+    behavior: ScrollBehavior = 'smooth'
+): boolean {
+    if (typeof document === 'undefined') return false;
+    const el = document.getElementById(COMMERCE_PUBLICATION_STATUS_ID);
+    if (!el) return false;
+    el.scrollIntoView({ behavior, block: 'start' });
+    return true;
+}
+

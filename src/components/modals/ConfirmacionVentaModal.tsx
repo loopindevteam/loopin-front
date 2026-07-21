@@ -1,9 +1,17 @@
 "use client";
 
 import React from 'react';
-import { X, AlertTriangle, Check, DollarSign, Receipt, Award, ArrowLeft } from 'lucide-react';
+import {
+    X,
+    AlertTriangle,
+    Check,
+    DollarSign,
+    Receipt,
+    CreditCard,
+    Award,
+    ArrowLeft,
+} from 'lucide-react';
 import Button from '../ui/buttons/Button';
-import SpinnerLoader from '../ui/SpinerLoader';
 import { maskDNI, formatPuntos } from '@/utils/utils';
 
 interface ConfirmacionVentaModalProps {
@@ -25,6 +33,29 @@ interface ConfirmacionVentaModalProps {
     busy?: boolean;
 }
 
+function DetailRow({
+    icon: Icon,
+    label,
+    value,
+}: {
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+    label: string;
+    value: React.ReactNode;
+}) {
+    return (
+        <div className="flex items-center justify-between gap-3 py-3">
+            <div className="flex min-w-0 items-center gap-2">
+                <Icon size={18} className="shrink-0 text-[var(--violet-100)]" />
+                <span className="text-sm font-medium text-[var(--violet-100)]">
+                    {label}
+                </span>
+            </div>
+            <span className="truncate text-right text-base font-semibold text-white">
+                {value}
+            </span>
+        </div>
+    );
+}
 
 export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
     visibility,
@@ -32,167 +63,128 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
     onBack,
     onConfirm,
     ventaData,
-    busy = false
+    busy = false,
 }) => {
     const { open, mounted, closing } = visibility;
     if (!open && !mounted) return null;
 
+    const visible = mounted && !closing;
+
     return (
         <div
-            className={`fixed inset-0 z-[10001] flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${mounted && !closing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-[10001] flex items-center justify-center transition-opacity duration-300 ease-out ${
+                visible ? 'opacity-100' : 'pointer-events-none opacity-0'
+            }`}
+        >
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 h-full w-full cursor-default border-0 bg-black/40 p-0"
                 onClick={onClose}
             />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${mounted && !closing
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-95 translate-y-8"
-                    }`}
+                className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
+                    visible
+                        ? 'translate-y-0 scale-100 opacity-100'
+                        : 'translate-y-8 scale-95 opacity-0'
+                }`}
             >
-                <button type="button"
+                <div className="mb-6 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <div className="rounded-lg bg-[var(--violet-200)] p-2 text-[var(--violet-600)]">
+                            <AlertTriangle size={24} />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl font-bold">
+                                Confirmar venta
+                            </h2>
+                            <p className="mt-0.5 text-sm text-[var(--violet-100)]">
+                                Revisá los datos antes de confirmar
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
                         aria-label="Cerrar"
-                    className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                    onClick={onClose}
-                >
-                    <X size={24} className="hover:rotate-90 transition-transform duration-200" />
-                </button>
-
-                <div className="flex flex-col gap-5">
-                    {/* Header */}
-                    <div className="flex items-center justify-start gap-3 text-left">
-                        <div className="flex-shrink-0">
-                            <AlertTriangle size={32} className="text-[var(--violet-100)]" />
-                        </div>
-                        <span
-                            className={`bg-[var(--violet-200)] text-[var(--violet-100)] px-4 py-1.5 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
-                            CONFIRMAR VENTA
-                        </span>
-                    </div>
-
-                    {/* Mensaje principal */}
-                    <div
-                        className={`text-center text-md text-[var(--violet-100)] px-2 transition-all duration-500 delay-150 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
+                        className="shrink-0 p-2 text-[var(--white)] transition-transform hover:scale-110 active:scale-90"
+                        onClick={onClose}
+                        disabled={busy}
                     >
-                        ¿Estás seguro de que deseas registrar esta venta?
-                    </div>
+                        <X size={24} />
+                    </button>
+                </div>
 
-                    {/* Detalles de la venta */}
-                    {ventaData && (
-                        <div
-                            className={`bg-[var(--violet-600)] rounded-lg p-5 transition-all duration-500 delay-200 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">DNI del cliente</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white truncate">{maskDNI(ventaData.usu_cli_dni)}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">Nº Ticket</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white truncate">{ventaData.com_nro_ticket}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <DollarSign size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">Monto</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white">
-                                        ${ventaData.com_monto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Separador */}
-                            <div className="border-t border-[var(--violet-400)] my-4" />
-
-                            {/* Relación de conversión */}
-                            {ventaData.relacion_puntos && (
-                                <div className="flex items-center justify-between gap-4 py-1 mb-4">
-                                    <span className="text-sm font-medium text-[var(--violet-100)]">Relación de conversión</span>
-                                    <span className="text-sm font-medium text-white">
-                                        ${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = 1 punto
-                                    </span>
-                                </div>
-                            )}
-
-                            {/* Puntos a asignar - misma estructura simétrica */}
-                            <div className="flex items-center justify-between gap-4 bg-[var(--violet-200)]/20 rounded-lg px-4 py-4 border border-[var(--violet-200)]/30">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <Award size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                    <span className="text-sm font-semibold text-[var(--violet-100)]">Puntos a asignar</span>
-                                </div>
-                                <span className="font-black text-2xl text-white">
-                                    {formatPuntos(ventaData.puntos_asignar)}
-                                </span>
-                            </div>
+                {ventaData ? (
+                    <div className="mb-6">
+                        <div className="divide-y divide-white/10">
+                            <DetailRow
+                                icon={CreditCard}
+                                label="DNI del cliente"
+                                value={maskDNI(ventaData.usu_cli_dni)}
+                            />
+                            <DetailRow
+                                icon={Receipt}
+                                label="Nº Ticket"
+                                value={ventaData.com_nro_ticket}
+                            />
+                            <DetailRow
+                                icon={DollarSign}
+                                label="Monto"
+                                value={`$${ventaData.com_monto.toLocaleString('es-AR', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}`}
+                            />
+                            {ventaData.relacion_puntos ? (
+                                <DetailRow
+                                    icon={Award}
+                                    label="Relación"
+                                    value={`$${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    })} = 1 punto`}
+                                />
+                            ) : null}
                         </div>
-                    )}
 
-                    {/* Advertencia */}
-                    <div
-                        className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        <div className="flex items-start space-x-2">
-                            <div className="flex-shrink-0 mt-0.5">
-                                <AlertTriangle size={16} className="text-amber-800" />
-                            </div>
-                            <div className="text-left">
-                                <div className="text-sm text-amber-700 leading-relaxed">
-                                    Verifica que el monto y los puntos sean correctos.
-                                </div>
-                            </div>
+                        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+                            <span className="text-sm font-semibold text-[var(--violet-100)]">
+                                Puntos a asignar
+                            </span>
+                            <span className="text-2xl font-black text-white">
+                                {formatPuntos(ventaData.puntos_asignar)}
+                            </span>
                         </div>
                     </div>
+                ) : null}
 
-                    {/* Botones */}
-                    <div
-                        className={`flex gap-3 pt-2 transition-all duration-500 delay-300 ${mounted && !closing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
+                <p className="mb-6 text-sm text-[var(--violet-100)]/80">
+                    Verificá que el monto y los puntos sean correctos.
+                </p>
+
+                <div className="flex gap-3 border-t border-white/10 pt-6">
+                    <Button
+                        onClick={onBack}
+                        variant="modalQuiet"
+                        className="flex-1"
+                        disabled={busy}
                     >
-                        <Button
-                            onClick={onBack}
-                            variant="modalQuiet"
-                            className="flex-1 flex items-center justify-center gap-2"
-                        >
-                            <ArrowLeft size={16} className="shrink-0" />
-                            Volver
-                        </Button>
-                        <Button
-                            onClick={onConfirm}
-                            variant="success"
-                            className="flex-1 flex items-center justify-center gap-2"
-                            disabled={busy}
-                        >
-                            {busy ? (
-                                <>
-                                    <SpinnerLoader />
-                                    Confirmando...
-                                </>
-                            ) : (
-                                <>
-                                    <Check size={16} />
-                                    Confirmar venta
-                                </>
-                            )}
-                        </Button>
-                    </div>
+                        <ArrowLeft size={16} className="shrink-0" />
+                        Volver
+                    </Button>
+                    <Button
+                        onClick={onConfirm}
+                        variant="success"
+                        className="flex-1"
+                        loading={busy}
+                        loadingLabel="Confirmando..."
+                        disabled={busy}
+                    >
+                        <Check size={16} />
+                        Confirmar venta
+                    </Button>
                 </div>
             </div>
         </div>
     );
-}
+};

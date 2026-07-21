@@ -60,11 +60,10 @@ export const VentaTable: React.FC<VentaTableProps> = ({
         try {
             const result = await createVenta(data);
 
-            handleCloseFormModal();
-
-            // Toast de éxito con delay para que aparezca después del modal
+            // El modal cierra el flujo (form + confirmación); no cerrar acá
+            // para evitar que el confirm quede abierto solo.
             showToast(
-                result.mensaje || 'Compra registrada correctamente',
+                result.mensaje || 'Venta registrada correctamente',
                 'success',
                 400
             );
@@ -77,7 +76,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 throw error;
             }
 
-            let errorMessage = 'Error al registrar la compra';
+            let errorMessage = 'Error al registrar la venta';
 
             if (error && typeof error === 'object') {
                 const err = error as { detail?: string; data?: { detail?: string }; message?: string };
@@ -136,12 +135,12 @@ export const VentaTable: React.FC<VentaTableProps> = ({
             compraAAnularRef.current = null;
 
             showToast(
-                result.mensaje || 'Compra anulada correctamente',
+                result.mensaje || 'Venta anulada correctamente',
                 'success',
                 400
             );
         } catch (error: unknown) {
-            let errorMessage = 'Error al anular la compra';
+            let errorMessage = 'Error al anular la venta';
 
             if (error && typeof error === 'object') {
                 const err = error as { detail?: string; data?: { detail?: string }; message?: string };
@@ -201,7 +200,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                     stats={
                         comprasTotales > 0 ? (
                             <TableStatChips
-                                items={[{ label: 'Compras', value: comprasTotales }]}
+                                items={[{ label: 'Ventas', value: comprasTotales }]}
                             />
                         ) : null
                     }
@@ -236,7 +235,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 onPrevPage={goPrev}
                 sorting={tableConfig.sorting}
                 onSortingChange={() => {}}
-                emptyMessage="No hay compras registradas"
+                emptyMessage="No hay ventas registradas"
                 emptyIcon={TABLE_EMPTY_ICONS.ventas}
                 className="rounded-t-none"
             />
@@ -254,8 +253,8 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 isOpen={isAnularDialogOpen}
                 onClose={handleCloseAnularDialog}
                 onConfirm={handleConfirmarAnulacion}
-                title="Anular compra"
-                message="¿Estás seguro de que deseas anular esta compra? Esta acción no se puede deshacer. La compra será marcada como anulada y no podrá ser revertida."
+                title="Anular venta"
+                message="¿Estás seguro de que deseas anular esta venta? Esta acción no se puede deshacer. La venta será marcada como anulada y no podrá ser revertida."
                 confirmText="Anular"
                 cancelText="Cancelar"
                 variant="danger"

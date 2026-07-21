@@ -5,6 +5,7 @@ import { useSidebar } from "@/context/SideBarContext";
 import { useEncargadoNavContext } from "@/components/layouts/encargado/EncargadoNavProvider";
 import SideBarEncargadoHeader from "@/components/SideBarEncargadoHeader";
 import SideBarEncargadoNav from "@/components/SideBarEncargadoNav";
+import SideBarEncargadoQuickActions from "@/components/SideBarEncargadoQuickActions";
 
 const ManagerSidebar = () => {
     const { isExpanded, toggleSidebar, setIsExpanded } = useSidebar();
@@ -18,6 +19,8 @@ const ManagerSidebar = () => {
         publicationState,
         navigate,
         goToConfig,
+        goToNewVenta,
+        goToNewCanje,
         handleLogout,
         showConfigure,
     } = useEncargadoNavContext();
@@ -52,6 +55,12 @@ const ManagerSidebar = () => {
                 showConfigure={showConfigure}
                 onConfigure={goToConfig}
                 onLogout={handleLogout}
+            />
+
+            <SideBarEncargadoQuickActions
+                isExpanded={isExpanded}
+                onNewVenta={goToNewVenta}
+                onNewCanje={goToNewCanje}
             />
 
             <SideBarEncargadoNav

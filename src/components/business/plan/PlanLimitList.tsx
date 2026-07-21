@@ -37,7 +37,7 @@ export default function PlanLimitList({
                 return (
                     <li
                         key={code}
-                        className="flex items-center justify-between gap-2"
+                        className="flex items-center justify-between gap-2 border-b border-gray-200/60 pb-2 last:border-b-0 last:pb-0"
                     >
                         <span className="flex min-w-0 items-center gap-2 text-[var(--violet-200)]">
                             <Icon

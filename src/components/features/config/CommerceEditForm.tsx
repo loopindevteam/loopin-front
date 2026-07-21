@@ -1,15 +1,23 @@
 'use client';
 
-import { Building, MapPin, Phone, Tag, Coins } from 'lucide-react';
+import { useEffect } from 'react';
+import { Building, MapPin, Phone, Tag, Coins, Palette } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import Button from '@/components/ui/buttons/Button';
 import Input from '@/components/ui/inputs/Input';
 import { Select } from '@/components/ui/inputs/Select';
 import { COMMERCE_PAGE } from '@/lib/business/commerce';
+import { resolveBrandColor } from '@/lib/business/brand';
 import { useCommerceEditFlow } from '@/hooks/commerce/useCommerceEditFlow';
 import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
-import type { CommercePublicationState } from '@/lib/business/accountStatus';
+import {
+    COMMERCE_PUBLICATION_STATUS_ID,
+    scrollToCommercePublicationStatus,
+    type CommercePublicationState,
+} from '@/lib/business/accountStatus';
 import RelacionPuntosConfirmModal from './RelacionPuntosConfirmModal';
+import UnsavedChangesDialog from '@/components/modals/UnsavedChangesDialog';
+import { useUnsavedEditGuard } from '@/hooks/useUnsavedEditGuard';
 
 const BADGE_CLASSES: Record<CommercePublicationState, string> = {
     under_review: 'bg-sky-50 text-sky-800 border-sky-200',
@@ -32,23 +40,48 @@ export default function CommerceEditForm() {
         showRelacionModal,
         setShowRelacionModal,
         handleSave,
+        saveForUnsavedGuard,
         confirmRelacionUpdate,
         cancelEdit,
         isSaving,
     } = useCommerceEditFlow();
     const { commerceState } = useAccountStatusStrip();
 
-    const { register, control, formState: { errors } } = form;
+    const { register, control, formState: { errors, isDirty } } = form;
 
-    if (!displayData) return null;
+    const { dialog, confirmExitEdit } = useUnsavedEditGuard({
+        id: 'encargado-commerce',
+        active: isEditing,
+        dirty: isDirty,
+        onSave: saveForUnsavedGuard,
+        onDiscard: cancelEdit,
+    });
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (window.location.hash !== `#${COMMERCE_PUBLICATION_STATUS_ID}`) {
+            return;
+        }
+        const timer = window.setTimeout(() => {
+            scrollToCommercePublicationStatus();
+        }, 50);
+        return () => window.clearTimeout(timer);
+    }, [displayData]);
+
+    if (!displayData) {
+        return <UnsavedChangesDialog {...dialog} />;
+    }
 
     return (
         <>
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <div className="flex items-start justify-between gap-4 mb-4">
+            <div
+                id={COMMERCE_PUBLICATION_STATUS_ID}
+                className="scroll-mt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+1rem)] rounded-lg border border-gray-200 bg-white p-6"
+            >
+                <div className="mb-4 flex items-start justify-between gap-4">
                     <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-[var(--violet)] rounded-lg flex items-center justify-center">
-                            <Building className="w-5 h-5 text-white" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--violet)]">
+                            <Building className="h-5 w-5 text-white" />
                         </div>
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -63,6 +96,13 @@ export default function CommerceEditForm() {
                             </div>
                             <p className="text-sm text-gray-500">
                                 {COMMERCE_PAGE.editSubtitle}
+                            </p>
+                            <p className="mt-1 text-sm text-gray-600">
+                                {
+                                    COMMERCE_PAGE.publicationStatusHint[
+                                        commerceState
+                                    ]
+                                }
                             </p>
                         </div>
                     </div>
@@ -115,11 +155,12 @@ export default function CommerceEditForm() {
                                 name="rub_id"
                                 render={({ field }) => (
                                     <Select
+                                        variant="input"
                                         label="Rubro"
                                         icon={<Tag />}
                                         options={rubroOptions}
                                         value={field.value || ''}
-                                        onChange={(value) =>
+                                        onCustomChange={(value) =>
                                             field.onChange(Number(value))
                                         }
                                         placeholder={
@@ -133,10 +174,11 @@ export default function CommerceEditForm() {
                             />
 
                             <Select
+                                variant="input"
                                 label="Provincia"
                                 options={location.provinciaOptions}
                                 value={location.selectedProvincia ?? ''}
-                                onChange={(value) =>
+                                onCustomChange={(value) =>
                                     location.setSelectedProvincia(Number(value))
                                 }
                                 placeholder="Seleccioná una provincia"
@@ -147,10 +189,11 @@ export default function CommerceEditForm() {
                                 name="loc_id"
                                 render={({ field }) => (
                                     <Select
+                                        variant="input"
                                         label="Localidad"
                                         options={location.localidadOptions}
                                         value={field.value || ''}
-                                        onChange={(value) => {
+                                        onCustomChange={(value) => {
                                             const locId = Number(value);
                                             field.onChange(locId);
                                             location.setSelectedLocalidad(locId);
@@ -198,15 +241,62 @@ export default function CommerceEditForm() {
                         {...register('suc_relacion_puntos', { valueAsNumber: true })}
                     />
 
-                    {displayData.suc_color ? (
-                        <Input
-                            type="text"
-                            label="Color del tema"
-                            value={displayData.suc_color}
-                            disabled
-                            readOnly
-                        />
-                    ) : null}
+                    <Controller
+                        control={control}
+                        name="suc_color"
+                        render={({ field }) => {
+                            const preview = resolveBrandColor(field.value);
+                            return (
+                                <div className="space-y-2">
+                                    <label
+                                        htmlFor="suc-color-picker"
+                                        className="block text-sm font-medium text-gray-500"
+                                    >
+                                        <Palette className="mr-1 inline h-4 w-4" />
+                                        {COMMERCE_PAGE.brandColorLabel}
+                                    </label>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <input
+                                            id="suc-color-picker"
+                                            type="color"
+                                            value={field.value || '#7B61FF'}
+                                            disabled={!isEditing}
+                                            onChange={(event) =>
+                                                field.onChange(
+                                                    event.target.value.toUpperCase()
+                                                )
+                                            }
+                                            aria-label={COMMERCE_PAGE.brandColorLabel}
+                                            className="h-11 w-12 cursor-pointer rounded-lg border border-gray-300 disabled:cursor-not-allowed disabled:opacity-60"
+                                        />
+                                        <Input
+                                            type="text"
+                                            value={field.value}
+                                            disabled={!isEditing}
+                                            readOnly={!isEditing}
+                                            onChange={(event) =>
+                                                field.onChange(event.target.value)
+                                            }
+                                            error={errors.suc_color?.message}
+                                            className="flex-1"
+                                        />
+                                        <div
+                                            className="h-11 min-w-16 rounded-lg border border-gray-200 px-3 text-xs font-medium text-white shadow-sm"
+                                            style={{ backgroundColor: preview }}
+                                            title="Vista previa en credenciales"
+                                        >
+                                            <span className="flex h-full items-center justify-center">
+                                                Preview
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <p className="text-xs text-gray-500">
+                                        {COMMERCE_PAGE.brandColorHint}
+                                    </p>
+                                </div>
+                            );
+                        }}
+                    />
 
                     {isEditing ? (
                         <div className="flex flex-wrap gap-3 pt-2">
@@ -218,7 +308,7 @@ export default function CommerceEditForm() {
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={cancelEdit}
+                                onClick={confirmExitEdit}
                                 disabled={isSaving}
                             >
                                 {COMMERCE_PAGE.cancelButton}
@@ -235,6 +325,7 @@ export default function CommerceEditForm() {
                 onConfirmPartial={() => void confirmRelacionUpdate(false)}
                 isSaving={isSaving}
             />
+            <UnsavedChangesDialog {...dialog} />
         </>
     );
 }

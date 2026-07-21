@@ -3,10 +3,16 @@
 import EncargadoPageBody from '@/components/layouts/encargado/EncargadoPageBody';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
 import EncargadoPageHeader from '@/components/layouts/encargado/EncargadoPageHeader';
-import { SubscriptionStatusPanel, ComplianceRefreshButton } from '@/components/business/plan';
+import {
+    SubscriptionStatusPanel,
+    ComplianceRefreshButton,
+    usePlanEcosystem,
+} from '@/components/business/plan';
 import { SUBSCRIPTION_STATUS_DESCRIPTIONS } from '@/lib/business/plan/subscriptionCopy';
 
 export default function PaymentResultClient() {
+    const { context } = usePlanEcosystem();
+
     return (
         <EncargadoPageShell scroll="viewport">
             <EncargadoPageHeader
@@ -19,7 +25,11 @@ export default function PaymentResultClient() {
                     {SUBSCRIPTION_STATUS_DESCRIPTIONS.pending_checkout}
                 </p>
 
-                <SubscriptionStatusPanel showCancel showNavigation />
+                <SubscriptionStatusPanel
+                    showCancel
+                    showNavigation
+                    operatingPlanName={context?.planName}
+                />
 
                 <ComplianceRefreshButton />
             </EncargadoPageBody>

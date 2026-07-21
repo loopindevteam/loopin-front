@@ -118,8 +118,9 @@ export default function RootLayout({
             <InitialLoadingScreen />
             <Toaster
               position="top-right"
+              containerStyle={{ zIndex: 100000 }}
               toastOptions={{
-                style: { zIndex: 99999 }
+                style: { zIndex: 100000 },
               }}
             />
             {children}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useCallback } from 'react';
 import EncargadoPageBody from '@/components/layouts/encargado/EncargadoPageBody';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
 import EncargadoPageHeader from '@/components/layouts/encargado/EncargadoPageHeader';
@@ -10,6 +10,7 @@ import ConfiguracionPerfilPanel from '@/components/features/config/Configuracion
 import { PlanBillingSummary } from '@/components/business/plan';
 import { parseConfigTabParam, type ConfigTab } from '@/lib/business/plan';
 import { useTabUrlState } from '@/lib/client/useTabUrlState';
+import { useUnsavedEditLeave } from '@/context/UnsavedEditGuardContext';
 
 const CONFIG_TABS: { id: ConfigTab; label: string }[] = [
     { id: 'negocio', label: 'Negocio' },
@@ -37,12 +38,21 @@ function ConfigTabsHeader() {
         defaultValue: 'negocio' as ConfigTab,
         parse: parseConfigTabParam,
     });
+    const { requestLeave } = useUnsavedEditLeave();
+
+    const onTabChange = useCallback(
+        (next: ConfigTab) => {
+            if (next === tab) return;
+            requestLeave(() => setTab(next));
+        },
+        [requestLeave, setTab, tab]
+    );
 
     return (
         <SearchParamTabs
             tabs={CONFIG_TABS}
             activeTab={tab}
-            onTabChange={setTab}
+            onTabChange={onTabChange}
         />
     );
 }

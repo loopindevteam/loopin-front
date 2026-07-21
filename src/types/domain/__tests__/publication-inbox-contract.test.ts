@@ -1,9 +1,35 @@
 import {
+    publicationMessageResponseSchema,
     publicationRequestSchema,
     publicationRequestsResponseSchema,
 } from '@/types/domain/publication';
 
 describe('publication inbox contracts', () => {
+    it('accepts create-solicitud response with data payload', () => {
+        const result = publicationMessageResponseSchema.parse({
+            mensaje: 'Solicitud de publicacion generada exitosamente',
+            data: {
+                id_sol_pub: 99,
+                neg_id: 10,
+                suc_id: 1,
+                id_tip_sol: 1,
+                id_est_sol: 10,
+            },
+        });
+
+        expect(result.data?.id_sol_pub).toBe(99);
+        expect(result.data?.id_est_sol).toBe(10);
+    });
+
+    it('accepts approve/reject response with only mensaje', () => {
+        const result = publicationMessageResponseSchema.parse({
+            mensaje: 'Solicitud de publicacion aprobada exitosamente',
+        });
+
+        expect(result.mensaje).toContain('aprobada');
+        expect(result.data).toBeUndefined();
+    });
+
     it('accepts enriched paginated response', () => {
         const result = publicationRequestsResponseSchema.parse({
             mensaje: 'ok',

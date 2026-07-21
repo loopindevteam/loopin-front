@@ -18,22 +18,34 @@ export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
     paused: 'Suscripción pausada',
     cancelled: 'Suscripción cancelada',
     expired: 'Suscripción vencida',
-    error: 'Error de suscripción',
+    error: 'Problema con la suscripción',
 };
 
 export const SUBSCRIPTION_STATUS_DESCRIPTIONS: Record<SubscriptionStatus, string> = {
     none: 'Todavía no iniciaste una suscripción paga.',
     pending_checkout:
-        'Tu checkout fue creado. Completá el pago en Mercado Pago; puede tardar unos minutos en reflejarse.',
-    active: 'Tu suscripción está activa y el acceso al plan pago está vigente.',
+        'Hay un checkout pendiente en Mercado Pago. Completá el pago; puede tardar unos minutos en reflejarse. El plan con el que operás hoy es el de la card marcada como actual.',
+    active: 'Tu suscripción de Mercado Pago está activa y coincide con el acceso al plan pago.',
     grace_period:
         'Tenés acceso temporal mientras se procesa el pago. Si tarda, actualizá el estado.',
-    payment_failed: 'El último cobro no se pudo procesar. Revisá tu medio de pago en Mercado Pago.',
+    payment_failed:
+        'El último cobro de Mercado Pago falló. Esto es el estado de la suscripción, no necesariamente el plan con el que operás ahora. Revisá tu medio de pago o actualizá el estado.',
     paused: 'La suscripción está pausada en Mercado Pago.',
-    cancelled: 'La suscripción fue cancelada. Seguís con el plan incluido hasta que venza el período.',
+    cancelled:
+        'La suscripción fue cancelada en Mercado Pago. El plan con el que operás puede seguir siendo el incluido o el que figure como actual abajo.',
     expired: 'La suscripción venció. Podés contratar un plan nuevamente.',
-    error: 'Hubo un problema al sincronizar la suscripción. Intentá actualizar el estado.',
+    error:
+        'No pudimos sincronizar la suscripción de Mercado Pago. Los datos de abajo son de esa suscripción, no el plan con el que operás. Actualizá el estado o mirá la card marcada como plan actual.',
 };
+
+export const SUBSCRIPTION_DETAILS = {
+    panelTitle: 'Suscripción (Mercado Pago)',
+    operatingPlan: 'Plan con el que operás',
+    subscriptionPlan: 'Plan de la suscripción',
+    amount: 'Monto de la suscripción',
+    nextPayment: 'Próximo cobro',
+    periodEnd: 'Fin del período',
+} as const;
 
 export const SUBSCRIPTION_CANCEL = {
     title: 'Cancelar suscripción',

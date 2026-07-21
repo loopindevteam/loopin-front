@@ -7,4 +7,5 @@ export const PROFILE_PAGE = {
     cancelButton: 'Cancelar',
     saveSuccess: 'Perfil actualizado correctamente',
     saveError: 'No se pudo actualizar el perfil',
+    locationMissing: 'Falta completar',
 } as const;

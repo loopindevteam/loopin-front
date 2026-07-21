@@ -173,6 +173,8 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onConfirmUpdateEstado={flow.handleConfirmUpdateEstado}
                 onCloseDeleteDialog={flow.handleCloseDeleteDialog}
                 onConfirmDelete={flow.handleConfirmDelete}
+                planUpgradePrompt={flow.planUpgradePrompt}
+                onClosePlanUpgradeDialog={flow.handleClosePlanUpgradeDialog}
             />
 
             <Toaster />

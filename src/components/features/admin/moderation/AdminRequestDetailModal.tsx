@@ -1,18 +1,68 @@
 'use client';
 
-import { usePublicationRequestDetail } from '@/hooks/business/usePublication';
-import { ADMIN_MODERATION_COPY } from '@/lib/business/adminModeration';
+import type { ReactNode } from 'react';
+import {
+    Boxes,
+    Building2,
+    Coins,
+    FileText,
+    Hash,
+    MapPin,
+    MapPinned,
+    MessageSquareText,
+    Package,
+    Phone,
+    Store,
+    Tag,
+} from 'lucide-react';
+import { SafeImage } from '@/components/ui/SafeImage';
 import Button from '@/components/ui/buttons/Button';
+import { usePublicationRequestDetail } from '@/hooks/business/usePublication';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import {
+    ADMIN_MODERATION_COPY,
+    adminRequestStatusBadgeClass,
+    adminRequestStatusLabel,
+    canAdminDecideRequest,
+} from '@/lib/business/adminModeration';
 
 interface AdminRequestDetailModalProps {
     requestId: number | null;
     onClose: () => void;
+    onApprove?: (requestId: number) => void;
+    onReject?: (requestId: number) => void;
+    isBusy?: boolean;
+}
+
+function Field({
+    icon,
+    label,
+    value,
+}: {
+    icon: ReactNode;
+    label: string;
+    value: ReactNode;
+}) {
+    if (value == null || value === '') return null;
+    return (
+        <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-xs text-[var(--gray-400)]">
+                <span className="shrink-0 text-[var(--violet)]">{icon}</span>
+                {label}
+            </p>
+            <p className="break-words text-sm font-medium text-[var(--black)]">
+                {value}
+            </p>
+        </div>
+    );
 }
 
 export default function AdminRequestDetailModal({
     requestId,
     onClose,
+    onApprove,
+    onReject,
+    isBusy = false,
 }: AdminRequestDetailModalProps) {
     const isOpen = requestId != null;
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(
@@ -21,130 +71,176 @@ export default function AdminRequestDetailModal({
     );
     const detailQuery = usePublicationRequestDetail(requestId);
     const detail = detailQuery.data?.data;
+    const canDecide = detail ? canAdminDecideRequest(detail) : false;
+    const photoUrl = detail?.pro_url_foto || detail?.suc_url_foto || null;
 
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${
+                isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
         >
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={handleClose}
             />
             <div
-                className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${
+                className={`relative w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
-                        ? 'opacity-100 scale-100 translate-y-0'
-                        : 'opacity-0 scale-95 translate-y-8'
+                        ? 'translate-y-0 scale-100 opacity-100'
+                        : 'translate-y-8 scale-95 opacity-0'
                 }`}
             >
-                <h3 className="text-lg font-bold text-[var(--black)] mb-4">
-                    {ADMIN_MODERATION_COPY.detail.title}
-                </h3>
+                <div className="mb-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h3 className="text-lg font-bold text-[var(--black)]">
+                            {ADMIN_MODERATION_COPY.detail.title}
+                        </h3>
+                        {detail ? (
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <span
+                                    className={adminRequestStatusBadgeClass(
+                                        detail
+                                    )}
+                                >
+                                    {adminRequestStatusLabel(detail)}
+                                </span>
+                                {detail.requiere_revision_manual ? (
+                                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                                        {
+                                            ADMIN_MODERATION_COPY.badges
+                                                .manualReview
+                                        }
+                                    </span>
+                                ) : null}
+                            </div>
+                        ) : null}
+                    </div>
+                    <button
+                        type="button"
+                        aria-label="Cerrar"
+                        className="shrink-0 p-1 text-[var(--gray-400)] hover:text-[var(--black)]"
+                        onClick={handleClose}
+                    >
+                        <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
 
                 {detailQuery.isLoading ? (
-                    <p className="text-sm text-gray-500">Cargando…</p>
+                    <p className="py-8 text-center text-sm text-[var(--gray-400)]">
+                        Cargando…
+                    </p>
                 ) : detailQuery.isError || !detail ? (
-                    <p className="text-sm text-red-600">
+                    <p className="py-8 text-center text-sm text-red-600">
                         No se pudo cargar el detalle.
                     </p>
                 ) : (
-                    <div className="space-y-3 text-sm text-gray-700">
-                        <p>
-                            <span className="font-medium text-gray-500">ID:</span>{' '}
-                            {detail.id_sol_pub}
-                        </p>
-                        {detail.neg_nom ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    Negocio:
-                                </span>{' '}
-                                {detail.neg_nom}
-                            </p>
+                    <div className="space-y-4">
+                        {photoUrl ? (
+                            <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-xl bg-[var(--white-100)] p-4">
+                                <SafeImage
+                                    src={photoUrl}
+                                    alt={
+                                        detail.pro_nom ||
+                                        detail.suc_nom ||
+                                        'Contenido de la solicitud'
+                                    }
+                                    width={720}
+                                    height={160}
+                                    className="h-full w-full object-contain"
+                                />
+                            </div>
                         ) : null}
-                        {detail.suc_nom ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    Sucursal:
-                                </span>{' '}
-                                {detail.suc_nom}
-                            </p>
-                        ) : null}
-                        {detail.pro_nom ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    Producto:
-                                </span>{' '}
-                                {detail.pro_nom}
-                            </p>
-                        ) : null}
-                        {detail.suc_dir ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.address}:
-                                </span>{' '}
-                                {detail.suc_dir}
-                            </p>
-                        ) : null}
-                        {detail.suc_cel ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.phone}:
-                                </span>{' '}
-                                {detail.suc_cel}
-                            </p>
-                        ) : null}
-                        {detail.loc_nom ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.locality}:
-                                </span>{' '}
-                                {detail.loc_nom}
-                            </p>
-                        ) : null}
-                        {detail.rub_nom ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.category}:
-                                </span>{' '}
-                                {detail.rub_nom}
-                            </p>
-                        ) : null}
-                        {detail.pro_puntos_canje != null ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.points}:
-                                </span>{' '}
-                                {detail.pro_puntos_canje}
-                            </p>
-                        ) : null}
-                        {detail.pro_cantidad_disp != null ? (
-                            <p>
-                                <span className="font-medium text-gray-500">
-                                    {ADMIN_MODERATION_COPY.detail.stock}:
-                                </span>{' '}
-                                {detail.pro_cantidad_disp}
-                            </p>
-                        ) : null}
-                        {detail.requiere_revision_manual ? (
-                            <p className="text-amber-700 font-medium">
-                                {ADMIN_MODERATION_COPY.badges.manualReview}
-                            </p>
-                        ) : null}
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <Field
+                                icon={<Hash className="h-3.5 w-3.5" aria-hidden />}
+                                label="ID"
+                                value={detail.id_sol_pub}
+                            />
+                            <Field
+                                icon={<Building2 className="h-3.5 w-3.5" aria-hidden />}
+                                label="Negocio"
+                                value={detail.neg_nom}
+                            />
+                            <Field
+                                icon={<Store className="h-3.5 w-3.5" aria-hidden />}
+                                label="Sucursal"
+                                value={detail.suc_nom}
+                            />
+                            <Field
+                                icon={<Package className="h-3.5 w-3.5" aria-hidden />}
+                                label="Producto"
+                                value={detail.pro_nom}
+                            />
+                            <Field
+                                icon={<MapPin className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.address}
+                                value={detail.suc_dir}
+                            />
+                            <Field
+                                icon={<Phone className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.phone}
+                                value={detail.suc_cel}
+                            />
+                            <Field
+                                icon={<MapPinned className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.locality}
+                                value={detail.loc_nom}
+                            />
+                            <Field
+                                icon={<Tag className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.category}
+                                value={detail.rub_nom}
+                            />
+                            <Field
+                                icon={<Coins className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.points}
+                                value={detail.pro_puntos_canje}
+                            />
+                            <Field
+                                icon={<Boxes className="h-3.5 w-3.5" aria-hidden />}
+                                label={ADMIN_MODERATION_COPY.detail.stock}
+                                value={detail.pro_cantidad_disp}
+                            />
+                        </div>
+
                         {detail.sol_pub_com_review_manual ? (
-                            <p className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-900">
-                                {detail.sol_pub_com_review_manual}
-                            </p>
+                            <div>
+                                <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--gray-400)]">
+                                    <MessageSquareText className="h-3.5 w-3.5 text-[var(--violet)]" aria-hidden />
+                                    Revisión manual
+                                </p>
+                                <p className="break-words text-sm text-[var(--black)]">
+                                    {detail.sol_pub_com_review_manual}
+                                </p>
+                            </div>
                         ) : null}
+
                         {detail.sol_pub_content ? (
                             <div>
-                                <p className="font-medium text-gray-500 mb-1">
+                                <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--gray-400)]">
+                                    <FileText className="h-3.5 w-3.5 text-[var(--violet)]" aria-hidden />
                                     {ADMIN_MODERATION_COPY.detail.content}
                                 </p>
-                                <pre className="whitespace-pre-wrap rounded-lg bg-gray-50 border border-gray-200 p-3 text-xs text-gray-700">
+                                <pre className="whitespace-pre-wrap break-words rounded-xl bg-[var(--white-100)] p-3 text-xs text-[var(--black)]">
                                     {detail.sol_pub_content}
                                 </pre>
                             </div>
@@ -152,10 +248,39 @@ export default function AdminRequestDetailModal({
                     </div>
                 )}
 
-                <div className="mt-6 flex justify-end">
-                    <Button type="button" variant="outline" onClick={handleClose}>
+                <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleClose}
+                        fullWidth
+                        className="sm:w-auto sm:min-w-[7rem]"
+                    >
                         {ADMIN_MODERATION_COPY.detail.close}
                     </Button>
+                    {canDecide && requestId != null && onApprove && onReject ? (
+                        <>
+                            <Button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => onApprove(requestId)}
+                                fullWidth
+                                className="sm:w-auto sm:min-w-[7rem]"
+                            >
+                                {ADMIN_MODERATION_COPY.actions.approve}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="danger"
+                                disabled={isBusy}
+                                onClick={() => onReject(requestId)}
+                                fullWidth
+                                className="sm:w-auto sm:min-w-[7rem]"
+                            >
+                                {ADMIN_MODERATION_COPY.actions.reject}
+                            </Button>
+                        </>
+                    ) : null}
                 </div>
             </div>
         </div>

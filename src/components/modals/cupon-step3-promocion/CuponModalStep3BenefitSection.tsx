@@ -46,17 +46,23 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
     sanitizePercentDigits,
     sanitizeNx1Digits,
 }) => (
-    <>
-        <div className={`col-span-1 space-y-2 lg:col-span-2 transition-all duration-500 delay-150 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
+    <div
+        className={`flex w-full min-w-0 flex-col gap-5 transition-all duration-500 delay-150 ${
+            isMounted && !effectiveIsClosing
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 -translate-y-4"
+        }`}
+    >
+        <div className="w-full min-w-0 space-y-2">
             <p className="cupon-modal-section-label">Tipo de beneficio</p>
-            <div className="cupon-modal-benefit-switch">
+            <div className="cupon-modal-benefit-switch w-full max-w-md">
                 <button
                     type="button"
                     onClick={() => {
                         onBenefitKindChange("percent");
                         onBenefitErrorClear();
                     }}
-                    className={cn(benefitKind === "percent" && "is-active")}
+                    className={cn("flex-1 justify-center", benefitKind === "percent" && "is-active")}
                 >
                     <Percent size={15} className="shrink-0 opacity-90" />
                     Descuento %
@@ -67,7 +73,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                         onBenefitKindChange("bundle");
                         onBenefitErrorClear();
                     }}
-                    className={cn(benefitKind === "bundle" && "is-active")}
+                    className={cn("flex-1 justify-center", benefitKind === "bundle" && "is-active")}
                 >
                     <Gift size={15} className="shrink-0 opacity-90" />
                     Por cantidad
@@ -75,11 +81,11 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
             </div>
         </div>
 
-        <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
+        <div className="w-full min-w-0 space-y-2">
             {benefitKind === "percent" && (
-                <div>
+                <div className="w-full min-w-0">
                     <p className="cupon-modal-section-label">Porcentaje de descuento</p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-5 gap-2">
                         {PERCENT_PRESETS.map((p) => (
                             <button
                                 key={p}
@@ -89,7 +95,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                     onBenefitErrorClear();
                                 }}
                                 className={cn(
-                                    "cupon-modal-tile",
+                                    "cupon-modal-tile w-full",
                                     percentChoice === String(p) && "is-selected"
                                 )}
                             >
@@ -103,7 +109,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                 onBenefitErrorClear();
                             }}
                             className={cn(
-                                "cupon-modal-tile is-other",
+                                "cupon-modal-tile is-other w-full",
                                 percentChoice === "other" && "is-selected"
                             )}
                         >
@@ -111,7 +117,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                         </button>
                     </div>
                     {percentChoice === "other" && (
-                        <div className="cupon-modal-other-panel transition-opacity duration-200">
+                        <div className="cupon-modal-other-panel w-full transition-opacity duration-200">
                             <Input
                                 label="Porcentaje (5–100) *"
                                 variant="modal"
@@ -134,9 +140,9 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
             )}
 
             {benefitKind === "bundle" && (
-                <div>
+                <div className="w-full min-w-0">
                     <p className="cupon-modal-section-label">Promoción por cantidad</p>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                         {(["2x1", "3x2"] as const).map((key) => (
                             <button
                                 key={key}
@@ -146,7 +152,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                     onBenefitErrorClear();
                                 }}
                                 className={cn(
-                                    "cupon-modal-tile min-w-[4.25rem] justify-center text-center",
+                                    "cupon-modal-tile w-full justify-center text-center",
                                     bundleChoice === key && "is-selected"
                                 )}
                             >
@@ -160,7 +166,7 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                 onBenefitErrorClear();
                             }}
                             className={cn(
-                                "cupon-modal-tile is-other text-sm",
+                                "cupon-modal-tile is-other w-full text-sm",
                                 bundleChoice === "other" && "is-selected"
                             )}
                         >
@@ -168,9 +174,9 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                         </button>
                     </div>
                     {bundleChoice === "other" && (
-                        <div className="cupon-modal-other-panel transition-opacity duration-200">
-                            <div className="cupon-modal-nx1-row flex-nowrap items-center gap-2">
-                                <div className="w-[4.75rem] shrink-0 [&>div]:w-full">
+                        <div className="cupon-modal-other-panel w-full transition-opacity duration-200">
+                            <div className="cupon-modal-nx1-row flex-nowrap items-end gap-2">
+                                <div className="min-w-0 flex-1 [&>div]:w-full">
                                     <Input
                                         label="N en N×1 (2 a 5) *"
                                         variant="modal"
@@ -184,15 +190,15 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                         }}
                                     />
                                 </div>
-                                <span className="cupon-modal-nx1-suffix shrink-0">×1</span>
-                                <span className="cupon-modal-hint-muted min-w-0 flex-1 text-left">
-                                    Ej. 4×1 → &quot;4x1&quot;
-                                </span>
+                                <span className="cupon-modal-nx1-suffix mb-2.5 shrink-0">×1</span>
                             </div>
+                            <p className="cupon-modal-hint-muted mt-1.5">
+                                Ej. 4×1 → &quot;4x1&quot;
+                            </p>
                         </div>
                     )}
                 </div>
             )}
         </div>
-    </>
+    </div>
 );

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import Button from '../ui/buttons/Button';
+import SpinnerLoader from '../ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import toast from 'react-hot-toast';
 
@@ -69,11 +70,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -83,10 +84,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     }`}
             >
                 <div className="text-center">
-                    {/* Icono */}
                     <div className={`
-                        mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4 transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }
+                        mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4
                         ${variant === 'danger' ? 'bg-[var(--error)]' : ''}
                         ${variant === 'warning' ? 'bg-[var(--yellow-500)]' : ''}
                         ${variant === 'info' ? 'bg-[var(--violet)]' : ''}
@@ -108,21 +107,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                         )}
                     </div>
 
-                    {/* Título */}
-                    <h3 className={`text-lg font-bold text-[var(--black)] mb-2 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}>
+                    <h3 className="text-lg font-bold text-[var(--black)] mb-2">
                         {title}
                     </h3>
 
-                    {/* Mensaje */}
-                    <p className={`text-sm text-[var(--gray-400)] mb-6 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}>
+                    <p className="text-sm text-[var(--gray-400)] mb-6">
                         {message}
                     </p>
 
-                    {/* Botones */}
-                    <div className={`flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3 transition-all duration-500 delay-400 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}>
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
                         <Button variant="outline" onClick={handleClose} fullWidth className="sm:w-auto sm:min-w-[7rem]">
                             {cancelText}
                         </Button>
@@ -133,7 +126,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                             fullWidth
                             className="sm:w-auto sm:min-w-[7rem]"
                         >
-                            {isDeleting ? "Procesando..." : confirmText}
+                            {isDeleting ? (
+                                <>
+                                    <SpinnerLoader size="h-4 w-4" />
+                                    Procesando...
+                                </>
+                            ) : (
+                                confirmText
+                            )}
                         </Button>
                     </div>
                 </div>

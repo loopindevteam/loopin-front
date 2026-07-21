@@ -3,9 +3,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { useCategorias } from '@/hooks/useCategoria';
+import { useTiposProducto } from '@/hooks/useTiposProducto';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import { PRODUCT_FORM_DEFAULT_VALUES, PRODUCTO_FISICO_ID, SIN_TERMINOS } from './constants';
-import { buildCreatePayload, buildUpdatePayload, getFinalTerms } from './helpers';
+import {
+    buildCreatePayload,
+    buildUpdatePayload,
+    getFinalTerms,
+    isProductoFisico,
+    toTipoProductoOptions,
+} from './helpers';
 import { ProductFormValues, productoSchema } from './schema';
 import {
     ProductoForEdit,
@@ -13,6 +20,7 @@ import {
     type ProductSubmitIntent,
 } from './types';
 import { logger } from '@/utils/logger';
+import { resolveProductMutationErrorMessage } from '@/lib/business/publication';
 
 type UseProductFormModalParams = Pick<ProductoFormModalProps, 'onSubmit'> & {
     isOpen: boolean;
@@ -26,12 +34,13 @@ export const useProductFormModal = ({
     isEditing,
     producto,
     onSubmit,
-    onCloseAnimated
+    onCloseAnimated,
 }: UseProductFormModalParams) => {
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [hasCustomTerms, setHasCustomTerms] = React.useState<boolean>(false);
     const submitIntentRef = React.useRef<ProductSubmitIntent>('draft');
     const { categorias } = useCategorias();
+    const { tiposProducto, isLoading: loadingTipos } = useTiposProducto();
 
     const {
         register,
@@ -40,13 +49,15 @@ export const useProductFormModal = ({
         reset,
         setValue,
         setError,
-        watch
+        watch,
     } = useForm<ProductFormValues>({
         resolver: zodResolver(productoSchema),
-        defaultValues: PRODUCT_FORM_DEFAULT_VALUES
+        defaultValues: PRODUCT_FORM_DEFAULT_VALUES,
     });
 
     const watchedFile = watch('foto');
+    const watchTipoProducto = watch('pro_tip_id');
+    const esFisico = isProductoFisico(watchTipoProducto ?? PRODUCTO_FISICO_ID);
     const shouldShowEstadoSelect = isEditing && producto?.pro_activo === 0;
     const openSession = useOpenSession(isOpen);
     const resetKey = `${openSession}:${isEditing ? producto?.pro_id ?? 0 : 'new'}`;
@@ -62,9 +73,21 @@ export const useProductFormModal = ({
 
         if (isEditing && producto) {
             setValue('pro_nom', producto.pro_nom);
-            setValue('pro_tip_id', PRODUCTO_FISICO_ID);
             setValue('pro_puntos_canje', producto.pro_puntos_canje);
             setValue('pro_cantidad_disp', producto.pro_cantidad_disp);
+
+            const tipFromId =
+                typeof producto.pro_tip_id === 'number' && producto.pro_tip_id >= 1
+                    ? producto.pro_tip_id
+                    : undefined;
+            if (tipFromId != null) {
+                setValue('pro_tip_id', tipFromId);
+            } else if (tiposProducto.length && producto.pro_tip_nom) {
+                const tipo = tiposProducto.find((t) => t.pro_tip_nom === producto.pro_tip_nom);
+                setValue('pro_tip_id', tipo?.pro_tip_id ?? PRODUCTO_FISICO_ID);
+            } else {
+                setValue('pro_tip_id', PRODUCTO_FISICO_ID);
+            }
 
             const hasExistingCustomTerms = !!(producto.pro_tyc && producto.pro_tyc !== SIN_TERMINOS);
             setHasCustomTerms(hasExistingCustomTerms);
@@ -86,6 +109,14 @@ export const useProductFormModal = ({
     }
 
     React.useEffect(() => {
+        if (!isEditing || !producto || !tiposProducto.length) return;
+        if (typeof producto.pro_tip_id === 'number' && producto.pro_tip_id >= 1) return;
+        if (!producto.pro_tip_nom) return;
+        const tipo = tiposProducto.find((t) => t.pro_tip_nom === producto.pro_tip_nom);
+        if (tipo) setValue('pro_tip_id', tipo.pro_tip_id);
+    }, [isEditing, producto, tiposProducto, setValue]);
+
+    React.useEffect(() => {
         if (watchedFile && watchedFile.length > 0) {
             const file = watchedFile[0];
             const objectUrl = URL.createObjectURL(file);
@@ -98,33 +129,30 @@ export const useProductFormModal = ({
     const onFormSubmit = async (data: ProductFormValues) => {
         try {
             const intent = submitIntentRef.current;
-            const payloadData: ProductFormValues = {
-                ...data,
-                pro_tip_id: PRODUCTO_FISICO_ID
-            };
 
-            if (!payloadData.pro_nom) {
+            if (!data.pro_nom || !data.pro_tip_id) {
                 throw new Error('Faltan campos obligatorios');
             }
 
             if (
-                !payloadData.pro_puntos_canje ||
-                payloadData.pro_cantidad_disp === undefined ||
-                payloadData.pro_cantidad_disp < 0
+                isProductoFisico(data.pro_tip_id) &&
+                (!data.pro_puntos_canje ||
+                    data.pro_cantidad_disp === undefined ||
+                    data.pro_cantidad_disp < 0)
             ) {
-                throw new Error('Puntos de canje y cantidad disponible son obligatorios');
+                throw new Error('Puntos de canje y cantidad disponible son obligatorios para productos físicos');
             }
 
-            const finalTerms = getFinalTerms(hasCustomTerms, payloadData.pro_tyc);
+            const finalTerms = getFinalTerms(hasCustomTerms, data.pro_tyc);
 
             if (!isEditing) {
-                if (!payloadData.foto || payloadData.foto.length === 0) {
+                if (!data.foto || data.foto.length === 0) {
                     const msg = 'La imagen es obligatoria para crear un producto';
                     setError('foto', { type: 'manual', message: msg });
                     toast.error(msg);
                     return;
                 }
-                await onSubmit(buildCreatePayload(payloadData, finalTerms), { intent });
+                await onSubmit(buildCreatePayload(data, finalTerms), { intent });
             } else {
                 let catTipId =
                     typeof producto!.cat_tip_id === 'number' && producto!.cat_tip_id >= 1
@@ -135,11 +163,13 @@ export const useProductFormModal = ({
                     catTipId = match?.cat_tip_id;
                 }
                 if (catTipId == null || catTipId < 1) {
-                    toast.error('No se pudo obtener la categoría del producto. Recargá la página e intentá de nuevo.');
+                    toast.error(
+                        'No se pudo obtener la categoría del producto. Recargá la página e intentá de nuevo.'
+                    );
                     return;
                 }
                 await onSubmit(
-                    buildUpdatePayload(payloadData, finalTerms, producto!.pro_activo, catTipId),
+                    buildUpdatePayload(data, finalTerms, producto!.pro_activo, catTipId),
                     { intent: 'draft' }
                 );
             }
@@ -149,18 +179,17 @@ export const useProductFormModal = ({
             onCloseAnimated();
 
             if (!isEditing) {
-                toast.success(
-                    intent === 'publish'
-                        ? 'Producto creado correctamente'
-                        : 'Producto guardado como borrador'
-                );
+                if (intent === 'publish') {
+                    // ProductoTable ya muestra éxito/fallo de publicar tras el create.
+                } else {
+                    toast.success('Producto guardado como borrador');
+                }
             } else {
                 toast.success('Producto actualizado correctamente');
             }
         } catch (error) {
             logger.error('Error al enviar formulario', error, { category: 'api' });
-            const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
-            toast.error(errorMessage);
+            toast.error(resolveProductMutationErrorMessage(error));
             throw error;
         }
     };
@@ -171,11 +200,14 @@ export const useProductFormModal = ({
         errors,
         isSubmitting,
         isDirty,
+        loadingTipos,
+        esFisico,
         shouldShowEstadoSelect,
         previewImage,
         hasCustomTerms,
         setHasCustomTerms,
         prepareSubmitIntent,
-        onFormSubmit
+        onFormSubmit,
+        tiposProductoOptions: toTipoProductoOptions(tiposProducto),
     };
 };

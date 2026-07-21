@@ -36,12 +36,12 @@ describe('resolvePlanCtaState', () => {
         expect(result.disabled).toBe(true);
     });
 
-    it('disables free plan when not current', () => {
+    it('disables free plan when not current without claiming included', () => {
         const result = resolvePlanCtaState({
             plan: makePlan(FREE_PLAN_CODE, 0),
             currentPlanCode: 'loopin_plan_inicial',
         });
-        expect(result.label).toBe(PLAN_CTA.included);
+        expect(result.label).toBe(PLAN_CTA.unavailable);
         expect(result.disabled).toBe(true);
     });
 

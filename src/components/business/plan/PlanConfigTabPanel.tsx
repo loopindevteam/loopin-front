@@ -119,7 +119,12 @@ export function PlanBillingSummary() {
 
             <PlanLimitUsagePanel items={limitUsage} />
 
-            {canManageBilling ? <SubscriptionStatusPanel showCancel /> : null}
+            {canManageBilling ? (
+                <SubscriptionStatusPanel
+                    showCancel
+                    operatingPlanName={context.planName}
+                />
+            ) : null}
 
             <section className="space-y-4">
                 <PlanSectionHeading>{`${PLAN_STATUS.activeHeading}:`}</PlanSectionHeading>

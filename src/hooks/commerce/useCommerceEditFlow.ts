@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -33,6 +33,7 @@ export function useCommerceEditFlow() {
     const [pendingValues, setPendingValues] = useState<CommerceFormValues | null>(
         null
     );
+    const locationHydratedRef = useRef(false);
 
     const displayData = comercioData as EncargadoSucursalDisplay | null;
     const { rubros, localidades, provincias } = useBusinessLookups(canManageBusiness);
@@ -68,27 +69,22 @@ export function useCommerceEditFlow() {
     }, [displayData, form, isEditing]);
 
     useEffect(() => {
-        if (!isEditing || !displayData?.pro_id) return;
-        if (selectedProvincia !== displayData.pro_id) {
-            setSelectedProvincia(displayData.pro_id);
+        if (!isEditing) {
+            locationHydratedRef.current = false;
+            return;
         }
-    }, [displayData?.pro_id, isEditing, selectedProvincia, setSelectedProvincia]);
-
-    useEffect(() => {
-        if (!isEditing || !displayData?.loc_id || !displayData?.pro_id) return;
-        if (
-            selectedProvincia === displayData.pro_id &&
-            selectedLocalidad !== displayData.loc_id
-        ) {
+        if (locationHydratedRef.current || !displayData?.pro_id) return;
+        setSelectedProvincia(displayData.pro_id);
+        if (displayData.loc_id) {
             setSelectedLocalidad(displayData.loc_id);
         }
+        locationHydratedRef.current = true;
     }, [
         displayData?.loc_id,
         displayData?.pro_id,
         isEditing,
-        selectedLocalidad,
-        selectedProvincia,
         setSelectedLocalidad,
+        setSelectedProvincia,
     ]);
 
     const rubroOptions = useMemo(
@@ -152,6 +148,9 @@ export function useCommerceEditFlow() {
                 queryClient.invalidateQueries({
                     queryKey: businessQueryKeys.business.compliance(),
                 }),
+                queryClient.invalidateQueries({
+                    queryKey: ['sucursal-encargado'],
+                }),
             ]);
             router.refresh();
         },
@@ -197,6 +196,29 @@ export function useCommerceEditFlow() {
         setPendingValues(null);
     }, [displayData, form]);
 
+    const saveForUnsavedGuard = useCallback(async () => {
+        let saved = false;
+        await form.handleSubmit(async (values) => {
+            const originalRelacion = Number(displayData?.suc_relacion_puntos);
+            const relacionChanged =
+                Number.isFinite(originalRelacion) &&
+                originalRelacion > 0 &&
+                values.suc_relacion_puntos !== originalRelacion;
+
+            if (relacionChanged) {
+                setPendingValues(values);
+                setShowRelacionModal(true);
+                throw new Error('RELACION_CONFIRM_REQUIRED');
+            }
+
+            await submitUpdate(values);
+            saved = true;
+        })();
+        if (!saved) {
+            throw new Error('VALIDATION_FAILED');
+        }
+    }, [displayData?.suc_relacion_puntos, form, submitUpdate]);
+
     const lookupsLoading =
         rubros.isLoading || localidades.isLoading || provincias.isLoading;
 
@@ -213,6 +235,7 @@ export function useCommerceEditFlow() {
         showRelacionModal,
         setShowRelacionModal,
         handleSave,
+        saveForUnsavedGuard,
         confirmRelacionUpdate,
         cancelEdit,
         isSaving: updateMutation.isPending,

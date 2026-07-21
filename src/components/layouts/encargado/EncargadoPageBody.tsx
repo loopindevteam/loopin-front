@@ -14,7 +14,7 @@ export default function EncargadoPageBody({
 }: EncargadoPageBodyProps) {
     return (
         <div
-            className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto ${className}`.trim()}
+            className={`min-h-0 min-w-0 flex-1 overflow-y-auto px-1 ${className}`.trim()}
         >
             {children}
         </div>

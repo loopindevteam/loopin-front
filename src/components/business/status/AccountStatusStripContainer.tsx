@@ -1,12 +1,14 @@
 'use client';
 
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import AccountStatusStrip from '@/components/business/status/AccountStatusStrip';
 import { useRequestBusinessPublication } from '@/hooks/business/usePublication';
 import { useComercioData } from '@/hooks/useComercioEncargado';
 import { ApiDomainError } from '@/types/api/domain-error';
 
 export default function AccountStatusStripContainer() {
+    const queryClient = useQueryClient();
     const { comercioData, refetchComercio } = useComercioData();
     const requestPublication = useRequestBusinessPublication();
 
@@ -23,7 +25,12 @@ export default function AccountStatusStripContainer() {
                 moderacion_automatica: true,
             })
             .then(async (response) => {
-                await refetchComercio();
+                await Promise.all([
+                    refetchComercio(),
+                    queryClient.invalidateQueries({
+                        queryKey: ['sucursal-encargado'],
+                    }),
+                ]);
                 toast.success(
                     response.mensaje || 'Comercio enviado a revisión',
                     { id: toastId }

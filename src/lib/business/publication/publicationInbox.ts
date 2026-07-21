@@ -3,10 +3,10 @@ import { publicationStatusFromId } from '@/types/domain/publication';
 import { PUBLICATION_STATUS_LABELS } from './productPublicationCopy';
 
 export const PUBLICATION_INBOX = {
-    title: 'Solicitudes de publicación',
-    subtitle: 'Estado de revisión de productos y comercio',
-    empty: 'No hay solicitudes de publicación para mostrar.',
-    pendingEmpty: 'No hay solicitudes pendientes.',
+    title: 'Solicitudes de productos',
+    subtitle: 'Estado de revisión de tus productos',
+    empty: 'No hay solicitudes de productos para mostrar.',
+    pendingEmpty: 'No hay solicitudes de productos pendientes.',
     historyToggle: 'Historial',
     productLabel: 'Producto',
     commerceLabel: 'Comercio',
@@ -126,7 +126,7 @@ export function sortPublicationRequests(
     });
 }
 
-/** @deprecated Prefer sortPublicationRequests — includes commerce + products */
+/** Inbox de Productos: solo solicitudes de producto (`id_tip_sol = 2`). */
 export function filterProductPublicationRequests(
     requests: readonly PublicationRequest[]
 ): PublicationRequest[] {

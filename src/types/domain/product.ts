@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { CursorPaginationMeta } from '@/api/cursorPagination';
 import { publicationStatusIdSchema } from '@/types/domain/publication';
 
-/** Tipo producto regalo (cumpleaños, etc.) — filtro para cupón promocional cumpleaños */
+/** Tipo producto regalo / cumpleaños — filtro para cupón promocional cumpleaños (`pro_tip_id === 3`) */
 export const PRO_TIPO_PRODUCTO_REGALO = 3;
 
 /**

@@ -8,6 +8,8 @@ import { CuponModalStep2Productos } from '@/components/modals/CuponModalStep2Pro
 import { CuponModalStep3Promocion, CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData, CuponModalStep2Puntos } from '@/components/modals/CuponModalPaso2Puntos';
 import { UpdateEstadoCuponModal } from '@/components/modals/UpdateEstadoCuponModal';
+import { PlanUpgradeRequiredDialog } from '@/components/business/plan';
+import type { PlanUpgradeRequiredPrompt } from '@/lib/business/plan';
 import { CuponView, PromocionSubtipo, TipoCupon } from '@/types/codigos';
 import { Product } from '@/types/product';
 
@@ -52,10 +54,13 @@ interface CuponTableModalsProps {
     onConfirmUpdateEstado: (nuevoEstado: number) => Promise<void>;
     onCloseDeleteDialog: () => void;
     onConfirmDelete: () => Promise<void>;
+    planUpgradePrompt: PlanUpgradeRequiredPrompt | null;
+    onClosePlanUpgradeDialog: () => void;
 }
 
 export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     currentModal,
+    promocionSubtipo,
     selectedProducto,
     productosParaPromocion,
     loadingProductos,
@@ -79,6 +84,8 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     onConfirmUpdateEstado,
     onCloseDeleteDialog,
     onConfirmDelete,
+    planUpgradePrompt,
+    onClosePlanUpgradeDialog,
 }) => {
     return (
         <>
@@ -113,6 +120,7 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onBack={onBackToStep2}
                 onSubmit={onSubmitPromocion}
                 productoSeleccionado={selectedProducto}
+                promocionSubtipo={promocionSubtipo}
                 isLoading={asyncUi.creating}
                 stepBadge="PASO 4"
             />
@@ -146,6 +154,13 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 confirmText="Eliminar"
                 cancelText="Cancelar"
                 variant="danger"
+            />
+
+            <PlanUpgradeRequiredDialog
+                isOpen={planUpgradePrompt != null}
+                onClose={onClosePlanUpgradeDialog}
+                title={planUpgradePrompt?.title ?? ''}
+                message={planUpgradePrompt?.message ?? ''}
             />
         </>
     );

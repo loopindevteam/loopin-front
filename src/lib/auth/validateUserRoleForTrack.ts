@@ -46,6 +46,9 @@ export async function validateUserRoleForTrack(
             return null;
         }
 
+        if (await fetchRoleValidation(apiBaseUrl, token, '/usuarios/validate_admin')) {
+            return 'admin';
+        }
         if (await fetchRoleValidation(apiBaseUrl, token, '/usuarios/validate_cliente')) {
             return 'cliente';
         }

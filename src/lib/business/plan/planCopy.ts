@@ -55,6 +55,18 @@ export const PLAN_LIMIT_ERROR_COPY = {
     noData: 'Sin datos',
 } as const;
 
+/** Modal apilado cuando una mutación choca con el plan (feature / límite). */
+export const PLAN_UPGRADE_REQUIRED_COPY = {
+    title: 'No incluido en tu plan',
+    titleLimit: 'Límite de tu plan',
+    bodyFeature:
+        'Esta funcionalidad no está disponible en tu plan actual. Actualizá tu plan para desbloquearla y seguir creciendo.',
+    bodyLimit: (limitLabel: string) =>
+        `Alcanzaste el límite de ${limitLabel.toLowerCase()}. Actualizá tu plan para ampliar el cupo y continuar.`,
+    back: 'Volver',
+    upgrade: 'Ver planes',
+} as const;
+
 export function getPlanLimitLabel(code: PlanLimitCode): string {
     return PLAN_LIMIT_LABELS[code];
 }

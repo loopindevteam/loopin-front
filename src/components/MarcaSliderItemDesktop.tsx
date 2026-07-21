@@ -5,6 +5,7 @@ import Image from "next/image";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { getImageSiglas, isValidImageUrl } from "@/utils/imageUrl";
+import { resolveBrandColor } from "@/lib/business/brand";
 
 interface MarcaSliderItemDesktopProps {
     sucursalesSlider: Sucursal[];
@@ -32,9 +33,7 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
 
     const hasValidImage = isValidImageUrl(sucursal.suc_url_foto) && !imageError;
 
-    const backgroundColor = sucursal.suc_color && sucursal.suc_color !== '#FFFFF'
-        ? sucursal.suc_color
-        : 'var(--violet)';
+    const backgroundColor = resolveBrandColor(sucursal.suc_color);
 
     return (
         <m.div

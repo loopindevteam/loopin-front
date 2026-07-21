@@ -1,10 +1,7 @@
 'use client';
 
 import { usePublicationInboxFlow } from '@/hooks/publication/usePublicationInboxFlow';
-import {
-    publicationRequestInboxDateLine,
-    publicationRequestTypeLabel,
-} from '@/lib/business/publication/publicationInbox';
+import { publicationRequestInboxDateLine } from '@/lib/business/publication/publicationInbox';
 import { PublicationInboxSkeleton } from '@/components/features/publication/PublicationInboxSkeleton';
 import { publicationStatusFromId } from '@/types/domain/publication';
 import type { PublicationRequest } from '@/types/domain/publication';
@@ -35,14 +32,12 @@ function StatusBadge({
 
 function PendingRequestRow({
     request,
-    typeLabel,
     subjectLabel,
     statusLabel,
     reviewComment,
     manualReviewLabel,
 }: {
     request: PublicationRequest;
-    typeLabel: string;
     subjectLabel: string;
     statusLabel: string;
     reviewComment: string | null;
@@ -54,7 +49,6 @@ function PendingRequestRow({
         <li className="border-b border-gray-200 py-4 last:border-b-0">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                    <p className="text-xs text-gray-500">{typeLabel}</p>
                     <p className="text-sm font-semibold text-gray-900 truncate">
                         {subjectLabel}
                     </p>
@@ -146,7 +140,6 @@ export default function PublicationRequestsPanel() {
                         <PendingRequestRow
                             key={request.id_sol_pub}
                             request={request}
-                            typeLabel={publicationRequestTypeLabel(request)}
                             subjectLabel={getSubjectLabel(request)}
                             statusLabel={getStatusLabel(request)}
                             reviewComment={getReviewComment(request)}

@@ -4,6 +4,7 @@ import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 import Link from 'next/link';
 import { useState } from 'react';
 import { getImageSiglas, isValidImageUrl } from '@/utils/imageUrl';
+import { resolveBrandColor } from '@/lib/business/brand';
 
 interface MarcaSliderItemProps {
     marca: Sucursal;
@@ -15,9 +16,7 @@ export const MarcaSliderItem = ({ marca, className = '' }: MarcaSliderItemProps)
 
     const hasValidImage = isValidImageUrl(marca.suc_url_foto) && !imageError;
 
-    const backgroundColor = marca.suc_color && marca.suc_color !== '#FFFFF'
-        ? marca.suc_color
-        : 'var(--violet)';
+    const backgroundColor = resolveBrandColor(marca.suc_color);
 
     return (
         <Link

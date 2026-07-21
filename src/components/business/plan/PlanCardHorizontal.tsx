@@ -1,6 +1,6 @@
 'use client';
 
-import { PLAN_UI, formatPlanPriceParts } from '@/lib/business/plan';
+import { PLAN_UI, PREMIUM_PLAN_CODE, formatPlanPriceParts } from '@/lib/business/plan';
 import type { PlanCardBaseProps } from './planCardTypes';
 import PlanCtaButton from './PlanCtaButton';
 import PlanLimitList from './PlanLimitList';
@@ -26,40 +26,36 @@ export default function PlanCardHorizontal({
     });
 
     const { amount, suffix } = formatPlanPriceParts(plan);
-    const highlighted = showCurrentBadge;
+    const isPremium = plan.pla_codigo === PREMIUM_PLAN_CODE;
+    const isApplied = showCurrentBadge;
+    const inverted = isPremium;
+
+    const articleClass = isApplied
+        ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
+        : isPremium
+          ? 'border-zinc-800 shadow-md ring-1 ring-zinc-900/20'
+          : 'border-gray-200 hover:border-[var(--violet-200)] hover:shadow-md';
+
+    const panelClass = inverted ? 'bg-zinc-950 text-white' : 'bg-white';
 
     return (
         <article
-            className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow ${
-                highlighted
-                    ? 'border-[var(--violet)] shadow-md ring-1 ring-[var(--violet)]'
-                    : 'border-gray-200 hover:border-[var(--violet-200)] hover:shadow-md'
-            }`}
+            className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow ${articleClass}`}
         >
             <div className="flex flex-col lg:flex-row lg:items-stretch">
                 <div
-                    className={`flex flex-col p-5 sm:p-6 lg:w-[38%] lg:shrink-0 lg:p-8 ${
-                        highlighted
-                            ? 'bg-[var(--violet)] text-white'
-                            : 'bg-white'
-                    }`}
+                    className={`flex flex-col p-5 sm:p-6 lg:w-[38%] lg:shrink-0 lg:p-8 ${panelClass}`}
                 >
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         <h3
                             className={`text-lg font-semibold ${
-                                highlighted ? 'text-white' : 'text-[var(--violet)]'
+                                inverted ? 'text-white' : 'text-[var(--violet)]'
                             }`}
                         >
                             {plan.pla_nombre}
                         </h3>
-                        {showCurrentBadge ? (
-                            <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
-                                    highlighted
-                                        ? 'bg-white/20 text-white'
-                                        : 'bg-[var(--violet)] text-white'
-                                }`}
-                            >
+                        {isApplied ? (
+                            <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-medium text-white">
                                 {badgeLabel}
                             </span>
                         ) : null}
@@ -68,7 +64,7 @@ export default function PlanCardHorizontal({
                     <div className="mb-3 flex flex-wrap items-baseline gap-x-2">
                         <span
                             className={`text-3xl font-bold sm:text-4xl ${
-                                highlighted ? 'text-white' : 'text-[var(--violet)]'
+                                inverted ? 'text-white' : 'text-[var(--violet)]'
                             }`}
                         >
                             {amount}
@@ -76,7 +72,7 @@ export default function PlanCardHorizontal({
                         {suffix ? (
                             <span
                                 className={`text-sm font-medium ${
-                                    highlighted ? 'text-white/80' : 'text-gray-500'
+                                    inverted ? 'text-white/80' : 'text-gray-500'
                                 }`}
                             >
                                 {suffix}
@@ -87,7 +83,7 @@ export default function PlanCardHorizontal({
                     {plan.pla_descripcion ? (
                         <p
                             className={`mb-6 text-sm leading-relaxed ${
-                                highlighted ? 'text-white/85' : 'text-gray-600'
+                                inverted ? 'text-white/85' : 'text-gray-600'
                             } ${expandDescription ? '' : 'line-clamp-3'}`}
                         >
                             {plan.pla_descripcion}
@@ -101,7 +97,7 @@ export default function PlanCardHorizontal({
                             cta={cta}
                             onSubscribe={() => onSubscribe?.(plan)}
                             rounded="full"
-                            buttonVariant={highlighted ? 'light' : undefined}
+                            buttonVariant={inverted ? 'light' : undefined}
                         />
                     </div>
                 </div>

@@ -1,26 +1,35 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PublicationApi } from '@/api/endpoints/publication';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import {
-    ADMIN_STATUS_UNDER_REVIEW,
+    emptyMessageForAdminFilter,
+    idEstSolForStatusFilter,
     tipSolForScope,
+    type AdminManualReviewFilter,
     type AdminModerationScope,
+    type AdminStatusFilter,
 } from '@/lib/business/adminModeration';
 import { toApiDomainError } from '@/types/api/domain-error';
+import type { CursorPaginationState } from '@/types/api/common.types';
 import type { PublicationRequest } from '@/types/domain/publication';
 
 const publicationApi = new PublicationApi();
 const DEFAULT_LIMIT = 20;
 
 export function useAdminModerationInbox(scope: AdminModerationScope) {
+    const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [onlyManualReview, setOnlyManualReview] = useState(false);
+    const [statusFilter, setStatusFilter] =
+        useState<AdminStatusFilter>('under_review');
+    const [manualReviewFilter, setManualReviewFilter] =
+        useState<AdminManualReviewFilter>('all');
+    const [limite, setLimiteState] = useState(DEFAULT_LIMIT);
     const [cursor, setCursor] = useState<number | null>(null);
-    const [accumulated, setAccumulated] = useState<PublicationRequest[]>([]);
+    const [cursorStack, setCursorStack] = useState<(number | null)[]>([]);
 
     useEffect(() => {
         const handle = window.setTimeout(() => {
@@ -29,21 +38,41 @@ export function useAdminModerationInbox(scope: AdminModerationScope) {
         return () => window.clearTimeout(handle);
     }, [search]);
 
-    useEffect(() => {
+    const resetPagination = useCallback(() => {
         setCursor(null);
-        setAccumulated([]);
-    }, [scope, debouncedSearch, onlyManualReview]);
+        setCursorStack([]);
+    }, []);
+
+    useEffect(() => {
+        resetPagination();
+    }, [
+        scope,
+        debouncedSearch,
+        statusFilter,
+        manualReviewFilter,
+        limite,
+        resetPagination,
+    ]);
+
+    const onlyManualReview = manualReviewFilter === 'manual';
 
     const queryParams = useMemo(
         () => ({
             id_tip_sol: tipSolForScope(scope),
-            id_est_sol: ADMIN_STATUS_UNDER_REVIEW,
+            id_est_sol: idEstSolForStatusFilter(statusFilter),
             q: debouncedSearch || undefined,
             requiere_revision_manual: onlyManualReview || undefined,
             cursor,
-            limite: DEFAULT_LIMIT,
+            limite,
         }),
-        [scope, debouncedSearch, onlyManualReview, cursor]
+        [
+            scope,
+            debouncedSearch,
+            statusFilter,
+            onlyManualReview,
+            cursor,
+            limite,
+        ]
     );
 
     const query = useQuery({
@@ -56,47 +85,78 @@ export function useAdminModerationInbox(scope: AdminModerationScope) {
             }
         },
         staleTime: 60_000,
+        placeholderData: (previous) => previous,
     });
 
-    useEffect(() => {
-        if (!query.data) return;
-        setAccumulated((prev) => {
-            if (cursor == null) return query.data.solicitudes;
-            const seen = new Set(prev.map((item) => item.id_sol_pub));
-            const next = query.data.solicitudes.filter(
-                (item) => !seen.has(item.id_sol_pub)
-            );
-            return [...prev, ...next];
-        });
-    }, [query.data, cursor]);
-
+    const requests: PublicationRequest[] = query.data?.solicitudes ?? [];
     const hayMas = query.data?.paginacion?.hay_mas ?? false;
     const nextCursor = query.data?.paginacion?.siguiente_cursor ?? null;
 
-    const loadMore = useCallback(() => {
-        if (!hayMas || nextCursor == null || query.isFetching) return;
-        setCursor(nextCursor);
-    }, [hayMas, nextCursor, query.isFetching]);
+    const pagination: CursorPaginationState = useMemo(
+        () => ({
+            limite,
+            hay_mas: hayMas,
+            siguiente_cursor: nextCursor,
+            canGoBack: cursorStack.length > 0,
+            count: requests.length,
+        }),
+        [limite, hayMas, nextCursor, cursorStack.length, requests.length]
+    );
+
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (!hayMas || query.isFetching) return;
+            setCursorStack((prev) => [...prev, cursor]);
+            setCursor(siguienteCursor);
+        },
+        [cursor, hayMas, query.isFetching]
+    );
+
+    const goPrev = useCallback(() => {
+        if (cursorStack.length === 0 || query.isFetching) return;
+        setCursorStack((prev) => {
+            const next = [...prev];
+            const previousCursor = next.pop() ?? null;
+            setCursor(previousCursor);
+            return next;
+        });
+    }, [cursorStack.length, query.isFetching]);
+
+    const setLimite = useCallback((next: number) => {
+        setLimiteState(next);
+    }, []);
 
     const refetch = useCallback(async () => {
-        setCursor(null);
-        setAccumulated([]);
-        await query.refetch();
-    }, [query]);
+        resetPagination();
+        await queryClient.invalidateQueries({
+            queryKey: businessQueryKeys.publication.requests(),
+        });
+    }, [queryClient, resetPagination]);
+
+    const errorMessage =
+        query.error instanceof Error
+            ? query.error.message
+            : query.isError
+              ? 'Error al cargar solicitudes'
+              : null;
 
     return {
-        requests: accumulated,
-        isLoading: query.isLoading && cursor == null,
-        isFetchingMore: query.isFetching && cursor != null,
+        requests,
+        isLoading: query.isLoading && !query.data,
         isError: query.isError,
-        error: query.error,
+        error: errorMessage,
         refetch,
-        isEmpty: !query.isLoading && accumulated.length === 0,
+        isEmpty: !query.isLoading && requests.length === 0,
+        emptyMessage: emptyMessageForAdminFilter(scope, statusFilter),
         search,
         setSearch,
-        onlyManualReview,
-        setOnlyManualReview,
-        hayMas,
-        loadMore,
+        statusFilter,
+        setStatusFilter,
+        manualReviewFilter,
+        setManualReviewFilter,
+        pagination,
+        setLimite,
+        goNext,
+        goPrev,
     };
 }

@@ -2,14 +2,20 @@
 
 import { useSidebar } from "@/context/SideBarContext";
 
+export const PANEL_LAYOUT_MAIN_CLASS =
+    "flex min-h-dvh w-full min-w-0 flex-col bg-[var(--violet-50)] transition-[padding-left] duration-300";
+
+export const PANEL_LAYOUT_CONTENT_CLASS =
+    "flex min-h-0 w-full min-w-0 flex-1 flex-col px-[var(--encargado-gutter)] pb-[var(--encargado-gutter)]";
+
 export default function EncargadoLayout({ children }: { children: React.ReactNode }) {
     const { isExpanded } = useSidebar();
 
     return (
         <main
-            className={`flex min-h-dvh w-full min-w-0 flex-col overflow-x-hidden bg-[var(--violet-50)] pt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+var(--encargado-mobile-nav-h,0px)+var(--encargado-gutter,1rem))] transition-[padding-left] duration-300 ${isExpanded ? "md:pl-80" : "md:pl-20"}`}
+            className={`${PANEL_LAYOUT_MAIN_CLASS} pt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+var(--encargado-mobile-nav-h,0px)+var(--encargado-gutter,1rem))] ${isExpanded ? "md:pl-80" : "md:pl-20"}`}
         >
-            <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col px-[var(--encargado-gutter)] pb-[var(--encargado-gutter)]">
+            <div className={PANEL_LAYOUT_CONTENT_CLASS}>
                 {children}
             </div>
         </main>

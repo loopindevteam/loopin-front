@@ -157,6 +157,11 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '5mb',
+    },
+  },
   async headers() {
     const contentSecurityPolicy = buildContentSecurityPolicy();
 

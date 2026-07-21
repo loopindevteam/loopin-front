@@ -48,14 +48,14 @@ const Modal = ({
     return (
         <>
             <div
-                className={`fixed inset-0 bg-[rgba(0,0,0,0.3)] backdrop-blur-sm flex items-center justify-center z-50 ${
+                className={`fixed inset-0 flex items-center justify-center z-50 ${
                     isClosing ? 'animate-fade-out' : 'animate-fade-in'
                 }`}
             >
                 <button
                     type="button"
                     aria-label="Cerrar"
-                    className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                    className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                     onClick={handleClose}
                 />
                 <div

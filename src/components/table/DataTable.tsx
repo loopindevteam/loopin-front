@@ -15,6 +15,7 @@ import {
 import { TablePagination } from './TablePagination';
 import { cn } from '@/utils/utils';
 import ErrorMessage from '../ui/ErrorMessage';
+import SpinnerLoader from '@/components/ui/SpinerLoader';
 import type { CursorPaginationState } from '@/types/api/common.types';
 
 interface DataTableProps<TData> {
@@ -122,14 +123,14 @@ export function DataTable<TData>({
                                 {headerGroup.headers.map((header) => (
                                     <th
                                         key={header.id}
-                                        className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                        className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider"
                                     >
                                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
                                             <button
                                                 type="button"
                                                 className={cn(
                                                     "flex items-center space-x-1 bg-transparent border-0 p-0 text-left w-full",
-                                                    "cursor-pointer select-none hover:text-foreground"
+                                                    "cursor-pointer select-none hover:text-gray-900"
                                                 )}
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
@@ -174,8 +175,8 @@ export function DataTable<TData>({
                             <tr>
                                 <td colSpan={columns.length} className="px-2 sm:px-4 py-6 sm:py-10 text-center">
                                     <div className="flex items-center justify-center">
-                                        <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-violet"></div>
-                                        <span className="ml-2 text-[11px] sm:text-xs text-gray-400">Cargando...</span>
+                                        <SpinnerLoader color="text-[var(--violet)]" size="h-4 w-4 sm:h-5 sm:w-5" />
+                                        <span className="ml-2 text-[11px] sm:text-xs text-gray-600">Cargando...</span>
                                     </div>
                                 </td>
                             </tr>
@@ -186,7 +187,7 @@ export function DataTable<TData>({
                                     className="hover:bg-gray-50 transition-colors"
                                 >
                                     {row.getVisibleCells().map((cell) => (
-                                        <td key={cell.id} className="px-2 sm:px-3 py-2 sm:py-2.5 whitespace-nowrap text-[11px] sm:text-xs text-foreground">
+                                        <td key={cell.id} className="px-2 sm:px-3 py-2 sm:py-2.5 whitespace-nowrap text-[11px] sm:text-xs font-medium text-gray-900">
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </td>
                                     ))}
@@ -201,7 +202,7 @@ export function DataTable<TData>({
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                             </svg>
                                         )}
-                                        <p className="text-[11px] sm:text-xs font-medium text-gray-400">{emptyMessage}</p>
+                                        <p className="text-[11px] sm:text-xs font-medium text-gray-600">{emptyMessage}</p>
                                     </div>
                                 </td>
                             </tr>

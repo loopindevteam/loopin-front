@@ -1,4 +1,5 @@
 export const FREE_PLAN_CODE = 'loopin_plan_gratis';
+export const PREMIUM_PLAN_CODE = 'loopin_plan_empresa';
 
 export const WARNING_THRESHOLD = 0.8;
 

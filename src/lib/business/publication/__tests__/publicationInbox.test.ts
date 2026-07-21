@@ -1,6 +1,7 @@
 import {
     formatPublicationInboxDate,
     formatPublicationInboxDateLine,
+    filterProductPublicationRequests,
     isPublicationInboxPending,
     partitionPublicationInbox,
     publicationRequestInboxDateLine,
@@ -32,7 +33,7 @@ const baseRequest: PublicationRequest = {
 };
 
 describe('publicationInbox', () => {
-    it('sorts requests by date desc and keeps commerce + products', () => {
+    it('sorts requests by date desc', () => {
         const requests = sortPublicationRequests([
             { ...baseRequest, id_sol_pub: 1, id_tip_sol: 1, pro_id: null, sol_pub_fec_request: '2026-01-01T10:00:00Z' },
             { ...baseRequest, id_sol_pub: 2, sol_pub_fec_request: '2026-01-01T10:00:00Z' },
@@ -41,9 +42,17 @@ describe('publicationInbox', () => {
 
         expect(requests).toHaveLength(3);
         expect(requests[0]?.id_sol_pub).toBe(3);
-        const commerce = requests.find((item) => item.id_tip_sol === 1);
-        expect(commerce).toBeDefined();
-        expect(publicationRequestSubjectLabel(commerce!)).toBe('Comercio');
+    });
+
+    it('filters product inbox to exclude commerce requests', () => {
+        const filtered = filterProductPublicationRequests([
+            { ...baseRequest, id_sol_pub: 1, id_tip_sol: 1, pro_id: null },
+            { ...baseRequest, id_sol_pub: 2, id_tip_sol: 2, pro_id: 5 },
+            { ...baseRequest, id_sol_pub: 3, id_tip_sol: 1, pro_id: null },
+        ]);
+
+        expect(filtered.map((item) => item.id_sol_pub)).toEqual([2]);
+        expect(filtered.every((item) => item.id_tip_sol === 2)).toBe(true);
     });
 
     it('maps status label', () => {

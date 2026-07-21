@@ -1,4 +1,5 @@
 import React from "react";
+import SpinnerLoader from "@/components/ui/SpinerLoader";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     /** Acción secundaria en modales violeta: borde fino, sin relleno llamativo (Cancelar / Volver). */
@@ -81,12 +82,9 @@ const iconSizes: Record<"sm" | "md" | "lg", number> = {
 
 function ButtonSpinner({ light = true }: { light?: boolean }) {
     return (
-        <div
-            className={`w-4 h-4 border-2 rounded-full animate-spin ${
-                light
-                    ? "border-white border-t-transparent"
-                    : "border-[var(--violet)] border-t-transparent"
-            }`}
+        <SpinnerLoader
+            size="h-4 w-4"
+            color={light ? "text-white" : "text-[var(--violet)]"}
         />
     );
 }

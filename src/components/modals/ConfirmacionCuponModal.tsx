@@ -39,11 +39,11 @@ export default function ConfirmacionCuponModal() {
 
     return (
         <div
-            className={`fixed inset-0 z-99 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={closeAndClearModal}
             />
             <div
@@ -64,19 +64,13 @@ export default function ConfirmacionCuponModal() {
                         <div className="flex-shrink-0">
                             <AlertTriangle size={32} className="text-[var(--violet-200)]" />
                         </div>
-                        <span
-                            className={`bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
+                        <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-lg">
                             CONFIRMAR CANJE
                         </span>
                     </div>
 
                     {producto && (
-                        <div
-                            className={`flex gap-4 transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
+                        <div className="flex gap-4">
                             <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-[var(--violet-600)]">
                                 <Image
                                     src={producto.pro_url_foto}
@@ -94,18 +88,12 @@ export default function ConfirmacionCuponModal() {
                         </div>
                     )}
 
-                    <div
-                        className={`text-center text-md text-[var(--violet-100)] transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="text-center text-md text-[var(--violet-100)]">
                         ¿Estás seguro de que deseas canjear este producto? Se descontarán {producto?.pro_puntos_canje} puntos de tu cuenta.
                     </div>
 
                     {producto?.pro_tyc && (
-                        <div
-                            className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                             <div className="flex items-start space-x-2">
                                 <div className="flex-shrink-0 mt-0.5">
                                     <AlertTriangle size={15} className="text-amber-800" />
@@ -122,10 +110,7 @@ export default function ConfirmacionCuponModal() {
                         </div>
                     )}
 
-                    <div
-                        className={`flex gap-3 pt-4 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="flex gap-3 pt-4">
                         <Button
                             onClick={closeAndClearModal}
                             variant="danger"

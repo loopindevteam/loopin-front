@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPlanPriceParts } from '@/lib/business/plan';
+import { PREMIUM_PLAN_CODE, formatPlanPriceParts } from '@/lib/business/plan';
 import type { PlanCardBaseProps } from './planCardTypes';
 import PlanCtaButton from './PlanCtaButton';
 import PlanLimitList from './PlanLimitList';
@@ -26,36 +26,59 @@ export default function PlanCardVertical({
     });
 
     const { amount, suffix } = formatPlanPriceParts(plan);
+    const isPremium = plan.pla_codigo === PREMIUM_PLAN_CODE;
+    const isApplied = showCurrentBadge;
+    const inverted = isPremium;
+
+    const articleClass = isApplied
+        ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
+        : isPremium
+          ? 'border-zinc-800 shadow-md ring-1 ring-zinc-900/20'
+          : 'border-gray-200 hover:border-[var(--violet-200)] hover:shadow-md';
+
+    const headerClass = inverted
+        ? 'bg-zinc-950 text-white'
+        : isApplied
+          ? 'bg-emerald-50'
+          : 'bg-gray-50';
 
     return (
         <article
-            className={`flex h-full flex-col rounded-2xl border bg-white p-3 shadow-sm transition-shadow sm:p-4 ${
-                showCurrentBadge
-                    ? 'border-[var(--violet)] shadow-md ring-1 ring-[var(--violet)]'
-                    : 'border-gray-200 hover:border-[var(--violet-200)] hover:shadow-md'
-            }`}
+            className={`flex h-full flex-col rounded-2xl border bg-white p-3 shadow-sm transition-shadow sm:p-4 ${articleClass}`}
         >
-            <div
-                className={`mb-4 rounded-xl p-4 ${
-                    showCurrentBadge ? 'bg-[var(--violet-50)]' : 'bg-gray-50'
-                }`}
-            >
+            <div className={`mb-4 rounded-xl p-4 ${headerClass}`}>
                 <div className="mb-3 flex items-start justify-between gap-2">
-                    <span className="inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--violet)] shadow-sm">
+                    <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide shadow-sm ${
+                            inverted
+                                ? 'bg-white/15 text-white'
+                                : 'bg-white text-[var(--violet)]'
+                        }`}
+                    >
                         {plan.pla_nombre}
                     </span>
-                    {showCurrentBadge ? (
-                        <span className="shrink-0 rounded-full bg-[var(--violet)] px-2 py-0.5 text-[10px] font-medium text-white">
+                    {isApplied ? (
+                        <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-medium text-white">
                             {badgeLabel}
                         </span>
                     ) : null}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-                    <span className="text-2xl font-bold text-[var(--violet)] sm:text-3xl">
+                    <span
+                        className={`text-2xl font-bold sm:text-3xl ${
+                            inverted ? 'text-white' : 'text-[var(--violet)]'
+                        }`}
+                    >
                         {amount}
                     </span>
                     {suffix ? (
-                        <span className="text-sm font-medium text-gray-500">{suffix}</span>
+                        <span
+                            className={`text-sm font-medium ${
+                                inverted ? 'text-white/80' : 'text-gray-500'
+                            }`}
+                        >
+                            {suffix}
+                        </span>
                     ) : null}
                 </div>
             </div>

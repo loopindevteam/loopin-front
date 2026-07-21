@@ -78,18 +78,19 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9998 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-9998 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={handleCloseModal}
             />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-95 translate-y-8"
-                    }`}
+                className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
+                    isMounted && !isClosing
+                        ? 'opacity-100 scale-100 translate-y-0'
+                        : 'opacity-0 scale-95 translate-y-8'
+                }`}
             >
                 <CanjeModalPaso2Header
                     isMounted={isMounted}

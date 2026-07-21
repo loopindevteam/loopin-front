@@ -258,7 +258,7 @@ export default function AuthContent() {
                                 >
                                     {ui.isLoading ? (
                                         <div className="flex items-center justify-center space-x-2">
-                                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                            <SpinnerLoader size="h-5 w-5" />
                                             <span>Restableciendo...</span>
                                         </div>
                                     ) : (

@@ -71,11 +71,11 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
                     variant="outline"
                     disabled={isBusy || !canPublishFromModal}
                     onClick={onPublish}
-                    title={publishDisabledReason ?? 'Enviar a revisión'}
+                    title={publishDisabledReason ?? PRODUCT_PUBLICATION_REASONS.sendToReview}
                     className="sm:w-auto sm:min-w-[10rem]"
                 >
                     <Send size={16} className="mr-2 shrink-0" aria-hidden />
-                    Enviar a revisión
+                    {PRODUCT_PUBLICATION_REASONS.sendToReview}
                 </Button>
             ) : null}
 

@@ -21,17 +21,23 @@ export const PRODUCT_PUBLICATION_REASONS = {
     saveBeforePublish: 'Guardá los cambios antes de enviar a revisión.',
     editResetsDraft:
         'Al guardar, el producto vuelve a borrador y deberás enviarlo a revisión de nuevo.',
-    publishConfirmTitle: 'Enviar a revisión',
+    publishConfirmTitle: 'Mandar a revisión',
     publishConfirmMessage:
         'Tu producto será revisado por un moderador para publicarlo. ¿Querés continuar?',
     publishSuccess: 'Producto enviado a revisión',
     planLimitReached: 'Alcanzaste el límite de productos publicados de tu plan.',
     createDraft: 'Crear borrador',
     createAndPublish: 'Crear y enviar a revisión',
+    sendToReview: 'Mandar a revisión',
     draftSavedPublishFromTable:
-        'Producto guardado como borrador. Enviá a revisión desde la tabla.',
+        'Producto guardado como borrador. Mandalo a revisión desde la tabla.',
     draftSavedPublishFailed:
         'El producto quedó guardado como borrador, pero no se pudo enviar a revisión.',
+    editConflict:
+        'No se puede editar: el producto está en revisión o tiene una solicitud pendiente.',
+    imageTooLarge:
+        'La imagen es demasiado grande. Probá con una de menor tamaño (máx. ~5 MB).',
+    mutationFailed: 'No se pudo guardar el producto. Intentá de nuevo.',
 } as const;
 
 export type ProductPublicationTone =

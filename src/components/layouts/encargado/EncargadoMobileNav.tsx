@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, LogOut, Menu, Settings, X } from 'lucide-react';
+import { ChevronDown, Gift, LogOut, Menu, Settings, ShoppingBag, X } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 import MenuItem from '@/components/MenItem';
+import { GlassmorphismButton } from '@/components/ui/buttons/ButtonGlass';
 import { useEncargadoNavContext } from '@/components/layouts/encargado/EncargadoNavProvider';
 import { SIDEBAR_PUBLICATION_CHIP } from '@/lib/business/accountStatus';
 
@@ -26,6 +27,8 @@ export default function EncargadoMobileNav() {
         publicationState,
         navigate,
         goToConfig,
+        goToNewVenta,
+        goToNewCanje,
         handleLogout,
         showConfigure,
     } = useEncargadoNavContext();
@@ -80,6 +83,16 @@ export default function EncargadoMobileNav() {
     const handleLogoutClick = () => {
         setIsOpen(false);
         handleLogout();
+    };
+
+    const handleNewVenta = () => {
+        setIsOpen(false);
+        goToNewVenta();
+    };
+
+    const handleNewCanje = () => {
+        setIsOpen(false);
+        goToNewCanje();
     };
 
     return (
@@ -182,6 +195,23 @@ export default function EncargadoMobileNav() {
                                 Encargado:{' '}
                                 <span className="font-medium text-white">{managerName}</span>
                             </p>
+                        </div>
+
+                        <div className="mb-4 grid grid-cols-2 gap-3">
+                            <GlassmorphismButton
+                                label="Venta"
+                                variant="info"
+                                size="sm"
+                                icon={<ShoppingBag size={18} />}
+                                onClick={handleNewVenta}
+                            />
+                            <GlassmorphismButton
+                                label="Canje"
+                                variant="warning"
+                                size="sm"
+                                icon={<Gift size={18} />}
+                                onClick={handleNewCanje}
+                            />
                         </div>
 
                         <ul className="space-y-2">

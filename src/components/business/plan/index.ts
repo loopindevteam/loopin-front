@@ -12,5 +12,6 @@ export { default as PlanLimitUsagePanel } from './PlanLimitUsagePanel';
 export { default as ComplianceRefreshButton } from './ComplianceRefreshButton';
 export { default as PlanPromptBanner } from './PlanPromptBanner';
 export { default as PlanUpgradeStrip } from './PlanUpgradeStrip';
+export { default as PlanUpgradeRequiredDialog } from './PlanUpgradeRequiredDialog';
 export { default as PlanInlineLimitAlerts } from './PlanInlineLimitAlerts';
 export { default as PlanLimitBanner } from './PlanLimitBanner';

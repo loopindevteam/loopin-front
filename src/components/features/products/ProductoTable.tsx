@@ -17,7 +17,6 @@ import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/pl
 import { Product } from '@/types/product';
 import { ProductoFormModalContainer } from '@/components/modals/ProductFormModal';
 import { createProductoColumns } from './ProductColumns';
-import ErrorMessage from '@/components/ui/ErrorMessage';
 import { useCategorias } from '@/hooks/useCategoria';
 import { logger } from '@/utils/logger';
 import { useToast } from '@/hooks/useToast';
@@ -25,6 +24,7 @@ import { isFormSubmitData } from '@/utils/imageUrl';
 import {
     PRODUCT_PUBLICATION_REASONS,
     resolveCreatedProductId,
+    resolveProductMutationErrorMessage,
 } from '@/lib/business/publication';
 import {
     resolvePlanLimitMutationMessage,
@@ -70,7 +70,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
     const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
     const [selectedProducto, setSelectedProducto] = useState<Product | null>(null);
     const [publishTargetId, setPublishTargetId] = useState<number | null>(null);
-    const [error, setError] = useState<string | null>(null);
 
     const { categorias } = useCategorias();
     const { showToast } = useToast();
@@ -81,14 +80,12 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
     const handleCreate = useCallback(() => {
         logger.log('🆕 Iniciando creación de producto');
         setSelectedProducto(null);
-        setError(null);
         setIsFormModalOpen(true);
     }, []);
 
     const handleEdit = useCallback((producto: Product) => {
         logger.log('✏️ Iniciando edición de producto:', producto);
         setSelectedProducto(producto);
-        setError(null);
         setIsFormModalOpen(true);
     }, []);
 
@@ -139,7 +136,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         if (!productId) return;
         const partialDraft = publishTargetId != null && !selectedProducto;
         try {
-            setError(null);
             await publishMutation.mutateAsync(productId);
             showToast(PRODUCT_PUBLICATION_REASONS.publishSuccess, 'success');
             setIsPublishDialogOpen(false);
@@ -170,8 +166,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         options?: ProductSubmitOptions
     ) => {
         try {
-            setError(null);
-
             if (!selectedProducto) {
                 const created = await createProducto(data as FormData);
                 const intent = options?.intent ?? 'draft';
@@ -189,10 +183,20 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                         return;
                     }
 
-                    setPublishTargetId(proId);
-                    setSelectedProducto(null);
+                    // Ya eligió "crear y enviar a revisión": publicar directo, sin confirmación extra.
                     setIsFormModalOpen(false);
-                    setIsPublishDialogOpen(true);
+                    setSelectedProducto(null);
+                    setPublishTargetId(null);
+                    try {
+                        await publishMutation.mutateAsync(proId);
+                        showToast(PRODUCT_PUBLICATION_REASONS.publishSuccess, 'success');
+                    } catch (publishError) {
+                        try {
+                            handlePublishError(publishError, { partialDraft: true });
+                        } catch {
+                            // Ya se mostró toast; el producto quedó como borrador.
+                        }
+                    }
                     return;
                 }
             } else {
@@ -246,26 +250,14 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
 
         } catch (error) {
             logger.error('❌ Error en handleFormSubmit:', error);
-            if (
-                error instanceof ApiDomainError &&
-                (error.code === 'CONFLICT' || error.status === 409)
-            ) {
-                const message =
-                    'No se puede editar: el producto está en revisión o tiene una solicitud pendiente.';
-                setError(message);
-                showToast(message, 'error');
-                throw error;
-            }
-            const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
-            setError(errorMessage);
-            throw error;
+            // Toast lo muestra el modal; no pintar ErrorMessage en la tabla.
+            throw new Error(resolveProductMutationErrorMessage(error));
         }
     };
 
     const handleConfirmDelete = async () => {
         if (selectedProducto) {
             try {
-                setError(null);
                 logger.log('🗑️ Eliminando producto:', selectedProducto.pro_id);
                 await deleteProducto(selectedProducto.pro_id);
                 setSelectedProducto(null);
@@ -274,7 +266,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             } catch (error) {
                 const errorMessage = error instanceof Error ? error.message : 'Error al eliminar producto';
                 logger.error('❌ Error eliminando producto:', errorMessage);
-                setError(errorMessage);
                 showToast(errorMessage, 'error');
             }
         }
@@ -284,7 +275,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         logger.log('🚪 Cerrando modal');
         setIsFormModalOpen(false);
         setSelectedProducto(null);
-        setError(null);
     }, []);
 
     const handleCloseDeleteDialog = useCallback(() => {
@@ -372,11 +362,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 />
             </TablePageShell>
 
-            {/* Mensaje de error */}
-            {error && (
-                <ErrorMessage error={error} />
-            )}
-
             {/* Tabla */}
             <DataTable
                 columns={columns}
@@ -419,7 +404,7 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 onConfirm={handleConfirmPublish}
                 title={PRODUCT_PUBLICATION_REASONS.publishConfirmTitle}
                 message={PRODUCT_PUBLICATION_REASONS.publishConfirmMessage}
-                confirmText="Enviar a revisión"
+                confirmText={PRODUCT_PUBLICATION_REASONS.sendToReview}
                 cancelText="Cancelar"
                 variant="info"
                 suppressSuccessToast

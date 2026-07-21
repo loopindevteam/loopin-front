@@ -28,7 +28,7 @@ export function DniConfirmModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/60 backdrop-blur-sm cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={onCancel}
             />
             <div className="relative z-10 bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-gray-100">

@@ -16,6 +16,7 @@ import { resolveInitPointRedirect } from '@/lib/business/plan/redirectToInitPoin
 import {
     SUBSCRIPTION_ACTIONS,
     SUBSCRIPTION_CANCEL,
+    SUBSCRIPTION_DETAILS,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
 } from '@/lib/business/plan/subscriptionCopy';
@@ -25,6 +26,8 @@ import type { Subscription, SubscriptionStatus } from '@/types/domain/billing';
 interface SubscriptionStatusPanelProps {
     showCancel?: boolean;
     showNavigation?: boolean;
+    /** Plan vigente según compliance (con el que opera el comercio). */
+    operatingPlanName?: string | null;
     className?: string;
 }
 
@@ -65,21 +68,39 @@ function actionErrorMessage(error: unknown, fallback: string): string {
     return error instanceof Error ? error.message : fallback;
 }
 
-function SubscriptionDetails({ subscription }: { subscription: Subscription }) {
+function SubscriptionDetails({
+    subscription,
+    operatingPlanName,
+}: {
+    subscription: Subscription;
+    operatingPlanName?: string | null;
+}) {
     const nextPayment = formatDate(subscription.next_payment_date);
     const periodEnd = formatDate(subscription.current_period_end);
 
     return (
         <dl className="grid gap-2 text-sm text-gray-600 sm:grid-cols-2">
+            {operatingPlanName ? (
+                <div>
+                    <dt className="font-medium text-gray-500">
+                        {SUBSCRIPTION_DETAILS.operatingPlan}
+                    </dt>
+                    <dd className="font-semibold text-gray-900">{operatingPlanName}</dd>
+                </div>
+            ) : null}
             {subscription.plan ? (
                 <div>
-                    <dt className="font-medium text-gray-500">Plan</dt>
+                    <dt className="font-medium text-gray-500">
+                        {SUBSCRIPTION_DETAILS.subscriptionPlan}
+                    </dt>
                     <dd>{subscription.plan}</dd>
                 </div>
             ) : null}
             {subscription.amount != null && subscription.currency ? (
                 <div>
-                    <dt className="font-medium text-gray-500">Monto</dt>
+                    <dt className="font-medium text-gray-500">
+                        {SUBSCRIPTION_DETAILS.amount}
+                    </dt>
                     <dd>
                         {subscription.amount} {subscription.currency}
                     </dd>
@@ -87,13 +108,17 @@ function SubscriptionDetails({ subscription }: { subscription: Subscription }) {
             ) : null}
             {nextPayment ? (
                 <div>
-                    <dt className="font-medium text-gray-500">Próximo cobro</dt>
+                    <dt className="font-medium text-gray-500">
+                        {SUBSCRIPTION_DETAILS.nextPayment}
+                    </dt>
                     <dd>{nextPayment}</dd>
                 </div>
             ) : null}
             {periodEnd ? (
                 <div>
-                    <dt className="font-medium text-gray-500">Fin del período</dt>
+                    <dt className="font-medium text-gray-500">
+                        {SUBSCRIPTION_DETAILS.periodEnd}
+                    </dt>
                     <dd>{periodEnd}</dd>
                 </div>
             ) : null}
@@ -104,6 +129,7 @@ function SubscriptionDetails({ subscription }: { subscription: Subscription }) {
 export default function SubscriptionStatusPanel({
     showCancel = true,
     showNavigation = false,
+    operatingPlanName = null,
     className = '',
 }: SubscriptionStatusPanelProps) {
     const [cancelOpen, setCancelOpen] = useState(false);
@@ -169,6 +195,9 @@ export default function SubscriptionStatusPanel({
             >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            {SUBSCRIPTION_DETAILS.panelTitle}
+                        </p>
                         <span
                             className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(status)}`}
                         >
@@ -183,7 +212,10 @@ export default function SubscriptionStatusPanel({
                     ) : null}
                 </div>
 
-                <SubscriptionDetails subscription={subscription} />
+                <SubscriptionDetails
+                    subscription={subscription}
+                    operatingPlanName={operatingPlanName}
+                />
 
                 <div className="flex flex-wrap gap-2">
                     {canResumeCheckout ? (

@@ -99,8 +99,19 @@ export const publishProductResponseSchema = z.object({
     }).strict(),
 }).strict();
 
+/** POST /solicitud_publicacion (create) may include `data`; approve/reject return only `mensaje`. */
 export const publicationMessageResponseSchema = z.object({
     mensaje: z.string(),
+    data: z
+        .object({
+            id_sol_pub: z.number().int().positive(),
+            neg_id: z.number().int().positive(),
+            suc_id: z.number().int().positive(),
+            id_tip_sol: publicationTypeSchema,
+            id_est_sol: publicationStatusIdSchema,
+        })
+        .strict()
+        .optional(),
 }).strict();
 
 export const publicationRequestsQuerySchema = z.object({

@@ -8,6 +8,12 @@ export const sucursalUpdateRequestSchema = z
         rub_id: z.number().int().positive().optional(),
         loc_id: z.number().int().positive().optional(),
         suc_relacion_puntos: z.coerce.number().positive().optional(),
+        /** Front ready; backend will accept when deployed. */
+        suc_color: z
+            .string()
+            .trim()
+            .regex(/^#[0-9A-Fa-f]{6}$/, 'Color inválido')
+            .optional(),
         actualizacion_masiva_productos: z.boolean().optional(),
     })
     .strict();

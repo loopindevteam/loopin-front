@@ -5,6 +5,7 @@ import type { CodigoPromocional } from "@/types/codigos";
 import Product from "@/components/Product";
 import Section from "@/components/Section";
 import { promoSliderTrackClass, promoSlideClass } from "@/components/promoSliderClasses";
+import { codigoPromocionalListKey } from "@/lib/business/promotions/codigoPromocionalListKey";
 
 interface PromocionesListSectionProps {
     codigosPromocionales: CodigoPromocional[];
@@ -17,7 +18,7 @@ export default function PromocionesListSection({ codigosPromocionales }: Promoci
                 <div className={promoSliderTrackClass}>
                     {codigosPromocionales.map((codigoPromocional) => (
                         <div
-                            key={codigoPromocional.cod_prom_publico}
+                            key={codigoPromocionalListKey(codigoPromocional)}
                             className={promoSlideClass}
                         >
                             <Product variant="promocional" codigoPromocional={codigoPromocional} />

@@ -2,6 +2,8 @@
 
 
 
+import type { CSSProperties } from "react";
+
 import FilterCategory from "@/components/FilterCategory";
 
 import HeroLayout from "@/components/layouts/HeroLayout";
@@ -34,6 +36,8 @@ import { fixedSizePx } from "@/lib/next-image/imageSizes";
 
 import type { Sucursal } from "@/types/sucursal";
 
+import { resolveBrandColor } from "@/lib/business/brand";
+
 
 
 interface ComercioDetailPageClientProps {
@@ -60,12 +64,27 @@ export default function ComercioDetailPageClient({
 
     const restauranteIsAdherido = isAdherida(sucursal.suc_id, sucursal.neg_id);
 
+    const brandColor = resolveBrandColor(sucursal.suc_color);
+
 
 
     return (
 
-        <>
+        <div
 
+            style={
+
+                {
+
+                    ["--commerce-brand" as string]: brandColor,
+
+                    ["--violet" as string]: brandColor,
+
+                } as CSSProperties
+
+            }
+
+        >
             <div className="md:hidden">
 
                 <HeroLayout>
@@ -280,7 +299,7 @@ export default function ComercioDetailPageClient({
 
             </MobileLayout>
 
-        </>
+        </div>
 
     );
 

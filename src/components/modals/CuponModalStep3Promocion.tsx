@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import Button from '@/components/ui/buttons/Button';
 import { ArrowLeft, Percent } from 'lucide-react';
-import { Product, isProductoTipoCumpleanos } from '@/types/product';
+import { Product } from '@/types/product';
+import { PromocionSubtipo } from '@/types/codigos';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
@@ -99,6 +100,8 @@ export interface CuponModalStep3PromocionProps {
     onBack: () => void;
     onSubmit: (data: CreateCuponPromocionFormData) => Promise<void>;
     productoSeleccionado: Product | null;
+    /** Define vigencia por defecto (cumpleaños → 31/12; descuento → +30 días) */
+    promocionSubtipo?: PromocionSubtipo | null;
     isLoading?: boolean;
     stepBadge?: string;
 }
@@ -109,6 +112,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     onBack,
     onSubmit,
     productoSeleccionado,
+    promocionSubtipo = null,
     isLoading = false,
     stepBadge = 'PASO 3'
 }) => {
@@ -155,7 +159,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     const fechaValue = watch('cod_prom_fecha_expiracion');
     const usosValue = watch('cod_prom_uso_max');
 
-    const resetKey = `${openSession}:${productoSeleccionado?.pro_id ?? 0}`;
+    const resetKey = `${openSession}:${productoSeleccionado?.pro_id ?? 0}:${promocionSubtipo ?? ''}`;
     const prevResetKeyRef = useRef(resetKey);
     if (resetKey !== prevResetKeyRef.current) {
         prevResetKeyRef.current = resetKey;
@@ -169,7 +173,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             ),
         });
         const expiryDefault =
-            productoSeleccionado && isProductoTipoCumpleanos(productoSeleccionado)
+            promocionSubtipo === 'cumpleanos'
                 ? defaultExpiryDec31SameYearLocal()
                 : defaultExpiryLocalPlusDays(30);
         setValue('cod_prom_fecha_expiracion', expiryDefault);
@@ -247,15 +251,19 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={onClose}
             />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-6xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
+                className={`relative flex max-h-[93dvh] w-[95%] max-w-5xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
+                    isMounted && !effectiveIsClosing
+                        ? 'opacity-100 scale-100 translate-y-0'
+                        : 'opacity-0 scale-95 translate-y-8'
+                }`}
             >
                 <CuponModalStep3Header
                     isMounted={isMounted}
@@ -267,27 +275,58 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                     onClose={onClose}
                 />
 
-                <div className="flex-1 overflow-y-auto pr-1" style={{ maxHeight: 'calc(90vh - 250px)' }}>
-                    <form id="promo-cupon-step3-form" onSubmit={handleSubmit(handleFormSubmit)} className="mb-4 grid grid-cols-1 gap-6 p-2 lg:grid-cols-2">
-                        <CuponModalStep3BenefitSection
-                            isMounted={isMounted}
-                            effectiveIsClosing={effectiveIsClosing}
-                            benefitKind={benefitKind}
-                            percentChoice={percentChoice}
-                            percentOtherStr={percentOtherStr}
-                            bundleChoice={bundleChoice}
-                            bundleNx1Str={bundleNx1Str}
-                            onBenefitKindChange={(value) => dispatchBenefit({ type: 'setBenefitKind', value })}
-                            onPercentChoiceChange={(value) => dispatchBenefit({ type: 'setPercentChoice', value })}
-                            onPercentOtherStrChange={(value) => dispatchBenefit({ type: 'setPercentOtherStr', value })}
-                            onBundleChoiceChange={(value) => dispatchBenefit({ type: 'setBundleChoice', value })}
-                            onBundleNx1StrChange={(value) => dispatchBenefit({ type: 'setBundleNx1Str', value })}
-                            onBenefitErrorClear={() => dispatchBenefit({ type: 'setBenefitError', value: null })}
-                            sanitizePercentDigits={sanitizePercentDigits}
-                            sanitizeNx1Digits={sanitizeNx1Digits}
-                        />
+                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                    <form
+                        id="promo-cupon-step3-form"
+                        onSubmit={handleSubmit(handleFormSubmit)}
+                        className="mb-2 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.85fr)] lg:items-start"
+                    >
+                        <div className="flex min-w-0 flex-col gap-6">
+                            <CuponModalStep3BenefitSection
+                                isMounted={isMounted}
+                                effectiveIsClosing={effectiveIsClosing}
+                                benefitKind={benefitKind}
+                                percentChoice={percentChoice}
+                                percentOtherStr={percentOtherStr}
+                                bundleChoice={bundleChoice}
+                                bundleNx1Str={bundleNx1Str}
+                                onBenefitKindChange={(value) =>
+                                    dispatchBenefit({ type: 'setBenefitKind', value })
+                                }
+                                onPercentChoiceChange={(value) =>
+                                    dispatchBenefit({ type: 'setPercentChoice', value })
+                                }
+                                onPercentOtherStrChange={(value) =>
+                                    dispatchBenefit({ type: 'setPercentOtherStr', value })
+                                }
+                                onBundleChoiceChange={(value) =>
+                                    dispatchBenefit({ type: 'setBundleChoice', value })
+                                }
+                                onBundleNx1StrChange={(value) =>
+                                    dispatchBenefit({ type: 'setBundleNx1Str', value })
+                                }
+                                onBenefitErrorClear={() =>
+                                    dispatchBenefit({ type: 'setBenefitError', value: null })
+                                }
+                                sanitizePercentDigits={sanitizePercentDigits}
+                                sanitizeNx1Digits={sanitizeNx1Digits}
+                            />
 
-                        <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
+                            <CuponModalStep3VigenciaSection
+                                isMounted={isMounted}
+                                effectiveIsClosing={effectiveIsClosing}
+                                register={register}
+                                errors={errors}
+                                benefitError={benefitError}
+                                hasCustomTerms={hasCustomTerms}
+                                onHasCustomTermsChange={(value) =>
+                                    dispatchBenefit({ type: 'setHasCustomTerms', value })
+                                }
+                                termsTextareaId={termsTextareaId}
+                            />
+                        </div>
+
+                        <aside className="min-w-0 lg:sticky lg:top-0">
                             <CuponModalStep3Summary
                                 isMounted={isMounted}
                                 effectiveIsClosing={effectiveIsClosing}
@@ -296,22 +335,17 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                                 fechaValue={fechaValue}
                                 usosValue={usosValue}
                             />
-                        </div>
-
-                        <CuponModalStep3VigenciaSection
-                            isMounted={isMounted}
-                            effectiveIsClosing={effectiveIsClosing}
-                            register={register}
-                            errors={errors}
-                            benefitError={benefitError}
-                            hasCustomTerms={hasCustomTerms}
-                            onHasCustomTermsChange={(value) => dispatchBenefit({ type: 'setHasCustomTerms', value })}
-                            termsTextareaId={termsTextareaId}
-                        />
+                        </aside>
                     </form>
                 </div>
 
-                <div className={`flex flex-wrap items-center justify-between gap-3 border-t border-[var(--violet-200)] pt-6 transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+                <div
+                    className={`flex flex-wrap items-center justify-between gap-3 border-t border-[var(--violet-200)] pt-6 transition-all duration-500 delay-500 ${
+                        isMounted && !effectiveIsClosing
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-0 translate-y-4'
+                    }`}
+                >
                     <Button
                         variant="modalQuiet"
                         onClick={onBack}

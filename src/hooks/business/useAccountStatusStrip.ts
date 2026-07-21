@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { usePublicationRequests } from '@/hooks/business/usePublication';
-import { useComercioData } from '@/hooks/useComercioEncargado';
+import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
 import { usePlanEcosystem } from '@/components/business/plan';
 import {
     pickPrimaryAccountStatus,
@@ -12,21 +12,29 @@ import {
     type CommercePublicationState,
 } from '@/lib/business/accountStatus';
 
+/**
+ * Single resolver for strip / sidebar chip / commerce form badge.
+ * `suc_est` comes from React Query (`sucursal-encargado`) so it stays in sync
+ * with publication invalidations — not from the localStorage comercio cache.
+ */
 export function useAccountStatusStrip(enabled = true) {
     const { context } = usePlanEcosystem();
-    const { comercioData } = useComercioData();
+    const { sucursal, loading: sucursalLoading } = useSucursalEncargado({
+        enabled,
+    });
     const publicationQuery = usePublicationRequests(enabled);
 
-    const sucEst = comercioData?.suc_est ?? null;
+    const sucEst = sucursal?.suc_est ?? null;
+    const publicationRequests = publicationQuery.data?.solicitudes ?? [];
 
     const items = useMemo(
         () =>
             resolveAccountStatusStrip({
-                publicationRequests: publicationQuery.data?.solicitudes ?? [],
+                publicationRequests,
                 planContext: context,
                 sucEst,
             }),
-        [context, publicationQuery.data?.solicitudes, sucEst]
+        [context, publicationRequests, sucEst]
     );
 
     const primary = useMemo(() => pickPrimaryAccountStatus(items), [items]);
@@ -35,16 +43,16 @@ export function useAccountStatusStrip(enabled = true) {
         () =>
             resolveCommercePublicationState({
                 sucEst,
-                publicationRequests: publicationQuery.data?.solicitudes ?? [],
+                publicationRequests,
             }),
-        [publicationQuery.data?.solicitudes, sucEst]
+        [publicationRequests, sucEst]
     );
 
     return {
         items,
         primary: primary as AccountStatusItem | null,
         commerceState,
-        isLoading: publicationQuery.isLoading,
+        isLoading: publicationQuery.isLoading || sucursalLoading,
         refetchPublications: publicationQuery.refetch,
     };
 }

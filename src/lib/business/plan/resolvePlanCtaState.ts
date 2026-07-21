@@ -84,10 +84,11 @@ export function resolvePlanCtaState({
         };
     }
 
+    // Free plan that is not the operating plan: don't claim "incluido"
     if (isFree) {
         return {
-            state: 'included',
-            label: PLAN_CTA.included,
+            state: 'disabled',
+            label: PLAN_CTA.unavailable,
             disabled: true,
         };
     }

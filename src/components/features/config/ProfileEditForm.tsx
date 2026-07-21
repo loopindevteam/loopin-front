@@ -5,8 +5,10 @@ import { Controller } from 'react-hook-form';
 import Button from '@/components/ui/buttons/Button';
 import Input from '@/components/ui/inputs/Input';
 import { Select } from '@/components/ui/inputs/Select';
+import UnsavedChangesDialog from '@/components/modals/UnsavedChangesDialog';
 import { PROFILE_PAGE } from '@/lib/business/profile';
 import { useProfileEditFlow } from '@/hooks/profile/useProfileEditFlow';
+import { useUnsavedEditGuard } from '@/hooks/useUnsavedEditGuard';
 
 export default function ProfileEditForm() {
     const {
@@ -19,12 +21,36 @@ export default function ProfileEditForm() {
         username,
         location,
         handleSave,
+        saveForUnsavedGuard,
         cancelEdit,
         isSaving,
     } = useProfileEditFlow();
 
-    const { register, control, formState: { errors }, watch } = form;
+    const {
+        register,
+        control,
+        formState: { errors, isDirty },
+        watch,
+    } = form;
+
+    const { dialog, confirmExitEdit } = useUnsavedEditGuard({
+        id: 'encargado-profile',
+        active: isEditing,
+        dirty: isDirty,
+        onSave: saveForUnsavedGuard,
+        onDiscard: cancelEdit,
+    });
+
     const watchedLocId = watch('usu_loc_id');
+    const selectedLocalidad = location.localidades.find(
+        (loc) => loc.loc_id === watchedLocId
+    );
+    const selectedProvinciaNombre = selectedLocalidad
+        ? location.provincias.find((p) => p.pro_id === selectedLocalidad.pro_id)
+              ?.pro_nom
+        : undefined;
+    const localidadNombre = selectedLocalidad?.loc_nom;
+    const missingLabel = PROFILE_PAGE.locationMissing;
 
     if (isLoading) {
         return (
@@ -35,6 +61,7 @@ export default function ProfileEditForm() {
     }
 
     return (
+        <>
         <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-start justify-between gap-4 mb-4">
                 <div className="flex items-center space-x-3">
@@ -119,11 +146,12 @@ export default function ProfileEditForm() {
                 {isEditing ? (
                     <>
                         <Select
+                            variant="input"
                             label="Provincia"
                             icon={<MapPin />}
                             options={location.provinciaOptions}
                             value={location.selectedProvincia ?? ''}
-                            onChange={(value) =>
+                            onCustomChange={(value) =>
                                 location.setSelectedProvincia(Number(value))
                             }
                             placeholder="Seleccioná una provincia"
@@ -133,11 +161,12 @@ export default function ProfileEditForm() {
                             name="usu_loc_id"
                             render={({ field }) => (
                                 <Select
+                                    variant="input"
                                     label="Localidad"
                                     icon={<MapPin />}
                                     options={location.localidadOptions}
                                     value={field.value || ''}
-                                    onChange={(value) => {
+                                    onCustomChange={(value) => {
                                         const locId = Number(value);
                                         field.onChange(locId);
                                         location.setSelectedLocalidad(locId);
@@ -154,18 +183,24 @@ export default function ProfileEditForm() {
                         />
                     </>
                 ) : (
-                    <Input
-                        type="text"
-                        label="Localidad"
-                        icon={<MapPin />}
-                        value={
-                            location.localidades.find(
-                                (loc) => loc.loc_id === watchedLocId
-                            )?.loc_nom ?? '—'
-                        }
-                        disabled
-                        readOnly
-                    />
+                    <>
+                        <Input
+                            type="text"
+                            label="Provincia"
+                            icon={<MapPin />}
+                            value={selectedProvinciaNombre ?? missingLabel}
+                            disabled
+                            readOnly
+                        />
+                        <Input
+                            type="text"
+                            label="Localidad"
+                            icon={<MapPin />}
+                            value={localidadNombre ?? missingLabel}
+                            disabled
+                            readOnly
+                        />
+                    </>
                 )}
 
                 {isEditing ? (
@@ -178,7 +213,7 @@ export default function ProfileEditForm() {
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={cancelEdit}
+                            onClick={confirmExitEdit}
                             disabled={isSaving}
                         >
                             {PROFILE_PAGE.cancelButton}
@@ -187,5 +222,7 @@ export default function ProfileEditForm() {
                 ) : null}
             </form>
         </div>
+        <UnsavedChangesDialog {...dialog} />
+        </>
     );
 }

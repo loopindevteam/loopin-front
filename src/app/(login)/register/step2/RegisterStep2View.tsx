@@ -6,6 +6,7 @@ import Button from "@/components/ui/buttons/Button";
 import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import Input from "@/components/ui/inputs/Input";
 import { Select } from "@/components/ui/inputs/Select";
+import SpinnerLoader from "@/components/ui/SpinerLoader";
 
 export interface RegisterStep2ViewProps {
     // Valores del formulario
@@ -86,7 +87,7 @@ export function RegisterStep2View({
                 onBackToHome={onGoToHome}
             >
                 <div className="flex items-center justify-center py-12">
-                    <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+                    <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
                 </div>
             </AuthLayout>
         );

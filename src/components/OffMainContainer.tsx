@@ -4,6 +4,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { promoSliderTrackClass, promoSlideClass } from "./promoSliderClasses";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
 import { useTodosCodigosPromocionales } from "@/hooks/useTodosCodigosPromocionales";
+import { codigoPromocionalListKey } from "@/lib/business/promotions/codigoPromocionalListKey";
 import Link from "next/link";
 import { Ticket } from "lucide-react";
 
@@ -86,7 +87,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
             <div className={promoSliderTrackClass}>
                 {codigosParaMostrar.map((codigoPromocional) => (
                     <div
-                        key={codigoPromocional.cod_prom_publico}
+                        key={codigoPromocionalListKey(codigoPromocional)}
                         className={promoSlideClass}
                     >
                         <Product variant="promocional" codigoPromocional={codigoPromocional} />

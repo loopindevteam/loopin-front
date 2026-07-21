@@ -2,7 +2,7 @@ import React from 'react';
 import { Send } from 'lucide-react';
 import Button from '@/components/ui/buttons/Button';
 import { Product } from '@/types/product';
-import { resolveProductPublicationState } from '@/lib/business/publication';
+import { resolveProductPublicationState, PRODUCT_PUBLICATION_REASONS } from '@/lib/business/publication';
 
 interface ProductoActionsProps {
     producto: Product;
@@ -36,7 +36,7 @@ export const ProductoActions: React.FC<ProductoActionsProps> = ({
                     size="sm"
                     variant="primary"
                     onClick={() => onPublish(producto)}
-                    title="Enviar a revisión"
+                    title={PRODUCT_PUBLICATION_REASONS.sendToReview}
                     disabled={!canProceedPlanLimit}
                 >
                     <Send className="w-4 h-4" />

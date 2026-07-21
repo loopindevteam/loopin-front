@@ -141,14 +141,13 @@ export function useCanjeTableFlow({
             try {
                 await validarCodigoCliente(data.codigo, data.dni);
                 validacionExitosa = true;
-                showToast('Código de cliente validado correctamente', 'success');
             } catch (_errorCliente) {
                 try {
                     await validarCodigoPromocion(data.codigo, data.dni);
                     validacionExitosa = true;
-                    showToast('Código promocional validado correctamente', 'success');
                 } catch (_errorPromocion) {
-                    const mensajeError = `Código no válido. Verifique el código y DNI ingresados.`;
+                    const mensajeError =
+                        'Código no válido. Verificá el código y DNI ingresados.';
                     setError(mensajeError);
                     showToast(mensajeError, 'error');
                     return;
@@ -158,10 +157,12 @@ export function useCanjeTableFlow({
             if (validacionExitosa) {
                 clearNuevoCanjeModalUrl();
                 setIsPaso2Open(true);
-                showToast(`Validación exitosa. Confirme los datos para proceder con el canje.`, 'info');
             }
         } catch (validationError) {
-            const errorMessage = validationError instanceof Error ? validationError.message : 'Error durante la validación';
+            const errorMessage =
+                validationError instanceof Error
+                    ? validationError.message
+                    : 'Error durante la validación';
             setError(errorMessage);
             showToast(errorMessage, 'error');
         }
@@ -174,35 +175,47 @@ export function useCanjeTableFlow({
             return;
         }
 
+        const esCliente = Boolean(datosValidacionCliente);
+        const esPromocion = Boolean(datosValidacionPromocion);
+
         try {
             setError(null);
 
-            if (datosValidacionCliente) {
+            if (esCliente) {
                 await canjearCodigoCliente({
                     usu_dni: formDataPaso1.dni,
                     cod_publico: formDataPaso1.codigo,
                     cod_nro_ticket: formDataPaso1.nroTicket,
                 });
-                showToast('Código de cliente canjeado exitosamente', 'success');
-            } else if (datosValidacionPromocion) {
+            } else if (esPromocion) {
                 await canjearCodigoPromocion({
                     usu_dni: formDataPaso1.dni,
                     cod_publico: formDataPaso1.codigo,
                     cod_nro_ticket: formDataPaso1.nroTicket,
                 });
-                showToast('Código promocional canjeado exitosamente', 'success');
             } else {
                 throw new Error('No hay datos de validación disponibles');
             }
 
             handleClosePaso2();
-            // canje*Mutation ya invalida las queries de canjes
+            showToast(
+                esCliente
+                    ? 'Canje confirmado correctamente'
+                    : 'Canje promocional confirmado correctamente',
+                'success',
+                400
+            );
         } catch (canjeError) {
-            logger.error('Error en operación de canje', canjeError, { category: 'api' });
+            logger.error('Error en operación de canje', canjeError, {
+                category: 'api',
+            });
 
-            const errorMessage = canjeError instanceof Error ? canjeError.message : 'Error al procesar el canje';
+            const errorMessage =
+                canjeError instanceof Error
+                    ? canjeError.message
+                    : 'Error al procesar el canje';
             setError(errorMessage);
-            showToast(errorMessage, 'error');
+            showToast(errorMessage, 'error', 200);
         }
     };
 

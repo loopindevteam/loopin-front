@@ -88,11 +88,11 @@ export default function BirthdayGiftModal() {
         <AnimatePresence>
             {(
                 <div
-                    className={`fixed inset-0 z-9999 flex items-start justify-center backdrop-blur-md bg-black/60 transition-opacity duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+                    className={`fixed inset-0 z-9999 flex items-start justify-center transition-opacity duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
                     <button
                         type="button"
                         aria-label="Cerrar"
-                        className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                        className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                         onClick={handleClose}
                     />
                     {showConfetti && (

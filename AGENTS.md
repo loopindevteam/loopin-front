@@ -1,5 +1,15 @@
 # Reglas para agentes en Loopin client
 
+## Modales de paneles encargado / admin
+
+Fuente de verdad: `ConfirmDialog` y `ProductoFormModal` (como en `ProductoTable`).
+
+- Confirmaciones → `ConfirmDialog`
+- Detalle / rechazo con form corto → mismo shell blanco `rounded-2xl` que `ConfirmDialog`
+- No usar `Modal.tsx` de otro repo ni mutar `ModalShell` global por un caso puntual
+- Overlay: una sola capa `bg-black/40`, sin color ni blur duplicado en el contenedor
+- Ver `.cursor/rules/panel-modals.mdc`
+
 ## Mobile cliente-only
 
 Antes de planificar o implementar cualquier trabajo de app mobile, leer:

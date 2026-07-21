@@ -41,7 +41,9 @@ export function usePlanCardPresentation({
                 subscriptionStatus === 'pending_checkout'));
 
     const badgeLabel = isFree
-        ? PLAN_CTA.included
+        ? isCurrent
+            ? PLAN_CTA.included
+            : PLAN_CTA.unavailable
         : subscriptionStatus === 'pending_checkout' &&
             subscriptionPlanCode === plan.pla_codigo &&
             !isCurrent

@@ -39,7 +39,18 @@ const planContext = (overrides: Partial<PlanContext> = {}): PlanContext => ({
 });
 
 describe('resolveCommercePublicationState', () => {
-    it('prefers suc_est over publication requests', () => {
+    it('prefers open under_review request over stale suc_est', () => {
+        expect(
+            resolveCommercePublicationState({
+                sucEst: 9,
+                publicationRequests: [
+                    baseRequest({ id_est_sol: 10, sol_pub_fec_request: '2026-01-04' }),
+                ],
+            })
+        ).toBe('under_review');
+    });
+
+    it('uses suc_est when there is no open under_review request', () => {
         expect(
             resolveCommercePublicationState({
                 sucEst: 12,
@@ -90,6 +101,20 @@ describe('resolveAccountStatusStrip', () => {
             sucEst: 10,
         });
         expect(pickPrimaryAccountStatus(items)?.id).toBe('billing-suspended');
+    });
+
+    it('shows commerce under_review with link to config', () => {
+        const items = resolveAccountStatusStrip({
+            publicationRequests: [],
+            planContext: planContext(),
+            sucEst: 10,
+        });
+        const primary = pickPrimaryAccountStatus(items);
+        expect(primary?.id).toBe('commerce-under-review');
+        expect(primary?.cta?.href).toBe(
+            '/res/config#commerce-publication-status'
+        );
+        expect(primary?.cta?.label).toBe('Ver solicitud');
     });
 
     it('shows commerce not_published from suc_est without requests', () => {

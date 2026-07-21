@@ -1,6 +1,9 @@
 import type { PublicationRequest } from '@/types/domain/publication';
 import type { PlanContext } from '@/lib/business/plan/buildPlanContext';
-import { ACCOUNT_STATUS_COPY } from './accountStatusCopy';
+import {
+    ACCOUNT_STATUS_COPY,
+    COMMERCE_PUBLICATION_STATUS_HREF,
+} from './accountStatusCopy';
 
 export const PUBLICATION_TYPE_COMMERCE = 1 as const;
 export const STATUS_UNDER_REVIEW = 10 as const;
@@ -36,7 +39,8 @@ export interface ResolveCommercePublicationStateInput {
 }
 
 /**
- * Prefers `suc_est` on the sucursal. Falls back to the latest commerce
+ * Prefers an open commerce under_review solicitud when present (live inbox).
+ * Otherwise uses `suc_est` on the sucursal. Falls back to the latest commerce
  * solicitud only when suc_est is missing (legacy cache / older APIs).
  */
 function isPublicationRequestList(
@@ -53,11 +57,6 @@ export function resolveCommercePublicationState(
         ? { publicationRequests: input }
         : input;
 
-    const fromSucEst = commerceStateFromEstId(normalized.sucEst);
-    if (fromSucEst !== 'unknown') {
-        return fromSucEst;
-    }
-
     const requests = normalized.publicationRequests ?? [];
     const commerce = requests
         .filter((item) => item.id_tip_sol === PUBLICATION_TYPE_COMMERCE)
@@ -65,12 +64,17 @@ export function resolveCommercePublicationState(
             (b.sol_pub_fec_request ?? '').localeCompare(a.sol_pub_fec_request ?? '')
         );
 
+    const open = commerce.find((item) => item.id_est_sol === STATUS_UNDER_REVIEW);
+    if (open) return 'under_review';
+
+    const fromSucEst = commerceStateFromEstId(normalized.sucEst);
+    if (fromSucEst !== 'unknown') {
+        return fromSucEst;
+    }
+
     if (commerce.length === 0) {
         return 'unknown';
     }
-
-    const open = commerce.find((item) => item.id_est_sol === STATUS_UNDER_REVIEW);
-    if (open) return 'under_review';
 
     const latest = commerce[0]!;
     return commerceStateFromEstId(latest.id_est_sol);
@@ -109,8 +113,8 @@ export function resolveAccountStatusStrip({
             variant: 'info',
             label: ACCOUNT_STATUS_COPY.publication.under_review,
             cta: {
-                label: ACCOUNT_STATUS_COPY.cta.requests,
-                href: '/res/productos',
+                label: ACCOUNT_STATUS_COPY.cta.viewRequest,
+                href: COMMERCE_PUBLICATION_STATUS_HREF,
             },
             priority: 90,
         });
@@ -122,7 +126,7 @@ export function resolveAccountStatusStrip({
             label: ACCOUNT_STATUS_COPY.publication.rejected,
             cta: {
                 label: ACCOUNT_STATUS_COPY.cta.republish,
-                href: '/res/config',
+                href: COMMERCE_PUBLICATION_STATUS_HREF,
                 action: 'republish_commerce',
             },
             priority: 95,
@@ -135,7 +139,7 @@ export function resolveAccountStatusStrip({
             label: ACCOUNT_STATUS_COPY.publication.not_published,
             cta: {
                 label: ACCOUNT_STATUS_COPY.cta.republish,
-                href: '/res/config',
+                href: COMMERCE_PUBLICATION_STATUS_HREF,
                 action: 'republish_commerce',
             },
             priority: 80,

@@ -25,11 +25,13 @@ import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
 import { getEncargadoActiveItemFromPath } from '@/utils/imageUrl';
 import type { EncargadoMenuItem } from '@/types/menu';
+import { useUnsavedEditLeave } from '@/context/UnsavedEditGuardContext';
 
 export function useEncargadoNav() {
     const router = useRouter();
     const pathname = usePathname();
     const { logout } = useAuth();
+    const { requestLeave } = useUnsavedEditLeave();
 
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
@@ -86,7 +88,7 @@ export function useEncargadoNav() {
             id: 'ventas',
             label: 'Ventas',
             icon: <ShoppingBag size={22} />,
-            description: 'Registro de compras y ventas',
+            description: 'Registro de ventas',
             badge: comprasTotales,
         },
         {
@@ -140,11 +142,15 @@ export function useEncargadoNav() {
     ];
 
     const navigate = (id: string) => {
-        router.push(`/res/${id}`);
+        requestLeave(() => {
+            router.push(`/res/${id}`);
+        });
     };
 
     const goToConfig = () => {
-        router.push('/res/config');
+        requestLeave(() => {
+            router.push('/res/config');
+        });
     };
 
     const goToNewVenta = () => {
@@ -155,19 +161,25 @@ export function useEncargadoNav() {
             );
             return;
         }
-        router.push('/res/ventas?modal=nueva-venta');
+        requestLeave(() => {
+            router.push('/res/ventas?modal=nueva-venta');
+        });
     };
 
     const goToNewCanje = () => {
-        router.push('/res/canjes?modal=nuevo-canje');
+        requestLeave(() => {
+            router.push('/res/canjes?modal=nuevo-canje');
+        });
     };
 
     const handleLogout = () => {
-        const toastId = toast.loading('Cerrando sesión...');
-        setTimeout(() => {
-            toast.success('Cierre de sesión exitoso', { id: toastId });
-            logout();
-        }, 1300);
+        requestLeave(() => {
+            const toastId = toast.loading('Cerrando sesión...');
+            setTimeout(() => {
+                toast.success('Cierre de sesión exitoso', { id: toastId });
+                logout();
+            }, 1300);
+        });
     };
 
     return {

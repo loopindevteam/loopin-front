@@ -118,152 +118,159 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 
     return (
         <div
-            className={`fixed inset-0 z-9998 flex items-center justify-center backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${
+            className={`fixed inset-0 z-9998 flex items-center justify-center transition-opacity duration-300 ease-out ${
                 isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}>
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 backdrop-blur-sm bg-black/60 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={handleCloseModal}
             />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${
+                className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                     isMounted && !isClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
+                        ? 'opacity-100 scale-100 translate-y-0'
+                        : 'opacity-0 scale-95 translate-y-8'
                 }`}
             >
-                {/* Header */}
-                <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${
-                    isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                }`}>
+                <div
+                    className={`mb-6 flex items-center justify-between transition-all duration-500 delay-100 ${
+                        isMounted && !isClosing
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-0 -translate-y-4'
+                    }`}
+                >
                     <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
+                        <div className="rounded-lg bg-[var(--violet-200)] p-2 text-[var(--violet-600)]">
                             <Scan size={24} />
                         </div>
                         <div>
-                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
+                            <span className="rounded-lg bg-[var(--violet-200)] px-3 py-1 text-sm font-bold text-[var(--violet-600)]">
                                 PASO 1
                             </span>
-                            <h2 className="text-2xl font-bold mt-1">
+                            <h2 className="mt-1 text-2xl font-bold">
                                 Verificar datos de canje
                             </h2>
+                            <p className="mt-1 text-sm text-[var(--violet-200)]">
+                                Ingresá DNI, código y ticket
+                            </p>
                         </div>
                     </div>
 
-                    <button type="button"
+                    <button
+                        type="button"
                         aria-label="Cerrar"
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
+                        className="p-2 text-[var(--white)] transition-transform hover:scale-110 active:scale-90"
                         onClick={handleCloseModal}
                         disabled={isSubmitting || isLoading}
                     >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        <svg
+                            className="h-6 w-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M6 18L18 6M6 6l12 12"
+                            />
                         </svg>
                     </button>
                 </div>
 
-                {/* Error Message */}
-                {displayError && (
-                    <div className={`mb-6 p-4 rounded-lg bg-red-100 border border-red-300 transition-all duration-500 delay-150 ${
-                        isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
+                {displayError ? (
+                    <div
+                        className={`mb-6 rounded-lg border border-red-300 bg-red-100 p-4 transition-all duration-500 delay-150 ${
+                            isMounted && !isClosing
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 -translate-y-4'
+                        }`}
+                    >
                         <div className="flex items-center text-red-800">
-                            <svg className="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg
+                                className="mr-2 h-5 w-5 flex-shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
                             </svg>
                             <div>
-                                <span className="font-medium">Error de validación</span>
-                                <p className="text-sm mt-1">{displayError}</p>
+                                <span className="font-medium">
+                                    Error de validación
+                                </span>
+                                <p className="mt-1 text-sm">{displayError}</p>
                             </div>
                         </div>
                     </div>
-                )}
+                ) : null}
 
-                {/* Form */}
                 <div className="space-y-6">
-                    <div className={`transition-all duration-500 delay-200 ${
-                        isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
-                        <div className="text-center mb-6">
-                            <p className="text-[var(--violet-100)] text-lg">
-                                Ingresa los datos necesarios para procesar el canje
+                    <div
+                        className={`space-y-4 transition-all duration-500 delay-200 ${
+                            isMounted && !isClosing
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 -translate-y-4'
+                        }`}
+                    >
+                        <Input
+                            label="DNI del cliente *"
+                            variant="modal"
+                            {...register('dni')}
+                            error={errors.dni?.message}
+                            placeholder="12345678"
+                            icon={<CreditCard size={16} />}
+                            allowOnlyNumbers={true}
+                            maxLength={8}
+                        />
+
+                        <Input
+                            label="Código de canje *"
+                            variant="modal"
+                            {...register('codigo')}
+                            error={errors.codigo?.message}
+                            placeholder="ABCD1234 o código escaneado"
+                            icon={<Scan size={16} />}
+                        />
+
+                        <div className="relative">
+                            <Input
+                                label="Número de ticket *"
+                                variant="modal"
+                                {...register('nroTicket')}
+                                error={errors.nroTicket?.message}
+                                placeholder="T-123456"
+                                icon={<Ticket size={16} />}
+                            />
+                            <button
+                                type="button"
+                                onClick={handleGenerateTicket}
+                                className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 transition-all hover:scale-110 hover:text-[var(--violet-200)] active:scale-90"
+                                title="Generar ticket aleatorio"
+                            >
+                                <RefreshCw size={20} />
+                            </button>
+                            <p className="text-sm text-[var(--violet-100)]/50">
+                                Podés generar un número de ticket aleatorio
                             </p>
                         </div>
-
-                        <div className="space-y-4">
-                            <Input
-                                label="DNI del cliente *"
-                                variant="modal"
-                                {...register('dni')}
-                                error={errors.dni?.message}
-                                placeholder="12345678"
-                                icon={<CreditCard size={16} />}
-                                allowOnlyNumbers={true}
-                                maxLength={8}
-                            />
-
-                            <Input
-                                label="Código de canje *"
-                                variant="modal"
-                                {...register('codigo')}
-                                error={errors.codigo?.message}
-                                placeholder="ABCD1234 o código escaneado"
-                                icon={<Scan size={16} />}
-                            />
-
-                            <div className="relative">
-                                <Input
-                                    label="Número de ticket *"
-                                    variant="modal"
-                                    {...register('nroTicket')}
-                                    error={errors.nroTicket?.message}
-                                    placeholder="T-123456"
-                                    icon={<Ticket size={16} />}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={handleGenerateTicket}
-                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
-                                    title="Generar ticket aleatorio"
-                                >
-                                    <RefreshCw size={20} />
-                                </button>
-                                <p className="text-sm text-[var(--violet-100)]/50">
-                                    Podés generar un número de ticket aleatorio
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-6 p-4 bg-[var(--violet-600)] rounded-lg border border-[var(--violet-200)]">
-                            <div className="flex items-start gap-3">
-                                <div className="text-[var(--violet-200)]">
-                                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                                    </svg>
-                                </div>
-                                <div className="text-sm text-[var(--violet-100)]">
-                                    <p className="font-medium mb-1">Información requerida:</p>
-                                    <ul className="space-y-1 text-xs">
-                                        <li>• <strong>DNI:</strong> Número de documento del cliente</li>
-                                        <li>• <strong>Código:</strong> Código de canje del producto/promoción</li>
-                                        <li>• <strong>Ticket:</strong> Número de ticket de la transacción</li>
-                                    </ul>
-                                    <div className="mt-2 p-2 bg-[var(--violet-500)] rounded text-xs">
-                                        <p className="text-[var(--violet-100)]">
-                                            💡 <strong>Tip:</strong> El sistema validará automáticamente si es un código de cliente o promocional
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
-                    {/* Botones */}
-                    <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-300 ${
-                        isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
+                    <div
+                        className={`flex justify-end space-x-4 border-t border-[var(--violet-200)] pt-6 transition-all duration-500 delay-300 ${
+                            isMounted && !isClosing
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 -translate-y-4'
+                        }`}
+                    >
                         <Button
                             variant="modalQuiet"
                             onClick={handleCloseModal}
@@ -279,7 +286,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                         >
                             {isSubmitting || isLoading ? (
                                 <div className="flex items-center gap-2">
-                                    <SpinnerLoader/>
+                                    <SpinnerLoader />
                                     Validando...
                                 </div>
                             ) : (

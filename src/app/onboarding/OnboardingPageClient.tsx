@@ -236,7 +236,7 @@ function DniConfirmModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/60 backdrop-blur-sm cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={onRevisar}
             />
             <div
@@ -394,7 +394,7 @@ function FormActions({
             >
                 {isLoading ? (
                     <div className="flex items-center justify-center gap-2">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <SpinnerLoader size="h-4 w-4" />
                         <span className="text-sm">Completando...</span>
                     </div>
                 ) : (

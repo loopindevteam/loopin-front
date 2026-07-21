@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,11 +26,13 @@ export function useProfileEditFlow() {
         selectedLocalidad,
         setSelectedProvincia,
         setSelectedLocalidad,
+        provincias,
         localidades,
         canSelectLocalidad,
         isLoading: locationLoading,
     } = useLocationForm();
     const [isEditing, setIsEditing] = useState(false);
+    const locationHydratedRef = useRef(false);
 
     const location = {
         provinciaOptions,
@@ -39,6 +41,7 @@ export function useProfileEditFlow() {
         selectedLocalidad,
         setSelectedProvincia,
         setSelectedLocalidad,
+        provincias,
         localidades,
         canSelectLocalidad,
         isLoading: locationLoading,
@@ -75,22 +78,20 @@ export function useProfileEditFlow() {
     ]);
 
     useEffect(() => {
-        if (!isEditing || localidadId <= 0) return;
-        const loc = localidades.find((item) => item.loc_id === localidadId);
-        if (!loc) return;
-        if (selectedProvincia !== loc.pro_id) {
-            setSelectedProvincia(loc.pro_id);
+        if (!isEditing) {
+            locationHydratedRef.current = false;
             return;
         }
-        if (selectedLocalidad !== loc.loc_id) {
-            setSelectedLocalidad(loc.loc_id);
-        }
+        if (locationHydratedRef.current || localidadId <= 0) return;
+        const loc = localidades.find((item) => item.loc_id === localidadId);
+        if (!loc) return;
+        setSelectedProvincia(loc.pro_id);
+        setSelectedLocalidad(loc.loc_id);
+        locationHydratedRef.current = true;
     }, [
         isEditing,
         localidadId,
         localidades,
-        selectedLocalidad,
-        selectedProvincia,
         setSelectedLocalidad,
         setSelectedProvincia,
     ]);
@@ -121,8 +122,33 @@ export function useProfileEditFlow() {
             toast.error(
                 error instanceof Error ? error.message : PROFILE_PAGE.saveError
             );
+            throw error;
         }
     });
+
+    const saveForUnsavedGuard = useCallback(async () => {
+        let saved = false;
+        try {
+            await form.handleSubmit(async (values) => {
+                await updateMutation.mutateAsync(values);
+                toast.success(PROFILE_PAGE.saveSuccess);
+                setIsEditing(false);
+                await queryClient.invalidateQueries({
+                    queryKey: businessQueryKeys.business.context(),
+                });
+                router.refresh();
+                saved = true;
+            })();
+        } catch (error) {
+            toast.error(
+                error instanceof Error ? error.message : PROFILE_PAGE.saveError
+            );
+            throw error;
+        }
+        if (!saved) {
+            throw new Error('VALIDATION_FAILED');
+        }
+    }, [form, queryClient, router, updateMutation]);
 
     const cancelEdit = useCallback(() => {
         form.reset({
@@ -144,6 +170,7 @@ export function useProfileEditFlow() {
         username,
         location,
         handleSave,
+        saveForUnsavedGuard,
         cancelEdit,
         isSaving: updateMutation.isPending,
     };

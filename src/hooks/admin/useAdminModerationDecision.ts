@@ -17,7 +17,7 @@ async function invalidateInbox(
     queryClient: ReturnType<typeof useQueryClient>
 ) {
     await queryClient.invalidateQueries({
-        queryKey: businessQueryKeys.publication.requests(),
+        queryKey: businessQueryKeys.publication.root,
     });
 }
 

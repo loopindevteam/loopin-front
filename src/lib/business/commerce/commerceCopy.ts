@@ -15,6 +15,19 @@ export const COMMERCE_PAGE = {
         ...PUBLICATION_STATUS_LABELS,
         unknown: 'Estado desconocido',
     },
+    publicationStatusHint: {
+        under_review:
+            'Tu comercio está en revisión. Cuando se apruebe, aparecerá en listados públicos.',
+        rejected:
+            'La solicitud fue rechazada. Editá los datos y volvé a enviarlo a revisión desde el banner.',
+        not_published:
+            'El comercio aún no está publicado. Enviálo a revisión desde el banner superior.',
+        published: 'Tu comercio está publicado y visible en listados públicos.',
+        unknown: 'No pudimos determinar el estado de publicación del comercio.',
+    },
+    brandColorLabel: 'Color de marca',
+    brandColorHint:
+        'Se usa en la página del comercio y en las credenciales de tus clientes. Blanco o negro se reemplazan por el color Loopin.',
 } as const;
 
 export const RELACION_PUNTOS_MODAL = {

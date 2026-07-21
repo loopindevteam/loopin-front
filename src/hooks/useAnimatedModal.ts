@@ -34,14 +34,19 @@ export function useAnimatedModal(isOpen: boolean, onClose: () => void, duration 
     useEffect(() => {
         if (isOpen) {
             dispatch({ type: 'open' });
+        }
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (isOpen || !state.isMounted) return;
+
+        if (!state.isClosing) {
+            dispatch({ type: 'start_close' });
             return;
         }
 
-        if (state.isMounted && !state.isClosing) {
-            dispatch({ type: 'start_close' });
-            const timer = window.setTimeout(() => dispatch({ type: 'unmount' }), duration);
-            return () => clearTimeout(timer);
-        }
+        const timer = window.setTimeout(() => dispatch({ type: 'unmount' }), duration);
+        return () => clearTimeout(timer);
     }, [isOpen, state.isMounted, state.isClosing, duration]);
 
     const handleClose = () => {
