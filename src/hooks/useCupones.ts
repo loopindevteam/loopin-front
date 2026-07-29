@@ -18,7 +18,6 @@ import {
     FilterParams,
     TableConfig
 } from '@/types/common.types';
-import { getErrorMessage } from '@/types/api-error';
 import { useInitialData } from '@/lib/client/InitialDataContext';
 import {
     createCuponPromocionAction,
@@ -26,6 +25,7 @@ import {
     updateEstadoPromocionalAction,
     updateEstadoPuntosAction,
 } from '@/actions/encargado/cupones';
+import { unwrapActionResult } from '@/types/api/action-result';
 import type { ApiResponsePromocional, ApiResponsePuntos } from '@/types/codigos';
 import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
@@ -376,30 +376,24 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     // Mutaciones para operaciones CRUD
     const createPromocionMutation = useMutation({
         mutationFn: async (data: CreateCuponPromocionRequest) => {
-            return await createCuponPromocionAction(data);
+            return unwrapActionResult(await createCuponPromocionAction(data));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['cupones-promocionales', estadoPromocionalState]
             });
         },
-        onError: (error: unknown) => {
-            throw new Error(getErrorMessage(error, 'Error al crear el cupón promocional'));
-        }
     });
 
     const createPuntosMutation = useMutation({
         mutationFn: async (data: CreateCuponPuntosRequest) => {
-            return await createCuponPuntosAction(data);
+            return unwrapActionResult(await createCuponPuntosAction(data));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['cupones-puntos', estadoPuntosState]
             });
         },
-        onError: (error: unknown) => {
-            throw new Error(getErrorMessage(error, 'Error al crear el cupón de puntos'));
-        }
     });
 
     const updateMutation = useMutation({
@@ -433,10 +427,9 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             };
 
             if (tipo === 'promocional') {
-                return await updateEstadoPromocionalAction(data);
-            } else {
-                return await updateEstadoPuntosAction(data);
+                return unwrapActionResult(await updateEstadoPromocionalAction(data));
             }
+            return unwrapActionResult(await updateEstadoPuntosAction(data));
         },
         onSuccess: (_data, _variables) => {
             // Invalidar queries relevantes
@@ -447,9 +440,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
                 queryKey: ['cupones-puntos', estadoPuntosState]
             });
         },
-        onError: (error: unknown) => {
-            throw new Error(getErrorMessage(error, 'Error al actualizar el estado del cupón'));
-        }
     });
 
     const setTipoVista = useCallback(

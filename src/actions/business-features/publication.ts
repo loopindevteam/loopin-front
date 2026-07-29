@@ -1,6 +1,6 @@
 'use server';
 
-import { updateTag } from 'next/cache';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
 import { parseContract } from '@/api/contract';
 import { validatedServerFetch } from '@/lib/server/api/serverFetch';
 import { requireCapability } from '@/lib/server/auth/requireAuth';
@@ -18,10 +18,10 @@ import {
 import { toActionResult, type ActionResult } from '@/types/api/action-result';
 
 function revalidatePublication(): void {
-    updateTag(CACHE_TAGS.publicationRequests);
-    updateTag(CACHE_TAGS.productos);
-    updateTag(CACHE_TAGS.sucursales);
-    updateTag(CACHE_TAGS.businessCompliance);
+    safeUpdateTags(CACHE_TAGS.publicationRequests);
+    safeUpdateTags(CACHE_TAGS.productos);
+    safeUpdateTags(CACHE_TAGS.sucursales);
+    safeUpdateTags(CACHE_TAGS.businessCompliance);
 }
 
 export async function publishProductAction(

@@ -1,4 +1,8 @@
-import { ApiHttpError, type ApiErrorBody } from '@/types/api-error';
+import {
+    ApiHttpError,
+    resolveApiDetailMessage,
+    type ApiErrorBody,
+} from '@/types/api-error';
 import { z } from 'zod';
 import { parseContract } from '@/api/contract';
 import { readSessionFromCookies } from '@/lib/server/auth/session-cookie';
@@ -41,7 +45,7 @@ export async function serverFetch<T>(
             /* empty */
         }
         throw new ApiHttpError(
-            typeof errorData.detail === 'string' ? errorData.detail : `HTTP ${response.status}`,
+            resolveApiDetailMessage(errorData, response.status),
             response.status,
             errorData,
             response

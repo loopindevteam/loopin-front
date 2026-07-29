@@ -1,4 +1,4 @@
-import { ApiHttpError, isApiHttpError } from './api-error';
+import { ApiHttpError, isApiHttpError, toUserFacingMessage } from './api-error';
 
 export type ApiDomainErrorCode =
     | 'UNAUTHENTICATED'
@@ -176,7 +176,10 @@ export function toApiDomainError(error: unknown): ApiDomainError {
 
     return new ApiDomainError({
         code: 'UNKNOWN',
-        message: error instanceof Error ? error.message : 'Error desconocido',
+        message: toUserFacingMessage(
+            error instanceof Error ? error.message : undefined,
+            'Error desconocido'
+        ),
         cause: error,
     });
 }

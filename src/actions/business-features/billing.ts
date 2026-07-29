@@ -1,6 +1,6 @@
 'use server';
 
-import { updateTag } from 'next/cache';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
 import { parseContract } from '@/api/contract';
 import { validatedServerFetch } from '@/lib/server/api/serverFetch';
 import { requireCapability } from '@/lib/server/auth/requireAuth';
@@ -16,8 +16,8 @@ import {
 import { toActionResult, type ActionResult } from '@/types/api/action-result';
 
 function revalidateBilling(): void {
-    updateTag(CACHE_TAGS.billingSubscription);
-    updateTag(CACHE_TAGS.businessCompliance);
+    safeUpdateTags(CACHE_TAGS.billingSubscription);
+    safeUpdateTags(CACHE_TAGS.businessCompliance);
 }
 
 export async function createSubscriptionAction(

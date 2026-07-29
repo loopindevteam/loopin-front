@@ -14,6 +14,7 @@ import {
     anularVentaAction,
     createVentaAction,
 } from '@/actions/encargado/ventas';
+import { unwrapActionResult } from '@/types/api/action-result';
 import type { ComprasHistorialResponse } from '@/types/venta';
 import type { ComprasHistorialApiResponse } from '@/lib/server/queries/ventas';
 import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
@@ -160,7 +161,8 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
     ]);
 
     const createCompraMutation = useMutation({
-        mutationFn: (data: CompraFormData) => createVentaAction(data),
+        mutationFn: async (data: CompraFormData) =>
+            unwrapActionResult(await createVentaAction(data)),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
             void invalidateSidebarCounts(queryClient);
@@ -168,7 +170,8 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
     });
 
     const anularCompraMutation = useMutation({
-        mutationFn: (idCompra: number) => anularVentaAction(idCompra),
+        mutationFn: async (idCompra: number) =>
+            unwrapActionResult(await anularVentaAction(idCompra)),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
             void invalidateSidebarCounts(queryClient);
@@ -178,7 +181,6 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
                 category: 'api',
                 idCompra,
             });
-            throw mutationError;
         },
     });
 

@@ -1,6 +1,5 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import { parseContract } from '@/api/contract';
 import type { Product, ProductoFormData } from '@/types/product';
 import {
@@ -11,20 +10,24 @@ import { requireRole } from '@/lib/server/auth/requireAuth';
 import { serverFetch } from '@/lib/server/api/serverFetch';
 import { throwMultipartHttpError } from '@/lib/server/api/throwMultipartHttpError';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
 import { toActionResult, type ActionResult } from '@/types/api/action-result';
 
 function revalidateProductoTags() {
-    updateTag(CACHE_TAGS.productos);
-    updateTag(CACHE_TAGS.dashboard);
+    safeUpdateTags(CACHE_TAGS.productos, CACHE_TAGS.dashboard);
 }
 
-export async function deleteProductoAction(id: number): Promise<void> {
+export async function deleteProductoAction(
+    id: number
+): Promise<ActionResult<void>> {
     const session = await requireRole('encargado');
-    await serverFetch(`/productos/${id}`, {
-        method: 'DELETE',
-        token: session.token,
+    return toActionResult(async () => {
+        await serverFetch(`/productos/${id}`, {
+            method: 'DELETE',
+            token: session.token,
+        });
+        revalidateProductoTags();
     });
-    revalidateProductoTags();
 }
 
 export async function createProductoAction(
@@ -83,16 +86,18 @@ export async function updateProductoPhotoAction(
 export async function updateProductoDataAction(
     id: number,
     data: ProductoFormData
-): Promise<{ producto: Product; mensaje: string }> {
+): Promise<ActionResult<{ producto: Product; mensaje: string }>> {
     const session = await requireRole('encargado');
-    const result = await serverFetch<{ producto: Product; mensaje: string }>(
-        `/productos/${id}`,
-        {
-            method: 'PUT',
-            token: session.token,
-            body: JSON.stringify(data),
-        }
-    );
-    revalidateProductoTags();
-    return result;
+    return toActionResult(async () => {
+        const result = await serverFetch<{ producto: Product; mensaje: string }>(
+            `/productos/${id}`,
+            {
+                method: 'PUT',
+                token: session.token,
+                body: JSON.stringify(data),
+            }
+        );
+        revalidateProductoTags();
+        return result;
+    });
 }

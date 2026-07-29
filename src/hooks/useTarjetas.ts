@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TarjetaService } from '../services/tarjeta.service';
 import { createTarjetaAction } from '@/actions/cliente/tarjetas';
+import { unwrapActionResult } from '@/types/api/action-result';
 import { URI_API } from "@/data/utils";
 import { Tarjeta } from '@/types/canje';
 import { useInitialData } from '@/lib/client/InitialDataContext';
@@ -89,7 +90,7 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
     }, [tarjetas]);
 
     const createTarjeta = useCallback(async (suc_id: number, neg_id: number) => {
-        await createTarjetaAction(suc_id, neg_id);
+        unwrapActionResult(await createTarjetaAction(suc_id, neg_id));
         queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
         queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
         void invalidateSidebarCounts(queryClient);

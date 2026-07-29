@@ -9,6 +9,7 @@ import {
     validarCodigoClienteAction,
     validarCodigoPromocionAction,
 } from '@/actions/encargado/canjes';
+import { unwrapActionResult } from '@/types/api/action-result';
 import { URI_API } from "@/data/utils";
 import { useInitialData } from '@/lib/client/InitialDataContext';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
@@ -327,40 +328,40 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
     // Mutación para validar código de cliente
     const validacionClienteMutation = useMutation({
         mutationFn: async ({ codigo, dni }: { codigo: string; dni: string }) => {
-            return await validarCodigoClienteAction(codigo, dni);
+            return unwrapActionResult(
+                await validarCodigoClienteAction(codigo, dni)
+            );
         },
         onSuccess: (data) => {
             setDatosValidacionCliente(data);
             setDatosValidacionPromocion(null);
         },
-        onError: (error: unknown) => {
+        onError: () => {
             setDatosValidacionCliente(null);
-            const message = error instanceof Error ? error.message : 'Error al validar código de cliente';
-            throw new Error(message);
-        }
+        },
     });
 
     // Mutación para validar código promocional
     const validacionPromocionMutation = useMutation({
         mutationFn: async ({ codigo, dni }: { codigo: string; dni: string }) => {
-            return await validarCodigoPromocionAction(codigo, dni);
+            return unwrapActionResult(
+                await validarCodigoPromocionAction(codigo, dni)
+            );
         },
         onSuccess: (data) => {
             setDatosValidacionPromocion(data);
             setDatosValidacionCliente(null);
         },
-        onError: (error: unknown) => {
+        onError: () => {
             setDatosValidacionPromocion(null);
-            const message = error instanceof Error ? error.message : 'Error al validar código promocional';
-            throw new Error(message);
-        }
+        },
     });
 
     // =================== MUTACIONES DE CANJE ===================
 
     const canjeClienteMutation = useMutation({
         mutationFn: async (data: CanjearCodigoClienteRequest) => {
-            return await canjearCodigoClienteAction(data);
+            return unwrapActionResult(await canjearCodigoClienteAction(data));
         },
         onSuccess: () => {
             // Solo invalidar la vista actual
@@ -373,15 +374,11 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             void invalidateSidebarCounts(queryClient);
             setDatosValidacionCliente(null);
         },
-        onError: (error: unknown) => {
-            const message = error instanceof Error ? error.message : 'Error al canjear código de cliente';
-            throw new Error(message);
-        }
     });
 
     const canjePromocionMutation = useMutation({
         mutationFn: async (data: CanjearCodigoPromocionRequest) => {
-            return await canjearCodigoPromocionAction(data);
+            return unwrapActionResult(await canjearCodigoPromocionAction(data));
         },
         onSuccess: () => {
             // Solo invalidar cuando estamos en vista promocion
@@ -391,16 +388,12 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             void invalidateSidebarCounts(queryClient);
             setDatosValidacionPromocion(null);
         },
-        onError: (error: unknown) => {
-            const message = error instanceof Error ? error.message : 'Error al canjear código promocional';
-            throw new Error(message);
-        }
     });
 
     // Mutación para canjear código de puntos
     const canjePuntosMutation = useMutation({
         mutationFn: async (data: CanjearCodigoPuntosRequest) => {
-            return await canjearCodigoPuntosAction(data);
+            return unwrapActionResult(await canjearCodigoPuntosAction(data));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['canjes-puntos'] });
@@ -409,10 +402,6 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             }
             void invalidateSidebarCounts(queryClient);
         },
-        onError: (error: unknown) => {
-            const message = error instanceof Error ? error.message : 'Error al canjear código de puntos';
-            throw new Error(message);
-        }
     });
 
     // =================== DATOS COMPUTADOS ===================

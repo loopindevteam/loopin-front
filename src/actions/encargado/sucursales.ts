@@ -1,10 +1,10 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import { parseContract } from '@/api/contract';
 import { validatedServerFetch } from '@/lib/server/api/serverFetch';
 import { requireCapability, requireRole } from '@/lib/server/auth/requireAuth';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
 import {
     encargadoProfileUpdateRequestSchema,
     encargadoProfileUpdateResponseSchema,
@@ -19,9 +19,11 @@ import { toActionResult, type ActionResult } from '@/types/api/action-result';
 import { throwMultipartHttpError } from '@/lib/server/api/throwMultipartHttpError';
 
 function revalidateCommerce(): void {
-    updateTag(CACHE_TAGS.sucursales);
-    updateTag(CACHE_TAGS.sucursalesCliente);
-    updateTag(CACHE_TAGS.businessCompliance);
+    safeUpdateTags(
+        CACHE_TAGS.sucursales,
+        CACHE_TAGS.sucursalesCliente,
+        CACHE_TAGS.businessCompliance
+    );
 }
 
 export async function updateSucursalPhotoAction(
@@ -67,7 +69,7 @@ export async function updateSucursalAction(
             }
         );
         revalidateCommerce();
-        updateTag(CACHE_TAGS.productos);
+        safeUpdateTags(CACHE_TAGS.productos);
         return response;
     });
 }
@@ -91,7 +93,7 @@ export async function updateEncargadoProfileAction(
                 body: JSON.stringify(payload),
             }
         );
-        updateTag(CACHE_TAGS.staff);
+        safeUpdateTags(CACHE_TAGS.staff);
         return response;
     });
 }

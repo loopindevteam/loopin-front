@@ -1,4 +1,8 @@
-import { ApiHttpError, type ApiErrorBody } from '@/types/api-error';
+import {
+    ApiHttpError,
+    resolveApiDetailMessage,
+    type ApiErrorBody,
+} from '@/types/api-error';
 
 /** Lanza `ApiHttpError` preservando `detail.code` de respuestas multipart. */
 export async function throwMultipartHttpError(response: Response): Promise<never> {
@@ -9,18 +13,10 @@ export async function throwMultipartHttpError(response: Response): Promise<never
         /* empty */
     }
 
-    const detail = errorData.detail;
-    let message = `HTTP ${response.status}`;
-    if (typeof detail === 'string' && detail.trim()) {
-        message = detail;
-    } else if (detail && typeof detail === 'object') {
-        const record = detail as { mensaje?: unknown; message?: unknown };
-        if (typeof record.mensaje === 'string' && record.mensaje.trim()) {
-            message = record.mensaje;
-        } else if (typeof record.message === 'string' && record.message.trim()) {
-            message = record.message;
-        }
-    }
-
-    throw new ApiHttpError(message, response.status, errorData, response);
+    throw new ApiHttpError(
+        resolveApiDetailMessage(errorData, response.status),
+        response.status,
+        errorData,
+        response
+    );
 }

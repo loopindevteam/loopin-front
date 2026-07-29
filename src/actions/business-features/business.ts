@@ -1,6 +1,6 @@
 'use server';
 
-import { updateTag } from 'next/cache';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
 import { validatedServerFetch } from '@/lib/server/api/serverFetch';
 import { requireAuth, requireRole } from '@/lib/server/auth/requireAuth';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
@@ -36,7 +36,7 @@ export async function registerManagerAction(
                 body: JSON.stringify(payload),
             }
         );
-        updateTag(CACHE_TAGS.businessContext);
+        safeUpdateTags(CACHE_TAGS.businessContext);
         return response;
     });
 }
@@ -60,8 +60,8 @@ export async function generateBusinessAction(
                 body: JSON.stringify(payload),
             }
         );
-        updateTag(CACHE_TAGS.businessContext);
-        updateTag(CACHE_TAGS.sucursales);
+        safeUpdateTags(CACHE_TAGS.businessContext);
+        safeUpdateTags(CACHE_TAGS.sucursales);
         return response;
     });
 }

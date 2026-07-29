@@ -7,6 +7,7 @@ import { STALE_CATALOG } from "@/lib/react-query/queryConfig";
 import { logger } from "@/utils/logger";
 import { useInitialData } from "@/lib/client/InitialDataContext";
 import { generarCodigoClienteAction } from "@/actions/cliente/cupones";
+import { unwrapActionResult } from "@/types/api/action-result";
 
 // Instancia única del servicio
 const cuponService = new CuponService();
@@ -91,11 +92,13 @@ export const useCodigoGenerado = (
     // Mutation para generar código
     const generarCodigoMutation = useMutation({
         mutationFn: async (producto: Product) => {
-            return await generarCodigoClienteAction({
-                pro_id: producto.pro_id,
-                neg_id: producto.neg_id,
-                suc_id: producto.suc_id,
-            });
+            return unwrapActionResult(
+                await generarCodigoClienteAction({
+                    pro_id: producto.pro_id,
+                    neg_id: producto.neg_id,
+                    suc_id: producto.suc_id,
+                })
+            );
         },
         onSuccess: (data, productoUsado) => {
             setCodigoResponse(data);

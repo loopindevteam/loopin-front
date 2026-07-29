@@ -1,6 +1,5 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import type {
     CompraAltaResponse,
     CompraAnularResponse,
@@ -9,37 +8,42 @@ import type {
 import { requireRole } from '@/lib/server/auth/requireAuth';
 import { serverFetch } from '@/lib/server/api/serverFetch';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
+import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
+import { toActionResult, type ActionResult } from '@/types/api/action-result';
 
 function revalidateVentaTags() {
-    updateTag(CACHE_TAGS.ventas);
-    updateTag(CACHE_TAGS.dashboard);
+    safeUpdateTags(CACHE_TAGS.ventas, CACHE_TAGS.dashboard);
 }
 
 export async function createVentaAction(
     data: CompraFormData
-): Promise<CompraAltaResponse> {
+): Promise<ActionResult<CompraAltaResponse>> {
     const session = await requireRole('encargado');
-    const result = await serverFetch<CompraAltaResponse>('/compras/alta', {
-        method: 'POST',
-        token: session.token,
-        body: JSON.stringify(data),
+    return toActionResult(async () => {
+        const result = await serverFetch<CompraAltaResponse>('/compras/alta', {
+            method: 'POST',
+            token: session.token,
+            body: JSON.stringify(data),
+        });
+        revalidateVentaTags();
+        return result;
     });
-    revalidateVentaTags();
-    return result;
 }
 
 export async function anularVentaAction(
     idCompra: number
-): Promise<CompraAnularResponse> {
+): Promise<ActionResult<CompraAnularResponse>> {
     const session = await requireRole('encargado');
-    const result = await serverFetch<CompraAnularResponse>(
-        `/compras/anular/${idCompra}`,
-        {
-            method: 'POST',
-            token: session.token,
-            body: JSON.stringify({}),
-        }
-    );
-    revalidateVentaTags();
-    return result;
+    return toActionResult(async () => {
+        const result = await serverFetch<CompraAnularResponse>(
+            `/compras/anular/${idCompra}`,
+            {
+                method: 'POST',
+                token: session.token,
+                body: JSON.stringify({}),
+            }
+        );
+        revalidateVentaTags();
+        return result;
+    });
 }

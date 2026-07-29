@@ -507,7 +507,9 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
                 unwrapActionResult(await updateProductoPhotoAction(id, formData));
             }
 
-            return await updateProductoDataAction(id, updateData.data);
+            return unwrapActionResult(
+                await updateProductoDataAction(id, updateData.data)
+            );
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos'] });
@@ -523,7 +525,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             if (mode !== 'sucursal') {
                 throw new Error('La eliminación de productos solo está disponible para encargados de sucursal');
             }
-            return await deleteProductoAction(id);
+            return unwrapActionResult(await deleteProductoAction(id));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos'] });

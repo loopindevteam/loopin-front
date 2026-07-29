@@ -1,3 +1,4 @@
+import { toUserFacingMessage } from './api-error';
 import {
     ApiDomainError,
     toApiDomainError,
@@ -29,7 +30,10 @@ export async function toActionResult<T>(
             ok: false,
             error: {
                 code: domainError.code,
-                message: domainError.message,
+                message: toUserFacingMessage(
+                    domainError.message,
+                    'Error desconocido'
+                ),
                 status: domainError.status,
                 detail: domainError.detail,
                 body: domainError.body,
