@@ -20,6 +20,7 @@ export default function PlanPageClient() {
         canManageBilling,
         subscriptionStatus,
         subscriptionPlanCode,
+        displayPlanName,
         isLoading,
         isError,
         refetch,
@@ -81,7 +82,7 @@ export default function PlanPageClient() {
                     {canManageBilling ? (
                         <SubscriptionStatusPanel
                             showCancel
-                            operatingPlanName={context.planName}
+                            operatingPlanName={displayPlanName}
                         />
                     ) : null}
 

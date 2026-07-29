@@ -16,6 +16,7 @@ import {
     type SucursalUpdateResponse,
 } from '@/types/domain/commerce';
 import { toActionResult, type ActionResult } from '@/types/api/action-result';
+import { throwMultipartHttpError } from '@/lib/server/api/throwMultipartHttpError';
 
 function revalidateCommerce(): void {
     updateTag(CACHE_TAGS.sucursales);
@@ -25,28 +26,25 @@ function revalidateCommerce(): void {
 
 export async function updateSucursalPhotoAction(
     formData: FormData
-): Promise<{ mensaje: string; suc_url_foto: string }> {
+): Promise<ActionResult<{ mensaje: string; suc_url_foto: string }>> {
     const session = await requireRole('encargado');
-    const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const response = await fetch(`${API_BASE}/sucursales/foto`, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${session.token}`,
-        },
-        body: formData,
+    return toActionResult(async () => {
+        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+        const response = await fetch(`${API_BASE}/sucursales/foto`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${session.token}`,
+            },
+            body: formData,
+        });
+
+        if (!response.ok) {
+            await throwMultipartHttpError(response);
+        }
+
+        revalidateCommerce();
+        return response.json();
     });
-
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-            typeof errorData.detail === 'string'
-                ? errorData.detail
-                : `HTTP ${response.status}`
-        );
-    }
-
-    revalidateCommerce();
-    return response.json();
 }
 
 export async function updateSucursalAction(

@@ -7,6 +7,7 @@ import { createTarjetaAction } from '@/actions/cliente/tarjetas';
 import { URI_API } from "@/data/utils";
 import { Tarjeta } from '@/types/canje';
 import { useInitialData } from '@/lib/client/InitialDataContext';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 
 export interface UseTarjetasConfig {
     autoLoad?: boolean;
@@ -91,6 +92,7 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
         await createTarjetaAction(suc_id, neg_id);
         queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
         queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
+        void invalidateSidebarCounts(queryClient);
     }, [queryClient]);
 
     return {

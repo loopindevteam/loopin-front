@@ -17,6 +17,9 @@ import {
     dismissPrompt,
     readDismissedPromptIds,
     resolvePlanPrompts,
+    applyDisplayPlanToContext,
+    resolveDisplayPlan,
+    findPlanByCode,
     type PlanContext,
     type PlanPrompt,
     type PlanPromptSurface,
@@ -27,9 +30,14 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import type { BillingPlan, BillingPlansResponse, Subscription, SubscriptionStatus } from '@/types/domain/billing';
 import type { ComplianceResponse } from '@/types/domain/compliance';
 import SubscribeCheckoutModal from './SubscribeCheckoutModal';
+import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
+import { SUBSCRIPTION_UPGRADE } from '@/lib/business/plan/subscriptionCopy';
 
 interface PlanEcosystemValue {
     context: PlanContext | null;
+    /** Plan a mostrar en UI (prioriza suscripción activa si compliance está desfasado). */
+    displayPlanCode: string | null;
+    displayPlanName: string | null;
     limitUsage: LimitUsageItem[];
     plans: BillingPlansResponse['planes'];
     compliance: ComplianceResponse | undefined;
@@ -54,12 +62,15 @@ interface PlanEcosystemProviderProps {
     children: ReactNode;
     initialCompliance?: ComplianceResponse;
     initialPlans?: BillingPlansResponse;
+    /** Cuando false, no dispara POSTs (p. ej. TyC pendiente). */
+    queriesEnabled?: boolean;
 }
 
 export function PlanEcosystemProvider({
     children,
     initialCompliance,
     initialPlans,
+    queriesEnabled = true,
 }: PlanEcosystemProviderProps) {
     const queryClient = useQueryClient();
     const pathname = usePathname();
@@ -84,12 +95,12 @@ export function PlanEcosystemProvider({
         seededRef.current = true;
     }, [initialCompliance, initialPlans, queryClient]);
 
-    const complianceQuery = useCompliance();
+    const complianceQuery = useCompliance(queriesEnabled);
     const refreshComplianceMutation = useRefreshCompliance();
-    const plansQuery = useBillingPlans();
+    const plansQuery = useBillingPlans(queriesEnabled);
     const subscriptionQuery = useCurrentSubscription({
-        enabled: canManageBilling,
-        polling: true,
+        enabled: queriesEnabled && canManageBilling,
+        polling: queriesEnabled && canManageBilling,
     });
     const checkout = usePlanSubscribeCheckout();
 
@@ -107,15 +118,38 @@ export function PlanEcosystemProvider({
 
     const context = useMemo(() => {
         if (!compliance) return null;
-        return buildPlanContext({
+        const base = buildPlanContext({
             compliance,
             plans,
             role: role ?? undefined,
             canManageBilling,
         });
-    }, [compliance, plans, role, canManageBilling]);
+        const display = resolveDisplayPlan(base, subscriptionQuery.data?.suscripcion);
+        let next = applyDisplayPlanToContext(base, display);
+        if (display?.fromSubscription) {
+            const catalogPlan = findPlanByCode(plans, display.planCode);
+            if (catalogPlan) {
+                next = {
+                    ...next,
+                    currentPlanLimits: catalogPlan.limites ?? {},
+                };
+            }
+        }
+        return next;
+    }, [compliance, plans, role, canManageBilling, subscriptionQuery.data?.suscripcion]);
+
+    const displayPlanCode = context?.planCode ?? null;
+    const displayPlanName = context?.planName ?? null;
 
     const limitUsage = useMemo(() => {
+        const complianceStaleFree =
+            Boolean(context?.hasPaidAccess) &&
+            compliance?.data.plan.source === 'free_plan';
+
+        if (complianceStaleFree && context) {
+            return deriveLimitUsage(context.currentPlanLimits);
+        }
+
         if (!compliance?.data.limites_uso?.length) {
             if (!context) return [];
             return deriveLimitUsage(context.currentPlanLimits);
@@ -127,6 +161,7 @@ export function PlanEcosystemProvider({
         (surface: PlanPromptSurface): PlanPrompt[] => {
             if (!context) return [];
             const candidateIds = [
+                'current-plan-strip',
                 'free-upgrade-strip',
                 'suspended-banner',
                 'exceeded-banner',
@@ -170,6 +205,30 @@ export function PlanEcosystemProvider({
         await refreshComplianceMutation.mutateAsync();
     }, [refreshComplianceMutation]);
 
+    // Si MP ya está active/grace pero compliance crudo sigue en otro plan (cache), forzar refresh.
+    const mismatchRefreshKeyRef = useRef<string | null>(null);
+    const compliancePlanCode = compliance?.data.plan.pla_codigo ?? null;
+    const complianceHasAccess = compliance?.data.has_access ?? false;
+    useEffect(() => {
+        if (!canManageBilling || !subscriptionPlanCode) return;
+        if (subscriptionStatus !== 'active' && subscriptionStatus !== 'grace_period') {
+            return;
+        }
+        if (compliancePlanCode === subscriptionPlanCode && complianceHasAccess) return;
+
+        const key = `${subscriptionStatus}:${subscriptionPlanCode}:${compliancePlanCode}`;
+        if (mismatchRefreshKeyRef.current === key) return;
+        mismatchRefreshKeyRef.current = key;
+        void refreshCompliance();
+    }, [
+        canManageBilling,
+        compliancePlanCode,
+        complianceHasAccess,
+        subscriptionPlanCode,
+        subscriptionStatus,
+        refreshCompliance,
+    ]);
+
     const openSubscribeCheckout = useCallback(
         (plan: BillingPlan) => {
             checkout.openCheckout(plan);
@@ -180,6 +239,8 @@ export function PlanEcosystemProvider({
     const value = useMemo<PlanEcosystemValue>(
         () => ({
             context,
+            displayPlanCode,
+            displayPlanName,
             limitUsage,
             plans,
             compliance,
@@ -205,6 +266,8 @@ export function PlanEcosystemProvider({
         }),
         [
             context,
+            displayPlanCode,
+            displayPlanName,
             limitUsage,
             plans,
             compliance,
@@ -237,6 +300,16 @@ export function PlanEcosystemProvider({
                 isSubmitting={checkout.isSubmitting}
                 onClose={checkout.closeCheckout}
                 onConfirm={checkout.confirmCheckout}
+            />
+            <ConfirmDialog
+                isOpen={checkout.upgradeDialogOpen}
+                onClose={checkout.closeUpgradeDialog}
+                onConfirm={checkout.confirmUpgrade}
+                title={SUBSCRIPTION_UPGRADE.title}
+                message={checkout.upgradeMessage}
+                confirmText={SUBSCRIPTION_UPGRADE.confirm}
+                variant="warning"
+                suppressSuccessToast
             />
         </PlanEcosystemContext.Provider>
     );

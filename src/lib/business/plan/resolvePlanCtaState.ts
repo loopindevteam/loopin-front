@@ -103,9 +103,9 @@ export function resolvePlanCtaState({
 
     if (hasBlockingSubscription) {
         return {
-            state: 'disabled',
-            label: PLAN_CTA.unavailable,
-            disabled: true,
+            state: 'subscribe',
+            label: PLAN_CTA.upgrade,
+            disabled: false,
         };
     }
 

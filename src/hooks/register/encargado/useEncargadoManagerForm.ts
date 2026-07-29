@@ -15,6 +15,7 @@ export function useEncargadoManagerForm() {
             usu_cel: '',
             usu_dni: '',
             usu_loc_id: 9999,
+            acceptedTerms: false,
         },
         mode: 'onChange',
     });

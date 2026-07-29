@@ -7,6 +7,7 @@ import { Sucursal } from '@/types/sucursal';
 import { STALE_CATALOG } from '@/lib/react-query/queryConfig';
 import { useInitialData } from '@/lib/client/InitialDataContext';
 import { updateSucursalPhotoAction } from '@/actions/encargado/sucursales';
+import { unwrapActionResult } from '@/types/api/action-result';
 
 export interface UseSucursalesConfig {
     enabled?: boolean;
@@ -76,7 +77,7 @@ export const useSucursales = (config: UseSucursalesConfig = {}): UseSucursalesRe
         mutationFn: async (file: File) => {
             const formData = new FormData();
             formData.append('file', file);
-            return await updateSucursalPhotoAction(formData);
+            return unwrapActionResult(await updateSucursalPhotoAction(formData));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['sucursales'] });

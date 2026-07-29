@@ -43,17 +43,27 @@ export function useEncargadoManagerSubmit() {
     const submit = async (
         formData: EncargadoManagerFormValues,
         onSuccess: () => void,
-        options?: { profileOnly?: boolean }
+        options?: { profileOnly?: boolean; tycVersion?: string }
     ) => {
         setIsLoading(true);
         const toastId = toast.loading(
             options?.profileOnly ? 'Guardando datos...' : 'Registrando encargado...'
         );
 
-        const { es_nom, es_ape, ...managerRequest } = formData;
+        const { es_nom, es_ape, acceptedTerms: _acceptedTerms, ...rest } = formData;
 
         try {
             if (!options?.profileOnly) {
+                const tycVersion = options?.tycVersion?.trim();
+                if (!tycVersion) {
+                    throw new Error(
+                        'No se pudo obtener la versión de los Términos y Condiciones'
+                    );
+                }
+                const managerRequest = {
+                    ...rest,
+                    tyc_version: tycVersion,
+                };
                 const result = await registerManagerAction(managerRequest);
                 unwrapActionResult(result);
                 setManagerDraft(managerRequest);

@@ -1,5 +1,10 @@
 import type { PlanContext } from './buildPlanContext';
-import { getPlanLimitLabel, PLAN_PROMPTS } from './planCopy';
+import {
+    getPlanLimitLabel,
+    getPlanStripBadge,
+    PLAN_CTA,
+    PLAN_PROMPTS,
+} from './planCopy';
 import type { LimitUsageItem, PlanPrompt, PlanPromptSurface } from './types';
 
 export interface ResolvePlanPromptsInput {
@@ -18,15 +23,22 @@ export function resolvePlanPrompts({
     dismissedIds = new Set(),
 }: ResolvePlanPromptsInput): PlanPrompt[] {
     const prompts: PlanPrompt[] = [];
-    if (surface === 'strip' && context.isFreePlan) {
+
+    // Mismo strip del navbar para gratis y planes pagos.
+    if (surface === 'strip') {
+        const planName = context.planName || (context.isFreePlan ? 'Plan Gratis' : 'Plan');
         prompts.push({
-            id: 'free-upgrade-strip',
+            id: 'current-plan-strip',
             priority: 10,
             variant: 'basic',
-            badge: PLAN_PROMPTS.freeUpgradeBadge,
-            title: PLAN_PROMPTS.freeUpgradeTitle,
-            body: PLAN_PROMPTS.freeUpgradeBody,
-            cta: { label: 'Ver planes', href: '/res/plan' },
+            badge: context.isFreePlan
+                ? PLAN_PROMPTS.freeUpgradeBadge
+                : getPlanStripBadge(planName),
+            title: planName,
+            body: context.isFreePlan
+                ? PLAN_PROMPTS.freeUpgradeBody
+                : PLAN_PROMPTS.paidPlanBody(planName),
+            cta: { label: PLAN_CTA.viewPlans, href: '/res/plan' },
             dismissible: false,
         });
     }
@@ -38,7 +50,7 @@ export function resolvePlanPrompts({
             variant: 'critical',
             title: PLAN_PROMPTS.suspendedTitle,
             body: PLAN_PROMPTS.suspendedBody,
-            cta: { label: 'Ver planes', href: '/res/plan' },
+            cta: { label: PLAN_CTA.viewPlans, href: '/res/plan' },
             dismissible: false,
         });
     }
@@ -54,7 +66,7 @@ export function resolvePlanPrompts({
             variant: 'warning',
             title: PLAN_PROMPTS.exceededTitle,
             body: `Límites superados: ${exceededList}.`,
-            cta: { label: 'Ver planes', href: '/res/plan' },
+            cta: { label: PLAN_CTA.viewPlans, href: '/res/plan' },
             dismissible: false,
         });
     }
@@ -68,7 +80,7 @@ export function resolvePlanPrompts({
                 variant: 'warning',
                 title: `Casi al límite: ${item.label}`,
                 body: `Usás ${item.usage} de ${item.max}.`,
-                cta: { label: 'Ver planes', href: '/res/plan' },
+                cta: { label: PLAN_CTA.viewPlans, href: '/res/plan' },
                 dismissible: true,
             });
         }

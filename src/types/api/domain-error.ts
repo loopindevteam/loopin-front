@@ -8,6 +8,11 @@ export type ApiDomainErrorCode =
     | 'PLAN_LIMIT_REACHED'
     | 'CONFLICT'
     | 'VALIDATION_ERROR'
+    | 'IMAGE_CONTENT_REJECTED'
+    | 'IMAGE_MODERATION_UNAVAILABLE'
+    | 'TYC_ACCEPTANCE_REQUIRED'
+    | 'TYC_VERSION_OUTDATED'
+    | 'TYC_NOT_CONFIGURED'
     | 'NOT_FOUND'
     | 'RATE_LIMITED'
     | 'PAYMENT_PROVIDER_ERROR'
@@ -111,6 +116,16 @@ export function toApiDomainError(error: unknown): ApiDomainError {
             typedCode === 'FEATURE_NOT_INCLUDED'
         ) {
             code = 'FEATURE_NOT_INCLUDED';
+        } else if (typedCode === 'IMAGE_CONTENT_REJECTED') {
+            code = 'IMAGE_CONTENT_REJECTED';
+        } else if (typedCode === 'IMAGE_MODERATION_UNAVAILABLE') {
+            code = 'IMAGE_MODERATION_UNAVAILABLE';
+        } else if (typedCode === 'TYC_ACCEPTANCE_REQUIRED') {
+            code = 'TYC_ACCEPTANCE_REQUIRED';
+        } else if (typedCode === 'TYC_VERSION_OUTDATED') {
+            code = 'TYC_VERSION_OUTDATED';
+        } else if (typedCode === 'TYC_NOT_CONFIGURED') {
+            code = 'TYC_NOT_CONFIGURED';
         } else if (error.status === 403 && messageIncludes(error, 'no verificado')) {
             code = 'EMAIL_NOT_VERIFIED';
         } else if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
@@ -123,6 +138,9 @@ export function toApiDomainError(error: unknown): ApiDomainError {
         else if (error.status === 400 || error.status === 422) code = 'VALIDATION_ERROR';
         else if (error.status === 429) code = 'RATE_LIMITED';
         else if (error.status === 502) code = 'PAYMENT_PROVIDER_ERROR';
+        else if (error.status === 503 && typedCode === 'TYC_NOT_CONFIGURED') {
+            code = 'TYC_NOT_CONFIGURED';
+        } else if (error.status === 503) code = 'UNKNOWN';
 
         const typedMessage =
             error.detail &&

@@ -8,6 +8,7 @@ import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
 import { logger } from '@/utils/logger';
 import { getErrorMessage } from '@/types/api-error';
+import { resolveImageModerationErrorMessage } from '@/lib/business/images/resolveImageModerationErrorMessage';
 import { validateLogoFile } from '@/utils/imageUrl';
 
 interface ConfiguracionLogoCardProps {
@@ -54,15 +55,16 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         } catch (error: unknown) {
             logger.error('Error updating logo', error, { category: 'api' });
             showToast(
-                getErrorMessage(error, 'Error al actualizar el logo'),
+                resolveImageModerationErrorMessage(error) ??
+                    getErrorMessage(error, 'Error al actualizar el logo'),
                 'error'
             );
+            return;
         } finally {
             setIsUploading(false);
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
-            window.location.reload();
         }
     };
 

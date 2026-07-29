@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import EncargadoPageBody from '@/components/layouts/encargado/EncargadoPageBody';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
 import EncargadoPageHeader from '@/components/layouts/encargado/EncargadoPageHeader';
@@ -11,7 +12,22 @@ import {
 import { SUBSCRIPTION_STATUS_DESCRIPTIONS } from '@/lib/business/plan/subscriptionCopy';
 
 export default function PaymentResultClient() {
-    const { context } = usePlanEcosystem();
+    const { context, subscriptionStatus, displayPlanName, refreshCompliance } =
+        usePlanEcosystem();
+    const refreshedForActiveRef = useRef(false);
+
+    useEffect(() => {
+        if (refreshedForActiveRef.current) return;
+        if (subscriptionStatus !== 'active' && subscriptionStatus !== 'grace_period') {
+            return;
+        }
+        refreshedForActiveRef.current = true;
+        void refreshCompliance();
+    }, [subscriptionStatus, refreshCompliance]);
+
+    const statusCopy =
+        SUBSCRIPTION_STATUS_DESCRIPTIONS[subscriptionStatus] ??
+        SUBSCRIPTION_STATUS_DESCRIPTIONS.pending_checkout;
 
     return (
         <EncargadoPageShell scroll="viewport">
@@ -21,14 +37,12 @@ export default function PaymentResultClient() {
             />
 
             <EncargadoPageBody className="max-w-2xl space-y-4 pb-4">
-                <p className="text-sm text-gray-600">
-                    {SUBSCRIPTION_STATUS_DESCRIPTIONS.pending_checkout}
-                </p>
+                <p className="text-sm text-gray-600">{statusCopy}</p>
 
                 <SubscriptionStatusPanel
                     showCancel
                     showNavigation
-                    operatingPlanName={context?.planName}
+                    operatingPlanName={displayPlanName ?? context?.planName}
                 />
 
                 <ComplianceRefreshButton />

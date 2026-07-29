@@ -4,11 +4,22 @@ import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
 import { useAdminSidebar } from '@/components/layouts/admin/AdminSidebarContext';
 import { useAdminNavContext } from '@/components/layouts/admin/AdminNavProvider';
+import type { AdminNavGroup } from '@/hooks/admin/useAdminNav';
+
+const GROUP_ORDER: AdminNavGroup[] = ['dashboard', 'billing', 'moderacion'];
 
 export default function AdminSidebar() {
     const { isExpanded, toggleSidebar, setIsExpanded } = useAdminSidebar();
-    const { menuItems, activeItem, brandLabel, brandIcon, navigate, handleLogout } =
-        useAdminNavContext();
+    const {
+        menuItems,
+        activeItem,
+        brandLabel,
+        brandSubtitle,
+        brandIcon,
+        groupLabels,
+        navigate,
+        handleLogout,
+    } = useAdminNavContext();
 
     useEffect(() => {
         const handleResize = () => {
@@ -36,7 +47,7 @@ export default function AdminSidebar() {
                         <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{brandLabel}</p>
                             <p className="truncate text-xs text-white/70">
-                                Moderación
+                                {brandSubtitle}
                             </p>
                         </div>
                     ) : null}
@@ -56,22 +67,39 @@ export default function AdminSidebar() {
             </div>
 
             <nav className="flex flex-1 flex-col gap-1 p-3">
-                {menuItems.map((item) => {
-                    const isActive = activeItem === item.id;
+                {GROUP_ORDER.map((group) => {
+                    const items = menuItems.filter((item) => item.group === group);
+                    if (items.length === 0) return null;
                     return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => navigate(item.id)}
-                            className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition-colors ${
-                                isActive
-                                    ? 'bg-white text-[var(--violet)]'
-                                    : 'text-white/85 hover:bg-white/10'
-                            }`}
-                        >
-                            <span className="shrink-0">{item.icon}</span>
-                            {isExpanded ? <span>{item.label}</span> : null}
-                        </button>
+                        <div key={group} className="mb-2">
+                            {isExpanded ? (
+                                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                                    {groupLabels[group]}
+                                </p>
+                            ) : null}
+                            <div className="flex flex-col gap-1">
+                                {items.map((item) => {
+                                    const isActive = activeItem === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => navigate(item.id)}
+                                            className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition-colors ${
+                                                isActive
+                                                    ? 'bg-white text-[var(--violet)]'
+                                                    : 'text-white/85 hover:bg-white/10'
+                                            }`}
+                                        >
+                                            <span className="shrink-0">{item.icon}</span>
+                                            {isExpanded ? (
+                                                <span>{item.label}</span>
+                                            ) : null}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     );
                 })}
             </nav>

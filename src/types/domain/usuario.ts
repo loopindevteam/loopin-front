@@ -4,6 +4,7 @@ export interface CreateClienteUsuarioPayload {
         usu_cel?: string;
         usu_dni: string;
         usu_loc_id?: number | string;
+        tyc_version: string;
     };
     cliente: {
         cli_nom: string;

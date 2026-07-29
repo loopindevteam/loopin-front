@@ -10,6 +10,7 @@ import { authPrimary } from '@/components/ui/buttons/buttonPresets';
 import FormInput from '@/components/ui/inputs/FormInput';
 import { DniConfirmModal } from '@/components/auth/DniConfirmModal';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
+import TermsAcceptanceCheckbox from '@/components/business/terminos/TermsAcceptanceCheckbox';
 import type { EncargadoManagerFormValues } from '@/types/domain/encargado-register';
 import { useEncargadoManagerForm } from '@/hooks/register/encargado/useEncargadoManagerForm';
 import { useEncargadoManagerUsername } from '@/hooks/register/encargado/useEncargadoManagerUsername';
@@ -18,6 +19,8 @@ import { useEncargadoRegisterNavigation } from '@/hooks/register/encargado/useEn
 import { getEncargadoStepAccess } from '@/lib/register/encargado/encargadoStepAccess';
 import { useEncargadoRegisterResume } from '@/hooks/register/encargado/useEncargadoRegisterResume';
 import { useAuth } from '@/hooks/useAuth';
+import { useTerminosActual } from '@/hooks/business/useTerminos';
+import { TERMINOS_COPY } from '@/lib/business/terminos/terminosCopy';
 
 export function EncargadoRegisterStep2Container() {
     const { goToLogin, goToStep3 } = useEncargadoRegisterNavigation();
@@ -40,6 +43,7 @@ export function EncargadoRegisterStep2Container() {
         canRegenerateUsername,
     } = useEncargadoManagerUsername(form.watch, form.setValue);
     const { submit, isLoading } = useEncargadoManagerSubmit();
+    const terminosQuery = useTerminosActual(access === 'ready');
     const [showDniConfirm, setShowDniConfirm] = useState(false);
     const [pendingData, setPendingData] = useState<EncargadoManagerFormValues | null>(null);
 
@@ -83,7 +87,9 @@ export function EncargadoRegisterStep2Container() {
         if (!pendingData) return;
         setShowDniConfirm(false);
         try {
-            await submit(pendingData, goToStep3);
+            await submit(pendingData, goToStep3, {
+                tycVersion: terminosQuery.data?.data.version,
+            });
         } catch {
             // toast handled in submit
         } finally {
@@ -208,10 +214,32 @@ export function EncargadoRegisterStep2Container() {
                     )}
                 />
 
+                <Controller
+                    control={form.control}
+                    name="acceptedTerms"
+                    render={({ field }) => (
+                        <TermsAcceptanceCheckbox
+                            checked={Boolean(field.value)}
+                            onChange={field.onChange}
+                            termsUrl={terminosQuery.data?.data.url_documento ?? null}
+                            termsVersion={terminosQuery.data?.data.version}
+                            disabled={terminosQuery.isLoading || terminosQuery.isError}
+                            error={
+                                form.errors.acceptedTerms?.message ??
+                                (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
+                            }
+                        />
+                    )}
+                />
+
                 <Button
                     {...authPrimary}
                     type="submit"
-                    disabled={!form.isValid || isGeneratingUsername}
+                    disabled={
+                        !form.isValid ||
+                        isGeneratingUsername ||
+                        !terminosQuery.data?.data.version
+                    }
                     loading={isLoading}
                     loadingLabel="Registrando..."
                 >

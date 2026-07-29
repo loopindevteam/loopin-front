@@ -6,10 +6,16 @@ import { auth } from "@/auth/firebase";
 import toast from "react-hot-toast";
 import { useRegister } from "@/context/RegisterContext";
 import { Step2Data } from "./useRegisterStep2Form";
+import { TERMINOS_COPY } from "@/lib/business/terminos/terminosCopy";
 
 export interface UseRegisterStep2SubmitReturn {
     isLoading: boolean;
-    submit: (formData: Step2Data, onSuccess: () => void, onError: () => void) => Promise<void>;
+    submit: (
+        formData: Step2Data,
+        onSuccess: () => void,
+        onError: () => void,
+        options: { tycVersion: string; acceptedTerms: boolean }
+    ) => Promise<void>;
 }
 
 export function useRegisterStep2Submit(): UseRegisterStep2SubmitReturn {
@@ -19,12 +25,18 @@ export function useRegisterStep2Submit(): UseRegisterStep2SubmitReturn {
     const submit = async (
         formData: Step2Data,
         onSuccess: () => void,
-        onError: () => void
+        onError: () => void,
+        options: { tycVersion: string; acceptedTerms: boolean }
     ): Promise<void> => {
         setIsLoading(true);
         const toastId = toast.loading("Completando registro...");
 
         try {
+            if (!options.acceptedTerms || !options.tycVersion.trim()) {
+                toast.error(TERMINOS_COPY.mustAccept, { id: toastId });
+                return;
+            }
+
             await auth.authStateReady();
             const user = auth.currentUser;
 
@@ -50,7 +62,8 @@ export function useRegisterStep2Submit(): UseRegisterStep2SubmitReturn {
                     usu_username: `${formData.nombre}${formData.apellido}`.toLowerCase().replace(/\s+/g, ''),
                     usu_cel: formData.celular,
                     usu_dni: formData.dni,
-                    usu_loc_id: formData.localidad
+                    usu_loc_id: formData.localidad,
+                    tyc_version: options.tycVersion.trim(),
                 },
                 cliente: {
                     cli_nom: formData.nombre,

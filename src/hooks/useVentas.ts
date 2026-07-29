@@ -23,6 +23,7 @@ import { filterApiPageLocal } from '@/lib/pagination/filterApiPageLocal';
 import type { TableConfig } from '@/types/common.types';
 import { compraSearchFields } from '@/lib/ventas/ventasListUtils';
 import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 
 export interface UseVentasConfig {
     apiBaseURL?: string;
@@ -162,6 +163,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         mutationFn: (data: CompraFormData) => createVentaAction(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
+            void invalidateSidebarCounts(queryClient);
         },
     });
 
@@ -169,6 +171,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         mutationFn: (idCompra: number) => anularVentaAction(idCompra),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['compras-historial'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (mutationError: unknown, idCompra) => {
             logger.error('[useVentas] Error al anular compra', mutationError, {

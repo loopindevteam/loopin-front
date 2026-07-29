@@ -7,6 +7,7 @@ import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets"
 import Input from "@/components/ui/inputs/Input";
 import { Select } from "@/components/ui/inputs/Select";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
+import TermsAcceptanceCheckbox from "@/components/business/terminos/TermsAcceptanceCheckbox";
 
 export interface RegisterStep2ViewProps {
     // Valores del formulario
@@ -40,6 +41,12 @@ export interface RegisterStep2ViewProps {
     provinciaOptions: Array<{ value: number; label: string }>;
     localidadOptions: Array<{ value: number; label: string }>;
     selectedProvincia: number | null;
+
+    acceptedTerms: boolean;
+    termsUrl: string | null;
+    termsVersion?: string | null;
+    termsError?: string | null;
+    onAcceptedTermsChange: (value: boolean) => void;
     
     // Callbacks
     onNombreChange: (value: string) => void;
@@ -64,6 +71,11 @@ export function RegisterStep2View({
     provinciaOptions,
     localidadOptions,
     selectedProvincia,
+    acceptedTerms,
+    termsUrl,
+    termsVersion,
+    termsError,
+    onAcceptedTermsChange,
     onNombreChange,
     onApellidoChange,
     onDniChange,
@@ -212,6 +224,15 @@ export function RegisterStep2View({
                         <p className="text-red-500 text-xs mt-1">{errors.fechaNacimiento}</p>
                     )}
                 </div>
+
+                <TermsAcceptanceCheckbox
+                    checked={acceptedTerms}
+                    onChange={onAcceptedTermsChange}
+                    termsUrl={termsUrl}
+                    termsVersion={termsVersion}
+                    error={termsError}
+                    disabled={isLoading}
+                />
 
                 {/* Botones */}
                 <div className="pt-1 lg:pt-2 space-y-2">

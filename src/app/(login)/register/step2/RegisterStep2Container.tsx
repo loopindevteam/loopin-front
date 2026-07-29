@@ -1,19 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { RegisterStep2View } from "./RegisterStep2View";
 import { useRegisterStep2Form } from "@/hooks/register/step2/useRegisterStep2Form";
 import { useRegisterStep2Location } from "@/hooks/register/step2/useRegisterStep2Location";
 import { useRegisterStep2Submit } from "@/hooks/register/step2/useRegisterStep2Submit";
 import { useRegisterStep2Guard } from "@/hooks/register/step2/useRegisterStep2Guard";
 import { useRegisterNavigation } from "@/hooks/useRegisterNavigation";
+import { useTerminosActual } from "@/hooks/business/useTerminos";
+import { TERMINOS_COPY } from "@/lib/business/terminos/terminosCopy";
 
 export function RegisterStep2Container() {
     const { goToStep1, goToLogin, goToHome } = useRegisterNavigation();
-    
-    // Guard: Verifica paso 1 y maneja redirecciones
     const { canRender, setRegistrationSuccess } = useRegisterStep2Guard();
-    
-    // Location: Maneja provincias y localidades
     const {
         provinciaOptions,
         localidadOptions,
@@ -23,8 +22,6 @@ export function RegisterStep2Container() {
         setSelectedLocalidad,
         isLoading: locationsLoading,
     } = useRegisterStep2Location();
-    
-    // Form: Maneja react-hook-form y validaciones
     const {
         values,
         errors,
@@ -38,30 +35,38 @@ export function RegisterStep2Container() {
         setFechaNacimiento,
         getFormData,
     } = useRegisterStep2Form(selectedProvincia, selectedLocalidad);
-    
-    // Submit: Maneja API y Firebase Auth
     const { isLoading, submit } = useRegisterStep2Submit();
+    const terminosQuery = useTerminosActual(canRender);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [termsError, setTermsError] = useState<string | null>(null);
 
-    // Handler para submit
     const handleSubmit = async () => {
+        if (!acceptedTerms) {
+            setTermsError(TERMINOS_COPY.mustAccept);
+            return;
+        }
+        const tycVersion = terminosQuery.data?.data.version;
+        if (!tycVersion) {
+            setTermsError(TERMINOS_COPY.termsUnavailable);
+            return;
+        }
+        setTermsError(null);
         const formData = getFormData();
         await submit(
             formData,
             () => {
-                // onSuccess
                 setRegistrationSuccess(true);
                 setTimeout(() => {
                     goToLogin();
                 }, 200);
             },
             () => {
-                // onError
                 goToStep1();
-            }
+            },
+            { tycVersion, acceptedTerms }
         );
     };
 
-    // Si no puede renderizar, no mostrar nada
     if (!canRender) {
         return null;
     }
@@ -71,11 +76,24 @@ export function RegisterStep2Container() {
             values={values}
             errors={errors}
             isLoading={isLoading}
-            isFormValid={isFormValid}
+            isFormValid={
+                isFormValid && acceptedTerms && Boolean(terminosQuery.data?.data.version)
+            }
             locationsLoading={locationsLoading}
             provinciaOptions={provinciaOptions}
             localidadOptions={localidadOptions}
             selectedProvincia={selectedProvincia}
+            acceptedTerms={acceptedTerms}
+            termsUrl={terminosQuery.data?.data.url_documento ?? null}
+            termsVersion={terminosQuery.data?.data.version}
+            termsError={
+                termsError ??
+                (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
+            }
+            onAcceptedTermsChange={(value) => {
+                setAcceptedTerms(value);
+                if (value) setTermsError(null);
+            }}
             onNombreChange={setNombre}
             onApellidoChange={setApellido}
             onDniChange={setDni}
@@ -96,4 +114,3 @@ export function RegisterStep2Container() {
         />
     );
 }
-

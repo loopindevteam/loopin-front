@@ -64,15 +64,16 @@ describe('resolvePlanCtaState', () => {
         expect(result.disabled).toBe(true);
     });
 
-    it('disables other plans when subscription active', () => {
+    it('enables upgrade CTA for other plans when subscription active', () => {
         const result = resolvePlanCtaState({
             plan: makePlan('loopin_plan_pro'),
             currentPlanCode: 'loopin_plan_inicial',
             subscriptionStatus: 'active',
             subscriptionPlanCode: 'loopin_plan_inicial',
         });
-        expect(result.disabled).toBe(true);
-        expect(result.label).toBe(PLAN_CTA.unavailable);
+        expect(result.disabled).toBe(false);
+        expect(result.label).toBe(PLAN_CTA.upgrade);
+        expect(result.state).toBe('subscribe');
     });
 
     it('marks subscription plan as pending payment', () => {

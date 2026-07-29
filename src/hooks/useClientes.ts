@@ -21,6 +21,7 @@ import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
 import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
 import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 
 export interface UseClientesConfig {
     endpoints?: Partial<ClienteEndpoints>;
@@ -186,6 +187,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (err) => {
             logger.error('❌ Error creando cliente:', err);
@@ -199,6 +201,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (err) => {
             logger.error('❌ Error actualizando cliente:', err);
@@ -212,6 +215,7 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (err) => {
             logger.error('❌ Error eliminando cliente:', err);

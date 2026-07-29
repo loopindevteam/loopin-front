@@ -12,12 +12,18 @@ import toast from "react-hot-toast";
 import { useAuth } from "@/hooks/useAuth";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import TermsAcceptanceCheckbox from "@/components/business/terminos/TermsAcceptanceCheckbox";
+import { useTerminosActual } from "@/hooks/business/useTerminos";
+import { TERMINOS_COPY } from "@/lib/business/terminos/terminosCopy";
 
 export default function OnboardingPageClient() {
     const { completeOnboarding, token, user } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [showConfirmacionDni, setShowConfirmacionDni] = useState(false);
     const [pendingFormData, setPendingFormData] = useState<OnboardingData | null>(null);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [termsError, setTermsError] = useState<string | null>(null);
+    const terminosQuery = useTerminosActual(true);
 
     const {
         control,
@@ -53,6 +59,17 @@ export default function OnboardingPageClient() {
             return;
         }
 
+        if (!acceptedTerms) {
+            setTermsError(TERMINOS_COPY.mustAccept);
+            return;
+        }
+        const tycVersion = terminosQuery.data?.data.version;
+        if (!tycVersion) {
+            setTermsError(TERMINOS_COPY.termsUnavailable);
+            return;
+        }
+        setTermsError(null);
+
         setIsLoading(true);
         const toastId = toast.loading("Completando tu perfil...");
 
@@ -63,6 +80,7 @@ export default function OnboardingPageClient() {
                 usuario: {
                     usu_username: formData.username,
                     usu_dni: formData.dni,
+                    tyc_version: tycVersion,
                 },
                 cliente: {
                     cli_nom: formData.nombre,
@@ -118,6 +136,15 @@ export default function OnboardingPageClient() {
     };
 
     const onSubmit = (formData: OnboardingData) => {
+        if (!acceptedTerms) {
+            setTermsError(TERMINOS_COPY.mustAccept);
+            return;
+        }
+        if (!terminosQuery.data?.data.version) {
+            setTermsError(TERMINOS_COPY.termsUnavailable);
+            return;
+        }
+        setTermsError(null);
         setPendingFormData(formData);
         setShowConfirmacionDni(true);
     };
@@ -203,7 +230,28 @@ export default function OnboardingPageClient() {
                     )}
                 />
 
-                <FormActions isLoading={isLoading} isValid={isValid} onLogout={handleLogout} />
+                <TermsAcceptanceCheckbox
+                    checked={acceptedTerms}
+                    onChange={(value) => {
+                        setAcceptedTerms(value);
+                        if (value) setTermsError(null);
+                    }}
+                    termsUrl={terminosQuery.data?.data.url_documento ?? null}
+                    termsVersion={terminosQuery.data?.data.version}
+                    error={
+                        termsError ??
+                        (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
+                    }
+                    disabled={isLoading}
+                />
+
+                <FormActions
+                    isLoading={isLoading}
+                    isValid={
+                        isValid && acceptedTerms && Boolean(terminosQuery.data?.data.version)
+                    }
+                    onLogout={handleLogout}
+                />
             </form>
         </AuthLayout>
     );

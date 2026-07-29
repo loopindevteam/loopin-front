@@ -12,6 +12,7 @@ export * from './deriveLimitUsage';
 export * from './mapComplianceLimitUsage';
 export * from './handlePlanLimitMutationError';
 export * from './resolvePlanCtaState';
+export * from './resolveDisplayPlan';
 export * from './resolvePlanPrompts';
 export * from './promptDismiss';
 export * from './resolvePlanLimitGate';

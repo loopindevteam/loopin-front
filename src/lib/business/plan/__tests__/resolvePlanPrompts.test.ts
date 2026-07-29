@@ -3,14 +3,26 @@ import { resolvePlanPrompts } from '../resolvePlanPrompts';
 import { FREE_PLAN_CODE } from '../constants';
 import type { BillingPlan } from '@/types/domain/billing';
 import type { ComplianceResponse } from '@/types/domain/compliance';
+import type { PlanContext } from '../buildPlanContext';
 
 const plans: BillingPlan[] = [
     {
         pla_id: 1,
         pla_codigo: FREE_PLAN_CODE,
-        pla_nombre: 'Gratis',
+        pla_nombre: 'Plan Gratis',
         pla_descripcion: null,
         pla_precio: 0,
+        pla_moneda: 'ARS',
+        pla_frecuencia: 1,
+        pla_frecuencia_tipo: 'months',
+        limites: {},
+    },
+    {
+        pla_id: 2,
+        pla_codigo: 'loopin_plan_inicial',
+        pla_nombre: 'Plan Inicial',
+        pla_descripcion: null,
+        pla_precio: 30,
         pla_moneda: 'ARS',
         pla_frecuencia: 1,
         pla_frecuencia_tipo: 'months',
@@ -29,7 +41,7 @@ const freeCompliance: ComplianceResponse = {
         plan: {
             pla_id: 1,
             pla_codigo: FREE_PLAN_CODE,
-            pla_nombre: 'Gratis',
+            pla_nombre: 'Plan Gratis',
             source: 'free_plan',
             sus_id: null,
         },
@@ -38,29 +50,57 @@ const freeCompliance: ComplianceResponse = {
     },
 };
 
+function paidContext(): PlanContext {
+    return {
+        planCode: 'loopin_plan_inicial',
+        planName: 'Plan Inicial',
+        source: 'subscription',
+        isFreePlan: false,
+        hasPaidAccess: true,
+        isCompliant: true,
+        isSuspended: false,
+        exceededLimits: [],
+        currentPlanLimits: {},
+        canManageBilling: true,
+    };
+}
+
 describe('resolvePlanPrompts', () => {
-    it('shows free upgrade strip outside plan page', () => {
+    it('shows current plan strip for free plan', () => {
         const context = buildPlanContext({ compliance: freeCompliance, plans });
         const prompts = resolvePlanPrompts({
             context,
             surface: 'strip',
             pathname: '/res/dashboard',
         });
-        const freeStrip = prompts.find((p) => p.id === 'free-upgrade-strip');
-        expect(freeStrip).toBeDefined();
-        expect(freeStrip?.variant).toBe('basic');
-        expect(freeStrip?.dismissible).toBe(false);
-        expect(freeStrip?.badge).toBe('PLAN GRATIS');
+        const strip = prompts.find((p) => p.id === 'current-plan-strip');
+        expect(strip).toBeDefined();
+        expect(strip?.variant).toBe('basic');
+        expect(strip?.dismissible).toBe(false);
+        expect(strip?.badge).toBe('PLAN GRATIS');
     });
 
-    it('shows free upgrade strip on plan page too', () => {
+    it('shows current plan strip for paid plan with same navbar banner', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'strip',
+            pathname: '/res/dashboard',
+        });
+        const strip = prompts.find((p) => p.id === 'current-plan-strip');
+        expect(strip).toBeDefined();
+        expect(strip?.badge).toBe('PLAN INICIAL');
+        expect(strip?.body).toMatch(/Plan Inicial/);
+        expect(strip?.cta?.href).toBe('/res/plan');
+    });
+
+    it('shows strip on plan page too', () => {
         const context = buildPlanContext({ compliance: freeCompliance, plans });
         const prompts = resolvePlanPrompts({
             context,
             surface: 'strip',
             pathname: '/res/plan',
         });
-        expect(prompts.some((p) => p.id === 'free-upgrade-strip')).toBe(true);
+        expect(prompts.some((p) => p.id === 'current-plan-strip')).toBe(true);
     });
 
     it('shows suspended banner', () => {

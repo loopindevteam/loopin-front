@@ -8,6 +8,7 @@ import { ComercioEncargadoResponse, Sucursal } from '@/types/sucursal';
 import type { SucursalApiResponse } from '@/services/sucursal.service';
 import { logger } from '@/utils/logger';
 import { updateSucursalPhotoAction } from '@/actions/encargado/sucursales';
+import { unwrapActionResult } from '@/types/api/action-result';
 
 export interface UseSucursalEncargadoConfig {
     enabled?: boolean;
@@ -52,7 +53,7 @@ export const useSucursalEncargado = (config: UseSucursalEncargadoConfig = {}): U
         mutationFn: async (file: File) => {
             const formData = new FormData();
             formData.append('file', file);
-            return await updateSucursalPhotoAction(formData);
+            return unwrapActionResult(await updateSucursalPhotoAction(formData));
         },
         onSuccess: (data) => {
             // ✅ CLAVE 1: Invalidar la query principal

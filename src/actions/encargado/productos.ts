@@ -9,7 +9,9 @@ import {
 } from '@/types/domain/product';
 import { requireRole } from '@/lib/server/auth/requireAuth';
 import { serverFetch } from '@/lib/server/api/serverFetch';
+import { throwMultipartHttpError } from '@/lib/server/api/throwMultipartHttpError';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
+import { toActionResult, type ActionResult } from '@/types/api/action-result';
 
 function revalidateProductoTags() {
     updateTag(CACHE_TAGS.productos);
@@ -27,61 +29,55 @@ export async function deleteProductoAction(id: number): Promise<void> {
 
 export async function createProductoAction(
     formData: FormData
-): Promise<CreateProductResponse> {
+): Promise<ActionResult<CreateProductResponse>> {
     const session = await requireRole('encargado');
-    const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const response = await fetch(`${API_BASE}/productos`, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${session.token}`,
-        },
-        body: formData,
-    });
+    return toActionResult(async () => {
+        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+        const response = await fetch(`${API_BASE}/productos`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${session.token}`,
+            },
+            body: formData,
+        });
 
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-            typeof errorData.detail === 'string'
-                ? errorData.detail
-                : `HTTP ${response.status}`
+        if (!response.ok) {
+            await throwMultipartHttpError(response);
+        }
+
+        revalidateProductoTags();
+        const body = await response.json();
+        return parseContract(
+            createProductResponseSchema,
+            body,
+            'POST /productos'
         );
-    }
-
-    revalidateProductoTags();
-    const body = await response.json();
-    return parseContract(
-        createProductResponseSchema,
-        body,
-        'POST /productos'
-    );
+    });
 }
 
 export async function updateProductoPhotoAction(
     id: number,
     formData: FormData
-): Promise<{ mensaje: string }> {
+): Promise<ActionResult<{ mensaje: string }>> {
     const session = await requireRole('encargado');
-    const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-    const params = new URLSearchParams({ id: id.toString() });
-    const response = await fetch(`${API_BASE}/productos/foto?${params}`, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${session.token}`,
-        },
-        body: formData,
+    return toActionResult(async () => {
+        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+        const params = new URLSearchParams({ id: id.toString() });
+        const response = await fetch(`${API_BASE}/productos/foto?${params}`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${session.token}`,
+            },
+            body: formData,
+        });
+
+        if (!response.ok) {
+            await throwMultipartHttpError(response);
+        }
+
+        revalidateProductoTags();
+        return response.json();
     });
-
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-            typeof errorData.detail === 'string'
-                ? errorData.detail
-                : `HTTP ${response.status}`
-        );
-    }
-
-    revalidateProductoTags();
-    return response.json();
 }
 
 export async function updateProductoDataAction(

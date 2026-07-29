@@ -14,12 +14,9 @@ import {
 import toast from 'react-hot-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
-import { useClientes } from '@/hooks/useClientes';
-import { useCachedQueryPaginationTotal } from '@/hooks/business/useCachedQueryPaginationTotal';
-import { encargadoQueryKeys } from '@/lib/react-query/encargadoQueryKeys';
+import { useSidebarCounts } from '@/hooks/business/useSidebarCounts';
 import { useUserProfile } from '@/hooks/userProfile';
 import { useComercioData } from '@/hooks/useComercioEncargado';
-import { useCanjes } from '@/hooks/useCanjes';
 import { usePlanEcosystem } from '@/components/business/plan';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
@@ -58,12 +55,11 @@ export function useEncargadoNav() {
 
     const restaurantInitial = (restaurantName || '?').slice(0, 1);
 
-    const { clientesTotales } = useClientes({ initialLimite: 15 });
-    const productosTotales =
-        useCachedQueryPaginationTotal(encargadoQueryKeys.productosSucursal) ?? 0;
-    const comprasTotales =
-        useCachedQueryPaginationTotal(encargadoQueryKeys.comprasHistorial) ?? 0;
-    const { canjesTotales } = useCanjes({ tipoVista: 'encargado' });
+    const { data: sidebarCounts } = useSidebarCounts();
+    const ventasTotales = sidebarCounts?.ventas ?? 0;
+    const canjesTotales = sidebarCounts?.canjes ?? 0;
+    const productosTotales = sidebarCounts?.productos ?? 0;
+    const clientesTotales = sidebarCounts?.clientes ?? 0;
 
     const { context } = usePlanEcosystem();
     const ventaLimitGate = usePlanLimitGate('compras_mes_max');
@@ -89,7 +85,7 @@ export function useEncargadoNav() {
             label: 'Ventas',
             icon: <ShoppingBag size={22} />,
             description: 'Registro de ventas',
-            badge: comprasTotales,
+            badge: ventasTotales,
         },
         {
             id: 'codigos',

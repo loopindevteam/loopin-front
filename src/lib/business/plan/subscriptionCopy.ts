@@ -54,6 +54,14 @@ export const SUBSCRIPTION_CANCEL = {
     confirm: 'Sí, cancelar',
 } as const;
 
+export const SUBSCRIPTION_UPGRADE = {
+    title: 'Cambiar de plan',
+    message: (currentPlan: string, nextPlan: string) =>
+        `Para pasar de ${currentPlan} a ${nextPlan} hay que cancelar la suscripción actual en Mercado Pago y luego completar el nuevo checkout. ¿Continuamos?`,
+    confirm: 'Cancelar actual e ir al pago',
+    success: 'Suscripción anterior cancelada. Completá el email para el nuevo plan.',
+} as const;
+
 export const SUBSCRIPTION_CHECKOUT = {
     title: 'Suscribite con Mercado Pago',
     payerEmailLabel: 'Email del pagador',

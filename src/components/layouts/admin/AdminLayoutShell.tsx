@@ -7,6 +7,7 @@ import {
 import AdminSidebar from '@/components/layouts/admin/AdminSidebar';
 import AdminMobileNav from '@/components/layouts/admin/AdminMobileNav';
 import { AdminNavProvider } from '@/components/layouts/admin/AdminNavProvider';
+import TermsAcceptanceGate from '@/components/business/terminos/TermsAcceptanceGate';
 import {
     PANEL_LAYOUT_CONTENT_CLASS,
     PANEL_LAYOUT_MAIN_CLASS,
@@ -35,6 +36,7 @@ export default function AdminLayoutShell({
     return (
         <AdminSidebarProvider>
             <AdminNavProvider>
+                <TermsAcceptanceGate />
                 <AdminMobileNav />
                 <AdminSidebar />
                 <AdminMain>{children}</AdminMain>

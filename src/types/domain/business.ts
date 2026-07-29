@@ -5,6 +5,7 @@ export const managerRegistrationRequestSchema = z.object({
     usu_cel: z.string().trim().default(''),
     usu_dni: z.string().trim().min(1),
     usu_loc_id: z.number().int().positive().default(9999),
+    tyc_version: z.string().trim().min(1),
 }).strict();
 
 export const managerRegistrationResponseSchema = z.object({
@@ -55,6 +56,14 @@ export const businessContextResponseSchema = z.object({
     mensaje: z.string(),
 }).strict();
 
+export const sidebarCountsResponseSchema = z.object({
+    ventas: z.number().int().nonnegative(),
+    canjes: z.number().int().nonnegative(),
+    productos: z.number().int().nonnegative(),
+    clientes: z.number().int().nonnegative(),
+    mensaje: z.string(),
+}).strict();
+
 export const roleValidationResponseSchema = z.boolean();
 
 export const rubrosResponseSchema = z.object({
@@ -87,6 +96,7 @@ export type ManagerRegistrationResponse = z.infer<typeof managerRegistrationResp
 export type BusinessGenerationRequest = z.input<typeof businessGenerationRequestSchema>;
 export type BusinessGenerationResponse = z.infer<typeof businessGenerationResponseSchema>;
 export type BusinessContextResponse = z.infer<typeof businessContextResponseSchema>;
+export type SidebarCountsResponse = z.infer<typeof sidebarCountsResponseSchema>;
 export type RubrosResponse = z.infer<typeof rubrosResponseSchema>;
 export type LocalidadesResponse = z.infer<typeof localidadesResponseSchema>;
 export type ProvinciasResponse = z.infer<typeof provinciasResponseSchema>;

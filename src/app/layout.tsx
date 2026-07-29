@@ -114,7 +114,7 @@ export default function RootLayout({
       >
         <GoogleAnalytics gaId="G-8E1LVW7W6M" />
         <Providers>
-          <AuthProvider>
+            <AuthProvider>
             <InitialLoadingScreen />
             <Toaster
               position="top-right"

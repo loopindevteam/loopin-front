@@ -16,6 +16,8 @@ export const PLAN_CTA = {
     comingSoon: 'Próximamente',
     pendingPayment: 'Pago pendiente',
     unavailable: 'No disponible',
+    /** Otro plan pago con suscripción activa: no hay upgrade automático aún. */
+    upgrade: 'Actualizar',
     viewPlans: 'Ver todos los planes',
 } as const;
 
@@ -25,7 +27,7 @@ export const PLAN_STATUS = {
     notCompliant: 'Límites excedidos',
     suspended: 'Comercio suspendido en listados públicos',
     activeHeading: 'Plan activo',
-    upgradeHeading: 'Actualiza tu plan',
+    upgradeHeading: 'Actualizá tu plan',
 } as const;
 
 export const PLAN_UI = {
@@ -36,11 +38,17 @@ export const PLAN_PROMPTS = {
     freeUpgradeBadge: 'PLAN GRATIS',
     freeUpgradeTitle: 'Plan Gratis',
     freeUpgradeBody: 'Estás en el plan incluido. Descubrí planes para actualizar y hacer crecer tu negocio.',
+    paidPlanBody: (planName: string) =>
+        `Estás en ${planName}. Podés ver otros planes o actualizar cuando quieras.`,
     suspendedTitle: 'Tu comercio no aparece en listados públicos',
     suspendedBody: 'Superaste los límites de tu plan. Cambiá de plan o ajustá tu consumo.',
     exceededTitle: 'Tenés límites excedidos',
     mpFooter: 'Los pagos se procesan con Mercado Pago',
 } as const;
+
+export function getPlanStripBadge(planName: string): string {
+    return planName.trim().toUpperCase() || 'PLAN';
+}
 
 export const PLAN_LIMIT_ERROR_COPY = {
     reached: (limitLabel: string) =>

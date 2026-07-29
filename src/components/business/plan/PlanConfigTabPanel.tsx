@@ -74,6 +74,7 @@ export function PlanBillingSummary() {
         canManageBilling,
         subscriptionStatus,
         subscriptionPlanCode,
+        displayPlanName,
         isLoading,
         isError,
         refetch,
@@ -122,7 +123,7 @@ export function PlanBillingSummary() {
             {canManageBilling ? (
                 <SubscriptionStatusPanel
                     showCancel
-                    operatingPlanName={context.planName}
+                    operatingPlanName={displayPlanName ?? context.planName}
                 />
             ) : null}
 
@@ -143,7 +144,7 @@ export function PlanBillingSummary() {
                 ) : (
                     <div className="mx-auto w-full max-w-md rounded-xl border border-[var(--violet)] bg-white p-6">
                         <p className="text-lg font-semibold text-[var(--violet)]">
-                            {context.planName}
+                            {displayPlanName ?? context.planName}
                         </p>
                         <p className="text-sm text-gray-500 mt-1">
                             {context.isFreePlan

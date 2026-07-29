@@ -22,6 +22,7 @@ import {
     TableConfig
 } from '@/types/common.types';
 import { liveStaleTime } from '@/lib/react-query/queryConfig';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 import {
     CanjeUnificado,
     TipoHistorialCanje,
@@ -369,6 +370,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             if (tipoVista === 'cliente') {
                 queryClient.invalidateQueries({ queryKey: ['canjes-cliente'] });
             }
+            void invalidateSidebarCounts(queryClient);
             setDatosValidacionCliente(null);
         },
         onError: (error: unknown) => {
@@ -386,6 +388,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             if (tipoVista === 'promocion') {
                 queryClient.invalidateQueries({ queryKey: ['canjes-promocion'] });
             }
+            void invalidateSidebarCounts(queryClient);
             setDatosValidacionPromocion(null);
         },
         onError: (error: unknown) => {
@@ -404,6 +407,7 @@ export const useCanjes = (config: UseCanjesConfig = {}): UseCanjesReturn => {
             if (tarjetaId) {
                 queryClient.invalidateQueries({ queryKey: ['historial-tarjeta', tarjetaId] });
             }
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (error: unknown) => {
             const message = error instanceof Error ? error.message : 'Error al canjear código de puntos';

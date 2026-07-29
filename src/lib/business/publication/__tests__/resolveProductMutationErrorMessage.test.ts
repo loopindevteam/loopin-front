@@ -1,6 +1,7 @@
 import { ApiDomainError } from '@/types/api/domain-error';
 import { resolveProductMutationErrorMessage } from '../resolveProductMutationErrorMessage';
 import { PRODUCT_PUBLICATION_REASONS } from '../productPublicationCopy';
+import { IMAGE_MODERATION_COPY } from '@/lib/business/images/imageModerationCopy';
 
 describe('resolveProductMutationErrorMessage', () => {
     it('maps body size limit errors to a friendly message', () => {
@@ -23,6 +24,30 @@ describe('resolveProductMutationErrorMessage', () => {
                 })
             )
         ).toBe(PRODUCT_PUBLICATION_REASONS.editConflict);
+    });
+
+    it('maps image content rejected by typed code', () => {
+        expect(
+            resolveProductMutationErrorMessage(
+                new ApiDomainError({
+                    code: 'IMAGE_CONTENT_REJECTED',
+                    message: 'backend message',
+                    status: 422,
+                })
+            )
+        ).toBe(IMAGE_MODERATION_COPY.contentRejected);
+    });
+
+    it('maps image moderation unavailable by typed code', () => {
+        expect(
+            resolveProductMutationErrorMessage(
+                new ApiDomainError({
+                    code: 'IMAGE_MODERATION_UNAVAILABLE',
+                    message: 'backend message',
+                    status: 503,
+                })
+            )
+        ).toBe(IMAGE_MODERATION_COPY.unavailable);
     });
 
     it('keeps other error messages', () => {

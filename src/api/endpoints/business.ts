@@ -10,6 +10,7 @@ import {
     provinciasResponseSchema,
     roleValidationResponseSchema,
     rubrosResponseSchema,
+    sidebarCountsResponseSchema,
     type BusinessContextResponse,
     type BusinessGenerationRequest,
     type BusinessGenerationResponse,
@@ -18,6 +19,7 @@ import {
     type ManagerRegistrationResponse,
     type ProvinciasResponse,
     type RubrosResponse,
+    type SidebarCountsResponse,
 } from '@/types/domain/business';
 
 export class BusinessApi {
@@ -62,6 +64,14 @@ export class BusinessApi {
             businessContextResponseSchema,
             await this.api.get('/encargado_sucursal'),
             'GET /encargado_sucursal'
+        );
+    }
+
+    async getSidebarCounts(): Promise<SidebarCountsResponse> {
+        return parseContract(
+            sidebarCountsResponseSchema,
+            await this.api.get('/encargado_sucursal/sidebar_counts'),
+            'GET /encargado_sucursal/sidebar_counts'
         );
     }
 

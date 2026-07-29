@@ -25,6 +25,8 @@ import {
     updateProductoDataAction,
     updateProductoPhotoAction,
 } from '@/actions/encargado/productos';
+import { unwrapActionResult } from '@/types/api/action-result';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 import { useInitialData } from '@/lib/client/InitialDataContext';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
@@ -482,10 +484,11 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             if (mode !== 'sucursal') {
                 throw new Error('La creación de productos solo está disponible para encargados de sucursal');
             }
-            return await createProductoAction(data);
+            return unwrapActionResult(await createProductoAction(data));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (error) => {
             logger.error('❌ Error creando producto:', error);
@@ -501,13 +504,14 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
             if (updateData.foto) {
                 const formData = new FormData();
                 formData.append('file', updateData.foto);
-                await updateProductoPhotoAction(id, formData);
+                unwrapActionResult(await updateProductoPhotoAction(id, formData));
             }
 
             return await updateProductoDataAction(id, updateData.data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos'] });
+            void invalidateSidebarCounts(queryClient);
             logger.log('✅ Producto actualizado exitosamente');
         },
         onError: (error) => {
@@ -523,6 +527,7 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['productos'] });
+            void invalidateSidebarCounts(queryClient);
         },
         onError: (error) => {
             logger.error('❌ Error eliminando producto:', error);

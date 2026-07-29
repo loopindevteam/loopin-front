@@ -2,6 +2,7 @@
 
 import { UserSidebarProvider } from "@/context/UserSideBarContext";
 import UserLayoutChrome from "@/components/layouts/UserLayoutChrome";
+import TermsAcceptanceGate from "@/components/business/terminos/TermsAcceptanceGate";
 
 export default function UserLayoutClientShell({
     children,
@@ -10,6 +11,7 @@ export default function UserLayoutClientShell({
 }) {
     return (
         <UserSidebarProvider>
+            <TermsAcceptanceGate />
             <UserLayoutChrome>{children}</UserLayoutChrome>
         </UserSidebarProvider>
     );

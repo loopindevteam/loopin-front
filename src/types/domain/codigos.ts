@@ -11,7 +11,10 @@ export interface CodigoCliente {
     cod_publico: string;
     cod_est: string;
     cod_fecha_emision: string;
+    /** @deprecated Prefer `can_fecha_canje` (campo real del GET /codigos_clientes). */
     cod_fecha_canje?: string | null;
+    /** Fecha de canje desde `canje_clientes` (null en activos). */
+    can_fecha_canje?: string | null;
     cod_fecha_expiracion?: string;
     usu_id?: number | null;
     res_id?: number;
@@ -177,6 +180,8 @@ export interface CodigoCliente {
     pro_nom: string;
     pro_puntos_canje: string;
     suc_nom: string;
+    /** Fecha de canje desde `canje_clientes` (null en activos). */
+    can_fecha_canje?: string | null;
 }
 
 export interface CodigoPromocional {

@@ -50,6 +50,7 @@ function buildContentSecurityPolicy() {
   const frameSrc = [
     "'self'",
     'https://accounts.google.com',
+    'https://firebasestorage.googleapis.com',
     ...(firebaseAuthDomain ? [`https://${firebaseAuthDomain}`] : []),
   ];
 
