@@ -23,7 +23,7 @@ export function resolveDisplayPlan(
         status != null &&
         PAID_DISPLAY_STATUSES.has(status) &&
         Boolean(subscription?.pla_codigo) &&
-        Boolean(subscription.has_access);
+        Boolean(subscription?.has_access);
 
     if (fromPaidSubscription && subscription?.pla_codigo) {
         return {

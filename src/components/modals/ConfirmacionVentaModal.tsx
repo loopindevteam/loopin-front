@@ -10,6 +10,7 @@ import {
     CreditCard,
     Award,
     ArrowLeft,
+    type LucideIcon,
 } from 'lucide-react';
 import Button from '../ui/buttons/Button';
 import { maskDNI, formatPuntos } from '@/utils/utils';
@@ -38,7 +39,7 @@ function DetailRow({
     label,
     value,
 }: {
-    icon: React.ComponentType<{ size?: number; className?: string }>;
+    icon: LucideIcon;
     label: string;
     value: React.ReactNode;
 }) {
