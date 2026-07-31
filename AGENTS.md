@@ -1,5 +1,20 @@
 # Reglas para agentes en Loopin client
 
+## Design system
+
+`loopin-design-system` es un repositorio hermano (no vive dentro de este
+checkout): en una máquina con los repos de Loopin clonados uno al lado del
+otro, la ruta es `../loopin-design-system`. Antes de tocar cualquier UI de
+la app mobile, leer `../loopin-design-system/DESIGN.md`,
+`../loopin-design-system/platforms/MOBILE.md` y la entrada correspondiente
+en `../loopin-design-system/patterns/PAGE_SPECS.md` (sección "Mobile
+cliente") si la pantalla ya está relevada ahí. No elegir un color, tamaño,
+sombra o componente ad-hoc si ya existe un token o contrato documentado —
+agregarlo al design system primero (`DESIGN.md §20.3`), no resolverlo
+local. `packages/design-tokens` es la proyección consumible de esos
+tokens: si un valor no está ahí, no se inventa un hex/rem suelto en el
+componente, se agrega el token primero.
+
 ## Mobile cliente-only
 
 Antes de planificar o implementar cualquier trabajo de app mobile, leer:
