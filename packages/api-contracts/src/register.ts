@@ -6,6 +6,7 @@ export const clienteRegisterRequestSchema = z.object({
     usu_cel: z.string().default(''),
     usu_dni: z.string().min(7).max(8),
     usu_loc_id: z.number().int().positive().default(9999),
+    tyc_version: z.string().trim().min(1),
   }).strict(),
   cliente: z.object({
     cli_nom: z.string().min(2),

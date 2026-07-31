@@ -18,10 +18,18 @@ export default function Sidebar() {
     const pathname = usePathname();
     const router = useRouter();
 
-    const { nombreCompleto } = useUserProfile();
+    const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { isExpanded, toggleSidebar, setIsExpanded } = useUserSidebar();
-    const { totalSucursales: totalSucursalesCliente } = useSucursalesCliente();
-    const { totalSucursales } = useSucursales();
+    const {
+        totalSucursales: totalSucursalesCliente,
+        loading: loadingSucursalesCliente,
+    } = useSucursalesCliente();
+    const { totalSucursales, loading: loadingSucursales } = useSucursales();
+
+    const displayName =
+        profileLoading && !nombreCompleto.trim()
+            ? "…"
+            : nombreCompleto.trim() || "Usuario";
 
     // Cerrar sidebar por defecto en mobile
     useEffect(() => {
@@ -68,7 +76,8 @@ export default function Sidebar() {
             icon: <Store size={22} />,
             label: "Comercios",
             description: "Tus comercios adheridos",
-            badge: totalSucursalesCliente,
+            badge: loadingSucursalesCliente ? undefined : totalSucursalesCliente,
+            badgeLoading: loadingSucursalesCliente,
             badgeColor: "bg-[var(--rose)]"
         },
         {
@@ -76,7 +85,8 @@ export default function Sidebar() {
             icon: <Compass size={22} />,
             label: "Explorar",
             description: "Descubrí lugares nuevos",
-            badge: totalSucursales,
+            badge: loadingSucursales ? undefined : totalSucursales,
+            badgeLoading: loadingSucursales,
             badgeColor: "bg-[var(--rose)]"
         },
         {
@@ -119,7 +129,7 @@ export default function Sidebar() {
                         onClick={goToPerfil}
                     >
                         <span className="text-white font-medium text-sm truncate max-w-[120px]">
-                            {nombreCompleto}
+                            {displayName}
                         </span>
                         <div className="w-9 h-9 rounded-full overflow-hidden shadow-md bg-white/10 ring-2 ring-white/20">
                             <img
@@ -166,7 +176,7 @@ export default function Sidebar() {
                             <div className="flex-1 min-w-0" onClick={goToPerfil}>
                                 <p className="text-white/80 text-sm">¡Bienvenido</p>
                                 <h1 className="text-white text-xl font-bold truncate">
-                                    {nombreCompleto}!
+                                    {displayName}!
                                 </h1>
                             </div>
                             <button
@@ -269,12 +279,13 @@ export default function Sidebar() {
                                                 </div>
                                             </div>
 
-                                            {item.badge && item.badge > 0 && (
+                                            {(item.badgeLoading || item.badge !== undefined) && (
                                                 <span
-                                                    className={`px-2 py-1 text-xs font-semibold rounded-full ${item.badgeColor || "bg-white/20"
+                                                    className={`min-w-[1.75rem] px-2 py-1 text-xs font-semibold rounded-full text-center ${item.badgeColor || "bg-white/20"
                                                         } ${isActive ? "text-white" : "text-white"}`}
+                                                    aria-busy={item.badgeLoading || undefined}
                                                 >
-                                                    {item.badge}
+                                                    {item.badgeLoading ? "…" : item.badge}
                                                 </span>
                                             )}
 
@@ -336,7 +347,7 @@ export default function Sidebar() {
                         <div className="flex-1 min-w-0" onClick={goToPerfil}>
                             <p className="text-white/80 text-sm">¡Bienvenido</p>
                             <h1 className="text-white text-xl font-bold truncate">
-                                {nombreCompleto}!
+                                {displayName}!
                             </h1>
                         </div>
                         <button
@@ -414,13 +425,14 @@ export default function Sidebar() {
                                             </div>
                                         </div>
 
-                                        {item.badge && item.badge > 0 && (
+                                        {(item.badgeLoading || item.badge !== undefined) && (
                                             <span
-                                                className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                                                className={`min-w-[1.75rem] px-2 py-1 text-xs font-semibold rounded-full text-center ${
                                                     item.badgeColor || "bg-white/20"
                                                 } text-white`}
+                                                aria-busy={item.badgeLoading || undefined}
                                             >
-                                                {item.badge}
+                                                {item.badgeLoading ? "…" : item.badge}
                                             </span>
                                         )}
 

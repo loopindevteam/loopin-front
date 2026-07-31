@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiDomainError, codeFromStatus } from './errors';
+import { ApiDomainError, extractMessage, resolveApiErrorCode } from './errors';
 
 export type TokenProvider = () => Promise<string | null> | string | null;
 
@@ -34,7 +34,7 @@ export class ApiClient {
   ): Promise<z.infer<TSchema>> {
     return this.request(path, schema, {
       method: 'POST',
-      body: JSON.stringify(body ?? {}),
+      body: body === undefined ? undefined : JSON.stringify(body ?? {}),
     });
   }
 
@@ -47,6 +47,13 @@ export class ApiClient {
       method: 'PUT',
       body: JSON.stringify(body ?? {}),
     });
+  }
+
+  async delete<TSchema extends z.ZodTypeAny>(
+    path: string,
+    schema: TSchema
+  ): Promise<z.infer<TSchema>> {
+    return this.request(path, schema, { method: 'DELETE' });
   }
 
   private async request<TSchema extends z.ZodTypeAny>(
@@ -69,7 +76,7 @@ export class ApiClient {
 
     if (!response.ok) {
       throw new ApiDomainError({
-        code: codeFromStatus(response.status),
+        code: resolveApiErrorCode(response.status, data),
         status: response.status,
         message: extractMessage(data) ?? 'Error de API',
         detail: data,
@@ -101,13 +108,4 @@ async function readJson(response: Response): Promise<unknown> {
   } catch {
     return text;
   }
-}
-
-function extractMessage(data: unknown): string | undefined {
-  if (typeof data === 'string') return data;
-  if (!data || typeof data !== 'object') return undefined;
-  const detail = 'detail' in data ? data.detail : undefined;
-  if (typeof detail === 'string') return detail;
-  const message = 'mensaje' in data ? data.mensaje : undefined;
-  return typeof message === 'string' ? message : undefined;
 }

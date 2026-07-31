@@ -793,7 +793,7 @@ export default function OnboardingPage() {
                     >
                         {isLoading ? (
                             <div className="flex items-center justify-center gap-2">
-                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                <SpinnerLoader size="h-4 w-4" />
                                 <span className="text-sm">Completando...</span>
                             </div>
                         ) : (

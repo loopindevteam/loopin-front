@@ -11,6 +11,9 @@ Alcance:
 - No se modifica FastAPI.
 - No se prueban endpoints de negocio/caja desde mobile cliente.
 
+El estado global para beta, configuración nativa y publicación se marca únicamente en
+`docs/MOBILE_ROAD_TO_PUBLISH.md`. Este documento conserva el detalle del smoke funcional.
+
 ## Estado general
 
 El flujo está integrado de punta a punta a nivel funcional base.

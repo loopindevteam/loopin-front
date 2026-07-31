@@ -189,7 +189,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
 
                 {/* Content */}
                 <div
-                    className={`min-h-0 flex-1 overflow-y-auto pr-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
+                    className={`min-h-0 flex-1 overflow-y-auto px-0.5 pb-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 -translate-y-4"
                         }`}
@@ -296,7 +296,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                             {estadosValidos.length > 0 ? (
                                 <div className="space-y-4">
                                     <p className="cupon-modal-section-label">Nuevo estado</p>
-                                    <div className="flex flex-col gap-4 sm:flex-row">
+                                    <div className="flex flex-col gap-3 p-0.5 sm:flex-row sm:gap-4">
                                         {estadosValidos.map((estado) => {
                                             const EstadoIcon = estado.Icon;
                                             return (
@@ -312,8 +312,8 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                                                 }}
                                                 className={`${estado.bgColor
                                                     } flex-1 cursor-pointer rounded-lg border p-4 transition-all duration-200 hover:shadow-md ${selectedEstado === estado.id
-                                                        ? "ring-2 ring-white shadow-lg sm:scale-[1.02]"
-                                                        : "hover:scale-[1.01]"
+                                                        ? "border-[var(--violet)] ring-2 ring-[var(--violet)] shadow-lg"
+                                                        : ""
                                                     }`}
                                                 onClick={() => setSelectedEstado(estado.id)}
                                             >
@@ -328,7 +328,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                                                         </p>
                                                     </div>
                                                     {selectedEstado === estado.id && (
-                                                        <div className="shrink-0 rounded-full bg-[var(--violet-600)] p-1.5 text-white ring-2 ring-white">
+                                                        <div className="shrink-0 rounded-full bg-[var(--violet)] p-1.5 text-white shadow-sm">
                                                             <Check className="size-4" strokeWidth={2.5} aria-hidden />
                                                         </div>
                                                     )}

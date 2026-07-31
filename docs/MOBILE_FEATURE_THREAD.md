@@ -9,6 +9,10 @@ Antes de ejecutar cualquier feature, leer también:
 - `docs/MOBILE_LOCAL_SMOKE_GUIDE.md`
 - `docs/LOOPIN_INTELLIGENT_FEATURES_BACKLOG.md`
 
+Para preparación nativa, legales, QA de release y publicación, la única fuente de verdad es:
+
+- `docs/MOBILE_ROAD_TO_PUBLISH.md`
+
 Regla base: cada feature se implementa en este orden:
 
 1. contrato/API;

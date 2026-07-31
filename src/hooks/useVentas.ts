@@ -24,6 +24,7 @@ export interface UseVentasReturn {
 
     // Estados de carga
     loading: boolean;
+    isFetching: boolean;
 
     // Estados de error
     error: string | null;
@@ -73,18 +74,20 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
     const {
         data: responseCompras,
         isLoading: loading,
+        isFetching,
         error: queryError,
         refetch
     } = useQuery({
         queryKey: ['compras-historial'],
         queryFn: () => ventaService.getVentas(),
         enabled,
-        staleTime: autoRefresh ? refreshInterval : 5 * 60 * 1000, // 5 minutos
+        staleTime: autoRefresh ? refreshInterval : 60 * 1000, // 1 min; invalidar tras crear/anular
         gcTime: 10 * 60 * 1000, // 10 minutos
         retry: 2,
         refetchInterval: autoRefresh ? refreshInterval : false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        // Refetch al montar si está stale (sidebar + tabla comparten cache)
+        refetchOnMount: true,
+        refetchOnWindowFocus: true,
     });
 
     // Datos sin filtrar
@@ -123,8 +126,9 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         },
         onSuccess: () => {
             // Invalidar y refetch la query del historial después de crear
-            queryClient.invalidateQueries({
-                queryKey: ['compras-historial']
+            void queryClient.invalidateQueries({
+                queryKey: ['compras-historial'],
+                refetchType: 'active',
             });
         },
         onError: (error: unknown) => {
@@ -144,9 +148,9 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         },
         onSuccess: (data, idCompra) => {
             logger.log('✅ [useVentas] onSuccess - Invalidando queries para ID:', idCompra);
-            // Invalidar y refetch la query del historial después de anular
-            queryClient.invalidateQueries({
-                queryKey: ['compras-historial']
+            void queryClient.invalidateQueries({
+                queryKey: ['compras-historial'],
+                refetchType: 'active',
             });
         },
         onError: (error: unknown, idCompra) => {
@@ -187,14 +191,15 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         setSearchTerm(term);
     }, []);
 
-    // Total de compras
+    // Total de compras (sobre el historial completo, no el filtro de búsqueda)
     const comprasTotales = useMemo(() => {
-        return compras.length;
-    }, [compras]);
+        return allCompras.length;
+    }, [allCompras]);
 
     return {
         compras,
         loading,
+        isFetching,
         error,
         createVenta,
         anularVenta,

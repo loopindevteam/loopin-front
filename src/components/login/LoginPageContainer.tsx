@@ -5,6 +5,7 @@ import { useLoginForm } from "@/hooks/useLoginForm";
 import { useLoginRedirect } from "@/hooks/useLoginRedirect";
 import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useGoogleLogin } from "@/hooks/useGoogleLogin";
+import { useAccountReactivation } from "@/hooks/useAccountReactivation";
 import LoginPageView from "./LoginPageView";
 
 /**
@@ -15,18 +16,15 @@ export default function LoginPageContainer() {
     const router = useRouter();
     const { isLoading: authLoading, hasLoadedFromStorage } = useAuth();
 
-    // Hooks especializados
     const loginForm = useLoginForm();
     const googleLogin = useGoogleLogin();
     const emailVerification = useEmailVerification();
+    const reactivation = useAccountReactivation();
 
-    // Hook de redirección (no retorna nada, solo ejecuta efectos)
     useLoginRedirect();
 
-    // Estado de carga combinado
     const isLoading = !hasLoadedFromStorage || authLoading;
 
-    // Handlers de navegación
     const handleNavigateToRegister = () => {
         router.push("/register");
     };
@@ -54,10 +52,18 @@ export default function LoginPageContainer() {
             emailNotVerified={emailVerification.emailNotVerified}
             onResendVerificationEmail={emailVerification.handleResendEmail}
             onCloseAndClean={emailVerification.handleCloseAndClean}
+            accountInactive={reactivation.accountInactive}
+            reactivationPassword={reactivation.password}
+            onReactivationPasswordChange={reactivation.setPassword}
+            isReactivating={reactivation.isSubmitting}
+            canReactivateWithPassword={reactivation.canReactivateWithPassword}
+            canReactivateWithGoogle={reactivation.canReactivateWithGoogle}
+            onReactivateWithPassword={reactivation.handleReactivateWithPassword}
+            onReactivateWithGoogle={reactivation.handleReactivateWithGoogle}
+            onCloseReactivation={reactivation.handleCloseAndClean}
             onNavigateToRegister={handleNavigateToRegister}
             onNavigateToHome={handleNavigateToHome}
             onNavigateToForgotPassword={handleNavigateToForgotPassword}
         />
     );
 }
-

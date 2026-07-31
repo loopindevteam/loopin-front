@@ -13,10 +13,9 @@ import {
     ChevronRight,
     MapPin,
     Ticket,
-    Plus,
     X,
 } from 'lucide-react';
-import MenuItem from './MenItem';
+import MenuItem, { type MenuItemData } from './MenItem';
 import { useRouter } from 'next/navigation';
 import { useSidebar } from '@/context/SideBarContext';
 import { GlassmorphismButton } from './ui/buttons/ButtonGlass';
@@ -30,6 +29,18 @@ import { useCanjes } from '@/hooks/useCanjes';
 import toast from 'react-hot-toast';
 import { SafeImage } from './ui/SafeImage';
 
+/** Badge dinámico: "…" mientras carga; número cuando hay data (incluye 0). */
+function countBadge(
+    loading: boolean,
+    total: number,
+    badgeColor?: string
+): Pick<MenuItemData, 'badge' | 'badgeLoading' | 'badgeColor'> {
+    if (loading) {
+        return { badgeLoading: true, badgeColor };
+    }
+    return { badge: total, badgeColor };
+}
+
 const ManagerSidebar = () => {
     const router = useRouter();
     const pathname = usePathname();
@@ -38,26 +49,28 @@ const ManagerSidebar = () => {
     const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
 
+    // Dinámico: placeholders cortos, sin bloquear el shell estático
     const managerName =
         profileLoading && !nombreCompleto.trim()
-            ? "Cargando..."
+            ? "…"
             : nombreCompleto.trim() || "Usuario";
 
     const restaurantName =
         comercioDataLoading && !comercioData
-            ? "Cargando comercio..."
+            ? "…"
             : comercioData
               ? (comercioData.suc_nom?.trim() || "Sin nombre")
               : "No disponible";
 
     const restaurantAddress =
         comercioDataLoading && !comercioData
-            ? "Cargando dirección..."
+            ? "…"
             : comercioData
               ? (comercioData.suc_dir?.trim() || "Sin dirección")
               : "No disponible";
 
-    const restaurantInitial = (restaurantName || "?").slice(0, 1);
+    const restaurantInitial =
+        restaurantName === "…" ? "?" : (restaurantName || "?").slice(0, 1);
     const { isExpanded, toggleSidebar, setIsExpanded } = useSidebar();
 
     // Cerrar sidebar por defecto en mobile
@@ -90,78 +103,68 @@ const ManagerSidebar = () => {
 
     const activeItem = getActiveItemFromPath(pathname);
 
-    const { clientesTotales } = useClientes({
+    const { clientesTotales, tableConfig: clientesTable } = useClientes({
         initialPageSize: 15,
     });
-    const { productosTotales } = useProductos({ mode: 'sucursal' });
+    const { productosTotales, tableConfig: productosTable } = useProductos({
+        mode: 'sucursal',
+    });
+    const { comprasTotales, loading: ventasLoading } = useVentas();
+    const { canjesTotales, loading: canjesLoading } = useCanjes({
+        tipoVista: 'encargado',
+    });
 
-    const { comprasTotales } = useVentas()
-    const { canjesTotales } = useCanjes({
-        tipoVista: 'encargado'
-    })
+    const clientesLoading = clientesTable.loading;
+    const productosLoading = productosTable.loading;
 
-    const managerData = {
-        name: managerName,
-        restaurant: {
-            name: restaurantName,
-            logo: comercioData?.suc_url_foto,
-            address: restaurantAddress,
-            rating: 4.8,
-            tel: comercioData?.suc_cel?.trim() || "—",
-            category: "Comercio argentino"
-        },
-        stats: {
-            clientesAdheridos: clientesTotales,
-            ventasHoy: 15,
-            canjesTotales: canjesTotales,
-            puntosOtorgados: 12450,
-            productosTotales: productosTotales,
-            comprasTotales: comprasTotales
-        }
+    const restaurant = {
+        name: restaurantName,
+        logo: comercioData?.suc_url_foto,
+        address: restaurantAddress,
+        category: "Comercio argentino",
     };
 
-    const menuItems = [
+    // Shell estático (labels/rutas/acciones) + slots dinámicos (badges)
+    const menuItems: MenuItemData[] = [
         {
             id: "dashboard",
             label: "Dashboard",
             icon: <LayoutDashboard size={22} />,
-            description: "Vista general del restaurante",
+            description: "Vista general del comercio",
         },
         {
             id: "ventas",
             label: "Ventas",
             icon: <ShoppingBag size={22} />,
             description: "Registro de compras y ventas",
-            badge: managerData.stats.comprasTotales,
+            ...countBadge(ventasLoading, comprasTotales),
         },
         {
             id: "codigos",
             label: "Cupones",
             icon: <Ticket size={22} />,
-            description: "Registro de compras y ventas",
-            // badge: managerData.stats.ventasHoy,
+            description: "Cupones promocionales",
         },
         {
             id: "canjes",
             label: "Canjes",
             icon: <Gift size={22} />,
             description: "Confirmar canjes de puntos",
-            badge: managerData.stats.canjesTotales,
-            badgeColor: "bg-[var(--rose)]",
+            ...countBadge(canjesLoading, canjesTotales, "bg-[var(--rose)]"),
         },
         {
             id: "productos",
             label: "Productos",
             icon: <ChefHat size={22} />,
             description: "Gestión del menú y productos",
-            badge: managerData.stats.productosTotales,
+            ...countBadge(productosLoading, productosTotales),
         },
         {
             id: "clientes",
             label: "Clientes",
             icon: <Users size={22} />,
             description: "Gestión de clientes adheridos",
-            badge: managerData.stats.clientesAdheridos,
+            ...countBadge(clientesLoading, clientesTotales),
         },
     ];
 
@@ -201,27 +204,28 @@ const ManagerSidebar = () => {
                     <>
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md backdrop-blur-sm flex-shrink-0 overflow-hidden">
-                                {
-                                    managerData.restaurant.logo &&
+                                {restaurant.logo ? (
                                     <SafeImage
-                                        src={managerData.restaurant.logo}
-                                        alt={managerData.restaurant.name}
+                                        src={restaurant.logo}
+                                        alt={restaurant.name}
                                         width={64}
                                         height={64}
                                         fallbackText={restaurantInitial}
                                     />
-                                }
+                                ) : (
+                                    <span className="text-[var(--violet)] font-bold">
+                                        {restaurantInitial}
+                                    </span>
+                                )}
                             </div>
                             <div className="flex-1 min-w-0">
                                 <p className="text-white/80 text-sm">Panel de</p>
                                 <h2 className="text-white text-xl font-bold truncate">
-                                    {managerData.restaurant.name}
+                                    {restaurant.name}
                                 </h2>
                                 <div className="flex items-center space-x-1 text-sm text-white/60">
-                                    {/* <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                                    <span>{managerData.restaurant.rating}</span> */}
                                     <span>•</span>
-                                    <span>{managerData.restaurant.category}</span>
+                                    <span>{restaurant.category}</span>
                                 </div>
                             </div>
                             <button
@@ -240,20 +244,22 @@ const ManagerSidebar = () => {
                         <div className="space-y-3">
                             <div className="bg-white/10 rounded-xl p-3 backdrop-blur-sm border border-white/10">
                                 <div className="flex items-center space-x-2 text-sm text-white/80 mb-2">
-                                    <MapPin className="w-4 h-4" />
+                                    <MapPin className="w-4 h-4 shrink-0" />
                                     <span className="truncate">
-                                        {managerData.restaurant.address}
+                                        {restaurant.address}
                                     </span>
                                 </div>
                                 <div className="text-xs text-white/60">
                                     Encargado:{" "}
                                     <span className="font-medium text-white">
-                                        {managerData.name}
+                                        {managerName}
                                     </span>
                                 </div>
                             </div>
+                            {/* Acciones estáticas: siempre disponibles */}
                             <div className="flex gap-2">
                                 <button
+                                    type="button"
                                     className="flex items-center gap-2 px-3 py-2 bg-white/10 rounded-lg text-white text-sm hover:bg-white/20 transition-all duration-200 backdrop-blur-sm border border-white/10"
                                     onClick={() => router.push("/res/config")}
                                 >
@@ -261,6 +267,7 @@ const ManagerSidebar = () => {
                                     Configurar
                                 </button>
                                 <button
+                                    type="button"
                                     className="flex items-center gap-2 px-3 py-2 bg-red-500/20 rounded-lg text-white text-sm hover:bg-red-500/30 transition-all duration-200 backdrop-blur-sm border border-red-300/20"
                                     onClick={handleLogout}
                                 >
@@ -273,16 +280,19 @@ const ManagerSidebar = () => {
                 ) : (
                     <div className="flex flex-col items-center space-y-3">
                         <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-lg shadow-md backdrop-blur-sm overflow-hidden">
-                            {
-                                managerData.restaurant.logo &&
+                            {restaurant.logo ? (
                                 <SafeImage
-                                    src={managerData.restaurant.logo}
-                                    alt={managerData.restaurant.name}
+                                    src={restaurant.logo}
+                                    alt={restaurant.name}
                                     width={64}
                                     height={64}
                                     fallbackText={restaurantInitial}
                                 />
-                            }
+                            ) : (
+                                <span className="text-[var(--violet)] font-bold text-sm">
+                                    {restaurantInitial}
+                                </span>
+                            )}
                         </div>
                         <button
                             onClick={toggleSidebar}
@@ -294,23 +304,44 @@ const ManagerSidebar = () => {
                 )}
             </div>
 
-            {/* Stats rápidas */}
-            {isExpanded && (
+            {/* Acciones rápidas: expanded (label+icon) y collapsed (solo icono) */}
+            {isExpanded ? (
                 <div className="p-6 border-b border-white/20">
                     <div className="grid grid-cols-2 gap-3">
                         <GlassmorphismButton
                             label="Venta"
                             variant="info"
-                            icon={<Plus />}
+                            icon={<ShoppingBag size={18} />}
                             onClick={() => router.push("/res/ventas?modal=nueva-venta")}
                         />
                         <GlassmorphismButton
                             label="Canje"
                             variant="warning"
-                            icon={<Plus />}
+                            icon={<Gift size={18} />}
                             onClick={() => router.push("/res/canjes?modal=nuevo-canje")}
                         />
                     </div>
+                </div>
+            ) : (
+                <div className="flex flex-col items-center gap-2 border-b border-white/20 py-3">
+                    <button
+                        type="button"
+                        title="Nueva venta"
+                        aria-label="Nueva venta"
+                        onClick={() => router.push("/res/ventas?modal=nueva-venta")}
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-300/20 bg-blue-500/20 text-blue-100 transition-all duration-200 hover:scale-105 hover:bg-blue-500/30"
+                    >
+                        <ShoppingBag size={20} />
+                    </button>
+                    <button
+                        type="button"
+                        title="Nuevo canje"
+                        aria-label="Nuevo canje"
+                        onClick={() => router.push("/res/canjes?modal=nuevo-canje")}
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-orange-300/20 bg-orange-500/20 text-orange-100 transition-all duration-200 hover:scale-105 hover:bg-orange-500/30"
+                    >
+                        <Gift size={20} />
+                    </button>
                 </div>
             )}
 

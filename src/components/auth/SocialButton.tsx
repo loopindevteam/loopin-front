@@ -2,6 +2,7 @@
 
 import React from "react";
 import Button from "@/components/ui/buttons/Button";
+import SpinnerLoader from "@/components/ui/SpinerLoader";
 import GmailIcon from "@/components/icons/Gmail";
 
 interface SocialButtonProps {
@@ -89,7 +90,7 @@ export function SocialButton({
             >
                 {isLoading ? (
                     <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 border-2 border-[var(--violet-100)] border-t-[var(--violet)] rounded-full animate-spin"></div>
+                        <SpinnerLoader color="text-[var(--violet)]" size="h-4 w-4" />
                         <span>Conectando...</span>
                     </div>
                 ) : (

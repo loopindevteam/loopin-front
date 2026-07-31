@@ -6,7 +6,7 @@ import {
     ChevronUp,
     User,
     Lock,
-    Trash2,
+    UserMinus,
     Moon,
     Clock,
     HelpCircle,
@@ -20,11 +20,12 @@ import {
     LifeBuoy,
 } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 const iconsMap: { [key: string]: React.ReactNode } = {
     "Editar perfil": <User size={16} />,
     "Cambiar contraseña": <Lock size={16} />,
-    "Eliminar cuenta": <Trash2 size={16} />,
+    "Dar de baja": <UserMinus size={16} />,
     "Modo oscuro / claro": <Moon size={16} />,
     "Ver historial de actividad": <Clock size={16} />,
     "Centro de ayuda / FAQ": <HelpCircle size={16} />,
@@ -41,7 +42,13 @@ const iconsSectionMap: { [key: string]: React.ReactNode } = {
     "Soporte y Otros": <LifeBuoy size={18} />,
 };
 
-const Section = ({ title, items }: { title: string; items: string[] }) => {
+type SectionProps = {
+    title: string;
+    items: string[];
+    onItemClick?: (item: string) => void;
+};
+
+const Section = ({ title, items, onItemClick }: SectionProps) => {
     const [open, setOpen] = useState(false);
 
     return (
@@ -65,6 +72,7 @@ const Section = ({ title, items }: { title: string; items: string[] }) => {
                     <li
                         key={index}
                         className="py-2 pl-2 pr-4 border-b border-[#c2b3ec] last:border-none text-sm text-[var(--violet)] hover:underline cursor-pointer flex items-center gap-2"
+                        onClick={() => onItemClick?.(item)}
                     >
                         <span>{iconsMap[item]}</span>
                         <span>{item}</span>
@@ -77,7 +85,9 @@ const Section = ({ title, items }: { title: string; items: string[] }) => {
 
 export default function ConfigMenu() {
     const { isOpen, close } = useConfigStore();
+    const { darDeBajaAccount } = useAuth();
     const [closing, setClosing] = useState(false);
+    const [isDeactivating, setIsDeactivating] = useState(false);
 
     if (!isOpen && !closing) return null;
 
@@ -89,13 +99,30 @@ export default function ConfigMenu() {
         }, 300);
     };
 
+    const handleItemClick = async (item: string) => {
+        if (item !== "Dar de baja") return;
+        if (isDeactivating) return;
+
+        const confirmed = window.confirm(
+            "¿Querés dar de baja tu cuenta? Es reversible: podés reactivarla más adelante. No se borran tus tarjetas, puntos ni cupones."
+        );
+        if (!confirmed) return;
+
+        setIsDeactivating(true);
+        try {
+            await darDeBajaAccount();
+            handleClose();
+        } finally {
+            setIsDeactivating(false);
+        }
+    };
+
     return (
         <div className="fixed inset-0 z-50 bg-[#f4f0ff] flex items-start p-4 justify-center">
             <div
                 className={`w-full max-w-md h-fit mt-6 bg-white rounded-3xl shadow-xl p-6 flex flex-col gap-4 ${closing ? "animate-slide-out-left" : "animate-slide-in-left"
                     }`}
             >
-                {/* Cierre */}
                 <div className="flex items-center justify-between w-full mb-2">
                     <h4 className="text-xl font-bold text-[var(--violet)]">
                         Configuración
@@ -116,9 +143,10 @@ export default function ConfigMenu() {
                     items={[
                         "Editar perfil",
                         "Cambiar contraseña",
-                        "Eliminar cuenta",
+                        "Dar de baja",
                         "Modo oscuro / claro",
                     ]}
+                    onItemClick={handleItemClick}
                 />
                 <Section
                     title="Privacidad y Seguridad"

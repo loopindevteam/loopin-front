@@ -108,21 +108,27 @@ export const cn = (...classes: (string | undefined | null | boolean)[]): string 
 };
 
 /**
- * Enmascara un DNI mostrando solo los últimos 3 dígitos
- * @param dni - El DNI a enmascarar
- * @param visibleDigits - Número de dígitos visibles al final (por defecto 3)
- * @returns El DNI enmascarado con asteriscos
+ * Enmascara un DNI mostrando solo los últimos dígitos.
+ * Si el backend solo manda los últimos 3 (u otros), completa el resto con `*`.
  * @example maskDNI("12345678") => "*****678"
+ * @example maskDNI("678") => "*****678"
+ * @example maskDNI("*****678") => "*****678"
  */
-export const maskDNI = (dni: string, visibleDigits: number = 3): string => {
-    if (!dni || dni.length <= visibleDigits) {
-        return dni;
-    }
-    
-    const visiblePart = dni.slice(-visibleDigits);
-    const maskedPart = '*'.repeat(dni.length - visibleDigits);
-    
-    return maskedPart + visiblePart;
+export const maskDNI = (
+    dni: string | number | null | undefined,
+    visibleDigits: number = 3,
+    totalLength: number = 8
+): string => {
+    const raw = dni == null ? '' : String(dni).trim();
+    if (!raw) return '';
+
+    const digitsOnly = raw.replace(/\D/g, '');
+    if (!digitsOnly) return raw;
+
+    const visiblePart = digitsOnly.slice(-Math.min(visibleDigits, digitsOnly.length));
+    const starCount = Math.max(totalLength - visiblePart.length, 0);
+
+    return `${'*'.repeat(starCount)}${visiblePart}`;
 };
 
 /**

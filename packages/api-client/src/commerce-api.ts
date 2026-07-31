@@ -1,13 +1,18 @@
 import {
   publicProductsBySucursalResponseSchema,
+  publicProductsResponseSchema,
   publicPromotionsBySucursalResponseSchema,
   publicSucursalesResponseSchema,
   rubrosResponseSchema,
 } from '@loopin/api-contracts';
 import type { ApiClient } from './client';
-import { isApiDomainError } from './errors';
 
 const HOME_FEED_LIMIT = 20;
+
+export type GetPublicProductsParams = {
+  limite?: number;
+  cursor?: number | null;
+};
 
 export class CommerceApi {
   constructor(private readonly api: ApiClient) {}
@@ -36,56 +41,30 @@ export class CommerceApi {
 
   /**
    * Global product feed for Home.
-   * Prefers anticipated `GET /productos/publicos?limite=` then falls back to `GET /productos`.
+   * Backend: `GET /productos?limite=&cursor=` (cached public catalog on first page).
    */
-  async getPublicProducts(limite = HOME_FEED_LIMIT) {
-    let response;
-    try {
-      response = await this.api.get(
-        `/productos/publicos?limite=${limite}`,
-        publicProductsBySucursalResponseSchema
-      );
-    } catch (error) {
-      if (!isNotFound(error)) throw error;
-      response = await this.api.get('/productos', publicProductsBySucursalResponseSchema);
+  getPublicProducts(params: GetPublicProductsParams = {}) {
+    const limite = params.limite ?? HOME_FEED_LIMIT;
+    const search = new URLSearchParams({ limite: String(limite) });
+    if (params.cursor != null) {
+      search.set('cursor', String(params.cursor));
     }
-
-    return {
-      ...response,
-      productos: response.productos.slice(0, limite),
-    };
+    return this.api.get(`/productos?${search.toString()}`, publicProductsResponseSchema);
   }
 
   /**
    * Global promotions feed for Home.
-   * Prefers `GET /codigos_promocion/publicos?limite=` then falls back without query params.
+   * Backend: `GET /codigos_promocion/publicos` (no query params; slice client-side).
    */
   async getPublicPromotions(limite = HOME_FEED_LIMIT) {
-    let response;
-    try {
-      response = await this.api.get(
-        `/codigos_promocion/publicos?limite=${limite}`,
-        publicPromotionsBySucursalResponseSchema
-      );
-    } catch (error) {
-      if (!isNotFound(error) && !isBadRequest(error)) throw error;
-      response = await this.api.get(
-        '/codigos_promocion/publicos',
-        publicPromotionsBySucursalResponseSchema
-      );
-    }
+    const response = await this.api.get(
+      '/codigos_promocion/publicos',
+      publicPromotionsBySucursalResponseSchema
+    );
 
     return {
       ...response,
       codigos_promocionales: response.codigos_promocionales.slice(0, limite),
     };
   }
-}
-
-function isNotFound(error: unknown) {
-  return isApiDomainError(error) && error.status === 404;
-}
-
-function isBadRequest(error: unknown) {
-  return isApiDomainError(error) && error.status === 400;
 }

@@ -14,7 +14,7 @@ export function useGoogleLogin() {
 
         try {
             await loginWithGoogle();
-            toast.success("Sesión iniciada con Google", { id: toastId });
+            toast.dismiss(toastId);
         } catch (error) {
             logger.error("❌ Error en Google login:", error);
 

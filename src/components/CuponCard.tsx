@@ -2,11 +2,19 @@
 
 import { CodigoCliente } from "@/types/codigos";
 import { Hand, Package, MapPin } from "lucide-react";
+import { formatDate } from "@/utils/utils";
 
 interface CuponCardProps {
     codigo: CodigoCliente;
     onClick?: (codigo: CodigoCliente) => void;
     tipo?: "activos" | "inactivos";
+}
+
+function resolveFechaCanje(codigo: CodigoCliente): string | null {
+    const raw = codigo.can_fecha_canje ?? codigo.cod_fecha_canje;
+    if (raw == null) return null;
+    const trimmed = String(raw).trim();
+    return trimmed.length > 0 ? trimmed : null;
 }
 
 export default function CuponCard({ codigo, onClick, tipo }: CuponCardProps) {
@@ -17,6 +25,7 @@ export default function CuponCard({ codigo, onClick, tipo }: CuponCardProps) {
 
     // Estilos condicionales para cupones inactivos
     const isInactive = tipo === "inactivos";
+    const fechaCanje = isInactive ? resolveFechaCanje(codigo) : null;
 
     const cardBg = isInactive ? "bg-[var(--gray-400)]" : "bg-[var(--violet-200)]";
     const cardText = isInactive ? "text-[var(--gray-100)]" : "text-[var(--white)]";
@@ -50,6 +59,11 @@ export default function CuponCard({ codigo, onClick, tipo }: CuponCardProps) {
                     <p className={`text-sm ${accentText}`}>
                         {codigo.pro_puntos_canje} puntos de canje
                     </p>
+                    {fechaCanje ? (
+                        <p className={`text-xs ${accentText}`}>
+                            Canjeado el {formatDate(fechaCanje)}
+                        </p>
+                    ) : null}
                 </div>
 
                 {/* Código del cupón */}

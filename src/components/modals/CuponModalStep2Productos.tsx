@@ -1,10 +1,11 @@
 "use client";
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
+import SpinnerLoader from '../../components/ui/SpinerLoader';
 import { ProductoCard } from '../ProductoCard';
-import { Search, Package, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, Package, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Product as Producto } from '@/types/product';
 
 export interface CuponModalStep2ProductosProps {
@@ -31,7 +32,7 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
     isLoading = false,
     stepBadge = 'PASO 2',
     stepSubtitle,
-    emptyListHint
+    emptyListHint,
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
     const [searchTerm, setSearchTerm] = useState('');
@@ -39,16 +40,31 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
     const [currentPage, setCurrentPage] = useState(1);
     const [isClosing, setIsClosing] = useState(false);
 
-    /** Desktop (lg+): 5×2; pantallas chicas: 2×5; sin scroll interno en la grilla */
+    /**
+     * Congela la lista mientras el modal anima el cierre.
+     * Al cerrar, el padre limpia el filtro y si no frezamos, se ve un flash de todos los productos.
+     */
+    const productosSnapshotRef = useRef(productos);
+    const subtitleSnapshotRef = useRef(stepSubtitle);
+    const emptyHintSnapshotRef = useRef(emptyListHint);
+    if (isOpen) {
+        productosSnapshotRef.current = productos;
+        subtitleSnapshotRef.current = stepSubtitle;
+        emptyHintSnapshotRef.current = emptyListHint;
+    }
+    const productosToShow = productosSnapshotRef.current;
+    const subtitleToShow = subtitleSnapshotRef.current;
+    const emptyHintToShow = emptyHintSnapshotRef.current;
+
     const PRODUCTOS_PER_PAGE = 10;
 
     const filteredProductos = useMemo(() => {
-        if (!searchTerm.trim()) return productos;
+        if (!searchTerm.trim()) return productosToShow;
         const search = searchTerm.toLowerCase().trim();
-        return productos.filter(producto =>
+        return productosToShow.filter((producto) =>
             producto.pro_nom.toLowerCase().includes(search)
         );
-    }, [productos, searchTerm]);
+    }, [productosToShow, searchTerm]);
 
     const totalPages = Math.ceil(filteredProductos.length / PRODUCTOS_PER_PAGE);
     const startIndex = (currentPage - 1) * PRODUCTOS_PER_PAGE;
@@ -63,64 +79,72 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
             setSearchTerm('');
             setSelectedProducto(null);
             setCurrentPage(1);
+            setIsClosing(false);
         }
     }, [isOpen]);
 
     const handleSelectProducto = (producto: Producto) => setSelectedProducto(producto);
     const handleContinuar = () => selectedProducto && onNext(selectedProducto);
-    const handlePrevPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
-    const handleNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
+    const handlePrevPage = () => setCurrentPage((prev) => Math.max(1, prev - 1));
+    const handleNextPage = () => setCurrentPage((prev) => Math.min(totalPages, prev + 1));
 
     const effectiveIsClosing = isClosing || hookIsClosing;
-
-    useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-        }
-    }, [isOpen]);
 
     if (!isOpen && !isMounted) return null;
 
     return (
         <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto p-3 sm:p-4 backdrop-blur-sm bg-black/60 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-            onClick={onClose}
+            className={`fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto p-3 sm:p-4 transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         >
+            <button
+                type="button"
+                aria-label="Cerrar"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                onClick={onClose}
+            />
             <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"
-                    }`}
-                onClick={(e) => e.stopPropagation()}
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-8'}`}
             >
-                {/* Header */}
-                <div className={`shrink-0 flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                    }`}>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
+                <div
+                    className={`shrink-0 flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
+                >
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="shrink-0 bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
                             <Package size={24} />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
                                 {stepBadge}
                             </span>
                             <h2 className="text-2xl font-bold mt-1">Seleccioná un producto</h2>
-                            {stepSubtitle && (
-                                <p className="text-sm text-[var(--violet-200)] mt-1 font-normal">{stepSubtitle}</p>
+                            {subtitleToShow && (
+                                <p className="text-sm text-[var(--violet-200)] mt-1 font-normal">
+                                    {subtitleToShow}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     <button
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
+                        type="button"
+                        className="shrink-0 text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
                         onClick={onClose}
+                        aria-label="Cerrar"
                     >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M6 18L18 6M6 6l12 12"
+                            />
                         </svg>
                     </button>
                 </div>
 
-                {/* Buscador */}
-                <div className={`shrink-0 mb-4 sm:mb-6 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
+                <div
+                    className={`shrink-0 mb-4 sm:mb-6 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
+                >
                     <Input
                         placeholder="Buscar productos por nombre..."
                         value={searchTerm}
@@ -130,11 +154,10 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                     />
                 </div>
 
-                {/* Contenido: ocupa el espacio vertical disponible */}
-                <div className="flex-1 min-h-0 flex flex-col overflow-hidden pr-1">
+                <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                     {isLoading ? (
                         <div className="flex flex-1 min-h-[12rem] items-center justify-center py-16">
-                            <Loader2 className="w-8 h-8 animate-spin text-[var(--violet-100)]" />
+                            <SpinnerLoader color="text-[var(--violet-100)]" size="h-8 w-8" />
                             <span className="ml-2 text-[var(--violet-100)]">Cargando productos...</span>
                         </div>
                     ) : filteredProductos.length === 0 ? (
@@ -146,21 +169,22 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                             <p className="text-[var(--violet-300)] text-sm">
                                 {searchTerm
                                     ? 'Intenta con otro término de búsqueda'
-                                    : emptyListHint || 'Agrega productos para poder crear cupones'}
+                                    : emptyHintToShow || 'Agrega productos para poder crear cupones'}
                             </p>
                         </div>
                     ) : (
                         <>
                             <div
-                                className={`flex-1 min-h-0 flex flex-col overflow-hidden -mx-1 px-1 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                                className={`flex-1 min-h-0 overflow-hidden transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                             >
                                 <div
-                                    className="grid min-h-0 flex-1 w-full gap-2 sm:gap-3 md:gap-4 grid-cols-2
+                                    className="grid h-full min-h-0 w-full gap-2 sm:gap-3 md:gap-4 grid-cols-2
                                         grid-rows-[repeat(5,minmax(0,1fr))]
-                                        lg:grid-cols-5 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]"
+                                        lg:grid-cols-5 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]
+                                        p-1"
                                 >
                                     {currentProductos.map((producto) => (
-                                        <div key={producto.pro_id} className="min-h-0 min-w-0 h-full">
+                                        <div key={producto.pro_id} className="min-h-0 min-w-0 h-full p-0.5">
                                             <ProductoCard
                                                 className="h-full min-h-0"
                                                 producto={producto}
@@ -174,9 +198,8 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
 
                             {totalPages > 1 && (
                                 <div
-                                    className={`shrink-0 flex justify-center pt-3 mt-1 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                                    className={`shrink-0 flex justify-center pt-3 mt-1 transition-all duration-500 delay-400 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                                 >
-                                    {/* Catálogo: distinto al footer del asistente (sin Button Anterior/Siguiente) */}
                                     <nav
                                         aria-label="Recorrer listado de productos"
                                         className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/20 px-2 py-1.5 shadow-inner backdrop-blur-sm sm:gap-3 sm:px-3 sm:py-2"
@@ -194,7 +217,10 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                                             <span className="font-semibold tabular-nums text-white">
                                                 {rangeStart}–{rangeEnd}
                                             </span>
-                                            <span className="text-white/70"> de {filteredProductos.length} productos</span>
+                                            <span className="text-white/70">
+                                                {' '}
+                                                de {filteredProductos.length} productos
+                                            </span>
                                             <span className="hidden sm:inline text-white/45"> · </span>
                                             <br className="sm:hidden" aria-hidden />
                                             <span className="text-[11px] font-normal text-white/55 sm:text-sm sm:text-white/60">
@@ -217,27 +243,36 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                     )}
                 </div>
 
-                {/* Footer */}
-                <div className={`shrink-0 flex justify-between items-center pt-4 sm:pt-6 mt-2 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
-                    <Button
-                        variant="modalQuiet"
-                        onClick={onBack}
-                        className="flex items-center"
-                    >
+                <div
+                    className={`shrink-0 flex flex-wrap items-center justify-between gap-3 pt-4 sm:pt-6 mt-2 min-h-[4.25rem] border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+                >
+                    <Button variant="modalQuiet" onClick={onBack} className="flex items-center shrink-0">
                         <ArrowLeft size={16} className="mr-2" /> Volver
                     </Button>
 
-                    <div className="flex items-center gap-3">
-                        {selectedProducto && (
-                            <div className="text-sm text-[var(--violet-100)] bg-[var(--violet-700)] px-3 py-2 rounded-lg">
-                                ✅ <strong>{selectedProducto.pro_nom}</strong> seleccionado
-                            </div>
-                        )}
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
+                        <div
+                            className={`min-w-0 max-w-[40vw] sm:max-w-[14rem] truncate rounded-lg px-3 py-2 text-sm transition-opacity ${
+                                selectedProducto
+                                    ? 'bg-[var(--violet-700)] text-[var(--violet-100)] opacity-100'
+                                    : 'opacity-0'
+                            }`}
+                            title={selectedProducto?.pro_nom}
+                            aria-live="polite"
+                        >
+                            {selectedProducto ? (
+                                <>
+                                    ✓ <strong className="font-semibold">{selectedProducto.pro_nom}</strong>
+                                </>
+                            ) : (
+                                '\u00a0'
+                            )}
+                        </div>
                         <Button
                             onClick={handleContinuar}
                             disabled={!selectedProducto}
-                            className="flex items-center"
-                            variant='light'
+                            className="flex shrink-0 items-center"
+                            variant="light"
                         >
                             Continuar
                             <ArrowRight size={16} className="ml-2" />

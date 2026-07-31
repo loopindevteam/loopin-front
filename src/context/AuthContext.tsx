@@ -3,14 +3,23 @@
 import { createContext, useContext, useEffect, ReactNode, useRef, useCallback } from "react";
 import { auth, googleProvider } from "@/auth/firebase";
 import {
+    EmailAuthProvider,
+    GoogleAuthProvider,
     onAuthStateChanged,
+    reauthenticateWithCredential,
+    reauthenticateWithPopup,
     signOut,
     User,
     signInWithEmailAndPassword,
     signInWithPopup,
     sendEmailVerification
 } from "firebase/auth";
-import { countLogin, getUserProfile, validateUser } from "@/api/usuariosFetch";
+import {
+    countLogin,
+    darDeBajaCliente,
+    getUserProfile,
+    reactivarCliente,
+} from "@/api/usuariosFetch";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -23,6 +32,7 @@ interface AuthContextType {
     isLoading: boolean;
     isAuthenticated: boolean;
     needsOnboarding: boolean;
+    accountInactive: boolean;
     emailNotVerified: boolean;
     user: User | null;
     token: string | null;
@@ -40,6 +50,8 @@ interface AuthContextType {
     logout: () => Promise<void>;
     completeOnboarding: () => Promise<void>;
     resendVerificationEmail: () => Promise<void>;
+    reactivateAccount: (options?: { password?: string; method?: 'password' | 'google' }) => Promise<boolean>;
+    darDeBajaAccount: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -153,20 +165,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const token = await firebaseUser.getIdToken(true); // Siempre fresh
             logger.log("🔑 Token obtenido");
 
-            // 3. VALIDAR SI USUARIO EXISTE EN BD
-            const userExistsResponse = await validateUser(token);
+            // 3. POST /usuarios/login — distingue inexistente vs inactivo vs activo
+            const loginResponse = await countLogin(token);
 
-            if (!userExistsResponse.ok || userExistsResponse.data !== true) {
-                // USUARIO NO EXISTE EN BD -> ONBOARDING
+            if (loginResponse.status === 404) {
                 logger.log("🔄 Usuario necesita onboarding");
 
                 authCookies.setAuthData({
                     token,
                     userEmail: firebaseUser.email || ''
                 });
-
-                // ✅ DEBUG DESPUÉS DE GUARDAR
-                logger.log("🔍 TOKEN GUARDADO EN ONBOARDING:", sessionStorage.getItem('auth_token'));
 
                 store.setState({
                     type: 'NEEDS_ONBOARDING',
@@ -176,8 +184,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
-            // 4. USUARIO EXISTE -> VALIDAR ROL
-            logger.log("✅ Usuario existe en BD, validando rol...");
+            if (
+                loginResponse.status === 403 &&
+                loginResponse.code === 'ACCOUNT_INACTIVE'
+            ) {
+                logger.log("⏸️ Cuenta cliente inactiva — ofrecer reactivación");
+                authCookies.setAuthData({
+                    token,
+                    userEmail: firebaseUser.email || ''
+                });
+                store.setState({
+                    type: 'ACCOUNT_INACTIVE',
+                    firebaseUser,
+                    token
+                });
+                return;
+            }
+
+            if (!loginResponse.ok) {
+                logger.error("❌ Error en POST /usuarios/login:", loginResponse);
+                toast.error("No pudimos validar tu acceso. Intentá de nuevo.", { duration: 3000 });
+                await signOut(auth);
+                authCookies.clearAuth();
+                store.setState({ type: 'UNAUTHENTICATED' });
+                return;
+            }
+
+            // 4. USUARIO ACTIVO -> VALIDAR ROL
+            logger.log("✅ Usuario activo en BD, validando rol...");
             const userRole = await validateUserRole(token);
 
             if (!userRole) {
@@ -259,16 +293,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             } else if (store.needsOnboarding()) {
                 logger.log("🎯 Redirigiendo a onboarding");
                 router.push('/onboarding');
-            }
-
-            const userExistsResponse = await validateUser(token);
-
-            try {
-                if (userExistsResponse.data === true) {
-                    await countLogin(token);
-                }
-            } catch (error) {
-                logger.error("❌ Error contabilizando login:", error);
+            } else if (store.accountInactive()) {
+                logger.log("⏸️ Cuenta inactiva — permanecer en login para reactivar");
             }
 
             return true;
@@ -289,12 +315,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             googleProvider.addScope('profile');
             const result = await signInWithPopup(auth, googleProvider);
 
-            // ✅ OBTENER TOKEN INMEDIATAMENTE DESPUÉS DEL LOGIN
-            const token = await result.user.getIdToken(true);
             logger.log("🔑 Token obtenido en login con Google");
 
             authCookies.setAuthData({
-                token,
+                token: await result.user.getIdToken(true),
                 isGoogleUser: true,
                 userEmail: result.user.email || ''
             });
@@ -314,13 +338,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             } else if (store.needsOnboarding()) {
                 logger.log("🎯 Redirigiendo a onboarding");
                 router.push('/onboarding');
-            }
-
-            // Contabilizar login
-            try {
-                await countLogin(token);
-            } catch (error) {
-                logger.error("❌ Error contabilizando login con Google:", error);
+            } else if (store.accountInactive()) {
+                logger.log("⏸️ Cuenta inactiva — permanecer en login para reactivar");
             }
 
             return true;
@@ -437,7 +456,117 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    
+    const reactivateAccount = async (options?: {
+        password?: string;
+        method?: 'password' | 'google';
+    }): Promise<boolean> => {
+        try {
+            const user = auth.currentUser ?? store.getUser();
+            if (!user) {
+                toast.error("No hay sesión activa para reactivar");
+                return false;
+            }
+
+            const providers = user.providerData.map((p) => p.providerId);
+            const method =
+                options?.method ??
+                (options?.password
+                    ? 'password'
+                    : providers.includes('google.com')
+                        ? 'google'
+                        : 'password');
+
+            if (method === 'password') {
+                if (!user.email || !options?.password?.trim()) {
+                    toast.error("Ingresá tu contraseña para reactivar la cuenta");
+                    return false;
+                }
+                const credential = EmailAuthProvider.credential(user.email, options.password);
+                await reauthenticateWithCredential(user, credential);
+            } else {
+                const provider = new GoogleAuthProvider();
+                provider.addScope('email');
+                provider.addScope('profile');
+                await reauthenticateWithPopup(user, provider);
+            }
+
+            const token = await user.getIdToken(true);
+            let result = await reactivarCliente(token);
+
+            if (result.status === 503) {
+                const retryToken = await user.getIdToken(true);
+                result = await reactivarCliente(retryToken);
+            }
+
+            if (result.code === 'RECENT_LOGIN_REQUIRED' || result.status === 401) {
+                toast.error("Debés volver a iniciar sesión para reactivar la cuenta");
+                return false;
+            }
+
+            if (!result.ok) {
+                toast.error(
+                    typeof result.data === 'object' &&
+                        result.data &&
+                        'detail' in result.data &&
+                        typeof (result.data as { detail?: unknown }).detail === 'string'
+                        ? String((result.data as { detail: string }).detail)
+                        : "No pudimos reactivar la cuenta. Intentá de nuevo."
+                );
+                return false;
+            }
+
+            await processFirebaseUser(user);
+
+            const role = store.getRole();
+            if (role === 'cliente') {
+                toast.success("Cuenta reactivada correctamente");
+                router.push('/home');
+                return true;
+            }
+
+            toast.error("La cuenta se reactivó pero no pudimos completar el acceso");
+            return false;
+        } catch (error) {
+            logger.error("❌ Error reactivando cuenta:", error);
+            toast.error(
+                error instanceof Error ? error.message : "No pudimos reactivar la cuenta"
+            );
+            return false;
+        }
+    };
+
+    const darDeBajaAccount = async (): Promise<boolean> => {
+        try {
+            const user = auth.currentUser ?? store.getUser();
+            if (!user) {
+                toast.error("No hay sesión activa");
+                return false;
+            }
+
+            const token = await user.getIdToken(true);
+            let result = await darDeBajaCliente(token);
+
+            if (result.status === 503) {
+                const retryToken = await user.getIdToken(true);
+                result = await darDeBajaCliente(retryToken);
+            }
+
+            if (!result.ok) {
+                toast.error("No pudimos dar de baja la cuenta. Intentá de nuevo.");
+                return false;
+            }
+
+            toast.success("Cuenta dada de baja correctamente");
+            await logout();
+            return true;
+        } catch (error) {
+            logger.error("❌ Error al dar de baja:", error);
+            toast.error(
+                error instanceof Error ? error.message : "No pudimos dar de baja la cuenta"
+            );
+            return false;
+        }
+    };
 
     // ============================================================================
     // EFFECTS
@@ -527,7 +656,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
                 const hasValidState =
                     savedData.userEmail === userEmail &&
-                    (store.isAuthenticated() || store.needsOnboarding() || store.emailNotVerified());
+                    (store.isAuthenticated() ||
+                        store.needsOnboarding() ||
+                        store.accountInactive() ||
+                        store.emailNotVerified());
 
                 const isBeingProcessed = processingUsersRef.current.has(userEmail);
 
@@ -572,6 +704,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isLoading: store.isLoading(),
         isAuthenticated: store.isAuthenticated(),
         needsOnboarding: store.needsOnboarding(),
+        accountInactive: store.accountInactive(),
         emailNotVerified: store.emailNotVerified(),
         user: store.getUser(),
         token: store.getToken(),
@@ -588,7 +721,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loginWithGoogle,
         logout,
         completeOnboarding,
-        resendVerificationEmail
+        resendVerificationEmail,
+        reactivateAccount,
+        darDeBajaAccount,
     };
 
     return (

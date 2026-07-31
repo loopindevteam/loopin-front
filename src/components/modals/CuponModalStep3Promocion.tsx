@@ -7,7 +7,8 @@ import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
 import { Users, ArrowLeft, Percent, Gift } from 'lucide-react';
-import { Product, isProductoTipoCumpleanos } from '@/types/product';
+import { Product } from '@/types/product';
+import { PromocionSubtipo } from '@/types/codigos';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { cn } from '@/utils/utils';
 
@@ -95,6 +96,8 @@ export interface CuponModalStep3PromocionProps {
     onBack: () => void;
     onSubmit: (data: CreateCuponPromocionFormData) => Promise<void>;
     productoSeleccionado: Product | null;
+    /** Define vigencia por defecto (cumpleaños → 31/12; descuento → +30 días) */
+    promocionSubtipo?: PromocionSubtipo | null;
     isLoading?: boolean;
     /** En flujo con subtipo promoción: PASO 4 */
     stepBadge?: string;
@@ -106,6 +109,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     onBack,
     onSubmit,
     productoSeleccionado,
+    promocionSubtipo = null,
     isLoading = false,
     stepBadge = 'PASO 3'
 }) => {
@@ -151,13 +155,13 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             setBundleNx1Str('2');
             setBenefitError(null);
             const expiryDefault =
-                productoSeleccionado && isProductoTipoCumpleanos(productoSeleccionado)
+                promocionSubtipo === 'cumpleanos'
                     ? defaultExpiryDec31SameYearLocal()
                     : defaultExpiryLocalPlusDays(30);
             setValue('cod_prom_fecha_expiracion', expiryDefault);
             setValue('cod_prom_uso_max', 100);
         }
-    }, [isOpen, reset, setValue, productoSeleccionado]);
+    }, [isOpen, reset, setValue, productoSeleccionado, promocionSubtipo]);
 
     React.useEffect(() => {
         if (isOpen && productoSeleccionado) {

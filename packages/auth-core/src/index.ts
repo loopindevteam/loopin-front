@@ -31,6 +31,7 @@ export {
 } from './passwordPolicy';
 
 export {
+  isAccountInactiveReason,
   isEmailNotVerifiedReason,
   isIncompleteClienteOnboardingReason,
 } from './onboarding';

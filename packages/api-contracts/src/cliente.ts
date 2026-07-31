@@ -20,6 +20,11 @@ export const usuarioLoginResponseSchema = z.object({
   mensaje: z.string(),
 }).strict();
 
+export const clienteEstadoMensajeResponseSchema = z.object({
+  mensaje: z.string(),
+}).strict();
+
 export type ClienteProfile = z.infer<typeof clienteProfileSchema>;
 export type ClienteProfileResponse = z.infer<typeof clienteProfileResponseSchema>;
 export type UsuarioLoginResponse = z.infer<typeof usuarioLoginResponseSchema>;
+export type ClienteEstadoMensajeResponse = z.infer<typeof clienteEstadoMensajeResponseSchema>;

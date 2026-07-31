@@ -7,6 +7,7 @@ Antes de planificar o implementar cualquier trabajo de app mobile, leer:
 - `docs/MOBILE_CLIENT_APP_PLAN.md`
 - `docs/MOBILE_FEATURE_THREAD.md`
 - `docs/MOBILE_LOCAL_SMOKE_GUIDE.md`
+- `docs/MOBILE_ROAD_TO_PUBLISH.md` para configuración nativa, QA de release o publicación;
 - `docs/LOOPIN_INTELLIGENT_FEATURES_BACKLOG.md`
 - `docs/MOBILE_SPECIALIZED_AGENTS.md`
 

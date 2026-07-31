@@ -1,6 +1,6 @@
 import type { CursorPaginationMeta } from '@/api/cursorPagination';
 
-/** Tipo producto regalo (cumpleaños, etc.) — filtro para cupón promocional cumpleaños */
+/** Tipo producto regalo / cumpleaños — filtro para cupón promocional cumpleaños (`pro_tip_id === 3`) */
 export const PRO_TIPO_PRODUCTO_REGALO = 3;
 
 /**

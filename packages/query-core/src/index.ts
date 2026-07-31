@@ -16,8 +16,9 @@ export const mobileQueryKeys = {
     detail: (id: string | number) => ['mobile', 'commerce', 'detail', id] as const,
     products: (id: string | number) => ['mobile', 'commerce', 'products', id] as const,
     promotions: (id: string | number) => ['mobile', 'commerce', 'promotions', id] as const,
+    /** Infinite-query key for `GET /productos` (page size in key; cursor in pageParam). */
     publicProducts: (limite?: number) =>
-      ['mobile', 'commerce', 'public-products', limite ?? null] as const,
+      ['mobile', 'commerce', 'public-products', 'infinite', limite ?? null] as const,
     publicPromotions: (limite?: number) =>
       ['mobile', 'commerce', 'public-promotions', limite ?? null] as const,
   },

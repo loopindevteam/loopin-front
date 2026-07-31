@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-table';
 import { TablePagination } from './TablePagination';
 import { cn } from '@/utils/utils';
+import SpinnerLoader from '@/components/ui/SpinerLoader';
 import ErrorMessage from '../ui/ErrorMessage';
 
 interface DataTableProps<TData> {
@@ -159,7 +160,7 @@ export function DataTable<TData>({
                             <tr>
                                 <td colSpan={columns.length} className="px-2 sm:px-4 py-6 sm:py-10 text-center">
                                     <div className="flex items-center justify-center">
-                                        <div className="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-b-2 border-violet"></div>
+                                        <SpinnerLoader color="text-[var(--violet)]" size="h-4 w-4 sm:h-5 sm:w-5" />
                                         <span className="ml-2 text-[11px] sm:text-xs text-gray-400">Cargando...</span>
                                     </div>
                                 </td>

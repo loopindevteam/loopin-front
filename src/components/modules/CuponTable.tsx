@@ -4,6 +4,7 @@ import { DataTable } from '../../components/table/DataTable';
 import { TableFilters, RefreshToolbarButton } from '../../components/table/TableFilters';
 import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import Button from '../../components/ui/buttons/Button';
+import SpinnerLoader from '../../components/ui/SpinerLoader';
 import { ConfirmDialog } from '../../components/modals/ConfirmDialog';
 import { Select } from '../ui/inputs/Select';
 import { useCupones } from '../../hooks/useCupones';
@@ -45,6 +46,9 @@ const ESTADO_OPTIONS = [
     { value: 5, label: '⏸️ Pausado' },
     { value: 6, label: '❌ Cancelado' }
 ];
+
+/** Filter options for encargado list API — excludes Canjeado (2). */
+const ESTADO_FILTER_OPTIONS = ESTADO_OPTIONS.filter((opt) => opt.value !== 2);
 
 const getEstadoLabel = (estado: number): string => {
     const option = ESTADO_OPTIONS.find(opt => opt.value === estado);
@@ -110,7 +114,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
     const promocionProductosEmptyHint =
         promocionSubtipo === 'cumpleanos'
-            ? 'No hay productos regalo en esta sucursal. Creá uno o revisá el catálogo.'
+            ? 'No hay productos regalo en esta sucursal. Creá uno con tipo cumpleaños o revisá el catálogo.'
             : promocionSubtipo === 'descuento'
               ? 'No hay productos disponibles para descuento en esta sucursal.'
               : undefined;
@@ -357,7 +361,9 @@ export const CuponTable: React.FC<CuponTableProps> = ({
     };
 
     const handleEstadoChange = (nuevoEstado: string | number) => {
-        const estado = typeof nuevoEstado === 'string' ? parseInt(nuevoEstado) : nuevoEstado;
+        const parsed = typeof nuevoEstado === 'string' ? parseInt(nuevoEstado, 10) : nuevoEstado;
+        if (!ESTADO_FILTER_OPTIONS.some((opt) => opt.value === parsed)) return;
+        const estado = parsed;
 
         if (tipoVista === 'promocional') {
             setEstadoPromocional(estado);
@@ -405,10 +411,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                                 aria-label={isCreating ? 'Creando cupón' : 'Nuevo cupón'}
                             >
                                 {isCreating ? (
-                                    <svg className="h-4 w-4 animate-spin sm:mr-2" fill="none" viewBox="0 0 24 24" aria-hidden>
-                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                    </svg>
+                                    <SpinnerLoader size="h-4 w-4" />
                                 ) : (
                                     <svg className="h-4 w-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -474,7 +477,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                             <div className="w-full sm:w-64">
                                 <Select
                                     variant="desktop"
-                                    options={ESTADO_OPTIONS}
+                                    options={ESTADO_FILTER_OPTIONS}
                                     value={getEstadoActual()}
                                     onCustomChange={handleEstadoChange}
                                     label="Filtrar por estado"
@@ -563,6 +566,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onBack={handleBackToStep2}
                 onSubmit={handleSubmitPromocion}
                 productoSeleccionado={selectedProducto}
+                promocionSubtipo={promocionSubtipo}
                 isLoading={isCreating}
                 stepBadge="PASO 4"
             />

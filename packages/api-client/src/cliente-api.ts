@@ -1,16 +1,22 @@
 import {
   birthdayCouponsResponseSchema,
   clienteCouponsResponseSchema,
+  clienteEstadoMensajeResponseSchema,
   clienteProfileResponseSchema,
   clienteProfileUpdateResponseSchema,
   clienteRegisterResponseSchema,
   generateClienteCouponResponseSchema,
   redeemPointsCodeResponseSchema,
+  terminosAceptacionRequestSchema,
+  terminosAceptacionResponseSchema,
+  terminosActualResponseSchema,
+  terminosEstadoResponseSchema,
   type ClienteProfileUpdateRequest,
   type ClienteRegisterRequest,
   type ClienteCouponStatusId,
   type GenerateClienteCouponRequest,
   type RedeemPointsCodeRequest,
+  type TerminosAceptacionRequest,
   roleValidationResponseSchema,
   usuarioLoginResponseSchema,
 } from '@loopin/api-contracts';
@@ -23,7 +29,7 @@ export class ClienteApi {
     return this.api.post('/usuarios/login', usuarioLoginResponseSchema);
   }
 
-  /** True si el UID ya existe en la BD (mismo contrato que web `/usuarios/validate`). */
+  /** True si el UID ya existe en la BD y esta activo. */
   validateUsuarioExists() {
     return this.api.get('/usuarios/validate', roleValidationResponseSchema);
   }
@@ -58,5 +64,37 @@ export class ClienteApi {
 
   updateProfile(request: ClienteProfileUpdateRequest) {
     return this.api.put('/usuarios/cliente', clienteProfileUpdateResponseSchema, request);
+  }
+
+  /** Baja logica del cliente autenticado. Idempotente. */
+  deactivateCliente() {
+    return this.api.delete('/usuarios/cliente', clienteEstadoMensajeResponseSchema);
+  }
+
+  /** Reactiva un cliente dado de baja. Requiere auth Firebase reciente. */
+  reactivateCliente() {
+    return this.api.post(
+      '/usuarios/cliente/reactivar',
+      clienteEstadoMensajeResponseSchema
+    );
+  }
+
+  /** Documento actual de TyC (público; no requiere aceptación vigente). */
+  getTerminosActual() {
+    return this.api.get('/terminos/actual', terminosActualResponseSchema);
+  }
+
+  /** Estado de aceptación del usuario autenticado. */
+  getTerminosEstado() {
+    return this.api.get('/usuarios/terminos/estado', terminosEstadoResponseSchema);
+  }
+
+  aceptarTerminos(request: TerminosAceptacionRequest) {
+    const payload = terminosAceptacionRequestSchema.parse(request);
+    return this.api.post(
+      '/usuarios/terminos/aceptaciones',
+      terminosAceptacionResponseSchema,
+      payload
+    );
   }
 }

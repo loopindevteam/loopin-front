@@ -55,7 +55,8 @@ export function useLoginForm(): UseLoginFormReturn {
 
         try {
             await login(formData.email, formData.password);
-            toast.success("Sesión iniciada correctamente", { id: toastId });
+            // Si quedó inactivo, el modal de reactivación se encarga; no toast de éxito.
+            toast.dismiss(toastId);
         } catch (error) {
             logger.error("❌ Error en login:", error);
 

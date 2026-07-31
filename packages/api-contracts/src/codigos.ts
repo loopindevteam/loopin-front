@@ -39,6 +39,8 @@ export const clienteCouponSchema = z.object({
   pro_nom: z.string(),
   pro_puntos_canje: z.coerce.number(),
   suc_nom: z.string(),
+  /** Present on redeemed coupons (`estado=2`); null/absent on active. */
+  can_fecha_canje: z.string().nullable().optional(),
 }).passthrough();
 
 export const clienteCouponsResponseSchema = z.object({

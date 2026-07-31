@@ -6,6 +6,7 @@ type AuthState =
     | { type: 'UNAUTHENTICATED' }
     | { type: 'EMAIL_NOT_VERIFIED'; firebaseUser: User }
     | { type: 'NEEDS_ONBOARDING'; firebaseUser: User; token: string }
+    | { type: 'ACCOUNT_INACTIVE'; firebaseUser: User; token: string }
     | { type: 'AUTHENTICATED'; firebaseUser: User; token: string; role: 'cliente' | 'encargado'; profile: UserProfile }
     | { type: 'UPDATE_LOADING' }; // 🆕 Para forzar re-renders
 
@@ -37,6 +38,7 @@ interface AuthStore {
     isLoading: () => boolean;
     isAuthenticated: () => boolean;
     needsOnboarding: () => boolean;
+    accountInactive: () => boolean;
     emailNotVerified: () => boolean;
     getUser: () => User | null;
     getToken: () => string | null;
@@ -126,6 +128,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     isLoading: () => get().state.type === 'LOADING',
     isAuthenticated: () => get().state.type === 'AUTHENTICATED',
     needsOnboarding: () => get().state.type === 'NEEDS_ONBOARDING',
+    accountInactive: () => get().state.type === 'ACCOUNT_INACTIVE',
     emailNotVerified: () => get().state.type === 'EMAIL_NOT_VERIFIED',
 
     getUser: () => {
@@ -138,7 +141,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     
     getToken: () => {
         const state = get().state;
-        if (state.type === 'NEEDS_ONBOARDING' || state.type === 'AUTHENTICATED') {
+        if (
+            state.type === 'NEEDS_ONBOARDING' ||
+            state.type === 'ACCOUNT_INACTIVE' ||
+            state.type === 'AUTHENTICATED'
+        ) {
             return state.token;
         }
         return null;

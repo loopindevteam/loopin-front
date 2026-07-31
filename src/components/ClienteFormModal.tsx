@@ -6,6 +6,7 @@ import { z } from 'zod';
 import Button from './ui/buttons/Button';
 import Input from './ui/inputs/Input';
 import { Select } from './ui/inputs/Select';
+import SpinnerLoader from './ui/SpinerLoader';
 import { ClienteCompleto, ClienteFormData } from '../types/clienteCompleto';
 import { Calendar, CreditCard, Mail, MapPin, Phone, User, X } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
@@ -302,7 +303,7 @@ export const ClienteFormModal: React.FC<ClienteFormModalProps> = ({
                         >
                             {isSubmitting || isLoading ? (
                                 <div className="flex items-center gap-2">
-                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[var(--violet-600)]"></div>
+                                    <SpinnerLoader color="text-[var(--violet-600)]" size="h-4 w-4" />
                                     {isEditing ? 'Actualizando...' : 'Creando...'}
                                 </div>
                             ) : (

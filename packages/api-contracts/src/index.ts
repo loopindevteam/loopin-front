@@ -8,3 +8,4 @@ export * from './credentials';
 export * from './history';
 export * from './lookups';
 export * from './register';
+export * from './terminos';

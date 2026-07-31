@@ -18,7 +18,7 @@ export default function ProtectedRoute({
     redirectTo = "/login",
     allowOnboarding = false 
 }: ProtectedRouteProps) {
-    const { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified } = useAuth();
+    const { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, accountInactive } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
@@ -32,6 +32,7 @@ export default function ProtectedRoute({
             userRole,
             needsOnboarding,
             emailNotVerified,
+            accountInactive,
             requireRole,
             allowOnboarding
         });
@@ -40,6 +41,13 @@ export default function ProtectedRoute({
         if (emailNotVerified) {
             logger.log("📧 Email no verificado, redirigiendo a verificación");
             router.push("/verify-email");
+            return;
+        }
+
+        // 🚨 CASO 1b: Cuenta inactiva — volver a login para reactivar
+        if (accountInactive) {
+            logger.log("⏸️ Cuenta inactiva, redirigiendo a login");
+            router.push(redirectTo);
             return;
         }
 
@@ -80,7 +88,7 @@ export default function ProtectedRoute({
         // ✅ Si llegamos aquí, el usuario tiene acceso
         logger.log("✅ Usuario autorizado para acceder");
 
-    }, [isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, router, requireRole, redirectTo, allowOnboarding]);
+    }, [isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, accountInactive, router, requireRole, redirectTo, allowOnboarding]);
 
     // 🔄 Mostrar loading
     if (isLoading) {
@@ -104,6 +112,10 @@ export default function ProtectedRoute({
         return null;
     }
 
+    if (accountInactive) {
+        return null;
+    }
+
     // 🔄 Necesita onboarding pero no está permitido en esta ruta
     if (needsOnboarding && !allowOnboarding) {
         return null;
@@ -124,7 +136,7 @@ export default function ProtectedRoute({
 }
 
 export const useRequireAuth = (requireRole?: string) => {
-    const { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified } = useAuth();
+    const { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, accountInactive } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
@@ -132,9 +144,13 @@ export const useRequireAuth = (requireRole?: string) => {
             return;
         }
 
-        // Mismo flujo simplificado
         if (emailNotVerified) {
             router.push("/verify-email");
+            return;
+        }
+
+        if (accountInactive) {
+            router.push("/login");
             return;
         }
 
@@ -158,7 +174,7 @@ export const useRequireAuth = (requireRole?: string) => {
             }
             return;
         }
-    }, [isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, router, requireRole]);
+    }, [isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, accountInactive, router, requireRole]);
 
-    return { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified };
+    return { isAuthenticated, userRole, isLoading, needsOnboarding, emailNotVerified, accountInactive };
 };

@@ -1,5 +1,5 @@
 "use client";
-// import ConfigMenu from "@/components/ConfigMenu";
+import ConfigMenu from "@/components/ConfigMenu";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
@@ -8,7 +8,7 @@ import PerfilStaticCard from "@/components/PerfilStaticCard";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import Icon from "@/components/ui/Icon";
-// import { useConfigStore } from "@/stores/useConfigStore";
+import { useConfigStore } from "@/stores/useConfigStore";
 import { useCanjes } from "@/hooks/useCanjes";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- usado en bloque ajustes comentado
 import { User, Store, Mail, PhoneCall, Ticket, Settings, History, Gift, WalletCards, UserCheck, MapPin } from "lucide-react";
@@ -21,7 +21,7 @@ import { useLocations } from "@/hooks/useLocations";
 import { useMemo } from "react";
 
 export default function Page() {
-    // const { toggle } = useConfigStore();
+    const { toggle } = useConfigStore();
     const { userData: usuario } = useUserProfile();
     const openModal = useModalStore((state) => state.openModal);
     const { getProvinciaById, getLocalidadById } = useLocations();
@@ -38,7 +38,7 @@ export default function Page() {
     });
     /* eslint-enable @typescript-eslint/no-unused-vars */
 
-    const { logout } = useAuth();
+    const { logout, darDeBajaAccount } = useAuth();
 
     // Obtener información de localidad y provincia (hooks antes de cualquier return)
     const localidadInfo = useMemo(() => {
@@ -71,16 +71,22 @@ export default function Page() {
             toast.success("Cierre de sesión exitoso", { id: toastId });
             logout();
         }, 1300);
-    }
+    };
+
+    const handleDarDeBaja = async () => {
+        const confirmed = window.confirm(
+            "¿Querés dar de baja tu cuenta? Es reversible: podés reactivarla más adelante. No se borran tus tarjetas, puntos ni cupones."
+        );
+        if (!confirmed) return;
+        await darDeBajaAccount();
+    };
 
     // Para KPIs comentados más abajo
     const totalCanjes = canjesCliente.length; // eslint-disable-line @typescript-eslint/no-unused-vars
 
-    // console.log(usuario);
-
     return (
         <>
-            {/* <ConfigMenu /> */}
+            <ConfigMenu />
             {/* VERSIÓN MÓVIL - Funcionalidad completa */}
             <div className="md:hidden">
                 <HeroLayout>
@@ -88,7 +94,7 @@ export default function Page() {
                     <div className="flex items-center justify-between w-full">
                         <BackButton />
                         <span className="flex items-center justify-center gap-2">
-                            {/* <Icon name="settings" onClick={toggle} /> */}
+                            <Icon name="settings" onClick={toggle} />
                             <Icon
                                 name="logout"
                                 onClick={handleLogout}
@@ -140,7 +146,6 @@ export default function Page() {
                                     Mi Perfil
                                 </h1>
                             </div>
-                            {/* Ajustes deshabilitado
                             <div className="flex items-center gap-3">
                                 <button
                                     onClick={toggle}
@@ -149,7 +154,6 @@ export default function Page() {
                                     <Settings size={20} className="text-[var(--violet)]" />
                                 </button>
                             </div>
-                            */}
                         </div>
                     </GradientCard>
 
@@ -324,34 +328,16 @@ export default function Page() {
                             <PerfilStaticCard label="Ubicación" value={usuario.loc_nom} icon={MapPin} />
                         </div>
 
-                        {/* Campos adicionales como inputs deshabilitados - no renderizar para evitar duplicar data
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                            <FormInput
-                                label="Username"
-                                value={usuario.usu_username || ""}
-                                icon={<AtSign size={18} />}
-                                disabled
-                            />
-                            <FormInput
-                                label="Celular"
-                                value={usuario.usu_cel || ""}
-                                icon={<PhoneCall size={18} />}
-                                disabled
-                            />
-                            <FormInput
-                                label="Localidad"
-                                value={localidadInfo?.loc_nom || usuario.loc_nom || ""}
-                                icon={<MapPin size={18} />}
-                                disabled
-                            />
-                            <FormInput
-                                label="Provincia"
-                                value={_provinciaInfo?.pro_nom || ""}
-                                icon={<Building size={18} />}
-                                disabled
-                            />
+                        <div className="pt-4">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-red-600 border-red-200 hover:bg-red-50"
+                                onClick={() => void handleDarDeBaja()}
+                            >
+                                Dar de baja
+                            </Button>
                         </div>
-                        */}
                     </div>
                 </Section>
             </MobileLayout>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
 import Input from "@/components/ui/inputs/Input";
+import SpinnerLoader from "@/components/ui/SpinerLoader";
 
 interface ExpandableEmailFormProps {
     // Email input
@@ -209,7 +210,7 @@ export function ExpandableEmailForm({
             >
                 {isSubmitting ? (
                     <div className="flex items-center justify-center gap-2">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <SpinnerLoader size="h-4 w-4" />
                         <span className="text-sm">Procesando...</span>
                     </div>
                 ) : (

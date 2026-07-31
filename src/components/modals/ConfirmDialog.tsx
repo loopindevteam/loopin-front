@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Button from '../ui/buttons/Button';
+import SpinnerLoader from '../ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import toast from 'react-hot-toast';
 
@@ -125,7 +126,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                             fullWidth
                             className="sm:w-auto sm:min-w-[7rem]"
                         >
-                            {isDeleting ? "Procesando..." : confirmText}
+                            {isDeleting ? (
+                                <>
+                                    <SpinnerLoader size="h-4 w-4" />
+                                    Procesando...
+                                </>
+                            ) : (
+                                confirmText
+                            )}
                         </Button>
                     </div>
                 </div>

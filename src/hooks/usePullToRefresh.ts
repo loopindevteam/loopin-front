@@ -33,9 +33,12 @@ export const usePullToRefresh = ({
                 queryClient.invalidateQueries({ queryKey: ['productos'] }),
                 queryClient.invalidateQueries({ queryKey: ['tarjetas'] }),
                 queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] }),
-                queryClient.invalidateQueries({ queryKey: ['canjes'] }),
+                queryClient.invalidateQueries({ queryKey: ['canjes-encargado'] }),
+                queryClient.invalidateQueries({ queryKey: ['canjes-cliente'] }),
+                queryClient.invalidateQueries({ queryKey: ['canjes-promocion'] }),
+                queryClient.invalidateQueries({ queryKey: ['canjes-puntos'] }),
                 queryClient.invalidateQueries({ queryKey: ['codigos'] }),
-                queryClient.invalidateQueries({ queryKey: ['compras'] }),
+                queryClient.invalidateQueries({ queryKey: ['compras-historial'] }),
                 queryClient.invalidateQueries({ queryKey: ['cupones'] }),
             ]);
 

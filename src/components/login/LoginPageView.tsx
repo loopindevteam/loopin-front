@@ -2,6 +2,7 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import Button from "@/components/ui/buttons/Button";
+import Input from "@/components/ui/inputs/Input";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { SocialButton } from "@/components/auth/SocialButton";
 import { ExpandableEmailForm } from "@/components/auth/ExpandableEmailForm";
@@ -38,6 +39,17 @@ export interface LoginPageViewProps {
     onResendVerificationEmail: () => void;
     onCloseAndClean: () => void;
 
+    // Reactivación de cuenta dada de baja
+    accountInactive: boolean;
+    reactivationPassword: string;
+    onReactivationPasswordChange: (value: string) => void;
+    isReactivating: boolean;
+    canReactivateWithPassword: boolean;
+    canReactivateWithGoogle: boolean;
+    onReactivateWithPassword: () => void;
+    onReactivateWithGoogle: () => void;
+    onCloseReactivation: () => void;
+
     // Navegación
     onNavigateToRegister: () => void;
     onNavigateToHome: () => void;
@@ -58,6 +70,15 @@ export default function LoginPageView({
     emailNotVerified,
     onResendVerificationEmail,
     onCloseAndClean,
+    accountInactive,
+    reactivationPassword,
+    onReactivationPasswordChange,
+    isReactivating,
+    canReactivateWithPassword,
+    canReactivateWithGoogle,
+    onReactivateWithPassword,
+    onReactivateWithGoogle,
+    onCloseReactivation,
     onNavigateToRegister,
     onNavigateToHome,
     onNavigateToForgotPassword,
@@ -126,6 +147,80 @@ export default function LoginPageView({
                                     rounded="full"
                                 >
                                     Cerrar y limpiar
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal cuenta dada de baja */}
+            {accountInactive && (
+                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-auto shadow-xl">
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
+                                <AlertCircle className="w-8 h-8 text-amber-600" />
+                            </div>
+                            <div className="text-center">
+                                <h3 className="text-xl font-bold text-[var(--violet)]">
+                                    Cuenta desactivada
+                                </h3>
+                                <p className="text-gray-600 text-sm mt-1">
+                                    Tu cuenta está dada de baja. ¿Querés reactivarla? Conservás
+                                    perfil, tarjetas y cupones.
+                                </p>
+                            </div>
+                            <div className="flex flex-col gap-3 w-full">
+                                {canReactivateWithGoogle ? (
+                                    <SocialButton
+                                        onClick={onReactivateWithGoogle}
+                                        isLoading={isReactivating}
+                                    />
+                                ) : null}
+                                {canReactivateWithPassword ? (
+                                    <>
+                                        <Input
+                                            type="password"
+                                            name="reactivationPassword"
+                                            placeholder="Tu contraseña"
+                                            value={reactivationPassword}
+                                            onChange={(e) =>
+                                                onReactivationPasswordChange(e.target.value)
+                                            }
+                                        />
+                                        <Button
+                                            onClick={onReactivateWithPassword}
+                                            variant="primary"
+                                            fullWidth
+                                            size="sm"
+                                            rounded="full"
+                                            disabled={isReactivating || !reactivationPassword.trim()}
+                                        >
+                                            {isReactivating ? "Reactivando..." : "Reactivar cuenta"}
+                                        </Button>
+                                    </>
+                                ) : null}
+                                {!canReactivateWithPassword && !canReactivateWithGoogle ? (
+                                    <Button
+                                        onClick={onReactivateWithGoogle}
+                                        variant="primary"
+                                        fullWidth
+                                        size="sm"
+                                        rounded="full"
+                                        disabled={isReactivating}
+                                    >
+                                        Reactivar cuenta
+                                    </Button>
+                                ) : null}
+                                <Button
+                                    onClick={onCloseReactivation}
+                                    variant="outline"
+                                    fullWidth
+                                    size="sm"
+                                    rounded="full"
+                                >
+                                    Volver al login
                                 </Button>
                             </div>
                         </div>
