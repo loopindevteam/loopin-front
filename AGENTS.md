@@ -1,5 +1,17 @@
 # Reglas para agentes en Loopin client
 
+## Design system
+
+`loopin-design-system` es un repositorio hermano (no vive dentro de este
+checkout): en una máquina con los repos de Loopin clonados uno al lado del
+otro, la ruta es `../loopin-design-system`. Antes de tocar cualquier UI
+(componente, página, estilo), leer `../loopin-design-system/DESIGN.md`
+(tokens, componentes, patrones) y la entrada correspondiente en
+`../loopin-design-system/patterns/PAGE_SPECS.md` si la página ya está
+relevada ahí. No elegir un hex, sombra, radio o componente ad-hoc si ya
+existe un token o contrato documentado — agregarlo al design system
+primero (`DESIGN.md §20.3`), no resolverlo local.
+
 ## Modales de paneles encargado / admin
 
 Fuente de verdad: `ConfirmDialog` y `ProductoFormModal` (como en `ProductoTable`).
