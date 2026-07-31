@@ -1,3 +1,7 @@
+// GENERADO por loopin-design-system/scripts/build-tokens.mjs — no editar a mano.
+// Fuente: foundations/tokens.json (flavor: mobile).
+// Para cambiar un valor, editar tokens.json y volver a correr el script.
+
 export {
   LOOPIN_BRAND_COLOR,
   isNeutralBrandColor,
@@ -6,20 +10,21 @@ export {
 } from './resolveBrandColor';
 
 export const colors = {
-  background: '#F9F9F9',
+  background: '#F8F7FB',
   surface: '#FFFFFF',
-  surfaceElevated: '#F4F4F4',
-  primary: '#7B61FF',
-  primarySoft: '#E8E4FF',
-  text: '#2A2727',
-  textMuted: '#6C6C6C',
-  border: '#D0D0D0',
-  success: '#23D691',
-  successSoft: '#D1FAE5',
-  warning: '#F59E0B',
-  warningSoft: '#FEF3C7',
-  danger: '#D41818',
-  dangerSoft: '#FEE2E2',
+  surfaceElevated: '#F1EFF6',
+  primary: '#6847F1',
+  brand: '#6847F1',
+  primarySoft: '#F5F2FF',
+  text: '#1B1820',
+  textMuted: '#726B7A',
+  border: '#E5E1EB',
+  success: '#167A56',
+  successSoft: '#ECFBF5',
+  warning: '#7A4D00',
+  warningSoft: '#FFF8E7',
+  danger: '#BA2744',
+  dangerSoft: '#FFF1F3',
 } as const;
 
 export const spacing = {
@@ -32,10 +37,10 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 14,
+  xl: 20,
   pill: 999,
 } as const;
 
