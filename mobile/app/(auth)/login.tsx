@@ -38,6 +38,10 @@ export default function LoginScreen() {
     return <Redirect href="/(cliente)/(tabs)/home" />;
   }
 
+  if (status === 'needs_tyc') {
+    return <Redirect href="/(auth)/terminos" />;
+  }
+
   if (status === 'inactive') {
     return <Redirect href={REACTIVATE_HREF} />;
   }
@@ -86,6 +90,10 @@ export default function LoginScreen() {
         router.replace(REACTIVATE_HREF);
         return;
       }
+      if (outcome === 'needs_tyc') {
+        router.replace('/(auth)/terminos');
+        return;
+      }
       if (outcome === 'forbidden') {
         router.replace('/(auth)/forbidden');
         return;
@@ -120,6 +128,10 @@ export default function LoginScreen() {
       }
       if (outcome === 'inactive') {
         router.replace(REACTIVATE_HREF);
+        return;
+      }
+      if (outcome === 'needs_tyc') {
+        router.replace('/(auth)/terminos');
         return;
       }
       if (outcome === 'forbidden') {

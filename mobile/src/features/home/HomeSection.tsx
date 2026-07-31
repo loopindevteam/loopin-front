@@ -13,9 +13,20 @@ type HomeSectionProps = PropsWithChildren<{
   title: string;
   actionLabel?: string;
   onAction?: () => void;
+  /**
+   * Wraps children in a horizontal ScrollView (cupones / regalos).
+   * Set false when children provide their own FlatList rail (productos).
+   */
+  horizontalScroll?: boolean;
 }>;
 
-export function HomeSection({ title, actionLabel, onAction, children }: HomeSectionProps) {
+export function HomeSection({
+  title,
+  actionLabel,
+  onAction,
+  horizontalScroll = true,
+  children,
+}: HomeSectionProps) {
   return (
     <Stack gap="md">
       <Inline justify="space-between">
@@ -28,16 +39,20 @@ export function HomeSection({ title, actionLabel, onAction, children }: HomeSect
           </Pressable>
         ) : null}
       </Inline>
-      <ScrollView
-        horizontal
-        nestedScrollEnabled
-        directionalLockEnabled
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.track}
-        showsHorizontalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
+      {horizontalScroll ? (
+        <ScrollView
+          horizontal
+          nestedScrollEnabled
+          directionalLockEnabled
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.track}
+          showsHorizontalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        children
+      )}
     </Stack>
   );
 }

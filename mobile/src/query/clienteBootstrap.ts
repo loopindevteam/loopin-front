@@ -1,4 +1,5 @@
 import { type QueryClient } from '@tanstack/react-query';
+import type { PublicProductsResponse } from '@loopin/api-contracts';
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import { createClienteApi, createCommerceApi } from '@/api/client';
 import { getFirebaseIdToken } from '@/auth/authService';
@@ -35,9 +36,18 @@ export async function prefetchClienteBootstrap(
       queryFn: () => commerceApi.getRubros(),
       staleTime: mobileStaleTime.lookups,
     }),
-    targetQueryClient.fetchQuery({
+    targetQueryClient.prefetchInfiniteQuery({
       queryKey: mobileQueryKeys.commerce.publicProducts(HOME_FEED_LIMIT),
-      queryFn: () => commerceApi.getPublicProducts(HOME_FEED_LIMIT),
+      queryFn: ({ pageParam }: { pageParam: number | undefined }) =>
+        commerceApi.getPublicProducts({
+          limite: HOME_FEED_LIMIT,
+          cursor: pageParam,
+        }),
+      initialPageParam: undefined as number | undefined,
+      getNextPageParam: (lastPage: PublicProductsResponse) => {
+        if (!lastPage.paginacion.hay_mas) return undefined;
+        return lastPage.paginacion.siguiente_cursor ?? undefined;
+      },
       staleTime: mobileStaleTime.publicProducts,
     }),
     targetQueryClient.fetchQuery({

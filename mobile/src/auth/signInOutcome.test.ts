@@ -32,6 +32,24 @@ describe('mapSignInOutcome', () => {
     ).toBe('inactive');
   });
 
+  it('routes needs_tyc status to needs_tyc outcome', () => {
+    expect(
+      mapSignInOutcome({
+        status: 'needs_tyc',
+        user: {} as never,
+        terminos: {
+          version_actual: '1.0.0',
+          url_documento: 'https://example.com/tyc.pdf',
+          fecha_publicacion: '2026-07-28T00:00:00',
+          version_aceptada: null,
+          fecha_aceptacion: null,
+          vigente: false,
+          requiere_aceptacion: true,
+        },
+      })
+    ).toBe('needs_tyc');
+  });
+
   it('does not treat inactive reason as onboarding', () => {
     expect(
       mapSignInOutcome({

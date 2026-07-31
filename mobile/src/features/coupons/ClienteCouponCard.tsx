@@ -17,7 +17,18 @@ export function ClienteCouponCard({ coupon, status, compact = false }: ClienteCo
       code={coupon.code}
       points={coupon.points}
       status={status}
-      appliedLabel={status === 'redeemed' ? coupon.pointsLabel : null}
+      appliedLabel={
+        status === 'redeemed'
+          ? coupon.redeemedAtLabel
+            ? `Canjeado el ${coupon.redeemedAtLabel}`
+            : coupon.pointsLabel
+          : null
+      }
+      meta={
+        status === 'redeemed' && coupon.redeemedAtLabel
+          ? `Canjeado el ${coupon.redeemedAtLabel}`
+          : null
+      }
     />
   );
 }

@@ -7,6 +7,7 @@ import type { MobileSessionValidationResult } from './session';
 
 export type SignInOutcome =
   | 'cliente'
+  | 'needs_tyc'
   | 'onboarding'
   | 'verify_email'
   | 'inactive'
@@ -19,6 +20,7 @@ export function mapSignInOutcome(
   if (!result) return 'error';
 
   if (result.status === 'cliente') return 'cliente';
+  if (result.status === 'needs_tyc') return 'needs_tyc';
   if (result.status === 'inactive') return 'inactive';
   if (result.status === 'signed_out') return 'error';
   if (result.status === 'error') return 'error';

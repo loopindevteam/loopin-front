@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   publicProductsBySucursalResponseSchema,
+  publicProductsResponseSchema,
   publicPromotionsBySucursalResponseSchema,
 } from '@loopin/api-contracts';
 import { mapSucursalProducts, mapSucursalPromotions } from './commerceDetailMapper';
@@ -44,6 +45,38 @@ describe('commerce detail contracts and mappers', () => {
       sucursalId: 1,
       branchName: 'Loopin Café',
     });
+  });
+
+  it('maps global public products with pagination meta', () => {
+    const response = publicProductsResponseSchema.parse({
+      productos: [
+        {
+          pro_id: 9,
+          neg_id: 2,
+          suc_id: 3,
+          pro_nom: 'Medialuna',
+          pro_puntos_canje: 80,
+          pro_cantidad_disp: 4,
+          pro_url_foto: 'https://storage.example/medialuna.jpg?alt=media',
+        },
+      ],
+      mensaje: 'Productos obtenidos correctamente',
+      paginacion: {
+        siguiente_cursor: 9,
+        limite: 20,
+        hay_mas: true,
+      },
+    });
+
+    expect(mapSucursalProducts(response).products[0]).toMatchObject({
+      id: '9',
+      name: 'Medialuna',
+      points: 80,
+      imageUrl: 'https://storage.example/medialuna.jpg?alt=media',
+      negocioId: 2,
+      sucursalId: 3,
+    });
+    expect(response.paginacion.hay_mas).toBe(true);
   });
 
   it('maps public promotions by sucursal', () => {

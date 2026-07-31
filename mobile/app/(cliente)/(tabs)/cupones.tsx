@@ -12,9 +12,11 @@ import {
   SectionEmptyCard,
   Stack,
 } from '@/components/ui';
+import { buildPointsAddedResult } from '@/components/modals/resultPresets';
 import { BirthdayCouponCard } from '@/features/coupons/BirthdayCouponCard';
 import { ClienteCouponCard } from '@/features/coupons/ClienteCouponCard';
 import { PointsCodeRedemptionCard } from '@/features/coupons/PointsCodeRedemptionCard';
+import { useOverlay } from '@/context/OverlayContext';
 import { useBirthdayCoupons, useClienteCoupons, useClienteProfile, useRedeemPointsCode } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
 import { colors, spacing } from '@/theme/tokens';
@@ -22,13 +24,13 @@ import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 export default function CuponesScreen() {
   const router = useRouter();
+  const overlay = useOverlay();
   const network = useNetworkStatus();
   const birthdayCouponsQuery = useBirthdayCoupons();
   const activeCouponsQuery = useClienteCoupons(1);
   const redeemedCouponsQuery = useClienteCoupons(2);
   const redeemPointsCode = useRedeemPointsCode();
   const [pointsCodeError, setPointsCodeError] = useState<string | null>(null);
-  const [pointsCodeSuccess, setPointsCodeSuccess] = useState<string | null>(null);
   const profileQuery = useClienteProfile();
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -156,21 +158,19 @@ export default function CuponesScreen() {
               pointsCodeError ??
               (redeemPointsCode.error instanceof Error ? redeemPointsCode.error.message : null)
             }
-            successMessage={pointsCodeSuccess}
             onInputChange={() => {
               setPointsCodeError(null);
-              setPointsCodeSuccess(null);
               redeemPointsCode.reset();
             }}
             onRedeem={async (code) => {
               setPointsCodeError(null);
-              setPointsCodeSuccess(null);
               try {
                 const result = await redeemPointsCode.mutateAsync(code);
-                setPointsCodeSuccess(
-                  `${result.assignedPointsLabel} acreditados en ${result.branchName}.`
-                );
                 await Promise.all([activeCouponsQuery.refetch(), redeemedCouponsQuery.refetch()]);
+                overlay.result({
+                  ...buildPointsAddedResult(result),
+                  onPrimary: () => router.push('/(cliente)/(tabs)/home'),
+                });
               } catch (error) {
                 setPointsCodeError(
                   error instanceof Error

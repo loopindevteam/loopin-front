@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Animated, RefreshControl } from 'react-native';
+import { Animated, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AsyncSection,
@@ -11,13 +11,17 @@ import {
 } from '@/components/ui';
 import { useOverlay } from '@/context/OverlayContext';
 import { RESULT_PRESETS } from '@/components/modals/resultPresets';
-import { HomeBirthdayCard, HomeProductCard } from '@/features/home/HomeCards';
+import { HomeBirthdayCard } from '@/features/home/HomeCards';
+import { HomeProductRail } from '@/features/home/HomeProductRail';
 import { PromotionCard } from '@/features/commerce/PromotionCard';
 import { buildCommerceRouteId } from '@/features/commerce/commerceRoute';
 import { HomeHero } from '@/features/home/HomeHero';
 import { HomeFallbackCard, HomeSection } from '@/features/home/HomeSection';
 import { CouponTicketCard } from '@/features/coupons/CouponTicketCard';
 import { getProductCouponGenerationState } from '@/features/coupons/productCouponGeneration';
+import { useTemporaryGeneratedCodes } from '@/features/coupons/useTemporaryGeneratedCodes';
+import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
+import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';
 import {
   useClienteCoupons,
   useBirthdayCoupons,
@@ -28,7 +32,7 @@ import {
   useHomeCatalog,
 } from '@/hooks/cliente';
 import { requireOnlineForSensitiveAction, useNetworkStatus } from '@/network';
-import { colors } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
@@ -42,33 +46,22 @@ export default function ClienteHomeScreen() {
   const generateCoupon = useGenerateClienteCoupon();
   const [selectedCommerceId, setSelectedCommerceId] = useState<string | null>(null);
   const [generatingProductId, setGeneratingProductId] = useState<string | null>(null);
-  const [generatedProducts, setGeneratedProducts] = useState<Record<string, string>>({});
+  const { codes: generatedProducts, setTemporaryCode: setGeneratedProductCode } =
+    useTemporaryGeneratedCodes();
   const scrollY = useRef(new Animated.Value(0)).current;
 
   function productKey(product: { id: string; negocioId: number; sucursalId: number }) {
     return `${product.negocioId}-${product.sucursalId}-${product.id}`;
   }
 
-  const defaultCommerce = useMemo(() => {
-    const firstCredential = credentials.credentials[0];
-    return (
-      explore.commerces.find(
-        (commerce) =>
-          commerce.negocioId === firstCredential?.negocioId &&
-          commerce.sucursalId === firstCredential?.sucursalId
-      ) ??
-      explore.commerces[0] ??
-      null
-    );
-  }, [credentials.credentials, explore.commerces]);
-
-  const selectedCommerce =
-    explore.commerces.find((commerce) => commerce.id === selectedCommerceId) ??
-    (selectedCommerceId ? null : defaultCommerce);
+  const selectedCommerce = useMemo(
+    () => explore.commerces.find((commerce) => commerce.id === selectedCommerceId) ?? null,
+    [explore.commerces, selectedCommerceId]
+  );
 
   const catalog = useHomeCatalog({
-    fallbackNegocioId: defaultCommerce?.negocioId ?? 0,
-    fallbackSucursalId: defaultCommerce?.sucursalId ?? 0,
+    selectedNegocioId: selectedCommerce?.negocioId ?? null,
+    selectedSucursalId: selectedCommerce?.sucursalId ?? null,
   });
 
   const selectedCredential = useMemo(() => {
@@ -84,7 +77,7 @@ export default function ClienteHomeScreen() {
   }, [credentials.credentials, selectedCommerce]);
 
   const selectedCredentialPoints =
-    selectedCommerceId && selectedCredential ? selectedCredential.points : null;
+    selectedCommerce && selectedCredential ? selectedCredential.points : null;
 
   const isRefreshing =
     profile.isRefreshing ||
@@ -111,15 +104,23 @@ export default function ClienteHomeScreen() {
     openCommerce(selectedCommerce.negocioId, selectedCommerce.sucursalId);
   }
 
-  function openProductCommerce(product: {
-    negocioId: number;
-    sucursalId: number;
-  }) {
+  function openProductCommerce(product: { negocioId: number; sucursalId: number }) {
     if (product.negocioId > 0 && product.sucursalId > 0) {
       openCommerce(product.negocioId, product.sucursalId);
       return;
     }
     openSelectedCommerce();
+  }
+
+  function resolveGenerationState(
+    product: ProductListItemViewModel,
+    credential: ClienteCredentialViewModel | null
+  ) {
+    return getProductCouponGenerationState({
+      product,
+      credential,
+      isOffline: network.isOffline,
+    });
   }
 
   async function handleGenerateProduct(product: {
@@ -142,7 +143,7 @@ export default function ClienteHomeScreen() {
         neg_id: product.negocioId,
         suc_id: product.sucursalId,
       });
-      setGeneratedProducts((current) => ({ ...current, [key]: result.code }));
+      setGeneratedProductCode(key, result.code);
       await Promise.all([credentials.refetch(), coupons.refetch()]);
       overlay.result({
         ...RESULT_PRESETS.couponGenerated,
@@ -173,6 +174,20 @@ export default function ClienteHomeScreen() {
     ]);
   }
 
+  const productsActionLabel = selectedCommerce ? 'Ver comercio' : 'Explorar';
+  const productRailProps = {
+    credentials: credentials.credentials,
+    isOffline: network.isOffline,
+    generatingProductId,
+    generatedProducts,
+    isGeneratePending: generateCoupon.isPending,
+    productKey,
+    canGenerate: resolveGenerationState,
+    onPressProduct: openProductCommerce,
+    onGenerate: handleGenerateProduct,
+    onViewCoupons: () => router.push('/(cliente)/(tabs)/cupones'),
+  };
+
   return (
     <Screen
       scroll
@@ -202,7 +217,9 @@ export default function ClienteHomeScreen() {
         commerces={explore.commerces}
         selectedCommerceId={selectedCommerceId}
         onProfilePress={() => router.push('/(cliente)/(tabs)/perfil')}
-        onCommercePress={(commerce) => setSelectedCommerceId(commerce.id)}
+        onCommercePress={(commerce) =>
+          setSelectedCommerceId((current) => (current === commerce.id ? null : commerce.id))
+        }
       />
 
       <Stack gap="xl" style={{ paddingTop: 12 }}>
@@ -282,7 +299,12 @@ export default function ClienteHomeScreen() {
           </AsyncSection>
         </HomeSection>
 
-        <HomeSection title="Productos" actionLabel="Ver comercio" onAction={openSelectedCommerce}>
+        <HomeSection
+          title="Productos"
+          actionLabel={productsActionLabel}
+          onAction={openSelectedCommerce}
+          horizontalScroll={false}
+        >
           <AsyncSection
             isLoading={catalog.isProductsLoading}
             isEmpty={catalog.products.length === 0}
@@ -291,7 +313,13 @@ export default function ClienteHomeScreen() {
             errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
             onErrorAction={network.isOffline ? undefined : async () => { await catalog.refetch(); }}
             skeleton={
-              <RepeatSkeleton count={4} renderItem={() => <VisualCardSkeleton />} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.track}
+              >
+                <RepeatSkeleton count={4} renderItem={() => <VisualCardSkeleton />} />
+              </ScrollView>
             }
             empty={
               <HomeFallbackCard
@@ -301,40 +329,37 @@ export default function ClienteHomeScreen() {
               />
             }
           >
-            {catalog.products.map((product) => {
-              const key = productKey(product);
-              const productCredential =
-                credentials.credentials.find(
-                  (item) =>
-                    item.negocioId === product.negocioId &&
-                    item.sucursalId === product.sucursalId &&
-                    item.isActive
-                ) ?? null;
-              const genState = getProductCouponGenerationState({
-                product,
-                credential: productCredential,
-                isOffline: network.isOffline,
-              });
-              return (
-                <HomeProductCard
-                  key={key}
-                  product={product}
-                  credential={productCredential}
-                  isOffline={network.isOffline}
-                  onPress={() => openProductCommerce(product)}
-                  canGenerate={genState.canStart}
-                  disabledReason={genState.disabledReason}
-                  isGenerating={generateCoupon.isPending && generatingProductId === key}
-                  generatedCode={generatedProducts[key] ?? null}
-                  onViewCoupons={() => router.push('/(cliente)/(tabs)/cupones')}
-                  onGenerate={() => handleGenerateProduct(product)}
-                />
-              );
-            })}
+            <HomeProductRail
+              {...productRailProps}
+              products={catalog.products}
+              hasNextPage={catalog.hasNextProducts}
+              isFetchingNextPage={catalog.isFetchingNextProducts}
+              onEndReached={() => {
+                void catalog.fetchNextProducts();
+              }}
+            />
           </AsyncSection>
         </HomeSection>
 
-        <HomeSection title="Ofertas para vos" actionLabel="Ver más" onAction={openSelectedCommerce}>
+        {catalog.easyRedeemProducts.length > 0 ? (
+          <HomeSection
+            title="Canjeá fácil"
+            actionLabel={productsActionLabel}
+            onAction={openSelectedCommerce}
+            horizontalScroll={false}
+          >
+            <HomeProductRail
+              {...productRailProps}
+              products={catalog.easyRedeemProducts}
+            />
+          </HomeSection>
+        ) : null}
+
+        <HomeSection
+          title="Ofertas para vos"
+          actionLabel={selectedCommerce ? 'Ver comercio' : 'Ver más'}
+          onAction={openSelectedCommerce}
+        >
           <AsyncSection
             isLoading={catalog.isPromotionsLoading}
             isEmpty={catalog.promotions.length === 0}
@@ -373,3 +398,7 @@ export default function ClienteHomeScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  track: { gap: spacing.md, paddingRight: spacing.lg },
+});

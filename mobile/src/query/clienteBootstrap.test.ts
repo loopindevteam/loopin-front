@@ -50,7 +50,11 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockResolvedValueOnce({ cupones_cumpleanos: [], mensaje: 'ok' });
     getPublicSucursales.mockResolvedValueOnce({ sucursales: [], mensaje: 'ok' });
     getRubros.mockResolvedValueOnce({ rubros: [], mensaje: 'ok' });
-    getPublicProducts.mockResolvedValueOnce({ productos: [], mensaje: 'ok' });
+    getPublicProducts.mockResolvedValueOnce({
+      productos: [],
+      mensaje: 'ok',
+      paginacion: { siguiente_cursor: null, limite: 20, hay_mas: false },
+    });
     getPublicPromotions.mockResolvedValueOnce({ codigos_promocionales: [], mensaje: 'ok' });
 
     await prefetchClienteBootstrap(queryClient);
@@ -77,8 +81,14 @@ describe('prefetchClienteBootstrap', () => {
       mensaje: 'ok',
     });
     expect(queryClient.getQueryData(mobileQueryKeys.commerce.publicProducts(20))).toEqual({
-      productos: [],
-      mensaje: 'ok',
+      pages: [
+        {
+          productos: [],
+          mensaje: 'ok',
+          paginacion: { siguiente_cursor: null, limite: 20, hay_mas: false },
+        },
+      ],
+      pageParams: [undefined],
     });
     expect(queryClient.getQueryData(mobileQueryKeys.commerce.publicPromotions(20))).toEqual({
       codigos_promocionales: [],
@@ -94,7 +104,11 @@ describe('prefetchClienteBootstrap', () => {
     getBirthdayCoupons.mockResolvedValueOnce({ cupones_cumpleanos: [], mensaje: 'ok' });
     getPublicSucursales.mockResolvedValueOnce({ sucursales: [], mensaje: 'ok' });
     getRubros.mockResolvedValueOnce({ rubros: [], mensaje: 'ok' });
-    getPublicProducts.mockResolvedValueOnce({ productos: [], mensaje: 'ok' });
+    getPublicProducts.mockResolvedValueOnce({
+      productos: [],
+      mensaje: 'ok',
+      paginacion: { siguiente_cursor: null, limite: 20, hay_mas: false },
+    });
     getPublicPromotions.mockResolvedValueOnce({ codigos_promocionales: [], mensaje: 'ok' });
 
     await expect(prefetchClienteBootstrap(queryClient)).rejects.toBe(error);

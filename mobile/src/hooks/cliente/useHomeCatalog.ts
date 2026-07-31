@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import { useCommerceApi } from '@/api/useCommerceApi';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
@@ -9,105 +9,143 @@ import {
   type ProductListItemViewModel,
   type PromotionListItemViewModel,
 } from '@/features/commerce/commerceDetailMapper';
-import { useCommerceDetail } from './useCommerceDetail';
 
-const HOME_FEED_LIMIT = 20;
-const HOME_DISPLAY_LIMIT = 8;
+export const HOME_PRODUCTS_PAGE_SIZE = 20;
+const HOME_PROMOTIONS_LIMIT = 20;
+/** Cap for the secondary “easy redeem” rail built from already-loaded products. */
+const EASY_REDEEM_LIMIT = 12;
 
 type UseHomeCatalogParams = {
-  fallbackNegocioId?: number;
-  fallbackSucursalId?: number;
+  /** When set, products/promotions are scoped to that branch. Otherwise global feeds. */
+  selectedNegocioId?: number | null;
+  selectedSucursalId?: number | null;
 };
 
 /**
- * Home catalog: prefer global public feeds, fall back to first explore commerce detail.
+ * Home catalog: global paginated products when no commerce is selected;
+ * branch catalog when the hero has an explicit selection.
  */
 export function useHomeCatalog({
-  fallbackNegocioId = 0,
-  fallbackSucursalId = 0,
+  selectedNegocioId = null,
+  selectedSucursalId = null,
 }: UseHomeCatalogParams = {}) {
   const api = useCommerceApi();
   const { status } = useMobileAuthSession();
   const enabled = status === 'cliente';
+  const scoped =
+    enabled &&
+    selectedNegocioId != null &&
+    selectedSucursalId != null &&
+    selectedNegocioId > 0 &&
+    selectedSucursalId > 0;
 
-  const productsQuery = useQuery({
-    queryKey: mobileQueryKeys.commerce.publicProducts(HOME_FEED_LIMIT),
-    queryFn: () => api.getPublicProducts(HOME_FEED_LIMIT),
-    enabled,
+  const globalProductsQuery = useInfiniteQuery({
+    queryKey: mobileQueryKeys.commerce.publicProducts(HOME_PRODUCTS_PAGE_SIZE),
+    queryFn: ({ pageParam }) =>
+      api.getPublicProducts({
+        limite: HOME_PRODUCTS_PAGE_SIZE,
+        cursor: pageParam,
+      }),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage.paginacion;
+      if (!meta.hay_mas) return undefined;
+      return meta.siguiente_cursor ?? undefined;
+    },
+    enabled: enabled && !scoped,
+    staleTime: mobileStaleTime.publicProducts,
+  });
+
+  const branchProductsQuery = useQuery({
+    queryKey: mobileQueryKeys.commerce.products(`${selectedNegocioId}:${selectedSucursalId}`),
+    queryFn: () => api.getPublicProductsBySucursal(selectedNegocioId!, selectedSucursalId!),
+    enabled: scoped,
     staleTime: mobileStaleTime.publicProducts,
     select: mapSucursalProducts,
   });
 
-  const promotionsQuery = useQuery({
-    queryKey: mobileQueryKeys.commerce.publicPromotions(HOME_FEED_LIMIT),
-    queryFn: () => api.getPublicPromotions(HOME_FEED_LIMIT),
-    enabled,
+  const globalPromotionsQuery = useQuery({
+    queryKey: mobileQueryKeys.commerce.publicPromotions(HOME_PROMOTIONS_LIMIT),
+    queryFn: () => api.getPublicPromotions(HOME_PROMOTIONS_LIMIT),
+    enabled: enabled && !scoped,
     staleTime: mobileStaleTime.publicPromotions,
     select: mapSucursalPromotions,
   });
 
-  const publicProducts = productsQuery.data?.products ?? [];
-  const publicPromotions = promotionsQuery.data?.promotions ?? [];
-  const hasFallbackIds = fallbackNegocioId > 0 && fallbackSucursalId > 0;
-
-  const needProductFallback =
-    enabled && !productsQuery.isLoading && publicProducts.length === 0 && hasFallbackIds;
-  const needPromoFallback =
-    enabled && !promotionsQuery.isLoading && publicPromotions.length === 0 && hasFallbackIds;
-  const useFallback = needProductFallback || needPromoFallback;
-
-  const detailFallback = useCommerceDetail({
-    negocioId: useFallback ? fallbackNegocioId : 0,
-    sucursalId: useFallback ? fallbackSucursalId : 0,
+  const branchPromotionsQuery = useQuery({
+    queryKey: mobileQueryKeys.commerce.promotions(`${selectedNegocioId}:${selectedSucursalId}`),
+    queryFn: () => api.getPublicPromotionsBySucursal(selectedNegocioId!, selectedSucursalId!),
+    enabled: scoped,
+    staleTime: mobileStaleTime.publicPromotions,
+    select: mapSucursalPromotions,
   });
 
   const products = useMemo((): ProductListItemViewModel[] => {
-    if (publicProducts.length > 0) return publicProducts.slice(0, HOME_DISPLAY_LIMIT);
-    return detailFallback.products.slice(0, HOME_DISPLAY_LIMIT);
-  }, [detailFallback.products, publicProducts]);
+    if (scoped) return branchProductsQuery.data?.products ?? [];
+    const pages = globalProductsQuery.data?.pages ?? [];
+    return pages.flatMap((page) => mapSucursalProducts(page).products);
+  }, [branchProductsQuery.data?.products, globalProductsQuery.data?.pages, scoped]);
+
+  const easyRedeemProducts = useMemo((): ProductListItemViewModel[] => {
+    if (products.length === 0) return [];
+    return [...products]
+      .sort((a, b) => a.points - b.points || a.name.localeCompare(b.name, 'es'))
+      .slice(0, EASY_REDEEM_LIMIT);
+  }, [products]);
 
   const promotions = useMemo((): PromotionListItemViewModel[] => {
-    if (publicPromotions.length > 0) return publicPromotions.slice(0, HOME_DISPLAY_LIMIT);
-    return detailFallback.promotions.slice(0, HOME_DISPLAY_LIMIT);
-  }, [detailFallback.promotions, publicPromotions]);
+    if (scoped) return branchPromotionsQuery.data?.promotions ?? [];
+    return globalPromotionsQuery.data?.promotions ?? [];
+  }, [branchPromotionsQuery.data?.promotions, globalPromotionsQuery.data?.promotions, scoped]);
 
-  const isProductsQueryLoading = productsQuery.isLoading && !productsQuery.data;
-  const isPromotionsQueryLoading = promotionsQuery.isLoading && !promotionsQuery.data;
-  const isProductsLoading =
-    isProductsQueryLoading ||
-    (needProductFallback && detailFallback.isProductsLoading && products.length === 0);
-  const isPromotionsLoading =
-    isPromotionsQueryLoading ||
-    (needPromoFallback && detailFallback.isPromotionsLoading && promotions.length === 0);
+  const isProductsLoading = scoped
+    ? branchProductsQuery.isLoading && !branchProductsQuery.data
+    : globalProductsQuery.isLoading && !globalProductsQuery.data;
+
+  const isPromotionsLoading = scoped
+    ? branchPromotionsQuery.isLoading && !branchPromotionsQuery.data
+    : globalPromotionsQuery.isLoading && !globalPromotionsQuery.data;
+
+  const productsError =
+    scoped ? branchProductsQuery.error : globalProductsQuery.error;
+  const promotionsError =
+    scoped ? branchPromotionsQuery.error : globalPromotionsQuery.error;
 
   return {
     products,
+    easyRedeemProducts,
     promotions,
+    isScopedToCommerce: scoped,
     isProductsLoading,
     isPromotionsLoading,
     productsErrorMessage:
-      !isProductsLoading && products.length === 0
-        ? errorToMessage(productsQuery.error) ??
-          (needProductFallback ? detailFallback.productsErrorMessage : null)
-        : null,
+      !isProductsLoading && products.length === 0 ? errorToMessage(productsError) : null,
     promotionsErrorMessage:
-      !isPromotionsLoading && promotions.length === 0
-        ? errorToMessage(promotionsQuery.error) ??
-          (needPromoFallback ? detailFallback.promotionsErrorMessage : null)
-        : null,
+      !isPromotionsLoading && promotions.length === 0 ? errorToMessage(promotionsError) : null,
+    hasNextProducts: scoped ? false : Boolean(globalProductsQuery.hasNextPage),
+    isFetchingNextProducts: scoped ? false : globalProductsQuery.isFetchingNextPage,
+    fetchNextProducts: async () => {
+      if (scoped || !globalProductsQuery.hasNextPage || globalProductsQuery.isFetchingNextPage) {
+        return;
+      }
+      await globalProductsQuery.fetchNextPage();
+    },
     isInitialLoading: isProductsLoading || isPromotionsLoading,
     isRefreshing:
-      productsQuery.isRefetching ||
-      promotionsQuery.isRefetching ||
-      detailFallback.isRefreshing,
+      globalProductsQuery.isRefetching ||
+      branchProductsQuery.isRefetching ||
+      globalPromotionsQuery.isRefetching ||
+      branchPromotionsQuery.isRefetching,
     hasCachedData: Boolean(
-      productsQuery.data || promotionsQuery.data || detailFallback.hasCachedData
+      globalProductsQuery.data ||
+        branchProductsQuery.data ||
+        globalPromotionsQuery.data ||
+        branchPromotionsQuery.data
     ),
     refetch: async () => {
       await Promise.all([
-        productsQuery.refetch(),
-        promotionsQuery.refetch(),
-        useFallback ? detailFallback.refetch() : Promise.resolve(),
+        scoped ? branchProductsQuery.refetch() : globalProductsQuery.refetch(),
+        scoped ? branchPromotionsQuery.refetch() : globalPromotionsQuery.refetch(),
       ]);
     },
   };

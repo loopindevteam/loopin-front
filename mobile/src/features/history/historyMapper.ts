@@ -141,6 +141,8 @@ export function mergeRedemptionHistoryWithCoupons(
     productName: string;
     branchName: string;
     pointsLabel: string;
+    redeemedAtLabel?: string | null;
+    redeemedAtIso?: string | null;
   }>
 ): RedemptionHistoryItemViewModel[] {
   const seenCodes = new Set(
@@ -154,17 +156,27 @@ export function mergeRedemptionHistoryWithCoupons(
       const code = coupon.code.trim().toUpperCase();
       return code && !seenCodes.has(code);
     })
-    .map((coupon, index) => ({
-      id: `cupon-${coupon.code}-${index}`,
-      productName: coupon.productName,
-      branchName: coupon.branchName,
-      publicCode: coupon.code.trim().toUpperCase(),
-      ticket: null,
-      dateLabel: 'Cupón canjeado',
-      timeLabel: coupon.pointsLabel,
-      occurredAt: 0,
-      source: 'cupon' as const,
-    }));
+    .map((coupon, index) => {
+      const redeemedAtIso = coupon.redeemedAtIso?.trim() || null;
+      const occurredAt = redeemedAtIso ? parseHistoryTimestamp(redeemedAtIso) : 0;
+      const redeemedAtLabel = coupon.redeemedAtLabel?.trim() || null;
+
+      return {
+        id: `cupon-${coupon.code}-${index}`,
+        productName: coupon.productName,
+        branchName: coupon.branchName,
+        publicCode: coupon.code.trim().toUpperCase(),
+        ticket: null,
+        dateLabel:
+          redeemedAtLabel ||
+          (redeemedAtIso && occurredAt > 0
+            ? formatHistoryDate(redeemedAtIso)
+            : 'Cupón canjeado'),
+        timeLabel: coupon.pointsLabel,
+        occurredAt,
+        source: 'cupon' as const,
+      };
+    });
 
   return [...redemptions, ...extras].sort((a, b) => {
     if (a.occurredAt !== b.occurredAt) return b.occurredAt - a.occurredAt;

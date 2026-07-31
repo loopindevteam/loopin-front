@@ -1,5 +1,6 @@
 import type {
   PublicProductsBySucursalResponse,
+  PublicProductsResponse,
   PublicPromotionsBySucursalResponse,
 } from '@loopin/api-contracts';
 import { formatApiDateFriendly } from '@/utils/formatApiDateFriendly';
@@ -32,7 +33,9 @@ export type PromotionListItemViewModel = {
   branchName: string | null;
 };
 
-export function mapSucursalProducts(response: PublicProductsBySucursalResponse) {
+export function mapSucursalProducts(
+  response: PublicProductsBySucursalResponse | PublicProductsResponse
+) {
   return {
     message: response.mensaje,
     products: response.productos.map((product): ProductListItemViewModel => ({

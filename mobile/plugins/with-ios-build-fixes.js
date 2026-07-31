@@ -21,8 +21,9 @@ function withIosBuildFixes(config) {
     let contents = podfileConfig.modResults.contents;
 
     if (!contents.includes("pod 'GoogleUtilities', :modular_headers => true")) {
+      // App name changes with APP_VARIANT (Loopin / LoopinDev / LoopinPreview).
       contents = contents.replace(
-        /target ['"]Loopin['"] do/,
+        /target ['"][^'"]+['"] do/,
         (target) => `${target}\n${GOOGLE_MODULAR_PODS}`
       );
     }

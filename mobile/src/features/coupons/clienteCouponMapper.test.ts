@@ -48,9 +48,35 @@ describe('cliente coupon contracts and mappers', () => {
           branchName: 'Loopin Café',
           points: 150,
           pointsLabel: '150 pts',
+          redeemedAtLabel: null,
+          redeemedAtIso: null,
         },
       ],
     });
+  });
+
+  it('maps can_fecha_canje into redeemedAtLabel when present', () => {
+    const response = clienteCouponsResponseSchema.parse({
+      cupones: [
+        {
+          cod_publico: 'caf-999',
+          pro_id: 5,
+          neg_id: 10,
+          suc_id: 1,
+          pro_nom: 'Café',
+          pro_puntos_canje: 100,
+          suc_nom: 'Sucursal',
+          can_fecha_canje: '2026-07-21T15:30:00Z',
+        },
+      ],
+      mensaje: 'ok',
+    });
+
+    const [coupon] = mapClienteCoupons(response).coupons;
+    expect(coupon.redeemedAtIso).toBe('2026-07-21T15:30:00Z');
+    expect(coupon.redeemedAtLabel).toBe(
+      new Date('2026-07-21T15:30:00Z').toLocaleDateString('es-AR')
+    );
   });
 
   it('keeps generate cliente coupon request strict and minimal', () => {

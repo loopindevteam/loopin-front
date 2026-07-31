@@ -1,18 +1,21 @@
 import { ApiDomainError, type ClienteApi } from '@loopin/api-client';
 import { getRoleAccessDeniedMessage, isRoleAllowed } from '@loopin/auth-core';
 import type { User } from 'firebase/auth';
+import type { TerminosEstadoData } from '@loopin/api-contracts';
 
 export type MobileAuthStatus =
   | 'checking'
   | 'signed_out'
   | 'validating'
   | 'cliente'
+  | 'needs_tyc'
   | 'inactive'
   | 'forbidden'
   | 'error';
 
 export type MobileSessionValidationResult =
   | { status: 'cliente'; user: User }
+  | { status: 'needs_tyc'; user: User; terminos: TerminosEstadoData }
   | { status: 'inactive'; user: User; reason: string }
   | { status: 'forbidden'; reason: string; user: User }
   | { status: 'signed_out'; reason: string }
@@ -22,6 +25,7 @@ export type MobileSessionValidationResult =
  * 1) email verificado
  * 2) POST /usuarios/login → distingue inexistente (404), inactivo (ACCOUNT_INACTIVE) y activo
  * 3) GET /usuarios/validate_cliente + whitelist mobile
+ * 4) GET /usuarios/terminos/estado → gate si requiere_aceptacion
  */
 export async function validateClienteSession(
   user: User,
@@ -79,6 +83,27 @@ export async function validateClienteSession(
         reason: getRoleAccessDeniedMessage('mobile', role),
         user,
       };
+    }
+
+    try {
+      const terminos = await api.getTerminosEstado();
+      if (terminos.data.requiere_aceptacion) {
+        return {
+          status: 'needs_tyc',
+          user,
+          terminos: terminos.data,
+        };
+      }
+    } catch (error) {
+      if (error instanceof ApiDomainError && error.code === 'TYC_NOT_CONFIGURED') {
+        return {
+          status: 'error',
+          reason: 'Los términos no están disponibles temporalmente. Intentá más tarde.',
+          error,
+          user,
+        };
+      }
+      throw error;
     }
 
     return { status: 'cliente', user };

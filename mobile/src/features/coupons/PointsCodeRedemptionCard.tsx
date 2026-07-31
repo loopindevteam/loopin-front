@@ -17,9 +17,7 @@ type PointsCodeRedemptionCardProps = {
   isOffline: boolean;
   isRedeeming: boolean;
   errorMessage?: string | null;
-  successMessage?: string | null;
   onInputChange?: () => void;
-  onViewCredentials?: () => void;
   onRedeem: (code: string) => Promise<void>;
 };
 
@@ -27,9 +25,7 @@ export function PointsCodeRedemptionCard({
   isOffline,
   isRedeeming,
   errorMessage,
-  successMessage,
   onInputChange,
-  onViewCredentials,
   onRedeem,
 }: PointsCodeRedemptionCardProps) {
   const [code, setCode] = useState('');
@@ -85,17 +81,6 @@ export function PointsCodeRedemptionCard({
             }}
           />
 
-          {successMessage ? (
-            <Stack gap="sm">
-              <AppText style={styles.success}>{successMessage}</AppText>
-              {onViewCredentials ? (
-                <Button variant="secondary" onPress={onViewCredentials}>
-                  Ver mis credenciales
-                </Button>
-              ) : null}
-            </Stack>
-          ) : null}
-
           {errorMessage ? (
             <AppText variant="caption" style={styles.error}>
               {errorMessage}
@@ -133,8 +118,5 @@ export function PointsCodeRedemptionCard({
 const styles = StyleSheet.create({
   error: {
     color: colors.danger,
-  },
-  success: {
-    color: colors.success,
   },
 });

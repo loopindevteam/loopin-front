@@ -123,6 +123,7 @@ const styles = StyleSheet.create({
   selectorLabel: { color: '#EEEAFE', marginBottom: spacing.sm },
   marqueeClip: {
     overflow: 'hidden',
+    paddingBottom: spacing.xs,
     width: '100%',
   },
   commerceTrack: {

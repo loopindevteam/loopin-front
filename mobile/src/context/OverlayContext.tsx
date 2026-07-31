@@ -11,7 +11,7 @@ import {
 import { StyleSheet, View } from 'react-native';
 import { ConfirmModal, type ConfirmVariant } from '@/components/modals/ConfirmModal';
 import { ResultModal } from '@/components/modals/ResultModal';
-import type { ResultVariant } from '@/components/modals/resultPresets';
+import type { ResultMetric, ResultVariant } from '@/components/modals/resultPresets';
 import { ToastHost } from '@/components/modals/ToastHost';
 import { OVERLAY_ANIMATION_MS } from '@/hooks/useAnimatedOverlay';
 
@@ -28,6 +28,8 @@ type ResultOptions = {
   variant?: ResultVariant;
   title: string;
   message: string;
+  /** Optional animated metric (e.g. points gained) */
+  metric?: ResultMetric | null;
   /** Optional coupon/promo code shown for copy */
   code?: string | null;
   primaryLabel?: string;
@@ -201,6 +203,7 @@ export function OverlayProvider({ children }: PropsWithChildren) {
           variant={state.result?.variant}
           title={state.result?.title ?? ''}
           message={state.result?.message ?? ''}
+          metric={state.result?.metric}
           code={state.result?.code}
           onCodeCopied={() => toast({ message: 'Código copiado', variant: 'success' })}
           primaryLabel={state.result?.primaryLabel}

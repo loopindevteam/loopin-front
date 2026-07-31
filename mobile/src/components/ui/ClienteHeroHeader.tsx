@@ -93,11 +93,11 @@ export function ClienteHeroHeader({
   const [topRowHeight, setTopRowHeight] = useState(COMPACT_TOP_ROW_MIN);
   const [eyebrowHeight, setEyebrowHeight] = useState(hasEyebrow ? 17 : 0);
   const [subtitleHeight, setSubtitleHeight] = useState(hasSubtitle ? 17 : 0);
-  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 88 : 0);
+  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 108 : 0);
   const topRowLocked = useRef(false);
   const eyebrowLocked = useRef(false);
   const subtitleLocked = useRef(false);
-  const expandedLocked = useRef(false);
+  const expandedPeakHeight = useRef(0);
   const [expandedInteractive, setExpandedInteractive] = useState(true);
 
   const supportingCollapse =
@@ -105,9 +105,10 @@ export function ClienteHeroHeader({
     (hasSubtitle ? subtitleHeight + SUPPORTING_GAP : 0);
   const expandedTopRow = topRowHeight;
   const compactTopRow = Math.max(COMPACT_TOP_ROW_MIN, topRowHeight - supportingCollapse);
-  const compactHeight = compactTopRow;
+  const compactHeight = compactTopRow + spacing.sm;
+  // Match bodyPaddingBottom so padding lives inside maxHeight without clipping logos/names.
   const expandedHeight =
-    expandedTopRow + (hasExpanded ? expandedBlockHeight + spacing.md : 0);
+    expandedTopRow + (hasExpanded ? expandedBlockHeight + spacing.lg : 0);
 
   const height = scrollY.interpolate({
     inputRange: [0, COLLAPSE_RANGE],
@@ -317,10 +318,10 @@ export function ClienteHeroHeader({
           <Animated.View
             pointerEvents={expandedInteractive ? 'auto' : 'none'}
             onLayout={(event) => {
-              if (expandedLocked.current) return;
+              // Allow growth (e.g. home commerce logos loading async); ignore shrink to avoid scroll churn.
               const next = Math.ceil(event.nativeEvent.layout.height);
-              if (next <= 0) return;
-              expandedLocked.current = true;
+              if (next <= 0 || next <= expandedPeakHeight.current) return;
+              expandedPeakHeight.current = next;
               setExpandedBlockHeight(next);
             }}
             style={[

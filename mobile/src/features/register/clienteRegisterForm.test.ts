@@ -9,18 +9,21 @@ import {
 
 describe('cliente mobile register form', () => {
   it('builds the backend request with normalized username and selected location', () => {
-    const request = buildClienteRegisterRequest({
-      email: 'ana@example.com',
-      password: 'Loopin!1',
-      confirmPassword: 'Loopin!1',
-      firstName: 'Ana María',
-      lastName: 'Pérez',
-      dni: '30111222',
-      phone: '1122334455',
-      birthDate: '1998-04-20',
-      provinciaId: 1,
-      localidadId: 42,
-    });
+    const request = buildClienteRegisterRequest(
+      {
+        email: 'ana@example.com',
+        password: 'Loopin!1',
+        confirmPassword: 'Loopin!1',
+        firstName: 'Ana María',
+        lastName: 'Pérez',
+        dni: '30111222',
+        phone: '1122334455',
+        birthDate: '1998-04-20',
+        provinciaId: 1,
+        localidadId: 42,
+      },
+      '1.0.0'
+    );
 
     expect(request).toEqual({
       usuario: {
@@ -28,6 +31,7 @@ describe('cliente mobile register form', () => {
         usu_cel: '1122334455',
         usu_dni: '30111222',
         usu_loc_id: 42,
+        tyc_version: '1.0.0',
       },
       cliente: {
         cli_nom: 'Ana María',

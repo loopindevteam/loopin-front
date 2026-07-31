@@ -15,6 +15,7 @@ import { PromotionCard } from '@/features/commerce/PromotionCard';
 import { openCommerceMap } from '@/features/commerce/openCommerceMap';
 import { parseCommerceRouteId } from '@/features/commerce/commerceRoute';
 import { ProductCouponGenerationCard } from '@/features/coupons/ProductCouponGenerationCard';
+import { useTemporaryGeneratedCodes } from '@/features/coupons/useTemporaryGeneratedCodes';
 import {
   useClienteCredentials,
   useCommerceDetail,
@@ -61,7 +62,8 @@ function CommerceDetailContent({
     productId: string;
     message: string;
   } | null>(null);
-  const [generatedCoupons, setGeneratedCoupons] = useState<Record<string, string>>({});
+  const { codes: generatedCoupons, setTemporaryCode: setGeneratedCouponCode } =
+    useTemporaryGeneratedCodes();
   const [generatingProductId, setGeneratingProductId] = useState<string | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const goBack = useNavigateBack(EXPLORAR_FALLBACK);
@@ -315,10 +317,7 @@ function CommerceDetailContent({
                         suc_id: sucursalId,
                       });
 
-                      setGeneratedCoupons((current) => ({
-                        ...current,
-                        [product.id]: result.code,
-                      }));
+                      setGeneratedCouponCode(product.id, result.code);
                       await credentials.refetch();
                       overlay.result({
                         ...RESULT_PRESETS.couponGenerated,

@@ -4,6 +4,12 @@ import { AppText, type AppTextVariant } from './AppText';
 
 type AnimatedCountTextProps = {
   value: number;
+  /**
+   * Optional start value for the next animation.
+   * Use `0` to count up on mount (e.g. result modals).
+   * Defaults to the previous displayed value.
+   */
+  from?: number;
   /** Defaults to 450ms — fast count-up. */
   durationMs?: number;
   prefix?: string;
@@ -22,6 +28,7 @@ type AnimatedCountTextProps = {
  */
 export function AnimatedCountText({
   value,
+  from: fromProp,
   durationMs = 450,
   prefix = '',
   suffix = '',
@@ -32,9 +39,11 @@ export function AnimatedCountText({
   style,
 }: AnimatedCountTextProps) {
   const safeValue = Number.isFinite(value) ? value : 0;
-  const [display, setDisplay] = useState(safeValue);
+  const safeFrom =
+    typeof fromProp === 'number' && Number.isFinite(fromProp) ? fromProp : null;
+  const [display, setDisplay] = useState(safeFrom ?? safeValue);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const fromRef = useRef(safeValue);
+  const fromRef = useRef(safeFrom ?? safeValue);
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -61,13 +70,15 @@ export function AnimatedCountText({
       return;
     }
 
-    const from = fromRef.current;
+    const from = safeFrom ?? fromRef.current;
     const to = safeValue;
     if (from === to) {
+      fromRef.current = to;
       setDisplay(to);
       return;
     }
 
+    setDisplay(from);
     const start = Date.now();
     const tick = () => {
       const t = Math.min(1, (Date.now() - start) / durationMs);
@@ -91,7 +102,7 @@ export function AnimatedCountText({
       }
       fromRef.current = to;
     };
-  }, [durationMs, reduceMotion, safeValue]);
+  }, [durationMs, reduceMotion, safeFrom, safeValue]);
 
   const fractionDigits = decimals ?? (Number.isInteger(safeValue) ? 0 : 2);
   const formatted = display.toLocaleString('es-AR', {

@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Pressable, View, type TextInput } from 'react-native';
 import { isPasswordValid } from '@loopin/auth-core';
 import { useClienteApi } from '@/api/useClienteApi';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';
@@ -48,6 +48,9 @@ import { colors } from '@/theme/tokens';
 
 type RegisterStep = 'account' | 'profile' | 'verify';
 
+const ACCEPT_COPY =
+  'Acepto los Términos y Condiciones y confirmo que he leído la Política de Privacidad';
+
 export default function RegisterScreen() {
   const router = useRouter();
   const api = useClienteApi();
@@ -74,6 +77,10 @@ export default function RegisterScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdEmail, setCreatedEmail] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [tycVersion, setTycVersion] = useState<string | null>(null);
+  const [termsUrl, setTermsUrl] = useState<string | null>(null);
+  const [termsLoading, setTermsLoading] = useState(false);
 
   const passwordRef = useRef<TextInput>(null);
   const confirmPasswordRef = useRef<TextInput>(null);
@@ -82,6 +89,31 @@ export default function RegisterScreen() {
   const phoneRef = useRef<TextInput>(null);
   const birthDateRef = useRef<TextInput>(null);
   const locationLookups = useLocationLookups({ enabled: step === 'profile' });
+
+  useEffect(() => {
+    if (step !== 'profile') return;
+    let cancelled = false;
+    setTermsLoading(true);
+    void api
+      .getTerminosActual()
+      .then((response) => {
+        if (cancelled) return;
+        setTycVersion(response.data.version);
+        setTermsUrl(response.data.url_documento);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTycVersion(null);
+        setTermsUrl(null);
+        setSubmitError('No se pudieron cargar los Términos y Condiciones.');
+      })
+      .finally(() => {
+        if (!cancelled) setTermsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, step]);
 
   const resumeProfile = useCallback((email: string) => {
     setStep('profile');
@@ -127,6 +159,10 @@ export default function RegisterScreen() {
 
   if (status === 'cliente') {
     return <Redirect href="/(cliente)/(tabs)/home" />;
+  }
+
+  if (status === 'needs_tyc') {
+    return <Redirect href="/(auth)/terminos" />;
   }
 
   if (status === 'inactive') {
@@ -263,6 +299,13 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (!acceptedTerms || !tycVersion) {
+      setSubmitError(
+        'Debés aceptar los Términos y Condiciones y la Política de Privacidad para continuar.'
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const firebaseUser = getCurrentFirebaseUser();
@@ -272,7 +315,7 @@ export default function RegisterScreen() {
         return;
       }
 
-      await api.registerCliente(buildClienteRegisterRequest(values));
+      await api.registerCliente(buildClienteRegisterRequest(values, tycVersion));
       await refreshSession();
       router.replace('/(cliente)/(tabs)/home');
     } catch (error) {
@@ -465,7 +508,57 @@ export default function RegisterScreen() {
                 {locationLookups.errorMessage ? (
                   <AuthMessage>{locationLookups.errorMessage}</AuthMessage>
                 ) : null}
-                <Button loading={isSubmitting} onPress={() => void completeBackendRegistration()}>
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    if (termsUrl) void Linking.openURL(termsUrl);
+                    else {
+                      setSubmitError(
+                        'Los términos no están disponibles temporalmente.'
+                      );
+                    }
+                  }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}
+                >
+                  <AppIcon color={colors.brand} name="document-text-outline" size={18} />
+                  <AppText style={{ color: colors.brand, fontWeight: '600' }}>
+                    Ver Términos y Política de Privacidad
+                    {tycVersion ? ` (v${tycVersion})` : ''}
+                  </AppText>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: acceptedTerms }}
+                  onPress={() => setAcceptedTerms((value) => !value)}
+                  style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginVertical: 12 }}
+                >
+                  <View
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 6,
+                      borderWidth: 1.5,
+                      borderColor: acceptedTerms ? colors.brand : colors.border,
+                      backgroundColor: acceptedTerms ? colors.brand : 'transparent',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginTop: 2,
+                    }}
+                  >
+                    {acceptedTerms ? (
+                      <AppIcon color={colors.surface} name="checkmark" size={14} />
+                    ) : null}
+                  </View>
+                  <AppText style={{ flex: 1, lineHeight: 20 }}>{ACCEPT_COPY}</AppText>
+                </Pressable>
+
+                <Button
+                  loading={isSubmitting || termsLoading}
+                  disabled={!acceptedTerms || !tycVersion}
+                  onPress={() => void completeBackendRegistration()}
+                >
                   Finalizar registro
                 </Button>
                 <AuthLink label="Volver a verificar email" onPress={() => setStep('verify')} />

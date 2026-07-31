@@ -20,6 +20,10 @@ export default function ClienteLayout() {
     return <Redirect href={REACTIVATE_HREF} />;
   }
 
+  if (status === 'needs_tyc') {
+    return <Redirect href="/(auth)/terminos" />;
+  }
+
   if (status === 'forbidden' || status === 'error') {
     return <Redirect href="/(auth)/forbidden" />;
   }

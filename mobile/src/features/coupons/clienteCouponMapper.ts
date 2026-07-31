@@ -15,6 +15,10 @@ export type ClienteCouponViewModel = {
   branchName: string;
   points: number;
   pointsLabel: string;
+  /** Formatted redeemed date when API sends `can_fecha_canje`; otherwise null. */
+  redeemedAtLabel: string | null;
+  /** Raw ISO/datetime from API for sorting; null when absent/invalid. */
+  redeemedAtIso: string | null;
 };
 
 export type ClienteCouponsViewModel = {
@@ -63,9 +67,28 @@ export function mapRedeemedPointsCode(
   };
 }
 
+function formatRedeemedAtLabel(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const date = new Date(trimmed);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('es-AR');
+}
+
+function resolveRedeemedAtIso(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const date = new Date(trimmed);
+  if (Number.isNaN(date.getTime())) return null;
+  return trimmed;
+}
+
 function mapClienteCoupon(coupon: ClienteCoupon): ClienteCouponViewModel {
   const code = coupon.cod_publico.trim().toUpperCase();
   const points = coupon.pro_puntos_canje;
+  const redeemedAtIso = resolveRedeemedAtIso(coupon.can_fecha_canje);
 
   return {
     id: code,
@@ -77,5 +100,7 @@ function mapClienteCoupon(coupon: ClienteCoupon): ClienteCouponViewModel {
     branchName: coupon.suc_nom.trim() || 'Comercio adherido',
     points,
     pointsLabel: `${points.toLocaleString('es-AR')} pts`,
+    redeemedAtLabel: formatRedeemedAtLabel(coupon.can_fecha_canje),
+    redeemedAtIso,
   };
 }

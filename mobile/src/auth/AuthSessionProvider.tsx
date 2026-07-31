@@ -132,6 +132,13 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
         return result;
       }
 
+      if (result.status === 'needs_tyc') {
+        setUser(result.user);
+        setStatus('needs_tyc');
+        setErrorMessage(null);
+        return result;
+      }
+
       if (result.status === 'inactive') {
         setUser(result.user);
         setStatus('inactive');

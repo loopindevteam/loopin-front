@@ -113,6 +113,33 @@ describe('history mapper', () => {
     expect(merged).toHaveLength(2);
     expect(merged.map((item) => item.publicCode)).toEqual(['ABC123', 'XYZ999']);
     expect(merged[1]?.source).toBe('cupon');
+    expect(merged[1]?.dateLabel).toBe('Cupón canjeado');
+    expect(merged[1]?.occurredAt).toBe(0);
+  });
+
+  it('uses can_fecha_canje from redeemed coupons when merging history extras', () => {
+    const merged = mergeRedemptionHistoryWithCoupons(
+      [],
+      [
+        {
+          code: 'XYZ999',
+          productName: 'Promo',
+          branchName: 'Norte',
+          pointsLabel: '100 pts',
+          redeemedAtLabel: '21/7/2026',
+          redeemedAtIso: '2026-07-21T15:30:00Z',
+        },
+      ]
+    );
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({
+      publicCode: 'XYZ999',
+      source: 'cupon',
+      dateLabel: '21/7/2026',
+      timeLabel: '100 pts',
+      occurredAt: new Date('2026-07-21T15:30:00Z').getTime(),
+    });
   });
 
   it('classifies movements by balance delta', () => {

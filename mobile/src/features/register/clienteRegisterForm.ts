@@ -128,7 +128,8 @@ export function validateClienteRegisterProfile(values: MobileClienteRegisterForm
 }
 
 export function buildClienteRegisterRequest(
-  values: MobileClienteRegisterFormValues
+  values: MobileClienteRegisterFormValues,
+  tycVersion: string
 ): ClienteRegisterRequest {
   const username = `${values.firstName}${values.lastName}`
     .normalize('NFD')
@@ -142,6 +143,7 @@ export function buildClienteRegisterRequest(
       usu_cel: values.phone.trim(),
       usu_dni: values.dni.trim(),
       usu_loc_id: values.localidadId,
+      tyc_version: tycVersion.trim(),
     },
     cliente: {
       cli_nom: values.firstName.trim(),

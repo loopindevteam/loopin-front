@@ -55,6 +55,18 @@ describe('validateClienteSession', () => {
     const api = {
       recordLogin: vi.fn(async () => ({ mensaje: 'ok' })),
       validateCliente: vi.fn(async () => true),
+      getTerminosEstado: vi.fn(async () => ({
+        mensaje: 'ok',
+        data: {
+          version_actual: '1.0.0',
+          url_documento: 'https://example.com/tyc.pdf',
+          fecha_publicacion: '2026-07-28T00:00:00',
+          version_aceptada: '1.0.0',
+          fecha_aceptacion: '2026-07-28T10:00:00',
+          vigente: true,
+          requiere_aceptacion: false,
+        },
+      })),
     };
 
     const result = await validateClienteSession(makeUser(), api as never);
@@ -62,5 +74,32 @@ describe('validateClienteSession', () => {
     expect(result.status).toBe('cliente');
     expect(api.recordLogin).toHaveBeenCalled();
     expect(api.validateCliente).toHaveBeenCalled();
+    expect(api.getTerminosEstado).toHaveBeenCalled();
+  });
+
+  it('routes requiere_aceptacion to needs_tyc', async () => {
+    const api = {
+      recordLogin: vi.fn(async () => ({ mensaje: 'ok' })),
+      validateCliente: vi.fn(async () => true),
+      getTerminosEstado: vi.fn(async () => ({
+        mensaje: 'ok',
+        data: {
+          version_actual: '1.1.0',
+          url_documento: 'https://example.com/tyc.pdf',
+          fecha_publicacion: '2026-07-28T00:00:00',
+          version_aceptada: null,
+          fecha_aceptacion: null,
+          vigente: false,
+          requiere_aceptacion: true,
+        },
+      })),
+    };
+
+    const result = await validateClienteSession(makeUser(), api as never);
+
+    expect(result.status).toBe('needs_tyc');
+    if (result.status === 'needs_tyc') {
+      expect(result.terminos.version_actual).toBe('1.1.0');
+    }
   });
 });

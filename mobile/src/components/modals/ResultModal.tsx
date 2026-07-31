@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { AnimatedCountText } from '@/components/ui/AnimatedCountText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -8,7 +9,7 @@ import { Stack } from '@/components/ui/Stack';
 import { useClosingSnapshot } from '@/hooks/useClosingSnapshot';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { ModalShell } from './ModalShell';
-import type { ResultVariant } from './resultPresets';
+import type { ResultMetric, ResultVariant } from './resultPresets';
 
 export type ResultModalProps = {
   visible: boolean;
@@ -16,6 +17,8 @@ export type ResultModalProps = {
   variant?: ResultVariant;
   title: string;
   message: string;
+  /** Optional animated metric (e.g. points gained). */
+  metric?: ResultMetric | null;
   /** Optional code shown for copy (e.g. coupon generated) */
   code?: string | null;
   onCodeCopied?: () => void;
@@ -31,6 +34,7 @@ export function ResultModal({
   variant = 'success',
   title,
   message,
+  metric,
   code,
   onCodeCopied,
   primaryLabel = 'Listo',
@@ -45,6 +49,7 @@ export function ResultModal({
     variant,
     title,
     message,
+    metric,
     code,
     primaryLabel,
     secondaryLabel,
@@ -55,6 +60,8 @@ export function ResultModal({
 
   const isSuccess = display.variant === 'success';
   const displayCode = display.code?.trim() ? display.code.trim() : null;
+  const displayMetric =
+    display.metric && Number.isFinite(display.metric.value) ? display.metric : null;
 
   useEffect(() => {
     if (!visible) return;
@@ -112,6 +119,26 @@ export function ResultModal({
             {display.message}
           </AppText>
         </Stack>
+
+        {displayMetric ? (
+          <Stack gap="xs" style={styles.metric}>
+            <AnimatedCountText
+              key={`${visible}-${displayMetric.value}`}
+              from={0}
+              value={displayMetric.value}
+              prefix={displayMetric.prefix}
+              suffix={displayMetric.suffix}
+              durationMs={700}
+              variant="title"
+              style={styles.metricValue}
+            />
+            {displayMetric.label ? (
+              <AppText variant="caption" muted style={styles.metricLabel}>
+                {displayMetric.label}
+              </AppText>
+            ) : null}
+          </Stack>
+        ) : null}
 
         {displayCode ? (
           <Pressable
@@ -186,6 +213,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: {
+    textAlign: 'center',
+  },
+  metric: {
+    alignItems: 'center',
+    width: '100%',
+  },
+  metricValue: {
+    color: colors.primary,
+    textAlign: 'center',
+  },
+  metricLabel: {
     textAlign: 'center',
   },
   codeBlock: {
