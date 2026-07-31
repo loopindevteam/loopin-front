@@ -1,15 +1,23 @@
+// GENERADO por loopin-design-system/scripts/build-tokens.mjs — no editar a mano.
+// Fuente: foundations/tokens.json (flavor: web).
+// Para cambiar un valor, editar tokens.json y volver a correr el script.
+
 export const colors = {
-  background: '#0F1115',
-  surface: '#171A21',
-  surfaceElevated: '#20242D',
-  primary: '#8B5CF6',
-  primarySoft: '#EDE9FE',
-  text: '#F8FAFC',
-  textMuted: '#94A3B8',
-  border: '#2D3340',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
+  background: '#F8F7FB',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F1EFF6',
+  primary: '#6847F1',
+  brand: '#6847F1',
+  primarySoft: '#F5F2FF',
+  text: '#1B1820',
+  textMuted: '#726B7A',
+  border: '#E5E1EB',
+  success: '#167A56',
+  successSoft: '#ECFBF5',
+  warning: '#7A4D00',
+  warningSoft: '#FFF8E7',
+  danger: '#BA2744',
+  dangerSoft: '#FFF1F3',
 } as const;
 
 export const spacing = {
@@ -22,38 +30,48 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 14,
+  xl: 20,
   pill: 999,
 } as const;
 
 export const typography = {
   title: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '700',
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '600',
   },
   subtitle: {
     fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700',
+    lineHeight: 25,
+    fontWeight: '600',
   },
   body: {
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 24,
     fontWeight: '400',
   },
+  bodyMedium: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '500',
+  },
   caption: {
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 18,
     fontWeight: '400',
+  },
+  captionMedium: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '600',
   },
   button: {
     fontSize: 16,
     lineHeight: 20,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 } as const;
 
