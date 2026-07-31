@@ -12,6 +12,14 @@ const VARIANT_STYLES: Record<PlanPrompt['variant'], string> = {
     promo: 'bg-gradient-to-r from-[var(--violet)] to-[var(--violet-200)] border-b border-[var(--violet)] text-white',
 };
 
+const CHIP_VARIANT_STYLES: Record<PlanPrompt['variant'], string> = {
+    basic: 'border-[var(--gray-200)] bg-[var(--gray-100)] text-[var(--gray-700)]',
+    info: 'border-[var(--info-400)] bg-[var(--info-50)] text-[var(--info-800)]',
+    warning: 'border-amber-200 bg-amber-50 text-amber-900',
+    critical: 'border-red-200 bg-red-50 text-red-800',
+    promo: 'border-[var(--violet)] bg-[var(--violet-200)] text-[var(--violet)]',
+};
+
 const BADGE_STYLES: Record<PlanPrompt['variant'], string> = {
     basic: 'bg-[var(--gray-600)] text-white',
     info: 'bg-[var(--info-400)] text-white',
@@ -31,7 +39,7 @@ const CTA_STYLES: Record<PlanPrompt['variant'], string> = {
 interface PlanPromptBannerProps {
     prompt: PlanPrompt;
     onDismiss?: (promptId: string) => void;
-    layout?: 'navbar' | 'card';
+    layout?: 'navbar' | 'card' | 'chip';
     compact?: boolean;
 }
 
@@ -42,7 +50,8 @@ export default function PlanPromptBanner({
     compact = false,
 }: PlanPromptBannerProps) {
     const isNavbar = layout === 'navbar';
-    const showBody = !compact && (!isNavbar || prompt.variant !== 'basic');
+    const isChip = layout === 'chip';
+    const showBody = !compact && !isChip && (!isNavbar || prompt.variant !== 'basic');
 
     if (isNavbar) {
         return (
@@ -98,6 +107,40 @@ export default function PlanPromptBanner({
                         </button>
                     ) : null}
                 </div>
+            </div>
+        );
+    }
+
+    if (isChip) {
+        const isPromo = prompt.variant === 'promo';
+        return (
+            <div
+                className={`inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${CHIP_VARIANT_STYLES[prompt.variant]}`}
+                role="status"
+            >
+                <span className="min-w-0 truncate font-medium">{prompt.title}</span>
+                {prompt.cta ? (
+                    <Link
+                        href={prompt.cta.href}
+                        className={`shrink-0 font-semibold underline underline-offset-2 ${
+                            isPromo ? 'text-[var(--violet)]' : ''
+                        }`}
+                    >
+                        {prompt.cta.label}
+                    </Link>
+                ) : null}
+                {prompt.dismissible && onDismiss ? (
+                    <button
+                        type="button"
+                        aria-label="Cerrar aviso"
+                        onClick={() => onDismiss(prompt.id)}
+                        className={`shrink-0 rounded-full p-0.5 hover:opacity-80 ${
+                            isPromo ? 'text-[var(--violet)]' : ''
+                        }`}
+                    >
+                        <X size={14} />
+                    </button>
+                ) : null}
             </div>
         );
     }

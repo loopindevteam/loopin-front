@@ -16,13 +16,13 @@ export default function PlanInlineLimitAlerts({
     if (prompts.length === 0) return null;
 
     return (
-        <div className={`space-y-2 ${className}`}>
+        <div className={`flex flex-wrap items-center gap-2 ${className}`}>
             {prompts.map((prompt) => (
                 <PlanPromptBanner
                     key={prompt.id}
                     prompt={prompt}
                     onDismiss={dismissPromptById}
-                    layout="card"
+                    layout="chip"
                     compact
                 />
             ))}

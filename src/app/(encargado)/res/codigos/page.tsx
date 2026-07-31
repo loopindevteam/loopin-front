@@ -17,6 +17,7 @@ import {
 import { buildProductCategoryByName } from '@/lib/lists/productCategoryMap';
 import type { TipoCuponView } from '@/types/codigos';
 import CodigosPageClient from './CodigosPageClient';
+import { parseEstadoCuponEncargado } from '@/components/features/coupons/cuponTableConstants';
 
 export const metadata: Metadata = {
     title: 'Códigos | Loopin',
@@ -34,8 +35,12 @@ function parseTabParam(raw: string | undefined): TipoCuponView {
 
 export default async function CodigosPage({ searchParams }: PageProps) {
     const resolved = await resolveSearchParams(searchParams);
-    const estadoPromo = Number(pickSearchParam(resolved, 'estadoPromo') ?? '1') || 1;
-    const estadoPuntos = Number(pickSearchParam(resolved, 'estadoPuntos') ?? '1') || 1;
+    const estadoPromo = parseEstadoCuponEncargado(
+        pickSearchParam(resolved, 'estadoPromo') ?? '1'
+    );
+    const estadoPuntos = parseEstadoCuponEncargado(
+        pickSearchParam(resolved, 'estadoPuntos') ?? '1'
+    );
     const tab = parseTabParam(pickSearchParam(resolved, 'tab') ?? undefined);
 
     const { data, listParams } = await createServerPage({

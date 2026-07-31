@@ -9,6 +9,11 @@ type EstadoOption = {
     iconClassName?: string;
 };
 
+/** Matches backend `ESTADOS_CUPON_ENCARGADO` (Canjeado=2 is not listable). */
+export const ESTADOS_CUPON_ENCARGADO = [1, 3, 4, 5, 6] as const;
+
+export type EstadoCuponEncargado = (typeof ESTADOS_CUPON_ENCARGADO)[number];
+
 export const ESTADO_OPTIONS: EstadoOption[] = [
     { value: 1, label: 'Activo', Icon: Circle, iconClassName: 'fill-green-500 text-green-500' },
     { value: 2, label: 'Canjeado', Icon: RefreshCw },
@@ -18,7 +23,23 @@ export const ESTADO_OPTIONS: EstadoOption[] = [
     { value: 6, label: 'Cancelado', Icon: XCircle },
 ];
 
-export const ESTADO_SELECT_OPTIONS = ESTADO_OPTIONS.map(({ value, label }) => ({ value, label }));
+/** Filter select for encargado list endpoints — excludes Canjeado (2). */
+export const ESTADO_SELECT_OPTIONS = ESTADO_OPTIONS.filter((opt) =>
+    (ESTADOS_CUPON_ENCARGADO as readonly number[]).includes(opt.value)
+).map(({ value, label }) => ({ value, label }));
+
+export function isEstadoCuponEncargado(estado: number): estado is EstadoCuponEncargado {
+    return (ESTADOS_CUPON_ENCARGADO as readonly number[]).includes(estado);
+}
+
+export function parseEstadoCuponEncargado(
+    raw: string | number | undefined | null,
+    fallback: EstadoCuponEncargado = 1
+): EstadoCuponEncargado {
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(n) || !isEstadoCuponEncargado(n)) return fallback;
+    return n;
+}
 
 export function getEstadoLabel(estado: number): string {
     const option = ESTADO_OPTIONS.find((opt) => opt.value === estado);

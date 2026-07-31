@@ -28,6 +28,7 @@ import {
 import { unwrapActionResult } from '@/types/api/action-result';
 import type { ApiResponsePromocional, ApiResponsePuntos } from '@/types/codigos';
 import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { parseEstadoCuponEncargado } from '@/components/features/coupons/cuponTableConstants';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
 import { cuponCategoryId, cuponSearchFields } from '@/lib/lists/unifyCupones';
 import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
@@ -197,11 +198,15 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     const estadoPromocionalState = syncUrl
-        ? Number(urlState.getParam('estadoPromo') ?? String(estadoPromocional)) || 1
-        : estadoPromocional;
+        ? parseEstadoCuponEncargado(
+              urlState.getParam('estadoPromo') ?? String(estadoPromocional)
+          )
+        : parseEstadoCuponEncargado(estadoPromocional);
     const estadoPuntosState = syncUrl
-        ? Number(urlState.getParam('estadoPuntos') ?? String(estadoPuntos)) || 1
-        : estadoPuntos;
+        ? parseEstadoCuponEncargado(
+              urlState.getParam('estadoPuntos') ?? String(estadoPuntos)
+          )
+        : parseEstadoCuponEncargado(estadoPuntos);
 
     // Query para cupones promocionales
     const {
@@ -455,7 +460,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         (estado: number) => {
             if (syncUrl) {
                 urlState.replaceParams({
-                    estadoPromo: estado,
+                    estadoPromo: parseEstadoCuponEncargado(estado),
                     cursor: null,
                 });
             }
@@ -467,7 +472,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         (estado: number) => {
             if (syncUrl) {
                 urlState.replaceParams({
-                    estadoPuntos: estado,
+                    estadoPuntos: parseEstadoCuponEncargado(estado),
                     cursor: null,
                 });
             }

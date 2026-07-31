@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import { ClipboardList, Coins, Loader2, Plus, Target } from 'lucide-react';
 import { RefreshToolbarButton, ToolbarActionButton } from '@/components/table/TableFilters';
-import { CategoryFilterSelect } from '@/components/table/CategoryFilterSelect';
 import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
@@ -28,8 +27,6 @@ interface CuponTableToolbarProps {
     canCreate?: boolean;
     searchValue: string;
     onSearchChange: (value: string) => void;
-    categoriaValue?: number | null;
-    onCategoriaChange?: (value: number | null) => void;
 }
 
 export const CuponTableToolbar: React.FC<CuponTableToolbarProps> = ({
@@ -46,8 +43,6 @@ export const CuponTableToolbar: React.FC<CuponTableToolbarProps> = ({
     canCreate = true,
     searchValue,
     onSearchChange,
-    categoriaValue = null,
-    onCategoriaChange,
 }) => {
     const tabOptions = useMemo(
         () => [
@@ -123,12 +118,6 @@ export const CuponTableToolbar: React.FC<CuponTableToolbarProps> = ({
                             value={searchValue}
                             onChange={onSearchChange}
                         />
-                        {onCategoriaChange ? (
-                            <CategoryFilterSelect
-                                value={categoriaValue}
-                                onChange={onCategoriaChange}
-                            />
-                        ) : null}
                     </>
                 }
                 tabs={

@@ -18,7 +18,7 @@ import { usePlanEcosystem } from './PlanEcosystemProvider';
 
 function PlanComplianceAlerts({ context }: { context: PlanContext }) {
     return (
-        <>
+        <div className="space-y-2">
             {!context.isCompliant && context.exceededLimits.length > 0 ? (
                 <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
                     <div className="flex items-start gap-2">
@@ -43,7 +43,7 @@ function PlanComplianceAlerts({ context }: { context: PlanContext }) {
                     {PLAN_STATUS.suspended}
                 </div>
             ) : null}
-        </>
+        </div>
     );
 }
 
@@ -83,7 +83,7 @@ export function PlanBillingSummary() {
 
     if (isLoading && !context) {
         return (
-            <div className="space-y-6">
+            <div className="w-full space-y-3">
                 <PlanSectionHeading>{PLAN_STATUS.activeHeading}</PlanSectionHeading>
                 <PlanCardSkeleton />
             </div>
@@ -111,7 +111,7 @@ export function PlanBillingSummary() {
     );
 
     return (
-        <div className="w-full space-y-8">
+        <div className="w-full space-y-3">
             <PlanComplianceAlerts context={context} />
 
             <div className="flex flex-wrap items-center justify-between gap-3">

@@ -28,7 +28,6 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
         goPrev,
         setSorting,
         setSearch,
-        setCategoria,
         refreshAll,
         validarCodigoCliente,
         validarCodigoPromocion,
@@ -77,13 +76,6 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
                 isValidando={flow.isValidando}
                 searchValue={tableConfig.filters.search || ''}
                 onSearchChange={setSearch}
-                categoriaValue={
-                    typeof tableConfig.filters.categoria === 'number'
-                        ? tableConfig.filters.categoria
-                        : null
-                }
-                onCategoriaChange={setCategoria}
-                showCategoryFilter={tipoVista !== 'puntos'}
             />
 
             <CanjeTableOverlays

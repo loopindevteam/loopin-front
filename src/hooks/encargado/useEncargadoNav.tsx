@@ -78,7 +78,7 @@ export function useEncargadoNav() {
             id: 'dashboard',
             label: 'Dashboard',
             icon: <LayoutDashboard size={22} />,
-            description: 'Vista general del restaurante',
+            description: 'Vista general del comercio',
         },
         {
             id: 'ventas',

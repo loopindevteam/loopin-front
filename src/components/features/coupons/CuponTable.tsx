@@ -45,7 +45,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         refreshPuntos,
         tableConfig,
         setSearch,
-        setCategoria,
         setLimite,
         goNext,
         goPrev,
@@ -86,8 +85,10 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
     return (
         <div className={className}>
-            <PlanLimitBanner limitGate={cuponLimitGate} />
-            <PlanInlineLimitAlerts className="mb-4" />
+            <div className="mb-4 flex flex-wrap items-center gap-2 empty:hidden">
+                <PlanLimitBanner limitGate={cuponLimitGate} />
+                <PlanInlineLimitAlerts />
+            </div>
             <CuponTableToolbar
                 tipoVista={tipoVista}
                 setTipoVista={setTipoVista}
@@ -102,12 +103,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 canCreate={canManageBusiness && cuponLimitGate.canProceed}
                 searchValue={tableConfig.filters.search || ''}
                 onSearchChange={setSearch}
-                categoriaValue={
-                    typeof tableConfig.filters.categoria === 'number'
-                        ? tableConfig.filters.categoria
-                        : null
-                }
-                onCategoriaChange={setCategoria}
             />
 
             {error && (

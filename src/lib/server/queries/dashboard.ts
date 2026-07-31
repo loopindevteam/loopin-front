@@ -20,11 +20,23 @@ function withDateQuery(path: string, range: DashboardDateRange): string {
     return `${path}?${q.toString()}`;
 }
 
-function defaultDashboardDateRange(): DashboardDateRange {
+function toLocalYmd(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+}
+
+/** Rango inclusivo de los últimos `days` días (hoy cuenta como día 1). */
+function dashboardDateRangeForLastDays(days: number): DashboardDateRange {
     const today = new Date();
-    const start = new Date(today.getFullYear(), today.getMonth(), 1);
-    const toYmd = (d: Date) => d.toISOString().slice(0, 10);
-    return { fecha_desde: toYmd(start), fecha_hasta: toYmd(today) };
+    const start = new Date(today);
+    start.setDate(today.getDate() - (days - 1));
+    return { fecha_desde: toLocalYmd(start), fecha_hasta: toLocalYmd(today) };
+}
+
+function defaultDashboardDateRange(): DashboardDateRange {
+    return dashboardDateRangeForLastDays(30);
 }
 
 async function getDashboardHistorical(

@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Building, MapPin, Phone, Tag, Coins, Palette } from 'lucide-react';
+import { Building, MapPin, Phone, Tag, Palette } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import Button from '@/components/ui/buttons/Button';
 import Input from '@/components/ui/inputs/Input';
+import RelacionPuntosInput from '@/components/ui/inputs/RelacionPuntosInput';
 import { Select } from '@/components/ui/inputs/Select';
 import { COMMERCE_PAGE } from '@/lib/business/commerce';
 import { resolveBrandColor } from '@/lib/business/brand';
@@ -230,15 +231,20 @@ export default function CommerceEditForm() {
                         </>
                     )}
 
-                    <Input
-                        type="number"
-                        label="Relación de puntos ($1 = X puntos)"
-                        icon={<Coins />}
-                        step="0.01"
-                        disabled={!isEditing}
-                        readOnly={!isEditing}
-                        error={errors.suc_relacion_puntos?.message}
-                        {...register('suc_relacion_puntos', { valueAsNumber: true })}
+                    <Controller
+                        control={control}
+                        name="suc_relacion_puntos"
+                        render={({ field }) => (
+                            <RelacionPuntosInput
+                                name={field.name}
+                                value={field.value}
+                                onChange={field.onChange}
+                                onBlur={field.onBlur}
+                                disabled={!isEditing}
+                                readOnly={!isEditing}
+                                error={errors.suc_relacion_puntos?.message}
+                            />
+                        )}
                     />
 
                     <Controller

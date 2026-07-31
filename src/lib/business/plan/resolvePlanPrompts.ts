@@ -87,6 +87,6 @@ export function resolvePlanPrompts({
     }
 
     return prompts
-        .filter((prompt) => prompt.dismissible || !dismissedIds.has(prompt.id))
+        .filter((prompt) => !prompt.dismissible || !dismissedIds.has(prompt.id))
         .sort((a, b) => b.priority - a.priority);
 }

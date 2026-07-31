@@ -20,7 +20,7 @@ import {
 } from '@/lib/business/plan';
 import { CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData } from '@/components/modals/CuponModalPaso2Puntos';
-import { ESTADO_OPTIONS } from './cuponTableConstants';
+import { ESTADO_OPTIONS, parseEstadoCuponEncargado } from './cuponTableConstants';
 import { CuponModalState } from './CuponTableModals';
 
 export interface UseCuponTableFlowParams {
@@ -332,7 +332,7 @@ export function useCuponTableFlow({
     };
 
     const handleEstadoChange = (nuevoEstado: string | number) => {
-        const estado = typeof nuevoEstado === 'string' ? parseInt(nuevoEstado) : nuevoEstado;
+        const estado = parseEstadoCuponEncargado(nuevoEstado);
 
         if (tipoVista === 'promocional') {
             setEstadoPromocional(estado);

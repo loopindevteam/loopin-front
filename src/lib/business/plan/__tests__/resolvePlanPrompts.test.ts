@@ -103,6 +103,27 @@ describe('resolvePlanPrompts', () => {
         expect(prompts.some((p) => p.id === 'current-plan-strip')).toBe(true);
     });
 
+    it('hides dismissible inline warnings that were dismissed', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'inline',
+            pathname: '/res/dashboard',
+            limitUsage: [
+                {
+                    code: 'cupones_promocion_activos_max',
+                    label: 'Cupones promocionales',
+                    usage: 9,
+                    max: 10,
+                    status: 'warning',
+                },
+            ],
+            dismissedIds: new Set(['limit-warning-cupones_promocion_activos_max']),
+        });
+        expect(
+            prompts.some((p) => p.id === 'limit-warning-cupones_promocion_activos_max')
+        ).toBe(false);
+    });
+
     it('shows suspended banner', () => {
         const suspended: ComplianceResponse = {
             ...freeCompliance,

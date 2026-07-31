@@ -3,7 +3,6 @@ import React, { useState, useCallback } from 'react';
 import { DataTable } from '@/components/table/DataTable';
 import { TABLE_EMPTY_ICONS } from '@/components/table/tableEmptyIcons';
 import { RefreshToolbarButton, ToolbarActionButton } from '@/components/table/TableFilters';
-import { CategoryFilterSelect } from '@/components/table/CategoryFilterSelect';
 import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
@@ -50,7 +49,6 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
         goPrev,
         setSorting,
         setSearch,
-        setCategory,
         createProducto,
         updateProducto,
         deleteProducto,
@@ -319,8 +317,10 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
 
     return (
         <div className={className}>
-            <PlanLimitBanner limitGate={productLimitGate} />
-            <PlanInlineLimitAlerts className="mb-4" />
+            <div className="mb-4 flex flex-wrap items-center gap-2 empty:hidden">
+                <PlanLimitBanner limitGate={productLimitGate} />
+                <PlanInlineLimitAlerts />
+            </div>
             <TablePageShell
                 title="Gestión de productos"
                 actions={
@@ -343,21 +343,11 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
             >
                 <TableToolbarRow
                     filters={
-                        <>
-                            <TableSearchInput
-                                value={tableConfig.filters.search || ''}
-                                onChange={setSearch}
-                                placeholder="Buscar producto..."
-                            />
-                            <CategoryFilterSelect
-                                value={
-                                    typeof tableConfig.filters.categoria === 'number'
-                                        ? tableConfig.filters.categoria
-                                        : null
-                                }
-                                onChange={setCategory}
-                            />
-                        </>
+                        <TableSearchInput
+                            value={tableConfig.filters.search || ''}
+                            onChange={setSearch}
+                            placeholder="Buscar producto..."
+                        />
                     }
                 />
             </TablePageShell>

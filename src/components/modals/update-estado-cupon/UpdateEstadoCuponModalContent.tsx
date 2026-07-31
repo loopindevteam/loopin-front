@@ -134,37 +134,37 @@ export const UpdateEstadoCuponModalContent: React.FC<UpdateEstadoCuponModalConte
         {estadosValidos.length > 0 ? (
             <div className="space-y-4">
                 <p className="cupon-modal-section-label">Nuevo estado</p>
-                <div className="flex flex-col gap-4 sm:flex-row">
-                    {estadosValidos.map((estado) => {
-                        const EstadoIcon = estado.Icon;
-                        return (
-                            <button
-                                type="button"
-                                key={estado.id}
-                                className={`${estado.bgColor
-                                    } flex-1 cursor-pointer rounded-lg border p-4 text-left transition-all duration-200 hover:shadow-md ${selectedEstado === estado.id
-                                        ? "ring-2 ring-white shadow-lg sm:scale-[1.02]"
-                                        : "hover:scale-[1.01]"
-                                    }`}
-                                onClick={() => onSelectEstado(estado.id)}
-                            >
-                                <div className="flex items-start gap-3">
-                                    <EstadoIcon className={`size-8 shrink-0 ${estado.iconClass}`} strokeWidth={2} aria-hidden />
-                                    <div className="min-w-0 flex-1">
-                                        <p className={`font-bold ${estado.color}`}>
-                                            {estado.label}
-                                        </p>
-                                        <p className={`text-sm ${estado.descriptionColor}`}>
-                                            {estado.description}
-                                        </p>
-                                    </div>
-                                    {selectedEstado === estado.id && (
-                                        <div className="shrink-0 rounded-full bg-[var(--violet-600)] p-1.5 text-white ring-2 ring-white">
-                                            <Check className="size-4" strokeWidth={2.5} aria-hidden />
-                                        </div>
-                                    )}
-                                </div>
-                            </button>
+                                <div className="flex flex-col gap-3 p-0.5 sm:flex-row sm:gap-4">
+                                    {estadosValidos.map((estado) => {
+                                        const EstadoIcon = estado.Icon;
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={estado.id}
+                                                className={`${estado.bgColor
+                                                    } flex-1 cursor-pointer rounded-lg border p-4 text-left transition-all duration-200 hover:shadow-md ${selectedEstado === estado.id
+                                                        ? "border-[var(--violet)] ring-2 ring-[var(--violet)] shadow-lg"
+                                                        : ""
+                                                    }`}
+                                                onClick={() => onSelectEstado(estado.id)}
+                                            >
+                                                <div className="flex items-start gap-3">
+                                                    <EstadoIcon className={`size-8 shrink-0 ${estado.iconClass}`} strokeWidth={2} aria-hidden />
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className={`font-bold ${estado.color}`}>
+                                                            {estado.label}
+                                                        </p>
+                                                        <p className={`text-sm ${estado.descriptionColor}`}>
+                                                            {estado.description}
+                                                        </p>
+                                                    </div>
+                                                    {selectedEstado === estado.id && (
+                                                        <div className="shrink-0 rounded-full bg-[var(--violet)] p-1.5 text-white shadow-sm">
+                                                            <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </button>
                         );
                     })}
                 </div>

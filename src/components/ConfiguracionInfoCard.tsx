@@ -1,17 +1,22 @@
 import React from 'react';
-import { Store, MapPin, Palette, Coins } from 'lucide-react';
+import { Store, MapPin, Palette } from 'lucide-react';
 import Input from './ui/inputs/Input';
+import RelacionPuntosInput from './ui/inputs/RelacionPuntosInput';
 import { Sucursal } from '@/types/sucursal';
 
 interface ConfiguracionInfoCardProps {
     data: Sucursal;
     isEditing: boolean;
+    onRelacionChange?: (relacion: number) => void;
 }
 
 export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
     data,
-    isEditing
+    isEditing,
+    onRelacionChange,
 }) => {
+    const relacion = Number(data.suc_relacion_puntos) || 0;
+
     return (
         <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="flex items-center space-x-3 mb-4">
@@ -29,7 +34,6 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
             </div>
 
             <div className="space-y-4">
-                {/* Nombre del Restaurante */}
                 <div>
                     {isEditing ? (
                         <Input
@@ -49,7 +53,6 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     )}
                 </div>
 
-                {/* Dirección */}
                 <div>
                     {isEditing ? (
                         <Input
@@ -70,29 +73,13 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
                     )}
                 </div>
 
-                {/* Relación de Puntos */}
-                <div>
-                    {isEditing ? (
-                        <Input
-                            type="number"
-                            label="Relación de puntos ($1 = X puntos)"
-                            icon={<Coins />}
-                            step="0.01"
-                            defaultValue={data.suc_relacion_puntos}
-                        />
-                    ) : (
-                        <Input
-                            type="text"
-                            label="Relación de puntos ($1 = X puntos)"
-                            icon={<Coins />}
-                            value={`${data.suc_relacion_puntos} puntos por peso`}
-                            disabled
-                            readOnly
-                        />
-                    )}
-                </div>
+                <RelacionPuntosInput
+                    value={relacion}
+                    onChange={onRelacionChange}
+                    disabled={!isEditing}
+                    readOnly={!isEditing}
+                />
 
-                {/* Color del tema */}
                 <div>
                     {isEditing ? (
                         <>

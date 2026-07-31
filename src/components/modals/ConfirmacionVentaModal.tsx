@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Button from '../ui/buttons/Button';
 import { maskDNI, formatPuntos } from '@/utils/utils';
+import { formatRelacionPuntosLabel } from '@/lib/business/commerce';
 
 interface ConfirmacionVentaModalProps {
     visibility: {
@@ -140,10 +141,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                                 <DetailRow
                                     icon={Award}
                                     label="Relación"
-                                    value={`$${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2,
-                                    })} = 1 punto`}
+                                    value={formatRelacionPuntosLabel(ventaData.relacion_puntos)}
                                 />
                             ) : null}
                         </div>

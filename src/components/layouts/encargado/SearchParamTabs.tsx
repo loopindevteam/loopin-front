@@ -20,7 +20,7 @@ export default function SearchParamTabs<T extends string>({
 }: SearchParamTabsProps<T>) {
     return (
         <div
-            className={`shrink-0 flex gap-2 overflow-x-auto pb-4 border-b border-[var(--violet-100)] mb-4 ${className}`}
+            className={`shrink-0 flex gap-2 overflow-x-auto pb-2 border-b border-[var(--violet-100)] mb-2 ${className}`}
             role="tablist"
         >
             {tabs.map((tab) => {

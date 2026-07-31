@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { RefreshToolbarButton, ToolbarActionButton } from '@/components/table/TableFilters';
-import { CategoryFilterSelect } from '@/components/table/CategoryFilterSelect';
 import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
@@ -30,9 +29,6 @@ interface CanjeTableToolbarProps {
     isValidando: boolean;
     searchValue: string;
     onSearchChange: (value: string) => void;
-    categoriaValue?: number | null;
-    onCategoriaChange?: (value: number | null) => void;
-    showCategoryFilter?: boolean;
 }
 
 export const CanjeTableToolbar: React.FC<CanjeTableToolbarProps> = ({
@@ -45,9 +41,6 @@ export const CanjeTableToolbar: React.FC<CanjeTableToolbarProps> = ({
     isValidando,
     searchValue,
     onSearchChange,
-    categoriaValue = null,
-    onCategoriaChange,
-    showCategoryFilter = true,
 }) => {
     const isBusy = isCanjeing || isValidando;
 
@@ -104,18 +97,10 @@ export const CanjeTableToolbar: React.FC<CanjeTableToolbarProps> = ({
         >
             <TableToolbarRow
                 filters={
-                    <>
-                        <TableSearchInput
-                            value={searchValue}
-                            onChange={onSearchChange}
-                        />
-                        {showCategoryFilter && onCategoriaChange ? (
-                            <CategoryFilterSelect
-                                value={categoriaValue}
-                                onChange={onCategoriaChange}
-                            />
-                        ) : null}
-                    </>
+                    <TableSearchInput
+                        value={searchValue}
+                        onChange={onSearchChange}
+                    />
                 }
                 tabs={
                     <TableViewTabs

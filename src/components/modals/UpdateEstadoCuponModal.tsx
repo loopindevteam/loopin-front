@@ -138,7 +138,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                 />
 
                 <div
-                    className={`min-h-0 flex-1 overflow-y-auto pr-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
+                    className={`min-h-0 flex-1 overflow-y-auto px-0.5 pb-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 -translate-y-4"
                         }`}

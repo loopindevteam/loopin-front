@@ -169,8 +169,10 @@ export const VentaTable: React.FC<VentaTableProps> = ({
 
     return (
         <div className={className}>
-            <PlanLimitBanner limitGate={ventaLimitGate} />
-            <PlanInlineLimitAlerts className="mb-4" />
+            <div className="mb-4 flex flex-wrap items-center gap-2 empty:hidden">
+                <PlanLimitBanner limitGate={ventaLimitGate} />
+                <PlanInlineLimitAlerts />
+            </div>
             <TablePageShell
                 title="Historial de ventas"
                 actions={
