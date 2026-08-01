@@ -28,8 +28,10 @@ export function Button({
 
   return (
     <Pressable
+      accessibilityRole="button"
       {...props}
       disabled={isDisabled}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={(state) => [
         styles.base,
         styles[variant],
