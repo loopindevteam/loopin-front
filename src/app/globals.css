@@ -85,21 +85,38 @@
 
 /*
  * Foco visible global — DESIGN.md §9.1 (loopin-design-system): un solo
- * indicador de foco para todo elemento interactivo, no un anillo por
- * componente. Hasta ahora no existía ninguna regla global de :focus-visible
- * en esta app (A11Y-01 del audit); esto es la base sobre la que Button,
- * Input y el resto dejan de reinventar su propio tratamiento de foco.
- * Usa --violet en vez de un token de @loopin/design-tokens porque esta
- * app todavía no proyecta esos tokens como custom properties CSS — ver
- * loopin-design-system/patterns/MIGRATION_MATRIX.md fila 1 (web).
+ * indicador de foco, no un anillo por componente. Se corrigió el alcance
+ * de esta regla después de escribirla: 12 archivos de esta app (inputs,
+ * selects, botones de modales/tablas/landing) ya suprimen el outline
+ * nativo con `outline-none` y arman su propio ring vía `focus-within`.
+ * Como `elemento:focus-visible` tiene más especificidad que una sola
+ * clase de Tailwind, una regla global sobre input/select/textarea/button
+ * hubiera GANADO por encima del ring propio de cada componente — el mismo
+ * doble anillo que se corrigió en loopin-design-system, reintroducido acá
+ * por una regla demasiado amplia. Por eso el alcance queda reducido a los
+ * elementos que hoy no tienen ningún tratamiento propio (link genérico,
+ * [tabindex], <summary>). Button, Input, Select, etc. reciben su propio
+ * foco scopeado a medida que se migran (ver .lp-btn-focus más abajo para
+ * Button) en vez de heredar una regla que puede chocar con un ring que ya
+ * exista en ese componente puntual.
  */
 a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/*
+ * Foco de Button (componente compartido): Button.tsx no tenía ningún
+ * outline-none propio, así que no compite con nada — se resuelve acá en
+ * vez de en el global de arriba para no tocar los otros 92 <button> sin
+ * componentizar de la app, algunos de los cuales sí ya definen su propio
+ * ring (ButtonWhp.tsx, AdminDecisionModal.tsx, TablePagination.tsx, entre
+ * otros) y quedan fuera de este paso — no se pueden verificar visualmente
+ * uno por uno en este entorno.
+ */
+.lp-btn-focus:focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 3px;
 }

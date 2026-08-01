@@ -129,7 +129,7 @@ export default function Button({
     const isDisabled = disabled || loading;
 
     const classes = `
-        transition-all duration-200 font-medium flex items-center justify-center gap-2
+        lp-btn-focus transition-all duration-200 font-medium flex items-center justify-center gap-2
         ${variantClasses[variant]}
         ${sizeClasses[size]}
         ${roundedClasses[rounded]}
