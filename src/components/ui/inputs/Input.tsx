@@ -175,16 +175,24 @@ function Input({
                     placeholder={placeholder}
                     disabled={disabled}
                     onKeyDown={handleKeyDown}
+                    aria-invalid={!!error && !disabled}
+                    aria-describedby={
+                        error && !disabled
+                            ? `${inputId}-error`
+                            : helpText
+                              ? `${inputId}-help`
+                              : undefined
+                    }
                     className={`min-w-0 w-full border-none bg-transparent font-light outline-none placeholder:font-normal ${compact || isDesktop ? "text-sm" : "text-md"} ${inputTextStyles[resolvedInputTextStyle]} input-${variant} ${type === "date" && icon ? "form-input-date-hide-native-icon cursor-pointer" : ""}`}
                     {...props}
                 />
             </div>
-            
+
             {error && !disabled && (
-                <p className="mt-1 text-sm text-red-300">{error}</p>
+                <p id={`${inputId}-error`} role="alert" className="mt-1 text-sm text-red-300">{error}</p>
             )}
             {helpText && !error && (
-                <p className={`mt-1 text-sm ${disabled ? 'text-gray-400' : (variant === 'outline' || variant === 'modal' ? 'text-[var(--violet-200)]' : 'text-gray-500')}`}>{helpText}</p>
+                <p id={`${inputId}-help`} className={`mt-1 text-sm ${disabled ? 'text-gray-400' : (variant === 'outline' || variant === 'modal' ? 'text-[var(--violet-200)]' : 'text-gray-500')}`}>{helpText}</p>
             )}
         </div>
     );

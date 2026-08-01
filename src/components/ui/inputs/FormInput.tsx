@@ -72,6 +72,14 @@ function FormInput({
                     id={inputId}
                     placeholder={placeholder}
                     disabled={disabled}
+                    aria-invalid={!!error && !disabled}
+                    aria-describedby={
+                        error && !disabled
+                            ? `${inputId}-error`
+                            : helpText
+                              ? `${inputId}-help`
+                              : undefined
+                    }
                     className={`
                         bg-transparent border-none outline-none
                         text-sm font-light w-full min-w-0
@@ -92,10 +100,10 @@ function FormInput({
             </div>
 
             {error && !disabled && (
-                <p className="mt-1 text-xs text-red-500">{error}</p>
+                <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs text-red-500">{error}</p>
             )}
             {helpText && !error && (
-                <p className="mt-1 text-xs text-[var(--violet-200)]">{helpText}</p>
+                <p id={`${inputId}-help`} className="mt-1 text-xs text-[var(--violet-200)]">{helpText}</p>
             )}
         </div>
     );

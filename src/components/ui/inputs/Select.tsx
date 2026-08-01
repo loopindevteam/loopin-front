@@ -198,6 +198,10 @@ export function Select({
                     id={selectId}
                     className={`${styles.select} ${className}`}
                     onChange={handleChange}
+                    aria-invalid={!!error}
+                    aria-describedby={
+                        error ? `${selectId}-error` : helpText ? `${selectId}-help` : undefined
+                    }
                     {...props}
                 >
                     {placeholder && (
@@ -222,10 +226,10 @@ export function Select({
             </div>
 
             {error && (
-                <p className={styles.error}>{error}</p>
+                <p id={`${selectId}-error`} role="alert" className={styles.error}>{error}</p>
             )}
             {helpText && !error && (
-                <p className={styles.helpText}>{helpText}</p>
+                <p id={`${selectId}-help`} className={styles.helpText}>{helpText}</p>
             )}
         </div>
     );
