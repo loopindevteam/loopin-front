@@ -83,6 +83,27 @@
   }
 }
 
+/*
+ * Foco visible global — DESIGN.md §9.1 (loopin-design-system): un solo
+ * indicador de foco para todo elemento interactivo, no un anillo por
+ * componente. Hasta ahora no existía ninguna regla global de :focus-visible
+ * en esta app (A11Y-01 del audit); esto es la base sobre la que Button,
+ * Input y el resto dejan de reinventar su propio tratamiento de foco.
+ * Usa --violet en vez de un token de @loopin/design-tokens porque esta
+ * app todavía no proyecta esos tokens como custom properties CSS — ver
+ * loopin-design-system/patterns/MIGRATION_MATRIX.md fila 1 (web).
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

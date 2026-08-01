@@ -29,6 +29,22 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     iconPosition?: "left" | "right";
 }
 
+// DESIGN.md §10.1 documenta 5 variantes (primary/secondary/quiet/danger/
+// icon-only); esta lista tiene 14 porque nunca se consolidó (CMP-01 del
+// audit). No se renombra ni se colapsa acá — 26 call-sites dependen de
+// estos nombres exactos y tocarlos sin poder verificar visualmente cada
+// pantalla es más riesgo del que vale este paso. Mapeo de referencia para
+// cuando se haga esa consolidación real (ver MIGRATION_MATRIX.md fila 2):
+//   primary            → primary
+//   secondary, outline  → secondary
+//   ghost, link, modalQuiet → quiet
+//   danger, glass-danger → danger
+//   success, warning, promocion, puntos → variantes semánticas que
+//     DESIGN.md no separa a nivel de Button (el estado va en Badge/Alert,
+//     no en el color del botón) — candidatas a eliminarse, no a rebautizarse
+//   light, glass, cta → decorativas de superficies específicas (auth,
+//     landing); evaluar si son casos reales de "sobre superficie de marca"
+//     (DESIGN.md permite variar el color de foco/hover ahí) o solo deuda.
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     primary:
         "bg-[var(--violet-200)] text-[var(--white)] border border-[var(--violet-200)] hover:bg-transparent hover:text-[var(--violet)]",
@@ -59,10 +75,15 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
         "bg-transparent text-[var(--gray-600)] border-none shadow-none hover:font-bold hover:text-[var(--violet)] hover:bg-[var(--violet-50)] font-semibold",
 };
 
+// min-h-11 = 44px (target mínimo web/iOS), min-h-12 = 48px (target
+// comfortable). "sm" reduce tipografía y padding horizontal, no el target
+// táctil — DESIGN.md §10.1: "Small solo reduce la caja visual; el target
+// conserva el mínimo de su plataforma" (ver también RSP-04 del audit,
+// donde "sm" no llegaba a ningún mínimo).
 const sizeClasses: Record<"sm" | "md" | "lg", string> = {
-    sm: "text-sm px-3 py-1",
-    md: "text-base px-4 py-2",
-    lg: "text-lg px-6 py-3",
+    sm: "text-sm px-3 py-1 min-h-11",
+    md: "text-base px-4 py-2 min-h-11",
+    lg: "text-lg px-6 py-3 min-h-12",
 };
 
 const roundedClasses: Record<"sm" | "md" | "lg" | "xl" | "2xl" | "full", string> = {
@@ -135,6 +156,7 @@ export default function Button({
             type={type}
             className={classes}
             disabled={isDisabled}
+            aria-busy={loading}
             {...props}
         >
             {content}
