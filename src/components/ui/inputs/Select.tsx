@@ -56,7 +56,7 @@ export function Select({
                 container: "flex w-full flex-col gap-2",
                 label: `block text-sm font-medium text-[var(--violet-100)] mb-2`,
                 selectWrapper: `relative flex items-center rounded-md w-full focus-within:ring-2 border transition-all duration-200 ${error
-                    ? 'border-red-300 focus-within:ring-red-300'
+                    ? 'border-[var(--error-400)] focus-within:ring-[var(--error-400)]'
                     : 'border-[var(--violet-200)] focus-within:ring-[var(--violet-200)] bg-transparent hover:border-white'
                     } ${props.disabled ? 'opacity-50 cursor-not-allowed' : ''}`,
                 iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet-100)] z-20",
@@ -64,7 +64,7 @@ export function Select({
                 select: `w-full bg-transparent border-none outline-none text-lg font-light text-white py-2 appearance-none ${icon ? 'pl-10' : 'pl-3'} pr-10 ${props.disabled ? 'cursor-not-allowed' : ''}`,
                 option: "bg-[var(--violet-200)] text-white",
                 placeholderOption: "bg-[var(--violet-200)] text-[var(--violet-50)]",
-                error: "mt-1 text-sm text-red-300",
+                error: "mt-1 text-sm text-[var(--error-400)]",
                 helpText: "text-sm text-[var(--violet-200)] mt-1"
             };
         }
@@ -74,15 +74,15 @@ export function Select({
                 container: "w-full",
                 label: "block text-xs font-medium text-[var(--violet)] mb-1",
                 selectWrapper: `relative flex items-center rounded-md px-3 w-full h-12 border transition-all duration-200 focus-within:ring-2 ${error
-                    ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200'
+                    ? 'border-[var(--error)] focus-within:border-[var(--error)] focus-within:ring-[var(--error-100)]'
                     : 'border-[var(--violet-200)] focus-within:border-[var(--violet)] focus-within:ring-[var(--violet-200)]'
-                    } ${props.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'bg-transparent'}`,
+                    } ${props.disabled ? 'opacity-50 cursor-not-allowed bg-[var(--gray-100)]' : 'bg-transparent'}`,
                 iconContainer: "w-5 h-5 mr-2 flex items-center justify-center flex-shrink-0 pointer-events-none text-[var(--violet)]",
                 arrowContainer: "w-5 h-5 ml-2 flex items-center justify-center flex-shrink-0 pointer-events-none text-[var(--violet-200)]",
                 select: `min-w-0 w-full bg-transparent border-none outline-none text-sm font-light text-[var(--violet)] appearance-none ${props.disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`,
-                option: "text-gray-700 font-light",
+                option: "text-[var(--gray-700)] font-light",
                 placeholderOption: "text-[var(--violet-200)] font-light",
-                error: "mt-1 text-xs text-red-500",
+                error: "mt-1 text-xs text-[var(--error)]",
                 helpText: "mt-1 text-xs text-[var(--violet-200)]",
             };
         }
@@ -92,16 +92,16 @@ export function Select({
                 container: "w-full",
                 label: "block text-sm font-medium mb-2 text-[var(--black)]",
                 selectWrapper: `relative flex items-center rounded-md w-full focus-within:ring-2 border transition-all duration-200 ${error
-                    ? "bg-[var(--violet-50)] focus-within:ring-red-300 border-red-500"
+                    ? "bg-[var(--violet-50)] focus-within:ring-[var(--error-400)] border-[var(--error)]"
                     : "bg-[var(--violet-50)] focus-within:ring-[var(--violet-200)] border-transparent"
                     } ${props.disabled ? "opacity-50 cursor-not-allowed" : ""}`,
                 iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet)] z-10",
                 arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet-200)] z-10",
                 select: `w-full bg-transparent border-none outline-none text-lg font-light text-[var(--violet)] py-2 appearance-none ${icon ? 'pl-10' : 'pl-3'} pr-10 ${props.disabled ? "cursor-not-allowed" : ""}`,
-                option: "text-gray-700 font-light",
+                option: "text-[var(--gray-700)] font-light",
                 placeholderOption: "text-[var(--violet-200)] font-light",
-                error: "mt-1 text-sm text-red-300",
-                helpText: "mt-1 text-sm text-gray-500",
+                error: "mt-1 text-sm text-[var(--error-400)]",
+                helpText: "mt-1 text-sm text-[var(--gray-500)]",
             };
         }
 
@@ -110,16 +110,16 @@ export function Select({
                 container: "w-full",
                 label: "block text-sm font-medium mb-2 text-[var(--black)]",
                 selectWrapper: `relative flex items-center rounded-md w-full focus-within:ring-2 border transition-all duration-200 group ${error
-                    ? "bg-transparent focus-within:ring-red-300 border-red-500"
+                    ? "bg-transparent focus-within:ring-[var(--error-400)] border-[var(--error)]"
                     : "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet)] hover:bg-[var(--violet)] hover:border-[var(--violet)]"
                     } ${props.disabled ? "opacity-50 cursor-not-allowed" : ""}`,
                 iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet)] group-hover:text-white z-10",
                 arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet)] group-hover:text-white z-10",
                 select: `w-full bg-transparent border-none outline-none text-sm font-light text-[var(--violet)] group-hover:text-white py-2 appearance-none ${icon ? 'pl-10' : 'pl-3'} pr-10 ${props.disabled ? "cursor-not-allowed" : ""}`,
-                option: "text-gray-700 font-light bg-white",
+                option: "text-[var(--gray-700)] font-light bg-white",
                 placeholderOption: "text-[var(--violet-200)] font-light",
-                error: "mt-1 text-sm text-red-300",
-                helpText: "mt-1 text-sm text-gray-500",
+                error: "mt-1 text-sm text-[var(--error-400)]",
+                helpText: "mt-1 text-sm text-[var(--gray-500)]",
             };
         }
 
@@ -127,34 +127,34 @@ export function Select({
             if (compact) {
                 return {
                     container: "flex w-full flex-col gap-1",
-                    label: "text-xs font-medium text-gray-600",
+                    label: "text-xs font-medium text-[var(--gray-600)]",
                     selectWrapper: "relative w-full",
                     iconContainer: "absolute inset-y-0 left-0 z-10 flex items-center pl-2.5 pointer-events-none text-[var(--violet-200)]",
                     arrowContainer: "absolute inset-y-0 right-0 z-10 flex items-center pr-2 pointer-events-none text-[var(--violet-200)]",
-                    select: `w-full appearance-none rounded-md border bg-white text-xs font-light text-gray-700 transition-all duration-200 focus:border-[var(--violet-200)] focus:outline-none focus:ring-2 focus:ring-[var(--violet-200)] ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
+                    select: `w-full appearance-none rounded-md border bg-white text-xs font-light text-[var(--gray-700)] transition-all duration-200 focus:border-[var(--violet-200)] focus:outline-none focus:ring-2 focus:ring-[var(--violet-200)] ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
                         ? "border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]"
                         : "border-[var(--violet-100)] hover:border-[var(--violet-200)]"
-                        } ${props.disabled ? "cursor-not-allowed bg-gray-100 opacity-50" : ""}`,
-                    option: "text-gray-700 font-light",
-                    placeholderOption: "text-gray-500",
+                        } ${props.disabled ? "cursor-not-allowed bg-[var(--gray-100)] opacity-50" : ""}`,
+                    option: "text-[var(--gray-700)] font-light",
+                    placeholderOption: "text-[var(--gray-500)]",
                     error: "mt-1 text-xs text-[var(--rose)]",
-                    helpText: "mt-1 text-xs text-gray-400",
+                    helpText: "mt-1 text-xs text-[var(--gray-400)]",
                 };
             }
             return {
                 container: "flex w-full flex-col gap-2",
-                label: "text-sm font-medium text-gray-600",
+                label: "text-sm font-medium text-[var(--gray-600)]",
                 selectWrapper: "relative w-full",
                 iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet-200)] z-10",
                 arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet-200)] z-10",
-                select: `w-full rounded-lg text-sm font-light bg-white border text-gray-700 focus:outline-none focus:ring-2 appearance-none py-3 transition-all duration-200 ${icon ? "pl-10" : "pl-3"} pr-10 ${error
+                select: `w-full rounded-lg text-sm font-light bg-white border text-[var(--gray-700)] focus:outline-none focus:ring-2 appearance-none py-3 transition-all duration-200 ${icon ? "pl-10" : "pl-3"} pr-10 ${error
                     ? "border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]"
                     : "border-[var(--violet-100)] focus:ring-[var(--violet-200)] focus:border-[var(--violet-200)] hover:border-[var(--violet-200)]"
-                    } ${props.disabled ? "opacity-50 cursor-not-allowed bg-gray-100" : ""}`,
-                option: "text-gray-700 font-light",
-                placeholderOption: "text-gray-500",
+                    } ${props.disabled ? "opacity-50 cursor-not-allowed bg-[var(--gray-100)]" : ""}`,
+                option: "text-[var(--gray-700)] font-light",
+                placeholderOption: "text-[var(--gray-500)]",
                 error: "text-sm text-[var(--rose)] mt-1",
-                helpText: "text-sm text-gray-400 mt-1",
+                helpText: "text-sm text-[var(--gray-400)] mt-1",
             };
         }
 
@@ -165,14 +165,14 @@ export function Select({
             selectWrapper: "relative w-full",
             iconContainer: "absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--violet-200)] z-10",
             arrowContainer: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[var(--violet-200)] z-10",
-            select: `w-full rounded-lg text-sm font-light bg-white border text-gray-700 focus:outline-none focus:ring-2 appearance-none py-3 transition-all duration-200 ${icon ? 'pl-10' : 'pl-3'} pr-10 ${error
+            select: `w-full rounded-lg text-sm font-light bg-white border text-[var(--gray-700)] focus:outline-none focus:ring-2 appearance-none py-3 transition-all duration-200 ${icon ? 'pl-10' : 'pl-3'} pr-10 ${error
                 ? 'border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]'
                 : 'border-[var(--violet-100)] focus:ring-[var(--violet-200)] focus:border-[var(--violet-200)] hover:border-[var(--violet-200)]'
-                } ${props.disabled ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`,
-            option: "text-gray-700 font-light",
-            placeholderOption: "text-gray-500",
+                } ${props.disabled ? 'opacity-50 cursor-not-allowed bg-[var(--gray-100)]' : ''}`,
+            option: "text-[var(--gray-700)] font-light",
+            placeholderOption: "text-[var(--gray-500)]",
             error: "text-sm text-[var(--rose)] mt-1",
-            helpText: "text-sm text-gray-400 mt-1"
+            helpText: "text-sm text-[var(--gray-400)] mt-1"
         };
     };
 

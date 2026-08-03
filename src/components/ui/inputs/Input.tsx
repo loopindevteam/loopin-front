@@ -14,8 +14,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const variantStyles = {
     default: "bg-[var(--violet-50)] focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-[var(--violet)] transition-all duration-200",
-    error: "bg-[var(--violet-50)] focus-within:ring-red-300 border-red-500",
-    success: "bg-[var(--violet-50)] focus-within:ring-green-300 border-green-500",
+    error: "bg-[var(--violet-50)] focus-within:ring-[var(--error-400)] border-[var(--error)]",
+    success: "bg-[var(--violet-50)] focus-within:ring-[var(--success-400)] border-[var(--success)]",
     outline: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet)] hover:bg-[var(--violet)] hover:border-[var(--violet)] transition-all duration-200",
     minimal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] hover:border-[var(--violet)] transition-all duration-200",
     modal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] transition-all duration-200",
@@ -23,21 +23,21 @@ const variantStyles = {
 };
 
 const disabledStyles = {
-    default: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    error: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    success: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    outline: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    minimal: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    modal: "bg-gray-100 border-gray-300 cursor-not-allowed",
-    desktop: "bg-gray-100 border-gray-300 cursor-not-allowed opacity-50",
+    default: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    error: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    success: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    outline: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    minimal: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    modal: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed",
+    desktop: "bg-[var(--gray-100)] border-[var(--gray-300)] cursor-not-allowed opacity-50",
 };
 
 const labelColorStyles = {
     default: "text-[var(--black)]",
     outline: "text-[var(--violet-100)]",
     modal: "text-[var(--violet-100)]",
-    desktop: "text-gray-600",
-    disabled: "text-gray-400",
+    desktop: "text-[var(--gray-600)]",
+    disabled: "text-[var(--gray-400)]",
 };
 
 const inputTextStyles = {
@@ -45,10 +45,10 @@ const inputTextStyles = {
     error: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68]",
     success: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68]",
     outline: "text-[var(--violet)] placeholder:text-[var(--violet)] placeholder:opacity-[0.68] group-hover:text-white group-hover:placeholder:text-white group-hover:placeholder:opacity-90",
-    minimal: "text-[var(--black)] placeholder:text-gray-500 placeholder:opacity-80",
+    minimal: "text-[var(--black)] placeholder:text-[var(--gray-500)] placeholder:opacity-80",
     modal: "text-white placeholder:text-[var(--violet-100)] placeholder:opacity-[0.82]",
-    disabled: "text-gray-400 placeholder:text-gray-400 cursor-not-allowed",
-    desktop: "text-sm text-gray-700 placeholder:text-gray-500 placeholder:opacity-100",
+    disabled: "text-[var(--gray-400)] placeholder:text-[var(--gray-400)] cursor-not-allowed",
+    desktop: "text-sm text-[var(--gray-700)] placeholder:text-[var(--gray-500)] placeholder:opacity-100",
 };
 
 const iconStyles = {
@@ -58,7 +58,7 @@ const iconStyles = {
     /** Modal violeta: icono claro y un poco más grande para buen contraste */
     modal: "text-white opacity-95 [&_svg]:size-[18px] [&_svg]:shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]",
     desktop: "text-[var(--violet-200)]",
-    disabled: "text-gray-400",
+    disabled: "text-[var(--gray-400)]",
 };
 
 function Input({
@@ -189,10 +189,10 @@ function Input({
             </div>
 
             {error && !disabled && (
-                <p id={`${inputId}-error`} role="alert" className="mt-1 text-sm text-red-300">{error}</p>
+                <p id={`${inputId}-error`} role="alert" className="mt-1 text-sm text-[var(--error-400)]">{error}</p>
             )}
             {helpText && !error && (
-                <p id={`${inputId}-help`} className={`mt-1 text-sm ${disabled ? 'text-gray-400' : (variant === 'outline' || variant === 'modal' ? 'text-[var(--violet-200)]' : 'text-gray-500')}`}>{helpText}</p>
+                <p id={`${inputId}-help`} className={`mt-1 text-sm ${disabled ? 'text-[var(--gray-400)]' : (variant === 'outline' || variant === 'modal' ? 'text-[var(--violet-200)]' : 'text-[var(--gray-500)]')}`}>{helpText}</p>
             )}
         </div>
     );

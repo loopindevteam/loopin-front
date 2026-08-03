@@ -50,17 +50,17 @@ function FormInput({
                 flex items-center rounded-md px-3 w-full h-12
                 border transition-all duration-200
                 ${error
-                    ? 'border-red-500 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-200'
+                    ? 'border-[var(--error)] focus-within:border-[var(--error)] focus-within:ring-2 focus-within:ring-[var(--error-100)]'
                     : 'border-[var(--violet-200)] focus-within:border-[var(--violet)] focus-within:ring-2 focus-within:ring-[var(--violet-200)]'
                 }
-                ${disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'bg-transparent'}
+                ${disabled ? 'opacity-50 cursor-not-allowed bg-[var(--gray-100)]' : 'bg-transparent'}
                 ${type === "date" && !disabled ? "cursor-pointer" : ""}
                 ${className}
             `}
             >
                 {icon && (
                     <div className={`w-5 h-5 mr-2 flex items-center justify-center flex-shrink-0 pointer-events-none ${
-                        error ? 'text-red-500' : 'text-[var(--violet)]'
+                        error ? 'text-[var(--error)]' : 'text-[var(--violet)]'
                     }`}>
                         {icon}
                     </div>
@@ -100,7 +100,7 @@ function FormInput({
             </div>
 
             {error && !disabled && (
-                <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs text-red-500">{error}</p>
+                <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs text-[var(--error)]">{error}</p>
             )}
             {helpText && !error && (
                 <p id={`${inputId}-help`} className="mt-1 text-xs text-[var(--violet-200)]">{helpText}</p>

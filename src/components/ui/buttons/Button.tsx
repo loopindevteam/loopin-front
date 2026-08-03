@@ -56,17 +56,14 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
         "bg-[var(--gray-200)] text-[var(--black)] border border-[var(--gray-200)] hover:bg-transparent hover:text-[var(--gray-600)]",
     outline:
         "bg-transparent text-[var(--violet)] border border-[var(--violet)] hover:bg-[var(--violet)] hover:text-[var(--white)]",
-    // danger/success/warning/promocion/puntos/glass-danger usan la paleta
-    // literal de Tailwind (red-500, green-500, ...), no las CSS vars
-    // centralizadas de globals.css/tokens.generated.css (--error, --success,
-    // --yellow-500) — a propósito, no por olvido: esos valores no coinciden
-    // exactamente (ej. Tailwind red-500 #ef4444 vs --error #d41818), así
-    // que swapearlos cambia el color real de esos botones en pantalla. Es
-    // una decisión de color, no plomería — queda fuera de este paso.
+    // promocion/puntos siguen con paleta literal de Tailwind (orange-600,
+    // green-600): no hay un token --orange en la web y "puntos" no es
+    // estrictamente el mismo verde semántico que --success — no se inventa
+    // un token nuevo acá, queda fuera de este paso.
     danger:
-        "bg-red-500 text-white border border-red-500 hover:bg-transparent hover:text-red-500",
+        "bg-[var(--error)] text-white border border-[var(--error)] hover:bg-transparent hover:text-[var(--error)]",
     success:
-        "bg-green-500 text-white border border-green-500 hover:bg-transparent hover:text-green-500",
+        "bg-[var(--success)] text-white border border-[var(--success)] hover:bg-transparent hover:text-[var(--success)]",
     light:
         "bg-[var(--violet-200)] text-[var(--violet-600)] border-[var(--violet-200)] hover:bg-white hover:text-[var(--violet)] hover:border-white",
     promocion:
@@ -74,11 +71,11 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     puntos:
         "bg-green-600 text-white border border-transparent hover:bg-transparent hover:text-white hover:border-green-600 transition-colors duration-300",
     warning:
-        "bg-yellow-500 text-white border border-yellow-500 hover:bg-transparent hover:text-yellow-500",
+        "bg-[var(--yellow-500)] text-white border border-[var(--yellow-500)] hover:bg-transparent hover:text-[var(--yellow-500)]",
     link: "bg-transparent text-[var(--violet)] border border-transparent hover:bg-transparent hover:text-[var(--violet-100)]",
     glass: "bg-white/10 text-white border border-white/10 hover:bg-white/20 backdrop-blur-sm",
     "glass-danger":
-        "bg-red-500/20 text-white border border-red-300/20 hover:bg-red-500/30 backdrop-blur-sm",
+        "bg-[var(--error)]/20 text-white border border-[var(--error-400)]/20 hover:bg-[var(--error)]/30 backdrop-blur-sm",
     modalQuiet:
         "bg-transparent font-normal text-white/75 border border-white/30 shadow-none hover:bg-white/[0.07] hover:border-white/45 hover:text-white",
     cta: "bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white border border-transparent hover:shadow-2xl hover:scale-105 font-semibold",
