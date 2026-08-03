@@ -11,7 +11,7 @@ interface BirthdayCuponCardProps {
 function BirthdayCuponCardInner({ cupon, index }: BirthdayCuponCardProps) {
     return (
         <m.div
-            className="w-full max-w-full min-w-0 bg-gradient-to-br from-violet-500 via-rose to-violet-600 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-white/20"
+            className="w-full max-w-full min-w-0 bg-gradient-to-br from-violet-500 via-rose to-violet-600 text-white rounded-[var(--lp-radius-lg)] p-4 sm:p-5 shadow-xl border border-white/20"
             initial={{ opacity: 0, scale: 0.8, y: 50, rotateY: -90 }}
             animate={{ opacity: 1, scale: 1, y: 0, rotateY: 0 }}
             transition={{

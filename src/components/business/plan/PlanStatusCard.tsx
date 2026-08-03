@@ -32,10 +32,10 @@ export default function PlanStatusCard({ context }: PlanStatusCardProps) {
                 </p>
 
                 {!context.isCompliant && context.exceededLimits.length > 0 ? (
-                    <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
+                    <div className="rounded-[var(--lp-radius-sm)] bg-[var(--lp-color-warning-surface)] border border-[var(--lp-color-warning-border)] p-3">
                         <div className="flex items-start gap-2">
-                            <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                            <div className="text-sm text-amber-800">
+                            <AlertTriangle className="w-4 h-4 text-[var(--lp-color-warning)] mt-0.5 shrink-0" />
+                            <div className="text-sm text-[var(--lp-color-warning)]">
                                 <p className="font-medium mb-1">{PLAN_STATUS.notCompliant}</p>
                                 <ul className="list-disc list-inside space-y-0.5">
                                     {context.exceededLimits.map((item) => (
