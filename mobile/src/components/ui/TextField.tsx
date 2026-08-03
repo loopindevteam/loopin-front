@@ -26,6 +26,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         {hasLeftAccessory ? <View style={styles.leftAccessory}>{leftAccessory}</View> : null}
         <TextInput
           ref={ref}
+          accessibilityLabel={label}
           {...props}
           placeholderTextColor={colors.textMuted}
           style={[
@@ -39,7 +40,12 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         {hasRightAccessory ? <View style={styles.rightAccessory}>{rightAccessory}</View> : null}
       </View>
       {error ? (
-        <AppText variant="caption" style={styles.error}>
+        <AppText
+          variant="caption"
+          style={styles.error}
+          accessibilityLiveRegion="polite"
+          accessibilityRole="alert"
+        >
           {error}
         </AppText>
       ) : null}

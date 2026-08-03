@@ -67,6 +67,8 @@ export function SearchableSelect({
       </AppText>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={`${label}: ${selected?.label ?? placeholder}`}
+        accessibilityHint="Abre una lista para elegir una opción"
         disabled={disabled}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [
