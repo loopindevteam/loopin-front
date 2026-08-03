@@ -1,80 +1,16 @@
 @import "tailwindcss";
 @import "./styles/desktop-layout.css";
+/* Colores: generados por loopin-design-system/scripts/build-web-css.mjs.
+ * No agregar/editar variables de color acá — se edita el script fuente y
+ * se regenera, para que web y el design system no diverjan de nuevo. */
+@import "./styles/tokens.generated.css";
 
 :root {
-  --background: #ffffff;
-  --white: #f9f9f9;
-  --white-100: #f4f4f4;
-
-  --foreground: #171717;
-  --black: #2a2727;
-
-  --violet-0: #f2f0fd;
-  --violet-50: #e8e4ff;
-  --violet-100: #c6baff;
-  --violet-200: #8d76fe;
-  --violet: #7b61ff;
-
-  --rose-50: #f8a5b2;
-  --rose: #ff6b81;
-  --rose-100: #ff8092;
-
-  --skyblue: #a6e3e9;
-
-  --gray-100: #f0f0f0;
-  --gray-200: #d0d0d0;
-  --gray-300: #9f9f9f;
-  --gray-400: #7c7874;
-  --gray-500: #6c6c6c;
-  --gray-600: #4c4c4c;
-  --gray-700: #2c2c2c;
-  --gray-800: #1c1c1c;
-  --gray-900: #0c0c0c;
-
   --account-status-h: 0px;
   --plan-banner-h: 0px;
   --encargado-mobile-nav-h: 0px;
   --admin-mobile-nav-h: 0px;
   --encargado-gutter: 1rem;
-  --success: #23d691;
-
-  /* Colores adicionales sugeridos */
-  --yellow-100: #fef3c7;
-  --yellow-500: #f59e0b;
-  --green-50: #ecfdf5;
-  --green-100: #d1fae5;
-  --green-400: #34d399;
-  --green-800: #065f46;
-  --red: #fef6f6;
-  --red-50: #fef2f2;
-  --red-100: #fee2e2;
-  --red-400: #f87171;
-  --red-800: #991b1b;
-
-  /* ✅ Success */
-  --success-50: #ecfdf5;
-  --success-100: #d1fae5;
-  --success-400: #34d399;
-  --success-800: #065f46;
-
-  /* ❌ Error */
-  --error-50: #fef2f2;
-  --error-100: #fee2e2;
-  --error-400: #f87171;
-  --error: #d41818;
-  --error-800: #991b1b;
-
-  /* ⚠️ Warning */
-  --warning-50: #fffbea;
-  --warning-100: #fef3c7;
-  --warning-400: #fbbf24;
-  --warning-800: #92400e;
-
-  /* ℹ️ Info */
-  --info-50: #eff6ff;
-  --info-100: #dbeafe;
-  --info-400: #60a5fa;
-  --info-800: #1e40af;
 }
 
 @media (min-width: 768px) {
