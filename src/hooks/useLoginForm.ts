@@ -81,12 +81,15 @@ export function useLoginForm(): UseLoginFormReturn {
 
             if (authError.code) {
                 switch (authError.code) {
+                    // Un mismo mensaje para "no existe" y "contraseña
+                    // incorrecta": distinguirlos revela si un email está
+                    // registrado en Loopin (enumeración de cuentas). Mobile
+                    // ya resuelve esto así (mapFirebaseAuthError) — acá se
+                    // alinea, no se inventa un criterio nuevo.
                     case 'auth/user-not-found':
-                        errorMessage = "No existe una cuenta con este email";
-                        break;
                     case 'auth/wrong-password':
                     case 'auth/invalid-credential':
-                        errorMessage = "Contraseña incorrecta";
+                        errorMessage = "Email o contraseña incorrectos";
                         break;
                     case 'auth/invalid-email':
                         errorMessage = "Email inválido";

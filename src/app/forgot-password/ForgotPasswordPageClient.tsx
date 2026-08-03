@@ -53,10 +53,21 @@ export default function ForgotPasswordPageClient() {
 
         } catch (error: unknown) {
             const code = error instanceof FirebaseError ? error.code : undefined;
+
+            // "No existe una cuenta con este email" revela si un email está
+            // registrado en Loopin (enumeración de cuentas). Mobile ya
+            // resuelve esto mostrando el mismo mensaje de éxito exista o no
+            // la cuenta (mapPasswordResetError) — acá se alinea a lo mismo
+            // en vez de mantener un criterio de seguridad distinto por
+            // plataforma.
+            if (code === 'auth/user-not-found') {
+                setUserEmail(formData.email);
+                setShowSuccess(true);
+                toast.success("Si el email existe en Loopin, vas a recibir instrucciones para recuperar la cuenta.", { id: toastId, duration: 5000 });
+                return;
+            }
+
             switch (code) {
-                case 'auth/user-not-found':
-                    toast.error("No existe una cuenta con este email", { id: toastId });
-                    break;
                 case 'auth/invalid-email':
                     toast.error("El formato del email no es válido", { id: toastId });
                     break;
