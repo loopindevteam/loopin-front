@@ -115,7 +115,7 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={onClose}
             />
             <div
@@ -124,7 +124,7 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                 aria-modal="true"
                 aria-label="Seleccioná un producto"
                 tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-8'}`}
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-8'}`}
             >
                 {/* Header */}
                 <div

@@ -148,7 +148,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={onClose}
             />
             <div
@@ -157,7 +157,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 aria-modal="true"
                 aria-label="Crear cupón de puntos"
                 tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
             >
                 <CuponModalPaso2PuntosHeader
                     isMounted={isMounted}

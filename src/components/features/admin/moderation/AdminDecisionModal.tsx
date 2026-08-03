@@ -64,7 +64,7 @@ export default function AdminDecisionModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -73,7 +73,7 @@ export default function AdminDecisionModal({
                 aria-modal="true"
                 aria-label={ADMIN_MODERATION_COPY.actions.rejectTitle}
                 tabIndex={-1}
-                className={`relative w-[95%] max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
+                className={`relative w-[95%] max-w-md max-h-[90dvh] overflow-y-auto rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] p-4 shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
                         ? 'translate-y-0 scale-100 opacity-100'
                         : 'translate-y-8 scale-95 opacity-0'
@@ -97,18 +97,18 @@ export default function AdminDecisionModal({
                         </svg>
                     </div>
 
-                    <h3 className="mb-2 text-lg font-bold text-[var(--black)]">
+                    <h3 className="mb-2 text-lg font-bold text-[var(--lp-color-text)]">
                         {ADMIN_MODERATION_COPY.actions.rejectTitle}
                     </h3>
-                    <p className="mb-4 text-sm text-[var(--gray-400)]">
+                    <p className="mb-4 text-sm text-[var(--lp-color-text-secondary)]">
                         {ADMIN_MODERATION_COPY.actions.rejectMessage}
                     </p>
                 </div>
 
-                <label className="block text-left text-sm font-medium text-[var(--black)]">
+                <label className="block text-left text-sm font-medium text-[var(--lp-color-text)]">
                     {ADMIN_MODERATION_COPY.actions.commentLabel}
                     <textarea
-                        className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-[var(--black)] outline-none focus:border-[var(--violet)]"
+                        className="mt-1 w-full rounded-[var(--lp-radius-sm)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] outline-none focus:border-[var(--violet)]"
                         rows={4}
                         value={comment}
                         onChange={(event) => setComment(event.target.value)}

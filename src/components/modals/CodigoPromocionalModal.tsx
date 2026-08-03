@@ -62,7 +62,7 @@ export default function CodigoPromocionalModal() {
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={closeAndClearModal}
             />
             <div
@@ -71,7 +71,7 @@ export default function CodigoPromocionalModal() {
                 aria-modal="true"
                 aria-label="Código promocional"
                 tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}

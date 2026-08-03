@@ -42,7 +42,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={onClose}
             />
             <div
@@ -51,7 +51,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
                 aria-modal="true"
                 aria-label="Tipo de promoción"
                 tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
+                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-95 translate-y-8'
                     }`}

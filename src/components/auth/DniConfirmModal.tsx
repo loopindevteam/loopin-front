@@ -34,7 +34,7 @@ export function DniConfirmModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={onCancel}
             />
             <div
@@ -43,7 +43,7 @@ export function DniConfirmModal({
                 aria-modal="true"
                 aria-label={title}
                 tabIndex={-1}
-                className="relative z-10 bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-gray-100"
+                className="relative z-10 bg-[var(--lp-color-surface-raised)] rounded-[var(--lp-radius-lg)] shadow-[var(--lp-shadow-lg)] max-w-md w-full p-6 border border-[var(--lp-color-border)]"
             >
                 <button
                     type="button"
@@ -58,8 +58,8 @@ export function DniConfirmModal({
                         <AlertTriangle className="w-6 h-6 text-amber-600" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-                        <p className="text-sm text-gray-600 mt-1">{description}</p>
+                        <h3 className="text-lg font-semibold text-[var(--lp-color-text)]">{title}</h3>
+                        <p className="text-sm text-[var(--lp-color-text-secondary)] mt-1">{description}</p>
                     </div>
                     <div className="w-full bg-gray-50 rounded-xl px-4 py-3">
                         <p className="text-xs text-gray-500 mb-0.5">DNI a registrar</p>

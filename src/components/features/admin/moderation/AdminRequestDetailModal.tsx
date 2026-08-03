@@ -91,7 +91,7 @@ export default function AdminRequestDetailModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -100,7 +100,7 @@ export default function AdminRequestDetailModal({
                 aria-modal="true"
                 aria-label={ADMIN_MODERATION_COPY.detail.title}
                 tabIndex={-1}
-                className={`relative w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
+                className={`relative w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] p-4 shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
                         ? 'translate-y-0 scale-100 opacity-100'
                         : 'translate-y-8 scale-95 opacity-0'
@@ -108,7 +108,7 @@ export default function AdminRequestDetailModal({
             >
                 <div className="mb-4 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="text-lg font-bold text-[var(--black)]">
+                        <h3 className="text-lg font-bold text-[var(--lp-color-text)]">
                             {ADMIN_MODERATION_COPY.detail.title}
                         </h3>
                         {detail ? (

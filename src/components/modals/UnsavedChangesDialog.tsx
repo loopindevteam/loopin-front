@@ -47,7 +47,7 @@ export default function UnsavedChangesDialog({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 h-full w-full cursor-default border-0 bg-black/40 p-0"
+                className="absolute inset-0 h-full w-full cursor-default border-0 bg-[var(--lp-color-overlay)] p-0"
                 onClick={handleClose}
                 disabled={saving}
             />
@@ -57,7 +57,7 @@ export default function UnsavedChangesDialog({
                 aria-modal="true"
                 aria-label={title}
                 tabIndex={-1}
-                className={`relative max-h-[90dvh] w-[95%] max-w-md overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
+                className={`relative max-h-[90dvh] w-[95%] max-w-md overflow-y-auto rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] p-4 shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
                         ? 'translate-y-0 scale-100 opacity-100'
                         : 'translate-y-8 scale-95 opacity-0'
@@ -80,10 +80,10 @@ export default function UnsavedChangesDialog({
                         </svg>
                     </div>
 
-                    <h3 className="mb-2 text-lg font-bold text-[var(--black)]">
+                    <h3 className="mb-2 text-lg font-bold text-[var(--lp-color-text)]">
                         {title}
                     </h3>
-                    <p className="mb-6 text-sm text-[var(--gray-400)]">
+                    <p className="mb-6 text-sm text-[var(--lp-color-text-secondary)]">
                         {message}
                     </p>
 

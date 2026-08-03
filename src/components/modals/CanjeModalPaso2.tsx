@@ -89,7 +89,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleCloseModal}
             />
             <div

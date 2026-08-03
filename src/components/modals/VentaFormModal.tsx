@@ -208,7 +208,7 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
                     <button
                         type="button"
                         aria-label="Cerrar"
-                        className="absolute inset-0 h-full w-full cursor-default border-0 bg-black/40 p-0"
+                        className="absolute inset-0 h-full w-full cursor-default border-0 bg-[var(--lp-color-overlay)] p-0"
                         onClick={handleCloseModal}
                     />
                     <div

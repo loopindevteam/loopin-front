@@ -38,7 +38,7 @@ export default function LegalDocumentsModal({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -47,19 +47,19 @@ export default function LegalDocumentsModal({
                 aria-modal="true"
                 aria-label={TERMINOS_COPY.documentTitle}
                 tabIndex={-1}
-                className={`relative flex max-h-[90dvh] w-[95%] max-w-3xl flex-col overflow-hidden rounded-2xl bg-[var(--white)] shadow-xl transition-all duration-300 ease-out ${
+                className={`relative flex max-h-[90dvh] w-[95%] max-w-3xl flex-col overflow-hidden rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'
                         : 'opacity-0 scale-95 translate-y-8'
                 }`}
             >
-                <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:px-6">
+                <div className="flex items-center justify-between gap-3 border-b border-[var(--lp-color-border)] px-4 py-3 sm:px-6">
                     <div className="min-w-0">
-                        <h3 className="truncate text-lg font-bold text-[var(--black)]">
+                        <h3 className="truncate text-lg font-bold text-[var(--lp-color-text)]">
                             {TERMINOS_COPY.documentTitle}
                         </h3>
                         {termsVersion ? (
-                            <p className="text-xs text-[var(--gray-400)]">
+                            <p className="text-xs text-[var(--lp-color-text-secondary)]">
                                 Versión {termsVersion}
                             </p>
                         ) : null}
@@ -69,7 +69,7 @@ export default function LegalDocumentsModal({
                     </Button>
                 </div>
 
-                <div className="min-h-[50vh] flex-1 bg-gray-50">
+                <div className="min-h-[50vh] flex-1 bg-[var(--lp-color-surface-subtle)]">
                     {termsUrl ? (
                         <iframe
                             title={TERMINOS_COPY.documentTitle}
@@ -77,14 +77,14 @@ export default function LegalDocumentsModal({
                             className="h-[min(70vh,640px)] w-full border-0"
                         />
                     ) : (
-                        <div className="flex h-[min(50vh,400px)] items-center justify-center px-6 text-center text-sm text-[var(--gray-400)]">
+                        <div className="flex h-[min(50vh,400px)] items-center justify-center px-6 text-center text-sm text-[var(--lp-color-text-secondary)]">
                             {TERMINOS_COPY.termsUnavailable}
                         </div>
                     )}
                 </div>
 
                 {termsUrl ? (
-                    <div className="border-t border-gray-100 px-4 py-3 sm:px-6">
+                    <div className="border-t border-[var(--lp-color-border)] px-4 py-3 sm:px-6">
                         <a
                             href={termsUrl}
                             target="_blank"

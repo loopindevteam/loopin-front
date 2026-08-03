@@ -46,7 +46,7 @@ export default function PlanUpgradeRequiredDialog({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -55,7 +55,7 @@ export default function PlanUpgradeRequiredDialog({
                 aria-modal="true"
                 aria-label={title}
                 tabIndex={-1}
-                className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${
+                className={`relative bg-[var(--lp-color-surface-raised)] border border-[var(--lp-color-border)] rounded-[var(--lp-radius-lg)] p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'
                         : 'opacity-0 scale-95 translate-y-8'
@@ -66,8 +66,8 @@ export default function PlanUpgradeRequiredDialog({
                         <Sparkles className="h-6 w-6 text-[var(--white)]" aria-hidden />
                     </div>
 
-                    <h3 className="mb-2 text-lg font-bold text-[var(--black)]">{title}</h3>
-                    <p className="mb-6 text-sm text-[var(--gray-400)]">{message}</p>
+                    <h3 className="mb-2 text-lg font-bold text-[var(--lp-color-text)]">{title}</h3>
+                    <p className="mb-6 text-sm text-[var(--lp-color-text-secondary)]">{message}</p>
 
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
                         <Button

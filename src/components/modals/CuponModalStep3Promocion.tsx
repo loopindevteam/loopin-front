@@ -262,7 +262,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={onClose}
             />
             <div
