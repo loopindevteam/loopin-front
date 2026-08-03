@@ -3,6 +3,7 @@
 import React from 'react';
 import { Calendar, TrendingUp, TrendingDown, History, CreditCard } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useHistorialTarjetaEncargado } from '@/hooks/useHistorialTarjetaEncargado';
 import { ClienteCompleto } from '@/types/clienteCompleto';
 import SpinnerLoader from '../ui/SpinerLoader';
@@ -43,6 +44,10 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
         tarjetaId: tarjetaId
     });
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+    });
 
     if (!isOpen && !isMounted) return null;
 
@@ -58,6 +63,11 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Historial de tarjeta"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${
                     isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"

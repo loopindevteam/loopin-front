@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import Button from '@/components/ui/buttons/Button';
 import { ArrowLeft, Percent } from 'lucide-react';
 import { Product } from '@/types/product';
@@ -247,6 +248,12 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+        closeOnEscape: !isSubmitting && !isLoading,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -259,6 +266,11 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Crear cupón de promoción"
+                tabIndex={-1}
                 className={`relative flex max-h-[93dvh] w-[95%] max-w-5xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                     isMounted && !effectiveIsClosing
                         ? 'opacity-100 scale-100 translate-y-0'

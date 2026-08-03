@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import Button from '../../components/ui/buttons/Button';
@@ -99,6 +100,12 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+        closeOnEscape: !isLoading,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -112,6 +119,11 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Seleccioná un producto"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-6 sm:p-8 w-[95%] max-w-6xl h-[93dvh] max-h-[93dvh] flex flex-col min-h-0 overflow-hidden shadow-xl transition-all duration-300 my-auto ${isMounted && !effectiveIsClosing ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-8'}`}
             >
                 {/* Header */}

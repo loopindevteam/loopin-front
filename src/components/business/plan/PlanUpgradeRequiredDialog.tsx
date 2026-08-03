@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import Button from '@/components/ui/buttons/Button';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import {
     PLAN_LIMIT_CTA_HREF,
     PLAN_UPGRADE_REQUIRED_COPY,
@@ -29,6 +30,11 @@ export default function PlanUpgradeRequiredDialog({
 }: PlanUpgradeRequiredDialogProps) {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -44,6 +50,11 @@ export default function PlanUpgradeRequiredDialog({
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                tabIndex={-1}
                 className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'

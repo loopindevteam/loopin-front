@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Button from '@/components/ui/buttons/Button';
 import { CheckCircle } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { logger } from '@/utils/logger';
@@ -29,6 +30,12 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
 }) => {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const [submitError, setSubmitError] = useState<string | null>(null);
+
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+        closeOnEscape: !isLoading,
+    });
 
     if (!validacion) return null;
 
@@ -86,6 +93,11 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
                 onClick={handleCloseModal}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirmar canje"
+                tabIndex={-1}
                 className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'

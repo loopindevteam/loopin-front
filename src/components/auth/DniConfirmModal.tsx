@@ -3,6 +3,7 @@
 import { AlertTriangle, X } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
 import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 export interface DniConfirmModalProps {
     dni: string;
@@ -21,6 +22,11 @@ export function DniConfirmModal({
     title = "¿El DNI es correcto?",
     description = "Revisá bien el DNI antes de continuar. No podrás modificarlo después.",
 }: DniConfirmModalProps) {
+    const { containerRef } = useModalA11y({
+        isOpen: open,
+        onClose: onCancel,
+    });
+
     if (!open) return null;
 
     return (
@@ -31,7 +37,14 @@ export function DniConfirmModal({
                 className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
                 onClick={onCancel}
             />
-            <div className="relative z-10 bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-gray-100">
+            <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                tabIndex={-1}
+                className="relative z-10 bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-gray-100"
+            >
                 <button
                     type="button"
                     onClick={onCancel}

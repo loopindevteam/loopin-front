@@ -13,6 +13,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import Button from '../ui/buttons/Button';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { maskDNI, formatPuntos } from '@/utils/utils';
 import { formatRelacionPuntosLabel } from '@/lib/business/commerce';
 
@@ -68,6 +69,13 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
     busy = false,
 }) => {
     const { open, mounted, closing } = visibility;
+
+    const { containerRef } = useModalA11y({
+        isOpen: open && mounted,
+        onClose: onClose,
+        closeOnEscape: !busy,
+    });
+
     if (!open && !mounted) return null;
 
     const visible = mounted && !closing;
@@ -85,6 +93,11 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirmar venta"
+                tabIndex={-1}
                 className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                     visible
                         ? 'translate-y-0 scale-100 opacity-100'

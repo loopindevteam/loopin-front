@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/buttons/Button';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { ADMIN_MODERATION_COPY } from '@/lib/business/adminModeration';
 
 interface AdminDecisionModalProps {
@@ -26,6 +27,12 @@ export default function AdminDecisionModal({
     );
     const [comment, setComment] = useState('');
     const [busy, setBusy] = useState(false);
+
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+        closeOnEscape: !isSubmitting && !busy,
+    });
 
     if (!isOpen && !isMounted) return null;
 
@@ -61,6 +68,11 @@ export default function AdminDecisionModal({
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={ADMIN_MODERATION_COPY.actions.rejectTitle}
+                tabIndex={-1}
                 className={`relative w-[95%] max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
                         ? 'translate-y-0 scale-100 opacity-100'

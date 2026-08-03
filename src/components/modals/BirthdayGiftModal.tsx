@@ -1,6 +1,7 @@
 "use client";
 
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { useModalStore } from "@/stores/useModalStore";
 import { m, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -45,6 +46,11 @@ export default function BirthdayGiftModal() {
         setGiftOpened(true);
         setShowConfetti(true);
     };
+
+    const { containerRef } = useModalA11y({
+        isOpen: isBirthdayModalOpen && isMounted,
+        onClose: handleClose,
+    });
 
     if (!isMounted) return null;
 
@@ -108,6 +114,11 @@ export default function BirthdayGiftModal() {
                     )}
 
                     <m.div
+                        ref={containerRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={message.title}
+                        tabIndex={-1}
                         className="relative bg-white w-full shadow-2xl max-h-[70vh] overflow-y-auto overflow-x-hidden"
                         style={{
                             borderBottomLeftRadius: "3rem",

@@ -1,6 +1,7 @@
 "use client";
 import React, { useMemo, useRef, useState } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import {
@@ -112,6 +113,12 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
         }
     };
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+        closeOnEscape: !isSubmitting && !isLoading,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -124,6 +131,11 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Actualizar estado del cupón"
+                tabIndex={-1}
                 className={`relative flex max-h-[93dvh] min-h-0 w-[95%] max-w-2xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 sm:p-8 text-[var(--white)] shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"

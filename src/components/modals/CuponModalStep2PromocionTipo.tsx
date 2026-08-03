@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { Percent, Gift } from 'lucide-react';
 import { PromocionSubtipo } from '@/types/codigos';
@@ -28,6 +29,11 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
         onSelectSubtipo(subtipo);
     };
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -40,6 +46,11 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tipo de promoción"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? 'opacity-100 scale-100 translate-y-0'
                     : 'opacity-0 scale-95 translate-y-8'

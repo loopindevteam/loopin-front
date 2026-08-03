@@ -1,6 +1,7 @@
 "use client";
 
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { useCodigosStore } from "@/stores/useCodigosStore";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
@@ -58,6 +59,11 @@ export default function CuponModal() {
         }
     }, [isCuponModalOpen, producto, codigoResponse]);
 
+    const { containerRef } = useModalA11y({
+        isOpen: isCuponModalOpen && isMounted,
+        onClose: handleClose,
+    });
+
     if (!isCuponModalOpen && !isMounted) return null;
 
     const closeAndClearCuponModal = () => {
@@ -80,6 +86,11 @@ export default function CuponModal() {
                 onClick={closeAndClearCuponModal}
             />
                 <div
+                    ref={containerRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Generando cupón"
+                    tabIndex={-1}
                     className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
@@ -106,6 +117,11 @@ export default function CuponModal() {
                 onClick={closeAndClearCuponModal}
             />
                 <div
+                    ref={containerRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Error al generar cupón"
+                    tabIndex={-1}
                     className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                             ? "opacity-100 scale-100 translate-y-0"
                             : "opacity-0 scale-95 translate-y-8"
@@ -152,6 +168,11 @@ export default function CuponModal() {
                 onClick={closeAndClearCuponModal}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Cupón generado"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"

@@ -2,6 +2,7 @@
 import React from 'react';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { Percent, Star } from 'lucide-react';
 import { TipoCupon } from '@/types/codigos';
 
@@ -27,6 +28,11 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
         onSelectTipo(type);
     };
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -39,6 +45,11 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tipo de cupón"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-2xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import Button from '@/components/ui/buttons/Button';
 import { Coins, ArrowLeft } from 'lucide-react';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
@@ -133,6 +134,12 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose,
+        closeOnEscape: !isSubmitting && !isLoading,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -145,6 +152,11 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 onClick={onClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Crear cupón de puntos"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
             >
                 <CuponModalPaso2PuntosHeader

@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoPromocionalStore } from "../../stores/useCodigoPromocionalState";
 import { X, Calendar, Clock, Tag, Hash, Copy, Check, Info } from "lucide-react";
@@ -38,6 +39,11 @@ export default function CodigoPromocionalModal() {
         }
     }, [codigoPromocional?.cod_prom_publico]);
 
+    const { containerRef } = useModalA11y({
+        isOpen: isCodigoPromocionalModalOpen && isMounted,
+        onClose: handleClose,
+    });
+
     const shouldRender =
         codigoPromocional && (isCodigoPromocionalModalOpen || isMounted);
     if (!shouldRender) return null;
@@ -60,6 +66,11 @@ export default function CodigoPromocionalModal() {
                 onClick={closeAndClearModal}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Código promocional"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"

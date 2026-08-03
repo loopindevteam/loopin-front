@@ -1,6 +1,7 @@
 "use client";
 
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { useCodigosStore } from "@/stores/useCodigosStore";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
@@ -22,6 +23,11 @@ export default function ConfirmacionCuponModal() {
 
     // 🚨 AÑADIR: Hook solo para limpiar códigos previos
     const { limpiarCodigo } = useCodigoGenerado(null, 'activos', undefined, undefined, false, false);
+
+    const { containerRef } = useModalA11y({
+        isOpen: isConfirmacionModalOpen && isMounted,
+        onClose: handleClose,
+    });
 
     if (!isConfirmacionModalOpen && !isMounted) return null;
 
@@ -47,6 +53,11 @@ export default function ConfirmacionCuponModal() {
                 onClick={closeAndClearModal}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirmar canje"
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"

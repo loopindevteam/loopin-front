@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/buttons/Button';
 import TermsAcceptanceCheckbox from '@/components/business/terminos/TermsAcceptanceCheckbox';
 import LegalDocumentsModal from '@/components/business/terminos/LegalDocumentsModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAuth } from '@/hooks/useAuth';
 import {
     useAceptarTerminos,
@@ -31,6 +32,17 @@ export default function TermsAcceptanceGate() {
 
     const data = estadoQuery.data?.data;
     const requiresAcceptance = Boolean(data?.requiere_aceptacion);
+    const gateOpen = Boolean(
+        isAuthenticated && !estadoQuery.isLoading && requiresAcceptance && data
+    );
+
+    // Gate bloqueante: no se cierra con Escape (closeOnEscape: false), solo
+    // se usa el hook para el focus trap y el foco inicial del diálogo.
+    const { containerRef } = useModalA11y({
+        isOpen: gateOpen,
+        onClose: () => {},
+        closeOnEscape: false,
+    });
 
     if (!isAuthenticated || estadoQuery.isLoading || !requiresAcceptance || !data) {
         return null;
@@ -69,9 +81,11 @@ export default function TermsAcceptanceGate() {
         <>
             <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4">
                 <div
+                    ref={containerRef}
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="tyc-gate-title"
+                    tabIndex={-1}
                     className="relative w-full max-w-md rounded-2xl bg-[var(--white)] p-5 shadow-xl sm:p-6"
                 >
                     <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--violet)]">

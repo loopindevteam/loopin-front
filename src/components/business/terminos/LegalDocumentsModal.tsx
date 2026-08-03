@@ -3,6 +3,7 @@
 import React from 'react';
 import Button from '@/components/ui/buttons/Button';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { TERMINOS_COPY } from '@/lib/business/terminos/terminosCopy';
 
 export interface LegalDocumentsModalProps {
@@ -21,6 +22,11 @@ export default function LegalDocumentsModal({
 }: LegalDocumentsModalProps) {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+    });
+
     if (!isOpen && !isMounted) return null;
 
     return (
@@ -36,6 +42,11 @@ export default function LegalDocumentsModal({
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={TERMINOS_COPY.documentTitle}
+                tabIndex={-1}
                 className={`relative flex max-h-[90dvh] w-[95%] max-w-3xl flex-col overflow-hidden rounded-2xl bg-[var(--white)] shadow-xl transition-all duration-300 ease-out ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'

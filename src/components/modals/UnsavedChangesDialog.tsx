@@ -3,6 +3,7 @@
 import Button from '@/components/ui/buttons/Button';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { UNSAVED_EDIT_COPY } from '@/lib/client/unsavedEditCopy';
 
 export interface UnsavedChangesDialogProps {
@@ -29,6 +30,12 @@ export default function UnsavedChangesDialog({
         onStay
     );
 
+    const { containerRef } = useModalA11y({
+        isOpen: open && isMounted,
+        onClose: handleClose,
+        closeOnEscape: !saving,
+    });
+
     if (!open && !isMounted) return null;
 
     return (
@@ -45,6 +52,11 @@ export default function UnsavedChangesDialog({
                 disabled={saving}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                tabIndex={-1}
                 className={`relative max-h-[90dvh] w-[95%] max-w-md overflow-y-auto rounded-2xl bg-[var(--white)] p-4 shadow-xl transition-all duration-300 ease-out sm:p-6 ${
                     isMounted && !isClosing
                         ? 'translate-y-0 scale-100 opacity-100'
