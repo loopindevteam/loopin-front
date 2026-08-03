@@ -15,7 +15,6 @@ import { resolveCuponPlanLimitCode } from '@/lib/business/plan';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
 import { getEstadoLabel } from './cuponTableConstants';
 import { useProductos } from '@/hooks/useProductos';
-import { Toaster } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
 
 interface CuponTableProps extends UseCuponesConfig {
@@ -171,8 +170,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 planUpgradePrompt={flow.planUpgradePrompt}
                 onClosePlanUpgradeDialog={flow.handleClosePlanUpgradeDialog}
             />
-
-            <Toaster />
         </div>
     );
 };
