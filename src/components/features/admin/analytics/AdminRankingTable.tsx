@@ -32,20 +32,21 @@ export default function AdminRankingTable<T>({
     }
 
     return (
-        <div className="overflow-hidden rounded-[1.25rem] border border-[var(--violet-0)] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] shadow-sm">
             {title ? (
-                <div className="border-b border-[var(--violet-0)] px-4 py-3">
+                <div className="border-b border-[var(--lp-color-border)] px-4 py-3">
                     <h3 className="text-sm font-bold text-[var(--violet)]">{title}</h3>
                 </div>
             ) : null}
             <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                    <thead className="bg-[var(--violet-0)]/40 text-xs font-semibold uppercase tracking-wide text-[var(--violet)]">
+                <table className="lp-table">
+                    <thead>
                         <tr>
                             {columns.map((col) => (
                                 <th
                                     key={col.id}
-                                    className={`px-4 py-3 ${col.className ?? ''}`}
+                                    scope="col"
+                                    className={col.className}
                                 >
                                     {col.header}
                                 </th>
@@ -54,14 +55,11 @@ export default function AdminRankingTable<T>({
                     </thead>
                     <tbody>
                         {rows.map((row, index) => (
-                            <tr
-                                key={rowKey(row, index)}
-                                className="border-t border-gray-100 text-gray-800"
-                            >
+                            <tr key={rowKey(row, index)}>
                                 {columns.map((col) => (
                                     <td
                                         key={col.id}
-                                        className={`px-4 py-3 ${col.className ?? ''}`}
+                                        className={col.className}
                                     >
                                         {col.cell(row)}
                                     </td>
@@ -72,7 +70,7 @@ export default function AdminRankingTable<T>({
                 </table>
             </div>
             {footer ? (
-                <div className="border-t border-[var(--violet-0)] px-4 py-3">{footer}</div>
+                <div className="border-t border-[var(--lp-color-border)] px-4 py-3">{footer}</div>
             ) : null}
         </div>
     );
