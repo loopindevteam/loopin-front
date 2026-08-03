@@ -4,6 +4,13 @@
  * No agregar/editar variables de color acá — se edita el script fuente y
  * se regenera, para que web y el design system no diverjan de nuevo. */
 @import "./styles/tokens.generated.css";
+/* Clases .lp- reales del design system (no la paleta propia de la web:
+ * son las variables --lp-color, --lp-space, etc de loopin-design-system),
+ * empezando por Table (DESIGN.md §10.8). Se importan en este orden porque
+ * lp-table.generated.css consume las custom properties que define
+ * lp-tokens.generated.css. */
+@import "./styles/lp-tokens.generated.css";
+@import "./styles/lp-table.generated.css";
 
 :root {
   --account-status-h: 0px;

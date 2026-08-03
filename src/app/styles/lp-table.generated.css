@@ -1,0 +1,115 @@
+/* GENERADO por loopin-design-system/scripts/build-lp-table-css.mjs — no editar a mano.
+ * Fuente: styles/components.css (bloque Table, DESIGN.md §10.8).
+ * Requiere foundations/tokens.css (--lp-color-*) importado antes que este
+ * archivo — ver build-lp-tokens-css.mjs.
+ * Para cambiar algo, editar components.css y volver a correr el script.
+ */
+
+.lp-table-wrap {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border: var(--lp-border-width) solid var(--lp-color-border);
+    border-radius: var(--lp-radius-md);
+    background: var(--lp-color-surface);
+  }
+
+  .lp-table {
+    inline-size: 100%;
+    min-inline-size: 42rem;
+    border-collapse: collapse;
+    color: var(--lp-color-text);
+    font-size: var(--lp-font-size-sm);
+  }
+
+  .lp-table th,
+  .lp-table td {
+    padding: var(--lp-space-3) var(--lp-space-4);
+    border-block-end: var(--lp-border-width) solid var(--lp-color-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .lp-table th {
+    background: var(--lp-color-surface-subtle);
+    color: var(--lp-color-text-secondary);
+    font-size: var(--lp-font-size-xs);
+    font-weight: var(--lp-font-weight-semibold);
+    letter-spacing: var(--lp-letter-spacing-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .lp-table tbody tr {
+    transition: background-color var(--lp-duration-fast) var(--lp-ease-standard);
+  }
+
+  .lp-table tbody tr:hover {
+    background: var(--lp-color-surface-selected);
+  }
+
+  .lp-table tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .lp-table__numeric {
+    font-family: var(--lp-font-family-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: end !important;
+  }
+
+  .lp-table__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--lp-space-2);
+    white-space: nowrap;
+  }
+
+  /* aria-sort vive en el <th> (columnheader), no en el botón: es lo que
+   * exige el patrón de tabla ordenable de WAI-ARIA APG (DESIGN.md §24). El
+   * botón adentro es solo el disparador visual/de click; su color e ícono
+   * reaccionan al aria-sort del <th> que lo contiene. */
+  .lp-table th[aria-sort] {
+    cursor: default;
+  }
+
+  .lp-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lp-space-1);
+    min-block-size: 2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .lp-table__sort-icon {
+    color: var(--lp-color-icon-muted);
+    transition:
+      transform var(--lp-duration-fast) var(--lp-ease-standard),
+      color var(--lp-duration-fast) var(--lp-ease-standard);
+  }
+
+  .lp-table th[aria-sort="ascending"] .lp-table__sort,
+  .lp-table th[aria-sort="descending"] .lp-table__sort {
+    color: var(--lp-color-link);
+  }
+
+  .lp-table th[aria-sort="ascending"] .lp-table__sort-icon,
+  .lp-table th[aria-sort="descending"] .lp-table__sort-icon {
+    color: var(--lp-color-link);
+  }
+
+  .lp-table th[aria-sort="descending"] .lp-table__sort-icon {
+    transform: rotate(180deg);
+  }
+
+  .lp-table__primary {
+    color: var(--lp-color-text);
+    font-weight: var(--lp-font-weight-medium);
+  }
