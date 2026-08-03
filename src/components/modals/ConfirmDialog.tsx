@@ -80,7 +80,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <button
                 type="button"
                 aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-black/40 cursor-default"
+                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
                 onClick={handleClose}
             />
             <div
@@ -89,7 +89,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 aria-modal="true"
                 aria-label={title}
                 tabIndex={-1}
-                className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
+                className={`relative bg-[var(--lp-color-surface-raised)] border border-[var(--lp-color-border)] rounded-[var(--lp-radius-lg)] p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"
                     }`}
@@ -118,11 +118,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                         )}
                     </div>
 
-                    <h3 className="text-lg font-bold text-[var(--black)] mb-2">
+                    <h3 className="text-lg font-bold text-[var(--lp-color-text)] mb-2">
                         {title}
                     </h3>
 
-                    <p className="text-sm text-[var(--gray-400)] mb-6">
+                    <p className="text-sm text-[var(--lp-color-text-secondary)] mb-6">
                         {message}
                     </p>
 

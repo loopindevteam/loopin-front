@@ -40,10 +40,11 @@ export default function ModalShell({
             onDismiss={handleClose}
             panelLabel={label}
             panelRef={containerRef}
+            scrimClassName="bg-[var(--lp-color-overlay)]"
             containerClassName={`fixed inset-0 z-[10000] flex items-center justify-center px-3 py-4 sm:p-4 transition-opacity duration-300 ease-out ${
                 isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
-            panelClassName={`bg-[var(--violet-50)] text-gray-800 rounded-2xl p-3 sm:p-5 w-full ${maxW} max-h-[min(85dvh,100dvh-2rem)] sm:max-h-[90dvh] overflow-y-auto overflow-x-hidden shadow-xl transition-all duration-300 ease-out ${
+            panelClassName={`bg-[var(--lp-color-surface-raised)] text-[var(--lp-color-text)] border border-[var(--lp-color-border)] rounded-[var(--lp-radius-lg)] p-3 sm:p-5 w-full ${maxW} max-h-[min(85dvh,100dvh-2rem)] sm:max-h-[90dvh] overflow-y-auto overflow-x-hidden shadow-[var(--lp-shadow-lg)] transition-all duration-300 ease-out ${
                 isVisible
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-4 sm:translate-y-8"
