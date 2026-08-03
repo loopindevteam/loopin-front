@@ -9,6 +9,7 @@ import Input from '../ui/inputs/Input';
 import { CompraFormData, CompraAltaResponse } from '@/types/venta';
 import { Receipt, DollarSign, CreditCard, RefreshCw } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
@@ -178,12 +179,21 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
         clearErrors('com_nro_ticket');
     };
 
-    if (!isOpen && !isMounted) return null;
-
     const showFormShell =
         !showConfirmacion &&
         !formSuppressed &&
         !confirmacionModal.isMounted;
+
+    // Antes del early return de abajo: los hooks no pueden llamarse
+    // condicionalmente (react-hooks/rules-of-hooks) — mismo bug que ya
+    // tiene useListUrlState.ts en este repo, no repetirlo acá.
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted && showFormShell,
+        onClose: handleCloseModal,
+        closeOnEscape: !isSubmitting,
+    });
+
+    if (!isOpen && !isMounted) return null;
 
     return (
         <>
@@ -202,6 +212,11 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
                         onClick={handleCloseModal}
                     />
                     <div
+                        ref={containerRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Registrar venta"
+                        tabIndex={-1}
                         className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                             isVisible
                                 ? 'translate-y-0 scale-100 opacity-100'

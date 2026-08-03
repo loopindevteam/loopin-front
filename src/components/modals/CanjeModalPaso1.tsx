@@ -6,6 +6,7 @@ import Button from '../ui/buttons/Button';
 import Input from '../ui/inputs/Input'; 
 import { CreditCard, Scan, Ticket, RefreshCw } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
@@ -103,6 +104,12 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         handleClose();
     };
 
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleCloseModal,
+        closeOnEscape: !isSubmitting && !isLoading,
+    });
+
     // TODO (backend): Confirmar que el endpoint de canje acepte tickets generados (T-XXXXXX);
     // si hoy exige un ticket real de compra, el aleatorio podría fallar en validación.
     const handleGenerateTicket = () => {
@@ -128,6 +135,11 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                 onClick={handleCloseModal}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Verificar datos de canje"
+                tabIndex={-1}
                 className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
                     isMounted && !isClosing
                         ? 'opacity-100 scale-100 translate-y-0'
