@@ -17,6 +17,7 @@ export { InfoSheetRow } from './InfoSheetRow';
 export { Inline } from './Inline';
 export { LoadingState } from './LoadingState';
 export { NetworkNotice } from './NetworkNotice';
+export { ResponsiveRail } from './ResponsiveRail';
 export { Screen } from './Screen';
 export { ScreenHeader } from './ScreenHeader';
 export { SearchableSelect, type SearchableSelectOption } from './SearchableSelect';

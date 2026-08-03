@@ -5,6 +5,7 @@ import {
   Card,
   ClienteHeroHeader,
   RepeatSkeleton,
+  ResponsiveRail,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -28,7 +29,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { RESULT_PRESETS } from '@/components/modals/resultPresets';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 const EXPLORAR_FALLBACK = '/(cliente)/(tabs)/explorar' as const;
 
@@ -216,16 +217,12 @@ function CommerceDetailContent({
             errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
             onErrorAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
             skeleton={
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.track}
-              >
+              <ResponsiveRail>
                 <RepeatSkeleton
                   count={3}
                   renderItem={() => <VisualCardSkeleton layout="offer" />}
                 />
-              </ScrollView>
+              </ResponsiveRail>
             }
             empty={
               <SectionEmptyCard
@@ -236,11 +233,7 @@ function CommerceDetailContent({
               />
             }
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.track}
-            >
+            <ResponsiveRail>
               {detail.promotions.map((promotion) => (
                 <PromotionCard
                   key={promotion.id}
@@ -248,7 +241,7 @@ function CommerceDetailContent({
                   accentColor={commerceColor}
                 />
               ))}
-            </ScrollView>
+            </ResponsiveRail>
           </AsyncSection>
         </Stack>
 
@@ -265,13 +258,9 @@ function CommerceDetailContent({
             errorActionLabel={network.isOffline ? undefined : 'Reintentar'}
             onErrorAction={network.isOffline ? undefined : async () => { await detail.refetch(); }}
             skeleton={
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.track}
-              >
+              <ResponsiveRail>
                 <RepeatSkeleton count={3} renderItem={() => <VisualCardSkeleton />} />
-              </ScrollView>
+              </ResponsiveRail>
             }
             empty={
               <SectionEmptyCard
@@ -282,11 +271,7 @@ function CommerceDetailContent({
               />
             }
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.track}
-            >
+            <ResponsiveRail>
               {detail.products.map((product) => (
                 <ProductCouponGenerationCard
                   key={product.id}
@@ -341,7 +326,7 @@ function CommerceDetailContent({
                   }}
                 />
               ))}
-            </ScrollView>
+            </ResponsiveRail>
           </AsyncSection>
         </Stack>
       </Stack>
@@ -363,10 +348,6 @@ function SectionHeader({ title, count }: { title: string; count: number | null }
 }
 
 const styles = StyleSheet.create({
-  track: {
-    gap: spacing.md,
-    paddingRight: spacing.lg,
-  },
   mapPreview: {
     alignItems: 'center',
     borderRadius: radius.lg,

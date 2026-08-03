@@ -1,4 +1,4 @@
-import { Animated, RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { Animated, RefreshControl } from 'react-native';
 import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
@@ -8,6 +8,7 @@ import {
   CollapsibleSection,
   CouponTicketSkeleton,
   RepeatSkeleton,
+  ResponsiveRail,
   Screen,
   SectionEmptyCard,
   Stack,
@@ -19,7 +20,7 @@ import { PointsCodeRedemptionCard } from '@/features/coupons/PointsCodeRedemptio
 import { useOverlay } from '@/context/OverlayContext';
 import { useBirthdayCoupons, useClienteCoupons, useClienteProfile, useRedeemPointsCode } from '@/hooks/cliente';
 import { useNetworkStatus } from '@/network';
-import { colors, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { getHistoryEmptyLabel } from '@/utils/historyEmptyLabel';
 
 export default function CuponesScreen() {
@@ -121,13 +122,9 @@ export default function CuponesScreen() {
               network.isOffline ? undefined : async () => { await activeCouponsQuery.refetch(); }
             }
             skeleton={
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.track}
-              >
+              <ResponsiveRail>
                 <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
-              </ScrollView>
+              </ResponsiveRail>
             }
             empty={
               <SectionEmptyCard
@@ -138,15 +135,11 @@ export default function CuponesScreen() {
               />
             }
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.track}
-            >
+            <ResponsiveRail>
               {activeCouponsQuery.coupons.map((coupon) => (
                 <ClienteCouponCard key={coupon.id} coupon={coupon} status="active" compact />
               ))}
-            </ScrollView>
+            </ResponsiveRail>
           </AsyncSection>
         </CollapsibleSection>
 
@@ -208,13 +201,9 @@ export default function CuponesScreen() {
               network.isOffline ? undefined : async () => { await birthdayCouponsQuery.refetch(); }
             }
             skeleton={
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.track}
-              >
+              <ResponsiveRail>
                 <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
-              </ScrollView>
+              </ResponsiveRail>
             }
             empty={
               <SectionEmptyCard
@@ -228,15 +217,11 @@ export default function CuponesScreen() {
               />
             }
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.track}
-            >
+            <ResponsiveRail>
               {birthdayCouponsQuery.coupons.map((coupon) => (
                 <BirthdayCouponCard key={coupon.id} coupon={coupon} compact />
               ))}
-            </ScrollView>
+            </ResponsiveRail>
           </AsyncSection>
         </CollapsibleSection>
 
@@ -261,13 +246,9 @@ export default function CuponesScreen() {
               network.isOffline ? undefined : async () => { await redeemedCouponsQuery.refetch(); }
             }
             skeleton={
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.track}
-              >
+              <ResponsiveRail>
                 <RepeatSkeleton count={3} renderItem={() => <CouponTicketSkeleton compact />} />
-              </ScrollView>
+              </ResponsiveRail>
             }
             empty={
               <SectionEmptyCard
@@ -278,25 +259,14 @@ export default function CuponesScreen() {
               />
             }
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.track}
-            >
+            <ResponsiveRail>
               {redeemedCouponsQuery.coupons.map((coupon) => (
                 <ClienteCouponCard key={coupon.id} coupon={coupon} status="redeemed" compact />
               ))}
-            </ScrollView>
+            </ResponsiveRail>
           </AsyncSection>
         </CollapsibleSection>
       </Stack>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  track: {
-    gap: spacing.md,
-    paddingRight: spacing.lg,
-  },
-});

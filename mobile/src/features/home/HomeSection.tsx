@@ -1,21 +1,23 @@
 import type { PropsWithChildren } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import {
   AppText,
   Inline,
+  ResponsiveRail,
   SectionEmptyCard,
   Stack,
   type AppIconName,
 } from '@/components/ui';
-import { colors, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 type HomeSectionProps = PropsWithChildren<{
   title: string;
   actionLabel?: string;
   onAction?: () => void;
   /**
-   * Wraps children in a horizontal ScrollView (cupones / regalos).
-   * Set false when children provide their own FlatList rail (productos).
+   * Wraps children in a ResponsiveRail (rail horizontal en teléfono, grilla
+   * desde 768px — ver components/ui/ResponsiveRail.tsx). Set false when
+   * children provide their own FlatList rail (productos).
    */
   horizontalScroll?: boolean;
 }>;
@@ -39,20 +41,7 @@ export function HomeSection({
           </Pressable>
         ) : null}
       </Inline>
-      {horizontalScroll ? (
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          directionalLockEnabled
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.track}
-          showsHorizontalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        children
-      )}
+      {horizontalScroll ? <ResponsiveRail>{children}</ResponsiveRail> : children}
     </Stack>
   );
 }
@@ -70,5 +59,4 @@ export function HomeFallbackCard({ title, icon, onPress }: HomeFallbackCardProps
 
 const styles = StyleSheet.create({
   link: { color: colors.primary },
-  track: { gap: spacing.md, paddingRight: spacing.lg },
 });
