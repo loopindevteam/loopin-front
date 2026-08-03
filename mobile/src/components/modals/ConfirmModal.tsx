@@ -65,16 +65,30 @@ export function ConfirmModal({
         </Stack>
 
         <Stack gap="sm" style={styles.actions}>
-          <Button
-            variant={isDanger ? 'danger' : 'primary'}
-            loading={loading}
-            onPress={() => void onConfirm()}
-          >
-            {display.confirmLabel}
-          </Button>
-          <Button variant="secondary" disabled={loading} onPress={onClose}>
-            {display.cancelLabel}
-          </Button>
+          {/* Orden deliberado: la acción segura (Cancelar) va primero cuando
+              variant es "danger" — DESIGN.md §10.10 exige que una
+              confirmación destructiva priorice la acción segura, no la
+              peligrosa, para quien navega con lector de pantalla o llega al
+              modal sin haber leído el mensaje todavía. */}
+          {isDanger ? (
+            <>
+              <Button variant="secondary" disabled={loading} onPress={onClose}>
+                {display.cancelLabel}
+              </Button>
+              <Button variant="danger" loading={loading} onPress={() => void onConfirm()}>
+                {display.confirmLabel}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="primary" loading={loading} onPress={() => void onConfirm()}>
+                {display.confirmLabel}
+              </Button>
+              <Button variant="secondary" disabled={loading} onPress={onClose}>
+                {display.cancelLabel}
+              </Button>
+            </>
+          )}
         </Stack>
       </Stack>
     </ModalShell>
