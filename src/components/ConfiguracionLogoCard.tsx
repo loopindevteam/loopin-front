@@ -71,17 +71,17 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
     const isLoading = isUploading || isUpdatingPhoto;
 
     return (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="bg-[var(--lp-color-surface)] rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] p-6">
             <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex items-center space-x-3 min-w-0">
                     <div className="w-10 h-10 bg-[var(--violet)] rounded-lg flex items-center justify-center shrink-0">
                         <Camera className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0">
-                        <h3 className="text-lg font-semibold text-gray-900">
+                        <h3 className="text-lg font-semibold text-[var(--lp-color-text)]">
                             Logo del comercio
                         </h3>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-[var(--lp-color-text-secondary)]">
                             Imagen principal de tu establecimiento
                         </p>
                     </div>

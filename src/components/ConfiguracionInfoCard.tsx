@@ -18,16 +18,16 @@ export const ConfiguracionInfoCard: React.FC<ConfiguracionInfoCardProps> = ({
     const relacion = Number(data.suc_relacion_puntos) || 0;
 
     return (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="bg-[var(--lp-color-surface)] rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] p-6">
             <div className="flex items-center space-x-3 mb-4">
                 <div className="w-10 h-10 bg-[var(--violet)] rounded-lg flex items-center justify-center">
                     <Store className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-[var(--lp-color-text)]">
                         Información del comercio
                     </h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-[var(--lp-color-text-secondary)]">
                         Datos principales del establecimiento
                     </p>
                 </div>

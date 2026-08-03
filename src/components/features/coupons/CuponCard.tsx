@@ -34,7 +34,7 @@ function CuponCardInner({ codigo, onClick, tipo }: CuponCardProps) {
     return (
         <button
             type="button"
-            className={`flex-1 flex flex-col items-start justify-between h-55 min-w-[220px] ${cardText} ${cardBg} p-4 rounded-lg transition-all duration-300 ease-in-out hover:bg-opacity-90 hover:shadow-xl hover:-translate-y-1 cursor-pointer group max-w-[300px] w-full text-left border-0`}
+            className={`flex-1 flex flex-col items-start justify-between h-55 min-w-[220px] ${cardText} ${cardBg} p-4 rounded-[var(--lp-radius-lg)] transition-all duration-300 ease-in-out hover:bg-opacity-90 hover:shadow-xl hover:-translate-y-1 cursor-pointer group max-w-[300px] w-full text-left border-0`}
             onClick={handleClick}
         >
             <div className="flex w-full flex-col gap-3">

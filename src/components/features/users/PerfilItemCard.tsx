@@ -13,7 +13,7 @@ function PerfilItemCardInner({ text, icon: Icon, url, compact = false }: PerfilI
     if (compact) {
         return (
             <Link
-                className="flex flex-col items-center justify-center gap-2.5 bg-[var(--violet-50)] border border-[var(--violet-200)] p-4 rounded-xl transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-md hover:-translate-y-0.5 group min-h-[6.5rem]"
+                className="flex flex-col items-center justify-center gap-2.5 bg-[var(--violet-50)] border border-[var(--violet-200)] p-4 rounded-[var(--lp-radius-lg)] transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-md hover:-translate-y-0.5 group min-h-[6.5rem]"
                 href={url}
             >
                 <span className="p-2.5 text-[var(--white)] flex shrink-0 justify-center items-center rounded-full bg-[var(--violet)] transition-colors duration-300 group-hover:bg-[var(--violet-100)] group-hover:text-[var(--violet)]">
@@ -28,7 +28,7 @@ function PerfilItemCardInner({ text, icon: Icon, url, compact = false }: PerfilI
 
     return (
         <Link
-            className="flex items-center justify-between bg-[var(--violet-50)] border border-[var(--violet-200)] p-3 md:p-4 rounded-lg transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-md md:hover:shadow-xl hover:-translate-y-0.5 md:hover:-translate-y-1 group gap-2"
+            className="flex items-center justify-between bg-[var(--violet-50)] border border-[var(--violet-200)] p-3 md:p-4 rounded-[var(--lp-radius-lg)] transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)] hover:shadow-md md:hover:shadow-xl hover:-translate-y-0.5 md:hover:-translate-y-1 group gap-2"
             href={url}
         >
             <span className="p-2 md:p-2.5 text-[var(--white)] flex shrink-0 justify-center items-center rounded-full bg-[var(--violet)] transition-colors duration-300 group-hover:bg-[var(--violet-100)] group-hover:text-[var(--violet)]">

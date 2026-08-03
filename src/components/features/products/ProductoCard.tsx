@@ -31,10 +31,10 @@ function ProductoCardInner({
             onClick={handleClick}
         >
             <div
-                className={`relative bg-white rounded-xl border-2 p-3 sm:p-4 h-full min-h-0 flex flex-col overflow-hidden ${
+                className={`relative bg-[var(--lp-color-surface)] rounded-[var(--lp-radius-lg)] border-2 p-3 sm:p-4 h-full min-h-0 flex flex-col overflow-hidden ${
                     isSelected
                         ? 'border-[var(--rose)] ring-2 ring-[var(--rose)] ring-offset-0'
-                        : 'border-gray-200 hover:border-[var(--rose)]'
+                        : 'border-[var(--lp-color-border)] hover:border-[var(--rose)]'
                 }`}
             >
                 {isSelected && (
@@ -43,7 +43,7 @@ function ProductoCardInner({
                     </div>
                 )}
 
-                <div className="relative mb-2 sm:mb-3 bg-gray-100 rounded-lg overflow-hidden aspect-square shrink-0">
+                <div className="relative mb-2 sm:mb-3 bg-[var(--lp-color-surface-subtle)] rounded-[var(--lp-radius-sm)] overflow-hidden aspect-square shrink-0">
                     {producto.pro_url_foto ? (
                         <Image
                             src={producto.pro_url_foto}
@@ -55,7 +55,7 @@ function ProductoCardInner({
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                            <Package size={32} className="text-gray-400" />
+                            <Package size={32} className="text-[var(--lp-color-icon-muted)]" />
                         </div>
                     )}
 
@@ -71,7 +71,7 @@ function ProductoCardInner({
                 <div className="space-y-1 shrink-0 min-w-0">
                     <h3
                         className={`font-semibold text-sm leading-tight line-clamp-2 ${
-                            isSelected ? 'text-[var(--rose)]' : 'text-gray-800'
+                            isSelected ? 'text-[var(--rose)]' : 'text-[var(--lp-color-text)]'
                         }`}
                     >
                         {producto.pro_nom}
@@ -80,7 +80,7 @@ function ProductoCardInner({
                     {producto.pro_puntos_canje ? (
                         <p
                             className={`text-sm font-bold ${
-                                isSelected ? 'text-[var(--rose)]' : 'text-gray-700'
+                                isSelected ? 'text-[var(--rose)]' : 'text-[var(--lp-color-text-secondary)]'
                             }`}
                         >
                             {producto.pro_puntos_canje.toLocaleString()} puntos

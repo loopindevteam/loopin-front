@@ -34,13 +34,13 @@ export default function PlanCardHorizontal({
         ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
         : isPremium
           ? 'border-zinc-800 shadow-md ring-1 ring-zinc-900/20'
-          : 'border-gray-200 hover:border-[var(--violet-200)] hover:shadow-md';
+          : 'border-[var(--lp-color-border)] hover:border-[var(--violet-200)] hover:shadow-md';
 
-    const panelClass = inverted ? 'bg-zinc-950 text-white' : 'bg-white';
+    const panelClass = inverted ? 'bg-zinc-950 text-white' : 'bg-[var(--lp-color-surface)]';
 
     return (
         <article
-            className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow ${articleClass}`}
+            className={`overflow-hidden rounded-[var(--lp-radius-lg)] border bg-[var(--lp-color-surface)] shadow-sm transition-shadow ${articleClass}`}
         >
             <div className="flex flex-col lg:flex-row lg:items-stretch">
                 <div
@@ -72,7 +72,7 @@ export default function PlanCardHorizontal({
                         {suffix ? (
                             <span
                                 className={`text-sm font-medium ${
-                                    inverted ? 'text-white/80' : 'text-gray-500'
+                                    inverted ? 'text-white/80' : 'text-[var(--lp-color-text-secondary)]'
                                 }`}
                             >
                                 {suffix}
@@ -83,7 +83,7 @@ export default function PlanCardHorizontal({
                     {plan.pla_descripcion ? (
                         <p
                             className={`mb-6 text-sm leading-relaxed ${
-                                inverted ? 'text-white/85' : 'text-gray-600'
+                                inverted ? 'text-white/85' : 'text-[var(--lp-color-text-secondary)]'
                             } ${expandDescription ? '' : 'line-clamp-3'}`}
                         >
                             {plan.pla_descripcion}
@@ -102,7 +102,7 @@ export default function PlanCardHorizontal({
                     </div>
                 </div>
 
-                <div className="border-t border-gray-100 bg-gray-50 p-5 sm:p-6 lg:flex-1 lg:border-l lg:border-t-0 lg:p-8">
+                <div className="border-t border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-5 sm:p-6 lg:flex-1 lg:border-l lg:border-t-0 lg:p-8">
                     <h4 className="mb-4 text-sm font-semibold text-[var(--violet)]">
                         {PLAN_UI.featuresHeading}
                     </h4>
