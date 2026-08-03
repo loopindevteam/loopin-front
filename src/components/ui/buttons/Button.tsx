@@ -49,9 +49,20 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     primary:
         "bg-[var(--violet-200)] text-[var(--white)] border border-[var(--violet-200)] hover:bg-transparent hover:text-[var(--violet)]",
     secondary:
-        "bg-[var(--gray)] text-[var(--black)] border border-[var(--gray)] hover:bg-transparent hover:text-[var(--gray)]",
+        // var(--gray) no estaba definida en ningún lado (ver commit CMP-09):
+        // se completa con --gray-200/--gray-600 siguiendo el mismo patrón
+        // que "primary" (superficie clara por default, tono más saturado
+        // en el hover ghost).
+        "bg-[var(--gray-200)] text-[var(--black)] border border-[var(--gray-200)] hover:bg-transparent hover:text-[var(--gray-600)]",
     outline:
         "bg-transparent text-[var(--violet)] border border-[var(--violet)] hover:bg-[var(--violet)] hover:text-[var(--white)]",
+    // danger/success/warning/promocion/puntos/glass-danger usan la paleta
+    // literal de Tailwind (red-500, green-500, ...), no las CSS vars
+    // centralizadas de globals.css/tokens.generated.css (--error, --success,
+    // --yellow-500) — a propósito, no por olvido: esos valores no coinciden
+    // exactamente (ej. Tailwind red-500 #ef4444 vs --error #d41818), así
+    // que swapearlos cambia el color real de esos botones en pantalla. Es
+    // una decisión de color, no plomería — queda fuera de este paso.
     danger:
         "bg-red-500 text-white border border-red-500 hover:bg-transparent hover:text-red-500",
     success:
