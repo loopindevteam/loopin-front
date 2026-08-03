@@ -33,31 +33,26 @@ export default function AdminAlertList({ alerts, renderItem }: AdminAlertListPro
     return (
         <div className="flex flex-col gap-3">
             {withItems.map((alert) => (
-                <div
-                    key={alert.id}
-                    className="rounded-[1.25rem] border border-amber-200 bg-amber-50/60 p-4"
-                >
-                    <div className="mb-3 flex items-center gap-2 text-amber-900">
-                        <AlertTriangle size={18} />
-                        <h3 className="text-sm font-bold">
+                <div key={alert.id} className="lp-alert lp-alert--warning">
+                    <AlertTriangle className="lp-alert__icon" size={18} aria-hidden />
+                    <div className="lp-alert__content">
+                        <p className="lp-alert__title flex items-center gap-2">
                             {alert.label ?? ALERT_LABELS[alert.id] ?? alert.id}
-                        </h3>
-                        <span className="ml-auto rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-bold">
-                            {alert.result.total}
-                        </span>
+                            <span className="lp-badge lp-badge--warning">{alert.result.total}</span>
+                        </p>
+                        <ul className="mt-1 space-y-2">
+                            {alert.result.items.map((item, index) => (
+                                <li
+                                    key={`${alert.id}-${index}`}
+                                    className="rounded-[var(--lp-radius-sm)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)]"
+                                >
+                                    {renderItem
+                                        ? renderItem(item, alert.id)
+                                        : defaultItemLabel(item)}
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-                    <ul className="space-y-2">
-                        {alert.result.items.map((item, index) => (
-                            <li
-                                key={`${alert.id}-${index}`}
-                                className="rounded-xl bg-white/80 px-3 py-2 text-sm text-gray-800"
-                            >
-                                {renderItem
-                                    ? renderItem(item, alert.id)
-                                    : defaultItemLabel(item)}
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             ))}
         </div>

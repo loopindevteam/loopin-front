@@ -1,0 +1,156 @@
+/* GENERADO por loopin-design-system/scripts/build-lp-badge-alert-css.mjs — no editar a mano.
+ * Fuente: styles/components.css (bloques Badge DESIGN.md §10.2 y Alert §10.3).
+ * Requiere foundations/tokens.css (--lp-color-*) importado antes que este
+ * archivo — ver build-lp-tokens-css.mjs.
+ * Para cambiar algo, editar components.css y volver a correr el script.
+ */
+
+.lp-badge {
+    display: inline-flex;
+    align-items: center;
+    inline-size: fit-content;
+    min-block-size: 1.5rem;
+    gap: var(--lp-space-1);
+    padding: var(--lp-space-1) var(--lp-space-2);
+    border: var(--lp-border-width) solid var(--lp-color-border);
+    border-radius: var(--lp-radius-pill);
+    background: var(--lp-color-surface-subtle);
+    color: var(--lp-color-text-secondary);
+    font-size: var(--lp-font-size-xs);
+    font-weight: var(--lp-font-weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .lp-badge::before {
+    display: none;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: var(--lp-radius-pill);
+    background: currentColor;
+    content: "";
+  }
+
+  .lp-badge--dot::before {
+    display: block;
+  }
+
+  .lp-badge--success {
+    border-color: var(--lp-color-success-border);
+    background: var(--lp-color-success-surface);
+    color: var(--lp-color-success-strong);
+  }
+
+  .lp-badge--warning {
+    border-color: var(--lp-color-warning-border);
+    background: var(--lp-color-warning-surface);
+    color: var(--lp-color-warning);
+  }
+
+  .lp-badge--danger {
+    border-color: var(--lp-color-danger-border);
+    background: var(--lp-color-danger-surface);
+    color: var(--lp-color-danger-strong);
+  }
+
+  .lp-badge--info {
+    border-color: var(--lp-color-info-border);
+    background: var(--lp-color-info-surface);
+    color: var(--lp-color-info);
+  }
+
+  .lp-badge--reward {
+    border-color: var(--lp-color-reward-border);
+    background: var(--lp-color-reward-surface);
+    color: var(--lp-color-reward-strong);
+  }
+
+  .lp-badge--brand {
+    border-color: var(--lp-color-border-selected);
+    background: var(--lp-color-surface-selected);
+    color: var(--lp-color-link);
+  }
+
+  .lp-alert {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--lp-space-3);
+    align-items: start;
+    padding: var(--lp-space-4);
+    border: var(--lp-border-width) solid var(--lp-color-info-border);
+    border-radius: var(--lp-radius-md);
+    background: var(--lp-color-info-surface);
+    color: var(--lp-color-info);
+  }
+
+  .lp-alert--info {
+    border-color: var(--lp-color-info-border);
+    background: var(--lp-color-info-surface);
+    color: var(--lp-color-info);
+  }
+
+  .lp-alert--success {
+    border-color: var(--lp-color-success-border);
+    background: var(--lp-color-success-surface);
+    color: var(--lp-color-success);
+  }
+
+  .lp-alert--warning {
+    border-color: var(--lp-color-warning-border);
+    background: var(--lp-color-warning-surface);
+    color: var(--lp-color-warning);
+  }
+
+  .lp-alert--danger {
+    border-color: var(--lp-color-danger-border);
+    background: var(--lp-color-danger-surface);
+    color: var(--lp-color-danger);
+  }
+
+  .lp-alert__icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-start: 0.0625rem;
+  }
+
+  .lp-alert__content {
+    display: grid;
+    gap: var(--lp-space-1);
+    min-inline-size: 0;
+  }
+
+  .lp-alert__title {
+    color: currentColor;
+    font-size: var(--lp-font-size-sm);
+    font-weight: var(--lp-font-weight-semibold);
+    line-height: var(--lp-line-height-heading);
+  }
+
+  .lp-alert__message {
+    color: var(--lp-color-text-secondary);
+    font-size: var(--lp-font-size-sm);
+    line-height: var(--lp-line-height-body);
+  }
+
+  .lp-alert__action {
+    align-self: center;
+  }
+
+  .lp-alert > div:not([class]) {
+    display: grid;
+    gap: var(--lp-space-1);
+    min-inline-size: 0;
+  }
+
+  .lp-alert > div:not([class]) strong {
+    color: currentColor;
+    font-size: var(--lp-font-size-sm);
+    font-weight: var(--lp-font-weight-semibold);
+    line-height: var(--lp-line-height-heading);
+  }
+
+  .lp-alert > div:not([class]) p {
+    color: var(--lp-color-text-secondary);
+    font-size: var(--lp-font-size-sm);
+    line-height: var(--lp-line-height-body);
+  }
