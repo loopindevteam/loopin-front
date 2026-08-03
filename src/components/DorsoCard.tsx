@@ -1,6 +1,7 @@
 import { useHistorialTarjeta } from "@/hooks/useHistorialTarjeta";
 import { Calendar, Eye, MoreHorizontal, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
+import { CredentialCardFace, CredentialCardFaceToggle } from "./CredentialCardFace";
 
 function formatearFechaTarjeta(fecha: string) {
     const date = new Date(fecha);
@@ -34,14 +35,10 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
     const historialLimitado = historial.slice(0, 2);
 
     return (
-        <div
-            className={`absolute inset-0 bg-gray-900 py-4 px-6 rounded-lg flex flex-col gap-3 transition-all duration-500 ${isVisible ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                }`}
-            style={{
-                transform: isVisible ? 'rotateY(0deg)' : 'rotateY(180deg)',
-                transformStyle: 'preserve-3d',
-                backfaceVisibility: 'hidden'
-            }}
+        <CredentialCardFace
+            isVisible={isVisible}
+            hiddenRotation="180deg"
+            className="py-4 px-6 flex flex-col gap-3"
         >
             {/* Header */}
             <div className="flex w-full items-center justify-between">
@@ -49,17 +46,13 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                     <Calendar size={20} className="text-white/80" />
                     <h3 className="text-lg font-semibold text-white">Historial</h3>
                 </div>
-                <button type="button"
-                    onClick={onToggle}
-                    className="hover:bg-white/10 p-2 rounded-full transition-colors"
-                    disabled={isFlipping}
-                    style={{
-                        position: 'relative',
-                        zIndex: 30
-                    }}
+                <CredentialCardFaceToggle
+                    onToggle={onToggle}
+                    isFlipping={isFlipping}
+                    label="Volver al frente de la tarjeta"
                 >
                     <Eye className="text-white/60" />
-                </button>
+                </CredentialCardFaceToggle>
             </div>
 
             {/* Contenido del historial */}
@@ -131,6 +124,6 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                     </span>
                 </Link>
             )}
-        </div>
+        </CredentialCardFace>
     );
 }
