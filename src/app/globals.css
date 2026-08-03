@@ -12,6 +12,7 @@
 @import "./styles/lp-tokens.generated.css";
 @import "./styles/lp-table.generated.css";
 @import "./styles/lp-badge-alert.generated.css";
+@import "./styles/lp-coupon.generated.css";
 
 :root {
   --account-status-h: 0px;

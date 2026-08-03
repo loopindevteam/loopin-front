@@ -1,0 +1,244 @@
+/* GENERADO por loopin-design-system/scripts/build-lp-coupon-css.mjs — no editar a mano.
+ * Fuente: styles/components.css (bloque Reward/Coupon card, DESIGN.md §10.7).
+ * Requiere foundations/tokens.css (--lp-color-*/--lp-gradient-*) importado
+ * antes que este archivo — ver build-lp-tokens-css.mjs.
+ * Para cambiar algo, editar components.css y volver a correr el script.
+ */
+
+.lp-reward-card,
+  .lp-coupon-card {
+    position: relative;
+    display: grid;
+    gap: var(--lp-space-5);
+    overflow: hidden;
+    padding: var(--lp-space-6);
+    border: var(--lp-border-width) solid var(--lp-color-reward-border);
+    border-radius: var(--lp-radius-lg);
+    background: var(--lp-color-reward-surface);
+    color: var(--lp-color-text);
+  }
+
+  .lp-reward-card--featured,
+  .lp-coupon-card--featured {
+    border-color: transparent;
+    background: var(--lp-gradient-reward);
+    color: var(--lp-color-on-brand);
+  }
+
+  .lp-reward-card__header,
+  .lp-coupon-card__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--lp-space-4);
+  }
+
+  .lp-reward-card__content,
+  .lp-coupon-card__content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--lp-space-2);
+  }
+
+  .lp-reward-card__eyebrow,
+  .lp-coupon-card__eyebrow {
+    color: var(--lp-color-reward-strong);
+    font-size: var(--lp-font-size-xs);
+    font-weight: var(--lp-font-weight-semibold);
+  }
+
+  .lp-reward-card--featured .lp-reward-card__eyebrow,
+  .lp-coupon-card--featured .lp-coupon-card__eyebrow,
+  .lp-coupon-card--ticket .lp-coupon-card__eyebrow {
+    color: inherit;
+  }
+
+  .lp-reward-card__title,
+  .lp-coupon-card__title {
+    color: inherit;
+    font-size: var(--lp-font-size-2xl);
+    font-weight: var(--lp-font-weight-semibold);
+    letter-spacing: var(--lp-letter-spacing-tight);
+    line-height: var(--lp-line-height-heading);
+  }
+
+  .lp-reward-card__meta,
+  .lp-coupon-card__meta {
+    color: inherit;
+    font-size: var(--lp-font-size-sm);
+  }
+
+  .lp-coupon-card__code {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lp-space-3);
+    padding: var(--lp-space-3) var(--lp-space-4);
+    border: var(--lp-border-width) dashed currentColor;
+    border-radius: var(--lp-radius-sm);
+    font-family: var(--lp-font-family-mono);
+    font-size: var(--lp-font-size-sm);
+    font-weight: var(--lp-font-weight-semibold);
+    letter-spacing: var(--lp-letter-spacing-label);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Coupon: ticket
+   *
+   * Forma alineada a CouponTicketCard de la app mobile: cupón sólido con
+   * muescas circulares a los costados, no una card con borde punteado.
+   * Reserva la variante base (.lp-coupon-card) para superficies de
+   * recompensa que no representan un cupón canjeable propiamente dicho
+   * (por ejemplo, un aviso de beneficio dentro de un dashboard).
+   *
+   * La muesca se simula recortando dos círculos del color de la
+   * superficie contenedora (--lp-coupon-notch-bg, por defecto el canvas).
+   * Si el ticket vive dentro de otra superficie (una card blanca, un
+   * modal), ajustar --lp-coupon-notch-bg a esa superficie o usar la
+   * variante sin muescas: la ilusión solo funciona si el color coincide
+   * exactamente con lo que hay detrás.
+   * --------------------------------------------------------------------- */
+
+  .lp-coupon-card--ticket {
+    --lp-coupon-notch-bg: var(--lp-color-canvas);
+    overflow: visible;
+    border: 0;
+    background: var(--lp-gradient-brand);
+    color: var(--lp-color-on-brand);
+  }
+
+  .lp-coupon-card--ticket.lp-coupon-card--redeemed {
+    background: var(--lp-color-surface-subtle);
+    color: var(--lp-color-text-secondary);
+  }
+
+  .lp-coupon-card--ticket::before,
+  .lp-coupon-card--ticket::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: var(--lp-coupon-notch-bg);
+    transform: translateY(-50%);
+  }
+
+  .lp-coupon-card--ticket::before {
+    inset-inline-start: -0.75rem;
+  }
+
+  .lp-coupon-card--ticket::after {
+    inset-inline-end: -0.75rem;
+  }
+
+  .lp-coupon-card--ticket .lp-coupon-card__code {
+    border: 0;
+    background: rgb(255 255 255 / 16%);
+    color: inherit;
+  }
+
+  .lp-coupon-card--ticket.lp-coupon-card--redeemed .lp-coupon-card__code {
+    background: var(--lp-color-surface);
+  }
+
+  .lp-coupon-card__divider {
+    position: relative;
+    z-index: 1;
+    border-block-start: var(--lp-border-width) dashed rgb(255 255 255 / 32%);
+    margin-block: var(--lp-space-1);
+  }
+
+  .lp-coupon-card--ticket.lp-coupon-card--redeemed .lp-coupon-card__divider {
+    border-block-start-color: var(--lp-color-border);
+  }
+
+  .lp-reward-card--brand {
+    border-color: transparent;
+    background: var(--lp-gradient-brand);
+    color: var(--lp-color-on-brand);
+  }
+
+  .lp-reward-card--coral {
+    border-color: var(--lp-color-reward-border);
+    background: var(--lp-color-reward-surface);
+    color: var(--lp-color-text);
+  }
+
+  .lp-reward-card--night {
+    border-color: transparent;
+    background: var(--lp-color-surface-inverse);
+    color: var(--lp-color-text-inverse);
+  }
+
+  .lp-reward-card__topline {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lp-space-3);
+    color: inherit;
+    font-size: var(--lp-font-size-xs);
+    font-weight: var(--lp-font-weight-semibold);
+  }
+
+  .lp-reward-card__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lp-space-3);
+    padding-block-start: var(--lp-space-4);
+    border-block-start: var(--lp-border-width) dashed currentColor;
+    color: inherit;
+    font-size: var(--lp-font-size-xs);
+  }
+
+  .lp-reward-card__action {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--lp-target-min);
+    gap: var(--lp-space-3);
+    padding: var(--lp-space-3) var(--lp-space-4);
+    border: var(--lp-border-width) solid currentColor;
+    border-radius: var(--lp-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-size: var(--lp-font-size-sm);
+    font-weight: var(--lp-font-weight-semibold);
+    transition:
+      background-color var(--lp-duration-fast) var(--lp-ease-standard),
+      transform var(--lp-duration-instant) var(--lp-ease-standard);
+  }
+
+  .lp-reward-card__action:hover {
+    background: var(--lp-color-action-quiet-hover);
+  }
+
+  .lp-reward-card--featured .lp-reward-card__action:hover,
+  .lp-coupon-card--featured .lp-reward-card__action:hover,
+  .lp-reward-card--brand .lp-reward-card__action:hover {
+    background: var(--lp-color-on-brand-hover);
+  }
+
+  .lp-reward-card--featured .lp-reward-card__action:focus-visible,
+  .lp-coupon-card--featured .lp-reward-card__action:focus-visible,
+  .lp-reward-card--brand .lp-reward-card__action:focus-visible {
+    outline-color: var(--lp-color-on-brand);
+  }
+
+  .lp-reward-card__action:active {
+    transform: translateY(1px);
+  }
