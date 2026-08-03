@@ -120,7 +120,28 @@ export default function RootLayout({
               position="top-right"
               containerStyle={{ zIndex: 100000 }}
               toastOptions={{
-                style: { zIndex: 100000 },
+                duration: 4000,
+                style: {
+                  zIndex: 100000,
+                  background: "var(--white)",
+                  color: "var(--black)",
+                  borderRadius: "0.75rem",
+                  padding: "0.75rem 1rem",
+                  fontSize: "0.875rem",
+                  boxShadow: "0 10px 30px -10px rgba(42, 39, 39, 0.25)",
+                },
+                success: {
+                  iconTheme: { primary: "var(--success)", secondary: "var(--white)" },
+                  style: { borderInlineStart: "3px solid var(--success)" },
+                },
+                error: {
+                  duration: 5000,
+                  iconTheme: { primary: "var(--error)", secondary: "var(--white)" },
+                  style: { borderInlineStart: "3px solid var(--error)" },
+                },
+                loading: {
+                  iconTheme: { primary: "var(--violet)", secondary: "var(--white)" },
+                },
               }}
             />
             {children}
