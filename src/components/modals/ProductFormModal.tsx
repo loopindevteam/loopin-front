@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import { ESTADO_OPTIONS } from './product-form/constants';
 import { ProductConfigSection } from './product-form/ProductConfigSection';
 import { ProductFormActions } from './product-form/ProductFormActions';
@@ -20,6 +21,10 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
     const isEditing = !!producto;
     const mode = isEditing ? 'edit' : 'create';
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+    });
     const {
         register,
         handleSubmit,
@@ -55,6 +60,11 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={isEditing ? 'Editar producto' : 'Nuevo producto'}
+                tabIndex={-1}
                 className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
                     ? "opacity-100 scale-100 translate-y-0"
                     : "opacity-0 scale-95 translate-y-8"

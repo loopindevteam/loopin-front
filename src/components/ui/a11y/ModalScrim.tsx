@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 interface ModalScrimProps {
     onDismiss: () => void;
@@ -8,6 +8,10 @@ interface ModalScrimProps {
     containerClassName?: string;
     scrimClassName?: string;
     panelClassName?: string;
+    /** Nombre accesible del panel (role="dialog" aria-label). */
+    panelLabel?: string;
+    /** Atado por el caller a useModalA11y para foco atrapado + Escape. */
+    panelRef?: Ref<HTMLDivElement>;
     children: ReactNode;
 }
 
@@ -21,6 +25,8 @@ export default function ModalScrim({
     containerClassName = '',
     scrimClassName = 'bg-black/40',
     panelClassName = '',
+    panelLabel,
+    panelRef,
     children,
 }: ModalScrimProps) {
     return (
@@ -31,7 +37,16 @@ export default function ModalScrim({
                 className={`absolute inset-0 w-full h-full border-0 p-0 cursor-default ${scrimClassName}`}
                 onClick={onDismiss}
             />
-            <div className={`relative z-10 ${panelClassName}`}>{children}</div>
+            <div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={panelLabel}
+                tabIndex={-1}
+                className={`relative z-10 ${panelClassName}`}
+            >
+                {children}
+            </div>
         </div>
     );
 }

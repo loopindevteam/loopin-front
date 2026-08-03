@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import Button from '../ui/buttons/Button';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useModalA11y } from '@/hooks/useModalA11y';
 import toast from 'react-hot-toast';
 
 interface ConfirmDialogProps {
@@ -22,7 +23,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     onClose,
     onConfirm,
     title = 'Confirmar acción',
-    message = '¿Estás seguro de que deseas continuar?',
+    message = '¿Estás seguro de que querés continuar?',
     confirmText = 'Confirmar',
     cancelText = 'Cancelar',
     variant = 'danger',
@@ -30,6 +31,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
     const [isDeleting, setIsDeleting] = useState(false);
+    const { containerRef } = useModalA11y({
+        isOpen: isOpen && isMounted,
+        onClose: handleClose,
+        closeOnEscape: !isDeleting,
+    });
 
     const wasOpenRef = useRef(isOpen);
     if (wasOpenRef.current && !isOpen && isDeleting) {
@@ -78,6 +84,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 onClick={handleClose}
             />
             <div
+                ref={containerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                tabIndex={-1}
                 className={`relative bg-[var(--white)] rounded-2xl p-4 sm:p-6 w-[95%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
                         ? "opacity-100 scale-100 translate-y-0"
                         : "opacity-0 scale-95 translate-y-8"

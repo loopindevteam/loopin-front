@@ -104,6 +104,7 @@ const CuponPuntosModal = () => {
             isClosing={isClosing}
             handleClose={onCloseModal}
             size="md"
+            label="Ingresar código de puntos"
         >
                 <button
                     type="button"

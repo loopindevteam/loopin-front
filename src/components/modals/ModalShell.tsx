@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import ModalScrim from "@/components/ui/a11y/ModalScrim";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 export type ModalShellSize = "sm" | "md";
 
@@ -10,6 +11,8 @@ interface ModalShellProps {
     handleClose: () => void;
     /** sm = confirm dialogs; md = forms / más contenido */
     size?: ModalShellSize;
+    /** Nombre accesible del modal (role="dialog" aria-label). */
+    label?: string;
 }
 
 const sizeMaxClass: Record<ModalShellSize, string> = {
@@ -23,13 +26,20 @@ export default function ModalShell({
     isClosing,
     handleClose,
     size = "sm",
+    label = "Diálogo",
 }: ModalShellProps) {
     const maxW = sizeMaxClass[size];
     const isVisible = isMounted && !isClosing;
+    const { containerRef } = useModalA11y({
+        isOpen: isMounted,
+        onClose: handleClose,
+    });
 
     return (
         <ModalScrim
             onDismiss={handleClose}
+            panelLabel={label}
+            panelRef={containerRef}
             containerClassName={`fixed inset-0 z-[10000] flex items-center justify-center px-3 py-4 sm:p-4 transition-opacity duration-300 ease-out ${
                 isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}

@@ -68,6 +68,7 @@ export default function SubscribeCheckoutModal({
             isClosing={isClosing}
             handleClose={handleClose}
             size="md"
+            label="Suscribirse a un plan"
         >
             <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
                 <div className="flex items-center gap-3">
