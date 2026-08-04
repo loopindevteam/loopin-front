@@ -10,6 +10,7 @@ import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
 import { Sucursal } from "@/types/sucursal";
 import Link from "next/link";
+import { Store } from "lucide-react";
 import { useMemo } from "react";
 
 function filterAndSortSucursales(
@@ -84,7 +85,9 @@ export default function ComerciosPageClient() {
                         </div>
                     ) : sucursales.length === 0 ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-                            <div className="text-6xl">🏬</div>
+                            <div className="rounded-full bg-gray-50 p-4">
+                                <Store size={32} className="text-gray-300" aria-hidden />
+                            </div>
                             <h3 className="text-lg font-semibold text-gray-700">
                                 ¡Ups! No tenés comercios adheridos todavía
                             </h3>

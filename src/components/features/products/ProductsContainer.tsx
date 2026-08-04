@@ -1,7 +1,7 @@
 import Product from "./Product";
 import Button from "@/components/ui/buttons/Button";
 import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerSkeleton";
-import { SearchX } from "lucide-react";
+import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen } from "lucide-react";
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
 
 interface ProductsContainerProps {
@@ -37,7 +37,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
     if (error) {
         return (
             <div className="col-span-full flex flex-col items-center justify-center py-12">
-                <div className="text-6xl mb-4">⚠️</div>
+                <AlertCircle size={48} className="mx-auto text-[var(--rose)] mb-4" />
                 <p className="text-center text-[var(--rose)] font-medium text-lg mb-2">
                     Error al cargar productos
                 </p>
@@ -70,7 +70,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
         if (restaurantSelected) {
             return (
                 <div className="col-span-full flex flex-col items-center justify-center py-12">
-                    <div className="text-6xl mb-4">🍽️</div>
+                    <UtensilsCrossed size={48} className="mx-auto text-[var(--rose)] mb-4" />
                     <p className="text-center text-[var(--rose)] font-medium text-lg">
                         No hay productos disponibles en este restaurante
                     </p>
@@ -80,7 +80,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
         return (
             <div className="col-span-full flex flex-col items-center justify-center py-12">
-                <div className="text-6xl mb-4">📋</div>
+                <PackageOpen size={48} className="mx-auto text-gray-400 mb-4" />
                 <p className="text-center text-gray-500 font-medium text-lg">
                     No hay productos disponibles
                 </p>
