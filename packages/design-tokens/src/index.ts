@@ -1,23 +1,30 @@
 // GENERADO por loopin-design-system/scripts/build-tokens.mjs — no editar a mano.
-// Fuente: foundations/tokens.json (flavor: web).
+// Fuente: foundations/tokens.json (flavor: mobile).
 // Para cambiar un valor, editar tokens.json y volver a correr el script.
 
+export {
+  LOOPIN_BRAND_COLOR,
+  isNeutralBrandColor,
+  parseBrandHex,
+  resolveBrandColor,
+} from './resolveBrandColor';
+
 export const colors = {
-  background: '#f9f9f9',
-  surface: '#ffffff',
-  surfaceElevated: '#f4f4f4',
-  primary: '#7b61ff',
-  brand: '#7b61ff',
-  primarySoft: '#e8e4ff',
-  text: '#2a2727',
-  textMuted: '#7c7874',
-  border: '#d0d0d0',
-  success: '#23d691',
-  successSoft: '#d1fae5',
-  warning: '#f59e0b',
-  warningSoft: '#fef3c7',
-  danger: '#d41818',
-  dangerSoft: '#fee2e2',
+  background: '#F8F7FB',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F1EFF6',
+  primary: '#6847F1',
+  brand: '#6847F1',
+  primarySoft: '#F5F2FF',
+  text: '#1B1820',
+  textMuted: '#726B7A',
+  border: '#E5E1EB',
+  success: '#167A56',
+  successSoft: '#ECFBF5',
+  warning: '#7A4D00',
+  warningSoft: '#FFF8E7',
+  danger: '#BA2744',
+  dangerSoft: '#FFF1F3',
 } as const;
 
 export const spacing = {
@@ -44,33 +51,33 @@ export const typography = {
     fontWeight: '600',
   },
   subtitle: {
-    fontSize: 20,
-    lineHeight: 25,
+    fontSize: 18,
+    lineHeight: 23,
     fontWeight: '600',
   },
   body: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '400',
   },
   bodyMedium: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '500',
   },
   caption: {
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 17,
     fontWeight: '400',
   },
   captionMedium: {
     fontSize: 12,
-    lineHeight: 18,
+    lineHeight: 17,
     fontWeight: '600',
   },
   button: {
-    fontSize: 16,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 19,
     fontWeight: '600',
   },
 } as const;
