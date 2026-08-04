@@ -37,27 +37,23 @@ export default function Filters() {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
-                    <span title={sortTitle}>
-                        <Icon
-                            name={sortIcon}
-                            size="sm"
-                            backgroundColor={pointsSortOrder !== 'none' ? "var(--rose)" : "var(--violet-50)"}
-                            iconColor="var(--white)"
-                            ariaLabel={sortTitle}
-                            onClick={togglePointsSort}
-                        />
-                    </span>
+                    <Icon
+                        name={sortIcon}
+                        size="sm"
+                        backgroundColor={pointsSortOrder !== 'none' ? "var(--rose)" : "var(--violet-50)"}
+                        iconColor="var(--white)"
+                        ariaLabel={sortTitle}
+                        onClick={togglePointsSort}
+                    />
 
-                    <span title={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}>
-                        <Icon
-                            name={showAdvancedFilters ? "check" : "funnel"}
-                            size="sm"
-                            backgroundColor={showAdvancedFilters ? "var(--rose)" : "var(--violet-200)"}
-                            iconColor="var(--white)"
-                            ariaLabel={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
-                            onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
-                        />
-                    </span>
+                    <Icon
+                        name={showAdvancedFilters ? "check" : "funnel"}
+                        size="sm"
+                        backgroundColor={showAdvancedFilters ? "var(--rose)" : "var(--violet-200)"}
+                        iconColor="var(--white)"
+                        ariaLabel={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
+                        onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
+                    />
                 </div>
             </div>
 
