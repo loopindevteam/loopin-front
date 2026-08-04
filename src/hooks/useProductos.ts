@@ -378,6 +378,30 @@ export const useProductos = (config: UseProductosConfig = {}): UseProductosRetur
         const filteredData = applyFilters(searchedData, filters);
         const sortedData = applySorting(filteredData, sorting);
         const total = sortedData.length;
+
+        // 'general' pagina por cursor contra el backend (ver useInfiniteQuery
+        // arriba) y 'by_sucursal_id' ya trae todo el catálogo de esa sucursal
+        // de una vez (fetchAllProductos) - en ambos casos serverData ya tiene
+        // todo lo relevante y "ver más" lo revela vía visibleCountBase en
+        // useProductsCatalog. Re-recortar acá con pagination.page/limit
+        // (pensado para la tabla del encargado, mode 'sucursal', que sí usa
+        // botones de página) los clampeaba siempre a los primeros
+        // `initialPageSize` (10) ítems de serverData, sin importar cuántas
+        // páginas nuevas trajera "ver más" - page nunca avanza para ninguno
+        // de estos dos modos.
+        if (mode === 'general' || mode === 'by_sucursal_id') {
+            return {
+                data: sortedData,
+                paginacion: {
+                    limite: pagination.limit,
+                    hay_mas: false,
+                    siguiente_cursor: null,
+                    total,
+                    count: sortedData.length,
+                },
+            };
+        }
+
         const totalPages = Math.ceil(total / pagination.limit);
         const paginatedData = applyPagination(sortedData, pagination);
 
