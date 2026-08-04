@@ -71,7 +71,7 @@ export function ProductCanje({
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
                 <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
                     {!hasRestaurantSelected && (
-                        <span className="max-w-full truncate rounded-full bg-[var(--violet)]/70 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/30 backdrop-blur-md sm:text-[10px]">
+                        <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
                             {suc_nom}
                         </span>
                     )}
