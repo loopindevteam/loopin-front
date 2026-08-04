@@ -207,27 +207,7 @@ export default function ComercioDetailPageClient({
 
                         <div className="flex items-center justify-between">
 
-                            <div className="flex items-start gap-4 flex-col">
-
-                                <BackButton />
-
-                                <div className="flex items-center gap-3">
-
-                                    <div>
-
-                                        <h1 className="text-[var(--violet)] text-2xl font-bold">
-
-                                            {sucursal.suc_nom}
-
-                                        </h1>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
+                            <BackButton />
 
                             <div className="flex items-center gap-3">
 
