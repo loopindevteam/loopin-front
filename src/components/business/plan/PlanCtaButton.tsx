@@ -8,7 +8,7 @@ interface PlanCtaButtonProps {
     onSubscribe?: () => void;
     fullWidth?: boolean;
     rounded?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
-    buttonVariant?: 'primary' | 'secondary' | 'outline' | 'light';
+    buttonVariant?: 'primary' | 'secondary' | 'light';
 }
 
 export default function PlanCtaButton({

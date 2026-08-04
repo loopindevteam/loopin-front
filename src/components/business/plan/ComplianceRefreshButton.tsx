@@ -8,13 +8,13 @@ import { PLAN_LIMIT_ERROR_COPY } from '@/lib/business/plan';
 import { ApiDomainError } from '@/types/api/domain-error';
 
 interface ComplianceRefreshButtonProps {
-    variant?: 'primary' | 'outline' | 'secondary';
+    variant?: 'primary' | 'secondary';
     fullWidth?: boolean;
     className?: string;
 }
 
 export default function ComplianceRefreshButton({
-    variant = 'outline',
+    variant = 'secondary',
     fullWidth = false,
     className = '',
 }: ComplianceRefreshButtonProps) {

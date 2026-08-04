@@ -42,11 +42,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 //   primary                              → primary  (ya migrado: idéntico)
 //   secondary                            → secondary (ya migrado: idéntico)
 //   danger, glass-danger                 → danger   (ya migrado)
-//   outline                              → secondary (ya migrado en los 36
-//     call-sites literales + el preset authOutline; sigue vivo en el tipo
-//     porque ComplianceRefreshButton.tsx y PlanCtaButton.tsx todavía
-//     default/permiten 'outline' vía su propio prop dinámico — pendiente
-//     revisar esos dos componentes aparte)
+//   outline                              → secondary (ya migrado: los 36
+//     call-sites literales + el preset authOutline + los dos componentes
+//     que lo exponían vía prop dinámico, ComplianceRefreshButton.tsx
+//     (default 'outline'→'secondary', tipo ya sin 'outline') y
+//     PlanCtaButton.tsx (nadie pasaba 'outline' en la práctica, se sacó
+//     del tipo). Sigue vivo en el type/variantClasses de este archivo
+//     porque achicar el union es el último paso, cuando no quede ningún
+//     variant de los 14 sin resolver)
 //   success, warning                     → primary  (ya migrado: los 3
 //     call-sites literales de success y el ternario de ConfirmDialog.tsx
 //     que exponía warning. El color semántico verde/amarillo desaparece
