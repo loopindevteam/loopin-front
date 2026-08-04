@@ -43,6 +43,12 @@ export function ProductCanje({
     const alcanza = puntos >= pro_puntos_canje;
     const puntosRestantes = Math.max(0, pro_puntos_canje - puntos);
 
+    const buttonLabel = !hasRestaurantSelected
+        ? "Seleccione un comercio"
+        : !alcanza
+            ? `Te faltan ${puntosRestantes} puntos`
+            : "Canjear";
+
     const getImageSrc = (): string => {
         if (imageError && imageSrc) return imageSrc;
         if (!imageError && isValidImageSrc(product.pro_url_foto)) {
@@ -60,22 +66,16 @@ export function ProductCanje({
 
     return (
         <div className="flex h-full w-full flex-col gap-2.5 rounded-xl bg-[var(--white-100)] p-3 shadow-md sm:gap-3 sm:rounded-2xl sm:p-4">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-50 sm:aspect-[5/4]">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
                 <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
-                    <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
-                        {suc_nom}
-                    </span>
-                    <div className="flex flex-col items-start gap-1">
-                        <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500 text-white`}>
-                            {pro_puntos_canje} Puntos
+                    {!hasRestaurantSelected && (
+                        <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
+                            {suc_nom}
                         </span>
-                        {hasRestaurantSelected && !alcanza && (
-                            <span className="max-w-[min(100%,15rem)] rounded-md bg-rose-600/95 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-white shadow-md ring-1 ring-white/25 sm:text-[10px]">
-                                <span className="sm:hidden">Faltan {puntosRestantes}</span>
-                                <span className="hidden sm:inline">Faltan {puntosRestantes} para canjear</span>
-                            </span>
-                        )}
-                    </div>
+                    )}
+                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500 text-white`}>
+                        {pro_puntos_canje} Puntos
+                    </span>
                 </div>
 
                 {imageError && imageSrc === "/placeholder.jpg" ? (
@@ -111,7 +111,7 @@ export function ProductCanje({
                 disabled={!alcanza || !hasRestaurantSelected}
                 onClick={() => handleOpenModal(product)}
             >
-                {hasRestaurantSelected ? "Canjear" : "Seleccione un comercio"}
+                {buttonLabel}
             </Button>
         </div>
     );
