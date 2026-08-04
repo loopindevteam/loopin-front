@@ -67,57 +67,56 @@ export function ProductCanje({
     };
 
     return (
-        <div className="flex h-full w-full flex-col overflow-hidden rounded-xl bg-[var(--white-100)] shadow-md sm:rounded-2xl">
-            <div className="relative aspect-square w-full overflow-hidden bg-gray-50">
-                <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
-                    {!hasRestaurantSelected && (
-                        <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
-                            {suc_nom}
-                        </span>
-                    )}
-                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500/70 text-white`}>
-                        {pro_puntos_canje} Puntos
+        <div className="relative aspect-[3/4] h-full w-full overflow-hidden rounded-2xl shadow-md">
+            <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
+                {!hasRestaurantSelected && (
+                    <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
+                        {suc_nom}
                     </span>
-                </div>
-
-                {imageError && imageSrc === "/placeholder.jpg" ? (
-                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
-                        <span className="text-sm text-gray-400">Sin imagen</span>
-                    </div>
-                ) : (
-                    <Image
-                        src={getImageSrc()}
-                        alt={pro_nom || "Producto"}
-                        className="h-full w-full object-cover"
-                        width={640}
-                        height={480}
-                        sizes={IMAGE_SIZES.productGrid}
-                        unoptimized={product.pro_url_foto?.includes("firebasestorage.googleapis.com")}
-                        onError={handleImageError}
-                        onLoad={() => {
-                            if (imageError) setImageError(false);
-                        }}
-                    />
                 )}
-
-                <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-2.5 pb-2 pt-6">
-                    <h3 className="line-clamp-2 text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
-                        {pro_nom}
-                    </h3>
-                </div>
             </div>
 
-            <div className="p-2 sm:p-2.5">
-                <Button
-                    variant="primary"
-                    fullWidth
-                    size="sm"
-                    className="!min-h-9 !px-3 !py-1 !text-[11px] w-full shrink-0 whitespace-nowrap rounded-md bg-[var(--violet)] text-center font-medium text-white sm:!text-xs"
-                    disabled={!alcanza || !hasRestaurantSelected}
-                    onClick={() => handleOpenModal(product)}
-                >
-                    {buttonLabel}
-                </Button>
+            {imageError && imageSrc === "/placeholder.jpg" ? (
+                <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                    <span className="text-sm text-gray-400">Sin imagen</span>
+                </div>
+            ) : (
+                <Image
+                    src={getImageSrc()}
+                    alt={pro_nom || "Producto"}
+                    className="h-full w-full object-cover"
+                    width={640}
+                    height={480}
+                    sizes={IMAGE_SIZES.productGrid}
+                    unoptimized={product.pro_url_foto?.includes("firebasestorage.googleapis.com")}
+                    onError={handleImageError}
+                    onLoad={() => {
+                        if (imageError) setImageError(false);
+                    }}
+                />
+            )}
+
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2.5 pb-2.5 pt-10">
+                <h3 className="line-clamp-2 text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
+                    {pro_nom}
+                </h3>
+
+                <div className="flex items-center gap-1.5">
+                    <span className={`${PUNTOS_BADGE_CLASS} shrink-0 bg-emerald-500/70 text-white`}>
+                        {pro_puntos_canje} Puntos
+                    </span>
+
+                    <Button
+                        variant="primary"
+                        fullWidth
+                        size="sm"
+                        className="!min-h-9 !flex-1 !border-0 !bg-white !px-3 !py-1 !text-[11px] whitespace-nowrap rounded-full text-center font-semibold !text-[var(--violet)] shadow-sm hover:!bg-white sm:!text-xs"
+                        disabled={!alcanza || !hasRestaurantSelected}
+                        onClick={() => handleOpenModal(product)}
+                    >
+                        {buttonLabel}
+                    </Button>
+                </div>
             </div>
         </div>
     );
