@@ -35,6 +35,7 @@ export function showWelcomeToast(
     setTimeout(() => {
         void import('react-hot-toast').then(({ default: toast }) => {
             toast.success(welcomeMessage, {
+                id: 'welcome-toast',
                 duration,
                 icon: showIcon ? '👋' : undefined,
                 style: {
