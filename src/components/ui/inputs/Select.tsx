@@ -131,7 +131,7 @@ export function Select({
                     selectWrapper: "relative w-full",
                     iconContainer: "absolute inset-y-0 left-0 z-10 flex items-center pl-2.5 pointer-events-none text-[var(--violet-200)]",
                     arrowContainer: "absolute inset-y-0 right-0 z-10 flex items-center pr-2 pointer-events-none text-[var(--violet-200)]",
-                    select: `w-full appearance-none rounded-md border bg-white text-xs font-light text-[var(--gray-700)] transition-all duration-200 focus:border-[var(--violet-200)] focus:outline-none focus:ring-2 focus:ring-[var(--violet-200)] ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
+                    select: `w-full appearance-none rounded-md border bg-white text-sm font-light text-[var(--gray-700)] transition-all duration-200 focus:border-[var(--violet-200)] focus:outline-none focus:ring-2 focus:ring-[var(--violet-200)] ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
                         ? "border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]"
                         : "border-[var(--violet-100)] hover:border-[var(--violet-200)]"
                         } ${props.disabled ? "cursor-not-allowed bg-[var(--gray-100)] opacity-50" : ""}`,
