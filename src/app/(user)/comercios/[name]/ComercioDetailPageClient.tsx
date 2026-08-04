@@ -253,25 +253,28 @@ export default function ComercioDetailPageClient({
 
                 <Section title="Ubicación">
 
-                    <div className="w-full h-60 p-2 bg-[var(--violet)] rounded-xl shadow-md">
-                        <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sucursal.suc_dir)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl bg-violet-50 text-violet-700 transition-colors hover:bg-violet-100"
-                        >
-                            <MapPin size={32} aria-hidden />
-                            <span className="px-4 text-center text-sm font-medium">Ver ubicación en Google Maps</span>
-                        </a>
+                    <div className="w-full h-60 overflow-hidden rounded-xl shadow-md">
+                        <iframe
+                            src={`https://maps.google.com/maps?q=${encodeURIComponent(sucursal.suc_dir)}&output=embed`}
+                            title={`Ubicación de ${sucursal.suc_nom}`}
+                            className="h-full w-full border-0"
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                        />
                     </div>
 
-                    <div className="flex items-center gap-2 mt-2">
+                    <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sucursal.suc_dir)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 mt-2 text-[var(--violet)] hover:underline"
+                    >
 
-                        <MapPin size={16} className="text-gray-500" />
+                        <MapPin size={16} />
 
-                        <p className="text-gray-700 text-sm">{sucursal.suc_dir}</p>
+                        <p className="text-sm">{sucursal.suc_dir}</p>
 
-                    </div>
+                    </a>
 
                 </Section>
 

@@ -51,6 +51,7 @@ function buildContentSecurityPolicy() {
     "'self'",
     'https://accounts.google.com',
     'https://firebasestorage.googleapis.com',
+    'https://www.google.com',
     ...(firebaseAuthDomain ? [`https://${firebaseAuthDomain}`] : []),
   ];
 

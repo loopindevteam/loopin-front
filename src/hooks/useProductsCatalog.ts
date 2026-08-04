@@ -84,7 +84,10 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         return tarjetaActual?.tar_puntos_disponibles || 0;
     }, [sucursalId, negocioId, tarjetaActual, getTarjetaBySucursal]);
 
-    const hasRestaurantSelected = !!(restauranteSeleccionado || tarjetaActual);
+    // sucursalId/negocioId llegan cuando ya estamos en la página de detalle de
+    // ese comercio (ver ComercioDetailPageClient) - ahí el comercio "elegido"
+    // es implícito, no hace falta pasar por el selector global.
+    const hasRestaurantSelected = !!(restauranteSeleccionado || tarjetaActual || (sucursalId && negocioId));
 
     const processedProducts = useMemo(() => {
         let filteredProducts = productos;
