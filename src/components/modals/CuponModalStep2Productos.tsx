@@ -7,7 +7,7 @@ import { useOpenSession } from '@/hooks/useOpenSession';
 import Button from '../../components/ui/buttons/Button';
 import Input from '../../components/ui/inputs/Input';
 import { ProductoCard } from '@/components/features/products/ProductoCard';
-import { Search, Package, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, Package, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Loader2, Check } from 'lucide-react';
 import { Product as Producto } from '@/types/product';
 
 export interface CuponModalStep2ProductosProps {
@@ -287,7 +287,8 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                         >
                             {selectedProducto ? (
                                 <>
-                                    ✓ <strong className="font-semibold">{selectedProducto.pro_nom}</strong>
+                                    <Check className="inline size-4 shrink-0" aria-hidden />{' '}
+                                    <strong className="font-semibold">{selectedProducto.pro_nom}</strong>
                                 </>
                             ) : (
                                 '\u00a0'

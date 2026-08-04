@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from 'next/navigation';
+import { Search, Check } from 'lucide-react';
 
 function goBackInHistory() {
     window.history.back();
@@ -24,7 +25,7 @@ const NotFoundPage = () => {
                         </h1>
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-violet-50 rounded-full flex items-center justify-center animate-float-gentle">
-                                <span className="text-3xl sm:text-4xl md:text-5xl text-violet-500">🔍</span>
+                                <Search className="size-9 sm:size-10 md:size-12 text-violet-500" aria-hidden />
                             </div>
                         </div>
                     </div>
@@ -73,19 +74,19 @@ const NotFoundPage = () => {
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-violet-400">
                             <div className="flex items-center space-x-2">
-                                <span className="text-violet-500">✓</span>
+                                <Check className="size-4 shrink-0 text-violet-500" aria-hidden />
                                 <span>Verificar la URL</span>
                             </div>
                             <div className="flex items-center space-x-2">
-                                <span className="text-violet-500">✓</span>
+                                <Check className="size-4 shrink-0 text-violet-500" aria-hidden />
                                 <span>Usar el menú de navegación</span>
                             </div>
                             <div className="flex items-center space-x-2">
-                                <span className="text-violet-500">✓</span>
+                                <Check className="size-4 shrink-0 text-violet-500" aria-hidden />
                                 <span>Contactar soporte</span>
                             </div>
                             <div className="flex items-center space-x-2">
-                                <span className="text-violet-500">✓</span>
+                                <Check className="size-4 shrink-0 text-violet-500" aria-hidden />
                                 <span>Volver más tarde</span>
                             </div>
                         </div>

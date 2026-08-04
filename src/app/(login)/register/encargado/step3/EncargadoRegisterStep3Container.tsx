@@ -172,7 +172,7 @@ export function EncargadoRegisterStep3Container() {
                 isOpen={showBusinessExistsModal}
                 closeModal={() => setShowBusinessExistsModal(false)}
                 variant="custom"
-                icon={<span className="text-3xl sm:text-4xl">🏪</span>}
+                icon={<Building className="size-9 sm:size-10" aria-hidden />}
                 title="Negocio ya registrado"
                 message="Tu negocio ya está creado. Te llevamos al panel."
                 primaryAction={{
