@@ -13,7 +13,7 @@ interface MarcaSliderItemDesktopProps {
 
 export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesktopProps) => {
     return (
-        <div className="relative w-full overflow-hidden rounded-xl border border-white/60 bg-white/70 p-3">
+        <div className="relative w-full overflow-hidden">
             <m.div
                 className="flex animate-marquee whitespace-nowrap"
                 initial={{ opacity: 0 }}
@@ -44,7 +44,7 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
             }}
         >
             <Link
-                className="flex h-12 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-sm transition-all duration-200 hover:border-[var(--violet-200)] hover:shadow-md sm:h-14"
+                className="flex h-12 items-center justify-center overflow-hidden sm:h-14"
                 href={`/comercios/${sucursal.suc_nom}`}
             >
                 {hasValidImage ? (

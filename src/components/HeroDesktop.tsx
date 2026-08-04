@@ -103,7 +103,7 @@ export default function HeroDesktop({
                                     <button
                                         type="button"
                                         onClick={goToExplorar}
-                                        className="mb-3 w-full rounded-xl bg-white/70 px-4 py-3 text-left text-base font-bold text-[var(--violet)] transition-colors hover:bg-white sm:text-lg"
+                                        className="mb-3 text-left text-base font-bold text-[var(--violet)] transition-colors hover:underline sm:text-lg"
                                     >
                                         {tituloBloqueMarcas}
                                     </button>
