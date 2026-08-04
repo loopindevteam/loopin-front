@@ -84,7 +84,7 @@ export default function ExplorarPageClient() {
 
     return (
         <>
-            <HeroRest title="Comercios disponibles" />
+            <HeroRest title="Comercios disponibles" hasItems={todasLasSucursales.length > 0} />
             <MobileLayout>
                 <Section>
                     <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3 w-full">

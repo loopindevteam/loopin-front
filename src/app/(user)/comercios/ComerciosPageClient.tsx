@@ -69,7 +69,7 @@ export default function ComerciosPageClient() {
 
     return (
         <>
-            <HeroRest title="Mis comercios" />
+            <HeroRest title="Mis comercios" hasItems={sucursales.length > 0} />
             <MobileLayout>
                 <Section>
                     {filteredRestaurantes.length > 0 ? (
