@@ -53,19 +53,14 @@ export default function HeroRest({ title }: HeroRestProps) {
                                 onChange={handleChange}
                                 allowOnlyLetters
                             />
-                        <button
-                            type="button"
-                            onClick={toggleNameOrder}
-                            title={getSortTooltip()}
-                            aria-label={getSortTooltip()}
-                            className="border-0 bg-transparent p-0"
-                        >
+                        <span title={getSortTooltip()}>
                             <Icon
                                 name={nameOrder === 'asc' ? 'up' : 'down'}
                                 backgroundColor="var(--violet-200)"
                                 ariaLabel={getSortTooltip()}
+                                onClick={toggleNameOrder}
                             />
-                        </button>
+                        </span>
                         </div>
 
                         {(searchTerm || nameOrder !== 'none') && (

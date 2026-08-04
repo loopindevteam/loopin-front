@@ -21,19 +21,18 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
     const openModal = useModalStore((state) => state.openModal);
     const setIdRestaurantSelected = useRestaurantStore((state) => state.setIdRestaurantSelected);
 
-    const handleIconClick = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    const handleIconClick = () => {
         if (typeModal === "confirmDelete") return;
-        event.preventDefault();
-        event.stopPropagation();
         setIdRestaurantSelected(suc_id, neg_id);
         openModal(typeModal);
     };
 
     return (
-        <Link href={createRestaurantUrl(suc_nom)}
-            className="flex items-center gap-3 md:gap-4 justify-between bg-[var(--violet-50)] rounded-[var(--lp-radius-lg)] px-4 py-4 md:px-5 md:py-5 w-full hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)]"
-        >
-            <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
+        <div className="flex items-center gap-3 md:gap-4 justify-between bg-[var(--violet-50)] rounded-[var(--lp-radius-lg)] px-4 py-4 md:px-5 md:py-5 w-full hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 ease-in-out hover:bg-[var(--violet-100)]">
+            <Link
+                href={createRestaurantUrl(suc_nom)}
+                className="flex items-center gap-3 md:gap-4 flex-1 min-w-0"
+            >
                 <SafeImage
                     src={isValidImageSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
                     alt="pizza"
@@ -47,7 +46,7 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
                     <h4 className="font-semibold text-base md:text-lg leading-snug line-clamp-2 break-words w-full">{suc_nom}</h4>
                     {/* <p className="text-sm text-gray-600 truncate w-full">{category}</p> */}
                 </div>
-            </div>
+            </Link>
 
             <div className="shrink-0">
                 <Icon
@@ -57,7 +56,7 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
                     onClick={handleIconClick}
                 />
             </div>
-        </Link>
+        </div>
     );
 }
 

@@ -37,29 +37,27 @@ export default function Filters() {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
-                    <button type="button" onClick={togglePointsSort} title={sortTitle}>
+                    <span title={sortTitle}>
                         <Icon
                             name={sortIcon}
                             size="sm"
                             backgroundColor={pointsSortOrder !== 'none' ? "var(--rose)" : "var(--violet-50)"}
                             iconColor="var(--white)"
+                            ariaLabel={sortTitle}
                             onClick={togglePointsSort}
                         />
-                    </button>
+                    </span>
 
-                    <button
-                        type="button"
-                        onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
-                        title={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
-                    >
+                    <span title={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}>
                         <Icon
                             name={showAdvancedFilters ? "check" : "funnel"}
                             size="sm"
                             backgroundColor={showAdvancedFilters ? "var(--rose)" : "var(--violet-200)"}
                             iconColor="var(--white)"
+                            ariaLabel={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
                             onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
                         />
-                    </button>
+                    </span>
                 </div>
             </div>
 
