@@ -112,56 +112,58 @@ export default function PerfilPageClient() {
                 </div>
             </div>
 
-            <MobileLayout>
-                <Section title="Accesos rápidos">
-                    <div className="grid grid-cols-2 gap-3">
-                        <PerfilItemCard compact text="Tus cupones" icon={Ticket} url="/cupones" />
-                        <PerfilItemCard
-                            compact
-                            text="Credenciales"
-                            icon={User}
-                            url="/perfil/credenciales"
-                        />
-                        <PerfilItemCard
-                            compact
-                            text="Tus comercios"
-                            icon={Store}
-                            url="/comercios"
-                        />
-                        <PerfilItemCard
-                            compact
-                            text="Ver historial"
-                            icon={History}
-                            url="/perfil/historial-canjes"
-                        />
-                    </div>
-                </Section>
+            <div className="md:hidden">
+                <MobileLayout>
+                    <Section title="Accesos rápidos">
+                        <div className="grid grid-cols-2 gap-3">
+                            <PerfilItemCard compact text="Tus cupones" icon={Ticket} url="/cupones" />
+                            <PerfilItemCard
+                                compact
+                                text="Credenciales"
+                                icon={User}
+                                url="/perfil/credenciales"
+                            />
+                            <PerfilItemCard
+                                compact
+                                text="Tus comercios"
+                                icon={Store}
+                                url="/comercios"
+                            />
+                            <PerfilItemCard
+                                compact
+                                text="Ver historial"
+                                icon={History}
+                                url="/perfil/historial-canjes"
+                            />
+                        </div>
+                    </Section>
 
-                <Section title="Cuenta">
-                    <div className="space-y-3">
-                        <PerfilItemCard
-                            text="Mis datos personales"
-                            icon={UserCircle}
-                            url="/perfil/datos"
-                        />
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="w-full flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-transparent px-4 py-3 text-sm font-semibold text-[var(--rose)] transition-colors duration-200 hover:bg-red-50 hover:text-[var(--rose)]"
-                        >
-                            <LogOut className="size-4 shrink-0" />
-                            Cerrar sesión
-                        </button>
-                    </div>
-                </Section>
-            </MobileLayout>
+                    <Section title="Cuenta">
+                        <div className="space-y-3">
+                            <PerfilItemCard
+                                text="Mis datos personales"
+                                icon={UserCircle}
+                                url="/perfil/datos"
+                            />
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="w-full flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-transparent px-4 py-3 text-sm font-semibold text-[var(--rose)] transition-colors duration-200 hover:bg-red-50 hover:text-[var(--rose)]"
+                            >
+                                <LogOut className="size-4 shrink-0" />
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </Section>
+                </MobileLayout>
+            </div>
 
             <div className="hidden md:block space-y-6 mt-6">
                 <GradientCard delay={0.2}>
                     <h3 className="text-lg font-semibold text-[var(--violet)] mb-4">
                         Accesos rápidos
                     </h3>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div className="space-y-3 max-w-md">
                         <PerfilItemCard text="Tus cupones" icon={Ticket} url="/cupones" />
                         <PerfilItemCard
                             text="Credenciales"
