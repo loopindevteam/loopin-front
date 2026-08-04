@@ -31,20 +31,31 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 // DESIGN.md §10.1 documenta 5 variantes (primary/secondary/quiet/danger/
 // icon-only); esta lista tiene 14 porque nunca se consolidó (CMP-01 del
-// audit). No se renombra ni se colapsa acá — 26 call-sites dependen de
-// estos nombres exactos y tocarlos sin poder verificar visualmente cada
-// pantalla es más riesgo del que vale este paso. Mapeo de referencia para
-// cuando se haga esa consolidación real (ver MIGRATION_MATRIX.md fila 2):
-//   primary            → primary
-//   secondary, outline  → secondary
-//   ghost, link, modalQuiet → quiet
-//   danger, glass-danger → danger
-//   success, warning, promocion, puntos → variantes semánticas que
-//     DESIGN.md no separa a nivel de Button (el estado va en Badge/Alert,
-//     no en el color del botón) — candidatas a eliminarse, no a rebautizarse
-//   light, glass, cta → decorativas de superficies específicas (auth,
-//     landing); evaluar si son casos reales de "sobre superficie de marca"
-//     (DESIGN.md permite variar el color de foco/hover ahí) o solo deuda.
+// audit). Con @joapozzo/ui-client (paquete de UI compartida con mobile,
+// ver /Users/joaquinpozzo/.claude/plans/mossy-spinning-tarjan.md) ese
+// consolidado pasa de "deuda pendiente" a prerrequisito real: el Button
+// compartido solo tiene primary/secondary/danger.
+//
+// 62 call-sites (129 usos) dependen de estos 14 nombres — la migración se
+// hace en lotes, no de una vez, para poder verificar visualmente cada uno.
+// Mapeo destino decidido (2026-08-04):
+//   primary                              → primary  (ya migrado: idéntico)
+//   secondary                            → secondary (ya migrado: idéntico)
+//   danger, glass-danger                 → danger   (ya migrado)
+//   outline                              → secondary (decidido, PENDIENTE:
+//     41 call-sites, es el lote más grande — outline es transparente con
+//     borde, secondary es relleno gris; es un cambio visual real y
+//     asumido, no un renombre cosmético)
+//   success, warning                     → primary  (decidido, PENDIENTE:
+//     el color semántico verde/amarillo desaparece del botón; warning solo
+//     se alcanza hoy vía el ternario de ConfirmDialog.tsx, no hay
+//     call-site literal)
+//   modalQuiet, light, ghost, link, glass, cta, promocion → SIN DECIDIR
+//     todavía (patrones de superficie/modal más específicos, varios ya
+//     dependen de className overrides que pisan el variant — no alcanza
+//     con mapear 1 a 1, hace falta mirarlos con más contexto)
+//   puntos                               → sin call-sites reales, se puede
+//     borrar directamente cuando se limpie el resto
 const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     primary:
         "bg-[var(--violet-200)] text-[var(--white)] border border-[var(--violet-200)] hover:bg-transparent hover:text-[var(--violet)]",

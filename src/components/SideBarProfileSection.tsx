@@ -112,7 +112,7 @@ export default function SideBarProfileSection({
                     </Button>
                 </div>
 
-                <Button variant="glass-danger" onClick={handleLogout}>
+                <Button variant="danger" onClick={handleLogout}>
                     <LogOut size={16} />
                     Salir
                 </Button>
