@@ -10,3 +10,8 @@ export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant } from "./Button";
 export { Card } from "./Card";
 export type { CardProps } from "./Card";
+export { Stack } from "./Stack";
+export type { StackProps } from "./Stack";
+export { Inline } from "./Inline";
+export type { InlineProps } from "./Inline";
+export { Divider } from "./Divider";
