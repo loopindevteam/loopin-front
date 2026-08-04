@@ -82,12 +82,26 @@ export default function ComerciosPageClient() {
                                 </Link>
                             ))}
                         </div>
+                    ) : sucursales.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                            <div className="text-6xl">🏬</div>
+                            <h3 className="text-lg font-semibold text-gray-700">
+                                ¡Ups! No tenés comercios adheridos todavía
+                            </h3>
+                            <p className="max-w-md text-sm text-gray-500">
+                                Descubrí los comercios disponibles y sumate para empezar a acumular puntos y canjear productos.
+                            </p>
+                            <Link
+                                href="/explorar"
+                                className="mt-2 inline-flex items-center gap-2 rounded-lg bg-[var(--violet)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--violet-200)]"
+                            >
+                                Explorar comercios
+                            </Link>
+                        </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center py-12 text-center">
                             <p className="text-gray-500 text-sm max-w-md">
-                                {searchTerm
-                                    ? `No se encontraron comercios que coincidan con "${searchTerm}"`
-                                    : "No tenés comercios adheridos todavía."}
+                                {`No se encontraron comercios que coincidan con "${searchTerm}"`}
                             </p>
                         </div>
                     )}
