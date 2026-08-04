@@ -38,6 +38,16 @@ import type { Sucursal } from "@/types/sucursal";
 
 import { resolveBrandColor } from "@/lib/business/brand";
 
+import { useRestaurantStore } from "@/stores/useRestaurantStore";
+
+import { useModalStore } from "@/stores/useModalStore";
+
+import ModalConfirmation from "@/components/modals/ModalConfirmation";
+
+import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
+
+import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
+
 
 
 interface ComercioDetailPageClientProps {
@@ -58,6 +68,12 @@ export default function ComercioDetailPageClient({
 
     const { getTarjetaBySucursal } = useTarjetas();
 
+    const setIdRestaurantSelected = useRestaurantStore((state) => state.setIdRestaurantSelected);
+
+    const openModal = useModalStore((state) => state.openModal);
+
+    const modalType = useModalStore((state) => state.modalType);
+
 
 
     const tarjetaActual = getTarjetaBySucursal(sucursal.suc_id, sucursal.neg_id);
@@ -65,6 +81,11 @@ export default function ComercioDetailPageClient({
     const restauranteIsAdherido = isAdherida(sucursal.suc_id, sucursal.neg_id);
 
     const brandColor = resolveBrandColor(sucursal.suc_color);
+
+    const handleToggleAdherido = () => {
+        setIdRestaurantSelected(sucursal.suc_id, sucursal.neg_id);
+        openModal(restauranteIsAdherido ? "confirmDelete" : "addRest");
+    };
 
 
 
@@ -111,7 +132,12 @@ export default function ComercioDetailPageClient({
 
                         <span className="flex items-center justify-center gap-2">
 
-                            <Icon name="heart" filled={restauranteIsAdherido} />
+                            <Icon
+                                name="heart"
+                                filled={restauranteIsAdherido}
+                                onClick={handleToggleAdherido}
+                                ariaLabel={restauranteIsAdherido ? "Quitar de mis comercios" : "Agregar a mis comercios"}
+                            />
 
                         </span>
 
@@ -209,6 +235,10 @@ export default function ComercioDetailPageClient({
 
                                 <button type="button"
 
+                                    onClick={handleToggleAdherido}
+
+                                    aria-label={restauranteIsAdherido ? "Quitar de mis comercios" : "Agregar a mis comercios"}
+
                                     className={`p-2 rounded-lg hover:bg-white transition-colors border border-white/60 ${restauranteIsAdherido
 
                                         ? "bg-red-100 border-red-200"
@@ -301,6 +331,28 @@ export default function ComercioDetailPageClient({
                 </Section>
 
             </MobileLayout>
+
+            <ModalConfirmation>
+
+                {(handleClose) => {
+
+                    if (modalType === "confirmDelete") {
+
+                        return <ModalConfirmationBody handleClose={handleClose} />;
+
+                    }
+
+                    if (modalType === "addRest") {
+
+                        return <ModalAgregarRestBody handleClose={handleClose} />;
+
+                    }
+
+                    return null;
+
+                }}
+
+            </ModalConfirmation>
 
         </div>
 
