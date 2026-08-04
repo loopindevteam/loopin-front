@@ -1,6 +1,6 @@
 /* GENERADO por loopin-design-system/scripts/build-lp-coupon-css.mjs — no editar a mano.
  * Fuente: styles/components.css (bloque Reward/Coupon card, DESIGN.md §10.7).
- * Requiere foundations/tokens.css (--lp-color-*/--lp-gradient-*) importado
+ * Requiere foundations/tokens.css (los --lp-color y --lp-gradient) importado
  * antes que este archivo — ver build-lp-tokens-css.mjs.
  * Para cambiar algo, editar components.css y volver a correr el script.
  */
