@@ -59,19 +59,15 @@ export default function PerfilPageClient() {
             />
 
             <div className="hidden md:block">
-                <div className="space-y-6">
-                    <GradientCard>
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-start gap-4 flex-col">
-                                <BackButton />
-                                <h1 className="text-[var(--violet)] text-2xl font-semibold">
-                                    Mi perfil
-                                </h1>
-                            </div>
+                <GradientCard>
+                    <div className="flex flex-col gap-4">
+                        <div className="flex items-center gap-4">
+                            <BackButton />
+                            <h1 className="text-[var(--violet)] text-2xl font-semibold">
+                                Mi perfil
+                            </h1>
                         </div>
-                    </GradientCard>
 
-                    <GradientCard delay={0.1}>
                         <div className="flex items-center gap-4 md:gap-6">
                             <Image
                                 src="/user-default.webp"
@@ -108,8 +104,8 @@ export default function PerfilPageClient() {
                                 </div>
                             </div>
                         </div>
-                    </GradientCard>
-                </div>
+                    </div>
+                </GradientCard>
             </div>
 
             <div className="md:hidden">
