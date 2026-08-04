@@ -98,16 +98,16 @@ export default function HeroDesktop({
                 <m.div {...createStaggeredVariant(0)}>
                     <GradientCard delay={0}>
                         {loadedSections.brands ? (
-                            mostrarCopyExplorar ? (
-                                <button
-                                    type="button"
-                                    onClick={goToExplorar}
-                                    className="w-full rounded-xl bg-white/70 px-4 py-3 text-left text-base font-bold text-[var(--violet)] transition-colors hover:bg-white sm:text-lg"
-                                >
-                                    {tituloBloqueMarcas}
-                                </button>
-                            ) : (
-                                <>
+                            <>
+                                {mostrarCopyExplorar ? (
+                                    <button
+                                        type="button"
+                                        onClick={goToExplorar}
+                                        className="mb-3 w-full rounded-xl bg-white/70 px-4 py-3 text-left text-base font-bold text-[var(--violet)] transition-colors hover:bg-white sm:text-lg"
+                                    >
+                                        {tituloBloqueMarcas}
+                                    </button>
+                                ) : (
                                     <div className="mb-3">
                                         <h3 className="mb-1 text-base font-bold text-[var(--violet)] sm:text-lg">
                                             {tituloBloqueMarcas}
@@ -116,17 +116,17 @@ export default function HeroDesktop({
                                             {descripcionBloqueMarcas}
                                         </p>
                                     </div>
+                                )}
 
-                                    <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
+                                <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
 
-                                    <div className="mt-3 text-center">
-                                        <p className="text-xs text-gray-600 sm:text-sm">
-                                            {Math.floor(sucursalesSlider.length / 2)} comercios
-                                            disponibles
-                                        </p>
-                                    </div>
-                                </>
-                            )
+                                <div className="mt-3 text-center">
+                                    <p className="text-xs text-gray-600 sm:text-sm">
+                                        {Math.floor(sucursalesSlider.length / 2)} comercios
+                                        disponibles
+                                    </p>
+                                </div>
+                            </>
                         ) : (
                             <>
                                 <div className="mb-3">

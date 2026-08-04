@@ -172,34 +172,34 @@ export default function HeroMobile({
                     {...createStaggeredVariant(1)}
                 >
                     {loadedSections.brands ? (
-                        mostrarCopyExplorar ? (
-                            <button
-                                type="button"
-                                onClick={goToExplorar}
-                                className="rounded-full bg-white/15 px-4 py-2 text-left transition-colors hover:bg-white/25"
-                            >
+                        <>
+                            {mostrarCopyExplorar ? (
+                                <button
+                                    type="button"
+                                    onClick={goToExplorar}
+                                    className="rounded-full bg-white/15 px-4 py-2 text-left transition-colors hover:bg-white/25"
+                                >
+                                    <TextShadow>{tituloBloqueMarcas}</TextShadow>
+                                </button>
+                            ) : (
                                 <TextShadow>{tituloBloqueMarcas}</TextShadow>
-                            </button>
-                        ) : (
-                            <>
-                                <TextShadow>{tituloBloqueMarcas}</TextShadow>
-                                <div className="relative w-full overflow-hidden">
-                                    <m.div
-                                        className="flex animate-marquee whitespace-nowrap"
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ duration: 0.5 }}
-                                    >
-                                        {sucursalesSlider.map((sucursal, i) => (
-                                            <MarcaSliderItem
-                                                key={`${sucursal.suc_id}-${i}`}
-                                                marca={sucursal}
-                                            />
-                                        ))}
-                                    </m.div>
-                                </div>
-                            </>
-                        )
+                            )}
+                            <div className="relative w-full overflow-hidden">
+                                <m.div
+                                    className="flex animate-marquee whitespace-nowrap"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.5 }}
+                                >
+                                    {sucursalesSlider.map((sucursal, i) => (
+                                        <MarcaSliderItem
+                                            key={`${sucursal.suc_id}-${i}`}
+                                            marca={sucursal}
+                                        />
+                                    ))}
+                                </m.div>
+                            </div>
+                        </>
                     ) : (
                         <>
                             <SkeletonBox className="h-5 w-32" />
