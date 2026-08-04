@@ -262,7 +262,7 @@ export default function AdminRequestDetailModal({
                 <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         onClick={handleClose}
                         fullWidth
                         className="sm:w-auto sm:min-w-[7rem]"

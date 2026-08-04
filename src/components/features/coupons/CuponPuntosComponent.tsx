@@ -172,7 +172,7 @@ const CuponPuntosModal = () => {
                             {/* Botones */}
                             <div className="flex w-full flex-row gap-2 sm:gap-3 pt-2 sm:pt-4">
                                 <Button
-                                    variant="outline"
+                                    variant="secondary"
                                     onClick={onCloseModal}
                                     className="flex-1 min-h-[44px]"
                                     disabled={isCanjeandoPuntos}

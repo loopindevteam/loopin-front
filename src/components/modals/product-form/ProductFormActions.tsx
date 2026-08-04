@@ -68,7 +68,7 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
             {isEditing && publication?.canPublish && onPublish ? (
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     disabled={isBusy || !canPublishFromModal}
                     onClick={onPublish}
                     title={publishDisabledReason ?? PRODUCT_PUBLICATION_REASONS.sendToReview}

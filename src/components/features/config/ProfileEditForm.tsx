@@ -78,7 +78,7 @@ export default function ProfileEditForm() {
                 {!isEditing ? (
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         onClick={() => setIsEditing(true)}
                     >
@@ -212,7 +212,7 @@ export default function ProfileEditForm() {
                         </Button>
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             onClick={confirmExitEdit}
                             disabled={isSaving}
                         >

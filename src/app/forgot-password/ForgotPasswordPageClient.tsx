@@ -181,7 +181,7 @@ export default function ForgotPasswordPageClient() {
 
                                 <Button
                                     onClick={goToLogin}
-                                    variant="outline"
+                                    variant="secondary"
                                     fullWidth
                                     size="md"
                                     rounded="full"

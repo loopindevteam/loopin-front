@@ -85,7 +85,7 @@ export default function CallToActionContent({
                             Empezar ahora
                         </Button>
                         <Button
-                            variant="outline"
+                            variant="secondary"
                             rounded="full"
                             size="md"
                             icon={Mail}

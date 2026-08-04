@@ -313,7 +313,7 @@ function DniConfirmModal({
                         <p className="text-xl font-mono font-semibold text-[var(--violet)]">{dni}</p>
                     </div>
                     <div className="flex gap-3 w-full mt-2">
-                        <Button type="button" variant="outline" fullWidth size="sm" rounded="lg" onClick={onRevisar} className="h-11">
+                        <Button type="button" variant="secondary" fullWidth size="sm" rounded="lg" onClick={onRevisar} className="h-11">
                             Revisar
                         </Button>
                         <Button type="button" variant="primary" fullWidth size="sm" rounded="lg" onClick={onConfirmar} className="h-11">
@@ -422,7 +422,7 @@ function FormActions({
             <Button
                 type="button"
                 onClick={onLogout}
-                variant="outline"
+                variant="secondary"
                 fullWidth
                 size="sm"
                 rounded="lg"

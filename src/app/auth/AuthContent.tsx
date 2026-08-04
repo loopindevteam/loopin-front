@@ -297,7 +297,7 @@ export default function AuthContent() {
                                 </Button>
                                 <Button
                                     onClick={goToLogin}
-                                    variant="outline"
+                                    variant="secondary"
                                     fullWidth
                                     size="md"
                                     rounded="full"

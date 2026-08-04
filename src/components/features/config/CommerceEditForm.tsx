@@ -110,7 +110,7 @@ export default function CommerceEditForm() {
                     {canEdit && !isEditing ? (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             size="sm"
                             onClick={() => setIsEditing(true)}
                         >
@@ -313,7 +313,7 @@ export default function CommerceEditForm() {
                             </Button>
                             <Button
                                 type="button"
-                                variant="outline"
+                                variant="secondary"
                                 onClick={confirmExitEdit}
                                 disabled={isSaving}
                             >

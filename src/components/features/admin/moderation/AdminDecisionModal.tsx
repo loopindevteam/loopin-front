@@ -122,7 +122,7 @@ export default function AdminDecisionModal({
                 <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         onClick={handleClose}
                         disabled={disabled}
                         fullWidth

@@ -108,7 +108,7 @@ export default function OpenInBrowserPageClient({
 
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="md"
                     rounded="lg"
                     className="mt-8 min-w-[10rem]"

@@ -36,7 +36,7 @@ export function RefreshToolbarButton({
     return (
         <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={onClick}
             disabled={disabled}

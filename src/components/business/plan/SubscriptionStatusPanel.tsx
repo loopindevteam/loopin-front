@@ -231,7 +231,7 @@ export default function SubscriptionStatusPanel({
                     {canSync ? (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             disabled={syncMutation.isPending}
                             onClick={() => void handleSync()}
                         >
@@ -258,7 +258,7 @@ export default function SubscriptionStatusPanel({
                     {showNavigation ? (
                         <>
                             <Link href="/res/plan">
-                                <Button type="button" variant="outline">
+                                <Button type="button" variant="secondary">
                                     {SUBSCRIPTION_ACTIONS.goToPlans}
                                 </Button>
                             </Link>

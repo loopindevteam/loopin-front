@@ -1,5 +1,5 @@
 type AuthButtonPreset = {
-    variant?: "primary" | "outline";
+    variant?: "primary" | "secondary";
     fullWidth?: boolean;
     size?: "sm" | "md" | "lg";
     rounded?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
@@ -15,7 +15,7 @@ export const authPrimary: AuthButtonPreset = {
 };
 
 export const authOutline: AuthButtonPreset = {
-    variant: "outline",
+    variant: "secondary",
     fullWidth: true,
     size: "sm",
     rounded: "lg",

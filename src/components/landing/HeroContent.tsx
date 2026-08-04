@@ -76,7 +76,7 @@ const HeroContent = ({
         className="flex flex-col items-center gap-3 w-full mb-0 sm:mb-4"
       >
         <Button
-          variant="outline"
+          variant="secondary"
           rounded="full"
           size="sm"
           onClick={onContactClick}

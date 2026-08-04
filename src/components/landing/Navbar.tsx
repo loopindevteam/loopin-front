@@ -105,7 +105,7 @@ const Navbar = () => {
                             transition={{ delay: 0.6, duration: 0.5 }}
                         >
                             <Button
-                                variant="outline"
+                                variant="secondary"
                                 rounded="full"
                                 size="sm"
                                 onClick={sendMessage}

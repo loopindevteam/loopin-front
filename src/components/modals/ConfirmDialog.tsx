@@ -127,7 +127,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     </p>
 
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
-                        <Button variant="outline" onClick={handleClose} fullWidth className="sm:w-auto sm:min-w-[7rem]">
+                        <Button variant="secondary" onClick={handleClose} fullWidth className="sm:w-auto sm:min-w-[7rem]">
                             {cancelText}
                         </Button>
                         <Button

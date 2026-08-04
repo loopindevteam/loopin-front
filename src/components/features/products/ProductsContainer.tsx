@@ -127,7 +127,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                     <div className="flex gap-2">
                         {hasMore && (
                             <Button
-                                variant="outline"
+                                variant="secondary"
                                 size="sm"
                                 rounded="lg"
                                 onClick={() => void handleLoadMore()}
@@ -143,7 +143,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
                         {canShowLess && (
                             <Button
-                                variant="outline"
+                                variant="secondary"
                                 size="sm"
                                 rounded="lg"
                                 onClick={handleShowLess}

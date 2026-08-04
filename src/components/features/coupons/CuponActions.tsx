@@ -19,7 +19,7 @@ export const CuponActions: React.FC<CuponActionsProps> = ({
         <div className="flex items-center space-x-2">
             <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => onEdit(cupon)}
                 title="Editar cupón"
             >

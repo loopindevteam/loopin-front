@@ -112,7 +112,7 @@ export default function CreateStaffForm({
                     />
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         onClick={handleGeneratePassword}
                         disabled={disabled}

@@ -33,7 +33,7 @@ export default function RelacionPuntosConfirmModal({
                 </Button>
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     onClick={onConfirmPartial}
                     disabled={isSaving}
                     className="flex-1"

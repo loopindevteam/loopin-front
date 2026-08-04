@@ -100,7 +100,7 @@ function StaffMemberCard({
                     <Button
                         type="button"
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         disabled={isPending}
                         title={STAFF_LIST_COPY.deactivate}
                         onClick={() => {
@@ -173,7 +173,7 @@ export default function StaffListPanel() {
         return (
             <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-2">
                 <p>No se pudo cargar el equipo.</p>
-                <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>
+                <Button type="button" size="sm" variant="secondary" onClick={() => void refetch()}>
                     Reintentar
                 </Button>
             </div>

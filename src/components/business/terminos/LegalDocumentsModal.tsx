@@ -64,7 +64,7 @@ export default function LegalDocumentsModal({
                             </p>
                         ) : null}
                     </div>
-                    <Button variant="outline" onClick={handleClose} className="shrink-0">
+                    <Button variant="secondary" onClick={handleClose} className="shrink-0">
                         Cerrar
                     </Button>
                 </div>

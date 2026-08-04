@@ -46,7 +46,7 @@ export const ProductoActions: React.FC<ProductoActionsProps> = ({
                 <>
                     <Button
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => onEdit(producto)}
                         title="Editar producto"
                     >

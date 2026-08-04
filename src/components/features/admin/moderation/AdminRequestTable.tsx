@@ -130,7 +130,7 @@ export default function AdminRequestTable({
                             <Button
                                 type="button"
                                 size="sm"
-                                variant="outline"
+                                variant="secondary"
                                 disabled={isBusy}
                                 onClick={() =>
                                     setDetailId(row.original.id_sol_pub)

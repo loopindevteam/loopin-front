@@ -46,7 +46,7 @@ export default function MenuButtonNav({ isMenuOpen, navLinks, scrollToSection, s
 
                         <div className="pt-4 space-y-3 border-t border-[var(--gray-100)] w-full flex flex-col items-center">
                             <Button
-                                variant="outline"
+                                variant="secondary"
                                 rounded="full"
                                 fullWidth
                                 onClick={sendMessage}

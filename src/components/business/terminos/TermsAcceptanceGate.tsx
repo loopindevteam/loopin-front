@@ -123,7 +123,7 @@ export default function TermsAcceptanceGate() {
 
                     <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                         <Button
-                            variant="outline"
+                            variant="secondary"
                             onClick={() => void logout()}
                             disabled={aceptarMutation.isPending}
                             fullWidth

@@ -82,7 +82,7 @@ export function SocialButton({
             
             <Button
                 onClick={onClick}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 rounded="lg"
                 className="google-border-animated h-11 text-sm flex items-center justify-center gap-3 font-medium"

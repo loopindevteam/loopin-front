@@ -105,7 +105,7 @@ export default function UnsavedChangesDialog({
                                 )}
                             </Button>
                             <Button
-                                variant="outline"
+                                variant="secondary"
                                 fullWidth
                                 onClick={onDiscard}
                                 disabled={saving}
