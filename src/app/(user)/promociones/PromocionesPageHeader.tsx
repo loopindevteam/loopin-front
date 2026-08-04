@@ -28,27 +28,18 @@ export default function PromocionesPageHeader({ promoCount }: PromocionesPageHea
             </div>
 
             <div className="hidden md:block">
-                <div className="space-y-4">
-                    <GradientCard>
-                        <div className="flex flex-col items-start gap-3">
-                            <BackButton />
-                            <div className="flex items-center gap-2">
-                                <h1 className="text-xl font-bold text-[var(--violet)]">
-                                    Promociones
-                                </h1>
-                            </div>
-                        </div>
-                    </GradientCard>
+                <GradientCard>
+                    <div className="flex flex-col gap-4">
+                        <BackButton />
 
-                    <GradientCard delay={0.1}>
                         <div className="flex flex-wrap items-center gap-4 md:gap-5">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/70">
                                 <Gift size={22} className="text-[var(--violet)]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h2 className="mb-0.5 text-lg font-medium text-[var(--violet)]">
+                                <h1 className="mb-0.5 text-lg font-medium text-[var(--violet)]">
                                     Ofertas especiales
-                                </h2>
+                                </h1>
                                 <p className="text-xs text-gray-600 sm:text-sm">
                                     Descubre todas nuestras promociones disponibles
                                 </p>
@@ -69,8 +60,8 @@ export default function PromocionesPageHeader({ promoCount }: PromocionesPageHea
                                 </div>
                             )}
                         </div>
-                    </GradientCard>
-                </div>
+                    </div>
+                </GradientCard>
             </div>
         </>
     );
