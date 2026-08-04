@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, type ComponentType } from "react";
 import { FaFacebook, FaInstagram, FaTiktok } from "react-icons/fa";
 import toast from "react-hot-toast";
-import Button from "@/components/ui/buttons/Button";
+import { Button } from "@joapozzo/ui-client";
 import type { InAppProvider } from "@/lib/inAppBrowser";
 
 const PROVIDER_ICONS: Record<
@@ -107,12 +107,9 @@ export default function OpenInBrowserPageClient({
                 </p>
 
                 <Button
-                    type="button"
                     variant="secondary"
-                    size="md"
-                    rounded="lg"
-                    className="mt-8 min-w-[10rem]"
-                    onClick={handleCopyLink}
+                    style={{ marginTop: 32, minWidth: 160 }}
+                    onPress={handleCopyLink}
                 >
                     Copiar enlace
                 </Button>
