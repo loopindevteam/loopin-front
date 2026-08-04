@@ -1,7 +1,6 @@
 import Product from "./Product";
 import Button from "@/components/ui/buttons/Button";
 import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerSkeleton";
-import { promoSliderTrackClass, promoSlideClass } from "@/components/promoSliderClasses";
 import { SearchX } from "lucide-react";
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
 
@@ -102,15 +101,14 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                 ))}
             </div>
 
-            <div className={`hidden md:flex ${promoSliderTrackClass}`}>
+            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 items-stretch gap-4">
                 {visibleProducts.map((product) => (
-                    <div key={product.pro_id} className={promoSlideClass}>
-                        <Product
-                            product={product}
-                            puntos={puntosDisponibles}
-                            hasRestaurantSelected={hasRestaurantSelected}
-                        />
-                    </div>
+                    <Product
+                        key={product.pro_id}
+                        product={product}
+                        puntos={puntosDisponibles}
+                        hasRestaurantSelected={hasRestaurantSelected}
+                    />
                 ))}
             </div>
 

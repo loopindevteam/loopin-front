@@ -46,7 +46,9 @@ export function ProductCanje({
     const buttonLabel = !hasRestaurantSelected
         ? "Seleccione un comercio"
         : !alcanza
-            ? `Te faltan ${puntosRestantes} puntos`
+            ? puntos === 0
+                ? "No tenés puntos"
+                : `Te faltan ${puntosRestantes} puntos`
             : "Canjear";
 
     const getImageSrc = (): string => {
@@ -69,7 +71,7 @@ export function ProductCanje({
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
                 <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
                     {!hasRestaurantSelected && (
-                        <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
+                        <span className="max-w-full truncate rounded-md bg-[var(--violet)] px-1.5 py-0.5 text-[9px] font-semibold text-white shadow-sm sm:text-[10px]">
                             {suc_nom}
                         </span>
                     )}
