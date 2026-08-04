@@ -30,7 +30,7 @@ export default function PromocionesListSection({ codigosPromocionales }: Promoci
             <div className="mt-8 text-center">
                 <p className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-gray-500 sm:text-sm">
                     ¿No encuentras lo que buscas?
-                    <Link href="/sucursales" className="text-xs text-gray-500 underline transition-colors hover:text-[var(--violet)] sm:text-sm">
+                    <Link href="/explorar" className="text-xs text-gray-500 underline transition-colors hover:text-[var(--violet)] sm:text-sm">
                         Visita nuestras sucursales
                     </Link>
                 </p>
