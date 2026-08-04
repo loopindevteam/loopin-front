@@ -22,6 +22,8 @@ import Icon from "@/components/ui/Icon";
 
 import PuntosCounter from "@/components/PuntosCounter";
 
+import ComercioStickyHeader from "@/components/ComercioStickyHeader";
+
 import { Heart, MapPin } from "lucide-react";
 
 import { useSucursalesCliente } from "@/hooks/useSucursales";
@@ -191,21 +193,15 @@ export default function ComercioDetailPageClient({
 
 
 
+            <ComercioStickyHeader
+                logoUrl={sucursal.suc_url_foto}
+                nombre={sucursal.suc_nom}
+                puntos={tarjetaActual?.tar_puntos_disponibles ?? 0}
+            />
+
             <div className="hidden md:block">
 
-                <div className="space-y-6">
-
-                    <PuntosCounter
-
-                        tarjetaActual={tarjetaActual}
-
-                        restauranteSeleccionado={sucursal}
-
-                        variant="desktop"
-
-                    />
-
-
+                <div className="space-y-6 pt-20">
 
                     <GradientCard>
 
