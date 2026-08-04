@@ -186,7 +186,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     </Button>
                     <Button
                         onClick={onConfirm}
-                        variant="success"
+                        variant="primary"
                         className="flex-1"
                         loading={busy}
                         loadingLabel="Confirmando..."

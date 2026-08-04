@@ -47,10 +47,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 //     porque ComplianceRefreshButton.tsx y PlanCtaButton.tsx todavía
 //     default/permiten 'outline' vía su propio prop dinámico — pendiente
 //     revisar esos dos componentes aparte)
-//   success, warning                     → primary  (decidido, PENDIENTE:
-//     el color semántico verde/amarillo desaparece del botón; warning solo
-//     se alcanza hoy vía el ternario de ConfirmDialog.tsx, no hay
-//     call-site literal)
+//   success, warning                     → primary  (ya migrado: los 3
+//     call-sites literales de success y el ternario de ConfirmDialog.tsx
+//     que exponía warning. El color semántico verde/amarillo desaparece
+//     del botón — asumido, mobile no distingue estos casos por color de
+//     botón)
 //   modalQuiet, light, ghost, link, glass, cta, promocion → SIN DECIDIR
 //     todavía (patrones de superficie/modal más específicos, varios ya
 //     dependen de className overrides que pisan el variant — no alcanza

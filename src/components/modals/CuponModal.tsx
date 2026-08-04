@@ -215,7 +215,7 @@ export default function CuponModal() {
                     <div className="flex gap-3 pt-4">
                         <Button
                             onClick={closeAndClearCuponModal}
-                            variant="success"
+                            variant="primary"
                             className="w-full flex items-center justify-center gap-2"
                         >
                             <Check size={16} />

@@ -131,7 +131,7 @@ export default function ConfirmacionCuponModal() {
                         </Button>
                         <Button
                             onClick={handleConfirmar}
-                            variant="success"
+                            variant="primary"
                             className="flex-1 flex items-center justify-center gap-2"
                         >
                             <Check size={16} />
