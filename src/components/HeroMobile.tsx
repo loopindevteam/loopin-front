@@ -30,13 +30,13 @@ interface HeroMobileProps {
     nombreCompleto: string;
     mostrarCopyExplorar: boolean;
     tituloBloqueMarcas: string;
-    descripcionBloqueMarcas: string;
     sucursalesSlider: Sucursal[];
     restaurantData: RestaurantOption[];
     sucursalesLoading: boolean;
     sucursalesError: unknown;
     goToPerfil: () => void;
     goToCredencials: () => void;
+    goToExplorar: () => void;
     handleGiftClick: () => void;
     handleRestaurantChange: (restaurantId: number | string) => void;
 }
@@ -49,13 +49,13 @@ export default function HeroMobile({
     nombreCompleto,
     mostrarCopyExplorar,
     tituloBloqueMarcas,
-    descripcionBloqueMarcas,
     sucursalesSlider,
     restaurantData,
     sucursalesLoading,
     sucursalesError,
     goToPerfil,
     goToCredencials,
+    goToExplorar,
     handleGiftClick,
     handleRestaurantChange,
 }: HeroMobileProps) {
@@ -172,33 +172,34 @@ export default function HeroMobile({
                     {...createStaggeredVariant(1)}
                 >
                     {loadedSections.brands ? (
-                        <>
-                            {mostrarCopyExplorar ? (
-                                <div className="flex w-full flex-col gap-1">
-                                    <TextShadow>{tituloBloqueMarcas}</TextShadow>
-                                    <p className="max-w-md text-sm leading-snug text-white/85">
-                                        {descripcionBloqueMarcas}
-                                    </p>
-                                </div>
-                            ) : (
+                        mostrarCopyExplorar ? (
+                            <button
+                                type="button"
+                                onClick={goToExplorar}
+                                className="rounded-full bg-white/15 px-4 py-2 text-left transition-colors hover:bg-white/25"
+                            >
                                 <TextShadow>{tituloBloqueMarcas}</TextShadow>
-                            )}
-                            <div className="relative w-full overflow-hidden">
-                                <m.div
-                                    className="flex animate-marquee whitespace-nowrap"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    transition={{ duration: 0.5 }}
-                                >
-                                    {sucursalesSlider.map((sucursal, i) => (
-                                        <MarcaSliderItem
-                                            key={`${sucursal.suc_id}-${i}`}
-                                            marca={sucursal}
-                                        />
-                                    ))}
-                                </m.div>
-                            </div>
-                        </>
+                            </button>
+                        ) : (
+                            <>
+                                <TextShadow>{tituloBloqueMarcas}</TextShadow>
+                                <div className="relative w-full overflow-hidden">
+                                    <m.div
+                                        className="flex animate-marquee whitespace-nowrap"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{ duration: 0.5 }}
+                                    >
+                                        {sucursalesSlider.map((sucursal, i) => (
+                                            <MarcaSliderItem
+                                                key={`${sucursal.suc_id}-${i}`}
+                                                marca={sucursal}
+                                            />
+                                        ))}
+                                    </m.div>
+                                </div>
+                            </>
+                        )
                     ) : (
                         <>
                             <SkeletonBox className="h-5 w-32" />

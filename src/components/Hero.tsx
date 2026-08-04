@@ -156,6 +156,7 @@ export default function Hero() {
 
     const goToCredencials = () => router.push('/perfil/credenciales');
     const goToPerfil = () => router.push('/perfil');
+    const goToExplorar = () => router.push('/explorar');
 
     const handleGiftClick = () => {
         openBirthdayModal("birthday-gift");
@@ -183,7 +184,6 @@ export default function Hero() {
                 nombreCompleto={nombreCompleto}
                 mostrarCopyExplorar={mostrarCopyExplorar}
                 tituloBloqueMarcas={tituloBloqueMarcas}
-                descripcionBloqueMarcas={descripcionBloqueMarcas}
                 sucursalesSlider={sucursalesSlider}
                 restaurantData={restaurantData}
                 sucursalesLoading={sucursalesLoading}
@@ -192,6 +192,7 @@ export default function Hero() {
                 goToCredencials={goToCredencials}
                 handleGiftClick={handleGiftClick}
                 handleRestaurantChange={handleRestaurantChange}
+                goToExplorar={goToExplorar}
             />
             <HeroDesktop
                 loadedSections={loadedSections}
@@ -199,6 +200,8 @@ export default function Hero() {
                 tarjetaActual={tarjetaActual}
                 tituloBloqueMarcas={tituloBloqueMarcas}
                 descripcionBloqueMarcas={descripcionBloqueMarcas}
+                mostrarCopyExplorar={mostrarCopyExplorar}
+                goToExplorar={goToExplorar}
                 sucursalesSlider={sucursalesSlider}
                 sucursalesCount={sucursales.length}
                 restaurantData={restaurantData}
