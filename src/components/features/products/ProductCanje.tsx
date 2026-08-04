@@ -9,7 +9,7 @@ import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
 const PUNTOS_BADGE_CLASS =
-    "max-w-[min(100%,15rem)] rounded-md px-2 py-1 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30";
+    "max-w-[min(100%,15rem)] rounded-full px-2.5 py-1 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30 backdrop-blur-md";
 
 export function ProductCanje({
     product,
@@ -71,11 +71,11 @@ export function ProductCanje({
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
                 <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
                     {!hasRestaurantSelected && (
-                        <span className="max-w-full truncate rounded-md bg-[var(--violet)] px-1.5 py-0.5 text-[9px] font-semibold text-white shadow-sm sm:text-[10px]">
+                        <span className="max-w-full truncate rounded-full bg-[var(--violet)]/70 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/30 backdrop-blur-md sm:text-[10px]">
                             {suc_nom}
                         </span>
                     )}
-                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500 text-white`}>
+                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500/80 text-white`}>
                         {pro_puntos_canje} Puntos
                     </span>
                 </div>
