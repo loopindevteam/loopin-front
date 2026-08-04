@@ -57,7 +57,7 @@ export function LoginEmailForm({
                 <Button
                     {...authOutline}
                     onClick={() => setExpanded(true)}
-                    className={`${authOutline.className} border-[var(--violet)] text-[var(--violet)] hover:bg-[var(--violet)] hover:text-white transition-colors gap-2`}
+                    className={`${authOutline.className} !bg-transparent border-[var(--violet)] text-[var(--violet)] hover:bg-[var(--violet)] hover:text-white transition-colors gap-2`}
                     tabIndex={expanded ? -1 : 0}
                     aria-hidden={expanded}
                 >
