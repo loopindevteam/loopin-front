@@ -4,12 +4,13 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
 import toast from "react-hot-toast";
 import Image from "next/image";
+import { Ticket } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
-const PUNTOS_BADGE_CLASS =
-    "max-w-[min(100%,15rem)] rounded-full px-2.5 py-1 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30 backdrop-blur-md";
+const PILL_HEIGHT_CLASS = "h-9 flex items-center justify-center";
+const PUNTOS_BADGE_CLASS = `${PILL_HEIGHT_CLASS} max-w-[min(100%,15rem)] shrink-0 rounded-full px-2.5 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30 backdrop-blur-md`;
 
 export function ProductCanje({
     product,
@@ -27,29 +28,38 @@ export function ProductCanje({
     const openModal = useModalStore((state) => state.openModal);
     const setProducto = useProductoStore((state) => state.setProducto);
 
-    const handleOpenModal = (producto: ProductType) => {
-        if (producto.pro_cantidad_disp === 0 || producto.pro_cantidad_disp === null) {
+    const alcanza = puntos >= pro_puntos_canje;
+    const puntosRestantes = Math.max(0, pro_puntos_canje - puntos);
+
+    const handlePress = () => {
+        if (!hasRestaurantSelected) {
+            toast.error("Seleccioná un comercio para canjear");
+            return;
+        }
+        if (!alcanza) {
+            toast.error(`Te faltan ${puntosRestantes} puntos para canjear`);
+            return;
+        }
+        if (product.pro_cantidad_disp === 0 || product.pro_cantidad_disp === null) {
             toast.error("No hay stock disponible para este producto");
             return;
         }
-        if (producto.pro_activo === 0) {
+        if (product.pro_activo === 0) {
             toast.error("El producto no está activo");
             return;
         }
         openModal("confirmacion-cupon");
-        setProducto(producto);
+        setProducto(product);
     };
 
-    const alcanza = puntos >= pro_puntos_canje;
-    const puntosRestantes = Math.max(0, pro_puntos_canje - puntos);
-
-    const buttonLabel = !hasRestaurantSelected
-        ? "Seleccione un comercio"
-        : !alcanza
-            ? puntos === 0
-                ? "No tenés puntos"
-                : `Te faltan ${puntosRestantes} puntos`
-            : "Canjear";
+    const buttonLabel = !alcanza ? (
+        `-${puntosRestantes} puntos`
+    ) : (
+        <>
+            <Ticket size={14} className="shrink-0" />
+            Canjear
+        </>
+    );
 
     const getImageSrc = (): string => {
         if (imageError && imageSrc) return imageSrc;
@@ -102,7 +112,7 @@ export function ProductCanje({
                 </h3>
 
                 <div className="flex items-center gap-1.5">
-                    <span className={`${PUNTOS_BADGE_CLASS} shrink-0 bg-emerald-500/70 text-white`}>
+                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500/70 text-white`}>
                         {pro_puntos_canje} Puntos
                     </span>
 
@@ -110,9 +120,8 @@ export function ProductCanje({
                         variant="primary"
                         fullWidth
                         size="sm"
-                        className="!min-h-9 !flex-1 !border-0 !bg-white !px-3 !py-1 !text-[11px] whitespace-nowrap rounded-full text-center font-semibold !text-[var(--violet)] shadow-sm hover:!bg-white sm:!text-xs"
-                        disabled={!alcanza || !hasRestaurantSelected}
-                        onClick={() => handleOpenModal(product)}
+                        className="!min-h-9 !h-9 !min-w-0 !flex-1 !border-0 !bg-white !px-3 !py-0 !text-[11px] whitespace-nowrap rounded-full text-center font-semibold !text-[var(--violet)] shadow-sm hover:!bg-white sm:!text-xs"
+                        onClick={handlePress}
                     >
                         {buttonLabel}
                     </Button>
