@@ -119,13 +119,6 @@ export default function HeroDesktop({
                                 )}
 
                                 <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
-
-                                <div className="mt-3 text-center">
-                                    <p className="text-xs text-gray-600 sm:text-sm">
-                                        {Math.floor(sucursalesSlider.length / 2)} comercios
-                                        disponibles
-                                    </p>
-                                </div>
                             </>
                         ) : (
                             <>
@@ -134,21 +127,15 @@ export default function HeroDesktop({
                                     <SkeletonBox className="h-3 w-full" />
                                 </div>
 
-                                <div className="relative w-full overflow-hidden rounded-xl border border-white/60 bg-white/70 p-3">
+                                <div className="relative w-full overflow-hidden">
                                     <div className="flex space-x-3">
                                         {[...Array(6)].map((_, i) => (
                                             <div key={i} className="w-32 flex-shrink-0 px-2 sm:w-36 sm:px-3">
-                                                <div className="rounded-xl border border-gray-100 bg-white p-2 shadow-sm">
-                                                    <SkeletonBox className="h-6 w-full" />
-                                                </div>
+                                                <SkeletonBox className="h-12 w-full" rounded="rounded-xl" />
                                                 <SkeletonBox className="mt-1.5 h-2.5 w-full" />
                                             </div>
                                         ))}
                                     </div>
-                                </div>
-
-                                <div className="mt-3 text-center">
-                                    <SkeletonBox className="mx-auto h-3 w-28" />
                                 </div>
                             </>
                         )}
