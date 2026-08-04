@@ -159,7 +159,7 @@ export default function PerfilPageClient() {
                     <h3 className="text-lg font-semibold text-[var(--violet)] mb-4">
                         Accesos rápidos
                     </h3>
-                    <div className="space-y-3 max-w-md">
+                    <div className="space-y-3">
                         <PerfilItemCard text="Tus cupones" icon={Ticket} url="/cupones" />
                         <PerfilItemCard
                             text="Credenciales"
@@ -177,7 +177,7 @@ export default function PerfilPageClient() {
 
                 <GradientCard delay={0.3}>
                     <h3 className="text-lg font-semibold text-[var(--violet)] mb-4">Cuenta</h3>
-                    <div className="space-y-3 max-w-md">
+                    <div className="space-y-3">
                         <PerfilItemCard
                             text="Mis datos personales"
                             icon={UserCircle}
