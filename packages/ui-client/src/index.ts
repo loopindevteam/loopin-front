@@ -9,3 +9,5 @@
 // de este Next.js (Turbopack).
 
 export const UI_CLIENT_VERSION = "0.0.0";
+
+export { SpikeProbe } from "./SpikeProbe";

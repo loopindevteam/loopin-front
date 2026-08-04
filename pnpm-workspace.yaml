@@ -11,6 +11,7 @@ trustPolicyExclude:
   - rollup@2.80.0
   - ts-jest@29.4.10
   - undici-types@6.21.0
+  - ua-parser-js@1.0.41
 
 allowBuilds:
   '@firebase/util': true

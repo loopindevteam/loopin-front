@@ -184,7 +184,29 @@ const nextConfig = {
       },
     ];
   },
-  turbopack: {},
+  // Spike de @joapozzo/ui-client (Fase 1 del plan de UI compartida):
+  // los componentes del paquete importan de 'react-native' (View, Text,
+  // StyleSheet...) — react-native-web es el que sabe traducir eso a DOM/CSS
+  // real. resolveAlias redirige el import; resolveExtensions prioriza un
+  // archivo .web.tsx por sobre el .tsx "universal" cuando ambos existen,
+  // igual que la resolución por plataforma de Metro en mobile.
+  turbopack: {
+    resolveAlias: {
+      "react-native": "react-native-web",
+    },
+    resolveExtensions: [
+      ".web.tsx",
+      ".web.ts",
+      ".web.jsx",
+      ".web.js",
+      ".tsx",
+      ".ts",
+      ".jsx",
+      ".js",
+      ".mjs",
+      ".json",
+    ],
+  },
 };
 
 module.exports = withPWA(nextConfig);
