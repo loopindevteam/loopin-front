@@ -4,7 +4,7 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { Ticket } from "lucide-react";
+import { Ticket, Lock } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
@@ -52,13 +52,21 @@ export function ProductCanje({
         setProducto(product);
     };
 
-    const buttonLabel = !alcanza ? (
-        `-${puntosRestantes} puntos`
-    ) : (
+    const buttonLabel = alcanza ? (
         <>
             <Ticket size={14} className="shrink-0" />
             Canjear
         </>
+    ) : puntos === 0 ? (
+        // El déficit acá es siempre igual al costo (badge verde) - repetir
+        // el mismo número en las dos pastillas es redundante. Solo cuando
+        // hay puntos parciales el déficit es información nueva de verdad.
+        <>
+            <Lock size={14} className="shrink-0" />
+            Sin puntos
+        </>
+    ) : (
+        `-${puntosRestantes} puntos`
     );
 
     const getImageSrc = (): string => {
