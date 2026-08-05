@@ -1,7 +1,7 @@
 import Product from "./Product";
 import Button from "@/components/ui/buttons/Button";
 import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerSkeleton";
-import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen } from "lucide-react";
+import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
 
 interface ProductsContainerProps {
@@ -127,15 +127,13 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                             <Button
                                 variant="secondary"
                                 size="sm"
-                                rounded="lg"
+                                rounded="full"
                                 onClick={() => void handleLoadMore()}
                                 disabled={isFetchingNextCatalogPage}
-                                className="flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
+                                className="!flex !items-center !gap-1.5 !border !border-[var(--violet-100)] !bg-[var(--violet-50)] !px-4 !py-1.5 !text-xs !font-semibold !text-[var(--violet)] hover:!bg-[var(--violet-100)]"
                             >
                                 <span>{isFetchingNextCatalogPage ? 'Cargando…' : 'Ver más'}</span>
-                                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                </svg>
+                                <ChevronDown size={14} className="shrink-0" />
                             </Button>
                         )}
 
@@ -143,14 +141,12 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                             <Button
                                 variant="secondary"
                                 size="sm"
-                                rounded="lg"
+                                rounded="full"
                                 onClick={handleShowLess}
-                                className="flex items-center gap-1.5 !px-3 !py-1.5 !text-xs"
+                                className="!flex !items-center !gap-1.5 !border !border-[var(--violet-100)] !bg-[var(--violet-50)] !px-4 !py-1.5 !text-xs !font-semibold !text-[var(--violet)] hover:!bg-[var(--violet-100)]"
                             >
                                 <span>Ver menos</span>
-                                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-                                </svg>
+                                <ChevronUp size={14} className="shrink-0" />
                             </Button>
                         )}
                     </div>

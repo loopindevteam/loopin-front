@@ -117,8 +117,17 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         [processedProducts, visibleCount]
     );
 
+    // El modo 'general' no manda search/categoria al backend (ver
+    // useProductos) - ese filtro corre 100% client-side sobre lo que ya se
+    // trajo. Con un filtro activo, "hay más páginas en el backend" no es lo
+    // mismo que "hay más resultados para lo que estás buscando": ofrecer
+    // "Ver más" ahí es engañoso (puede traer 20 productos nuevos y ninguno
+    // matchear). Solo se ofrece cuando no hay filtro activo, donde cada
+    // ítem nuevo SÍ es relevante.
+    const isFiltering = Boolean(searchTerm || selectedCategoryId);
     const hasMoreLocal = visibleCount < totalProducts;
-    const needsServerPage = Boolean(hasNextCatalogPage) && visibleCount >= totalProducts && totalProducts > 0;
+    const needsServerPage =
+        !isFiltering && Boolean(hasNextCatalogPage) && visibleCount >= totalProducts && totalProducts > 0;
     const hasMore = hasMoreLocal || needsServerPage;
     const canShowLess = visibleCount > pageSize;
     const showPaginationControls = totalProducts > pageSize || canShowLess || needsServerPage;
@@ -129,11 +138,11 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
             return;
         }
 
-        if (hasNextCatalogPage) {
+        if (!isFiltering && hasNextCatalogPage) {
             await fetchNextCatalogPage();
             setVisibleCountBase((prev) => prev + pageSize);
         }
-    }, [visibleCount, totalProducts, pageSize, hasNextCatalogPage, fetchNextCatalogPage]);
+    }, [visibleCount, totalProducts, pageSize, isFiltering, hasNextCatalogPage, fetchNextCatalogPage]);
 
     const handleShowLess = useCallback(() => {
         setVisibleCountBase(pageSize);

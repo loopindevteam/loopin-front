@@ -23,7 +23,6 @@ export function ProductCanje({
 }) {
     const { pro_nom, pro_puntos_canje, suc_nom } = product;
     const [imageError, setImageError] = useState(false);
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
 
     const openModal = useModalStore((state) => state.openModal);
     const setProducto = useProductoStore((state) => state.setProducto);
@@ -69,18 +68,11 @@ export function ProductCanje({
         `-${puntosRestantes} puntos`
     );
 
-    const getImageSrc = (): string => {
-        if (imageError && imageSrc) return imageSrc;
-        if (!imageError && isValidImageSrc(product.pro_url_foto)) {
-            return product.pro_url_foto;
-        }
-        return "/placeholder.jpg";
-    };
+    const hasValidImage = !imageError && isValidImageSrc(product.pro_url_foto);
 
     const handleImageError = () => {
         if (!imageError) {
             setImageError(true);
-            setImageSrc("/placeholder.jpg");
         }
     };
 
@@ -94,13 +86,9 @@ export function ProductCanje({
                 )}
             </div>
 
-            {imageError && imageSrc === "/placeholder.jpg" ? (
-                <div className="flex h-full w-full items-center justify-center bg-gray-200">
-                    <span className="text-sm text-gray-400">Sin imagen</span>
-                </div>
-            ) : (
+            {hasValidImage ? (
                 <Image
-                    src={getImageSrc()}
+                    src={product.pro_url_foto}
                     alt={pro_nom || "Producto"}
                     className="h-full w-full object-cover"
                     width={640}
@@ -108,10 +96,11 @@ export function ProductCanje({
                     sizes={IMAGE_SIZES.productGrid}
                     unoptimized={product.pro_url_foto?.includes("firebasestorage.googleapis.com")}
                     onError={handleImageError}
-                    onLoad={() => {
-                        if (imageError) setImageError(false);
-                    }}
                 />
+            ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                    <span className="text-sm text-gray-400">Sin imagen</span>
+                </div>
             )}
 
             <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2.5 pb-2.5 pt-10">
