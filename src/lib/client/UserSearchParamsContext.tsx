@@ -4,7 +4,10 @@ import {
     createContext,
     use,
     useCallback,
+    useEffect,
     useMemo,
+    useRef,
+    useState,
     type ReactNode,
     Suspense,
 } from 'react';
@@ -44,13 +47,33 @@ interface UserSearchParamsProviderProps {
     listDefaults?: ListSearchDefaults;
 }
 
+const SEARCH_DEBOUNCE_MS = 350;
+
 function UserSearchParamsProviderInner({
     children,
     listDefaults,
 }: UserSearchParamsProviderProps) {
     const urlState = useListUrlState(listDefaults ?? { enabled: true });
 
-    const searchTerm = urlState.listParams.search;
+    const urlSearchTerm = urlState.listParams.search;
+    // El input necesita responder al instante, pero urlState.setSearch hace
+    // un router.replace() por debajo (re-render + refetch en cascada) - sin
+    // debounce, cada tecla dispara una navegación completa. searchTerm acá
+    // es estado local para que tipear se sienta instantáneo; el valor que
+    // realmente llega a la URL (y dispara la búsqueda) se debounce aparte.
+    const [searchTerm, setSearchTermState] = useState(urlSearchTerm);
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        setSearchTermState(urlSearchTerm);
+    }, [urlSearchTerm]);
+
+    useEffect(() => {
+        return () => {
+            if (debounceRef.current) clearTimeout(debounceRef.current);
+        };
+    }, []);
+
     const nameOrder = parseNameOrderParam(urlState.getParam('nameOrder') ?? undefined);
     const pointsSortOrder = parseSortPointsParam(
         urlState.getParam('sortPoints') ?? undefined
@@ -59,14 +82,21 @@ function UserSearchParamsProviderInner({
     const tab = parseCuponesTabParam(urlState.getParam('tab') ?? undefined);
 
     const setSearchTerm = useCallback(
-        (term: string) => urlState.setSearch(term),
+        (term: string) => {
+            setSearchTermState(term);
+            if (debounceRef.current) clearTimeout(debounceRef.current);
+            debounceRef.current = setTimeout(() => {
+                urlState.setSearch(term);
+            }, SEARCH_DEBOUNCE_MS);
+        },
         [urlState]
     );
 
-    const clearSearchTerm = useCallback(
-        () => urlState.setSearch(''),
-        [urlState]
-    );
+    const clearSearchTerm = useCallback(() => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        setSearchTermState('');
+        urlState.setSearch('');
+    }, [urlState]);
 
     const toggleNameOrder = useCallback(() => {
         const next = nextSortOrder(nameOrder);

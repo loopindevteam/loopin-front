@@ -16,7 +16,8 @@ import DesktopLayout from "@/components/layouts/LayoutContent";
 function filterAndSortSucursales(
     sucursales: Sucursal[],
     searchTerm: string,
-    nameOrder: 'none' | 'asc' | 'desc'
+    nameOrder: 'none' | 'asc' | 'desc',
+    categoria: number | null
 ): Sucursal[] {
     let resultado = [...sucursales];
 
@@ -24,6 +25,10 @@ function filterAndSortSucursales(
         resultado = resultado.filter((sucursal) =>
             sucursal.suc_nom.toLowerCase().includes(searchTerm.toLowerCase().trim())
         );
+    }
+
+    if (categoria !== null) {
+        resultado = resultado.filter((sucursal) => sucursal.rub_id === categoria);
     }
 
     if (nameOrder !== 'none') {
@@ -51,12 +56,12 @@ export default function ExplorarPageClient() {
         isAdherida
     } = useSucursalesCliente();
 
-    const { searchTerm, nameOrder } = useUserSearchParams();
+    const { searchTerm, nameOrder, categoria } = useUserSearchParams();
     const modalType = useModalStore((s) => s.modalType);
 
     const sucursalesFiltradas = useMemo(
-        () => filterAndSortSucursales(todasLasSucursales, searchTerm, nameOrder),
-        [todasLasSucursales, searchTerm, nameOrder]
+        () => filterAndSortSucursales(todasLasSucursales, searchTerm, nameOrder, categoria),
+        [todasLasSucursales, searchTerm, nameOrder, categoria]
     );
 
     const loading = loadingTodas || loadingCliente;
@@ -120,7 +125,9 @@ export default function ExplorarPageClient() {
                                     <p className="text-gray-500 text-sm max-w-md">
                                         {searchTerm
                                             ? `No se encontraron comercios que coincidan con "${searchTerm}"`
-                                            : "No hay comercios disponibles en este momento. Intenta más tarde."
+                                            : categoria !== null
+                                                ? "No se encontraron comercios para el filtro seleccionado"
+                                                : "No hay comercios disponibles en este momento. Intenta más tarde."
                                         }
                                     </p>
                                 </div>

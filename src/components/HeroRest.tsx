@@ -1,11 +1,13 @@
 "use client";
 import Icon from "@/components/ui/Icon";
 import Input from "@/components/ui/inputs/Input";
+import { Select } from "@/components/ui/inputs/Select";
 import GradientCard from "./GradientCard";
 import { Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import HeroLayout from "./layouts/HeroLayout";
 import BackButton from "./ui/buttons/BackButton";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
+import { useFilterCategory } from "@/hooks/useFilterCategory";
 
 interface HeroRestProps {
     title: string;
@@ -20,6 +22,20 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
         nameOrder,
         toggleNameOrder,
     } = useUserSearchParams();
+
+    const {
+        isLoadingRubros,
+        errorRubros,
+        selectedValue,
+        selectOptions,
+        handleCategoryChange,
+    } = useFilterCategory();
+
+    const selectedCategoryLabel = selectOptions.find(
+        (option) => option.value === selectedValue
+    )?.label;
+    const hasCategoryFilter =
+        !isLoadingRubros && !errorRubros && selectOptions.length > 1;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value);
@@ -66,7 +82,19 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                     </span>
                                 </div>
 
-                                {(searchTerm || nameOrder !== 'none') && (
+                                {hasCategoryFilter && (
+                                    <div className="w-full">
+                                        <Select
+                                            options={selectOptions}
+                                            value={selectedValue}
+                                            onCustomChange={handleCategoryChange}
+                                            aria-label="Categoría"
+                                            compact
+                                        />
+                                    </div>
+                                )}
+
+                                {(searchTerm || nameOrder !== 'none' || selectedValue !== 0) && (
                                     <div className="flex flex-wrap gap-2">
                                         {searchTerm && (
                                             <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
@@ -76,6 +104,11 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         {nameOrder !== 'none' && (
                                             <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
                                                 Orden: {nameOrder === 'asc' ? 'A-Z' : 'Z-A'}
+                                            </span>
+                                        )}
+                                        {selectedValue !== 0 && selectedCategoryLabel && (
+                                            <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
+                                                Categoría: {selectedCategoryLabel}
                                             </span>
                                         )}
                                     </div>
@@ -127,9 +160,22 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                             </span>
                                         )}
                                     </button>
+
+                                    {hasCategoryFilter && (
+                                        <div className="w-56 shrink-0">
+                                            <Select
+                                                options={selectOptions}
+                                                value={selectedValue}
+                                                onCustomChange={handleCategoryChange}
+                                                aria-label="Categoría"
+                                                variant="desktop"
+                                                compact
+                                            />
+                                        </div>
+                                    )}
                                 </div>
 
-                                {(searchTerm || nameOrder !== 'none') && (
+                                {(searchTerm || nameOrder !== 'none' || selectedValue !== 0) && (
                                     <div className="flex flex-wrap gap-2 text-sm">
                                         {searchTerm && (
                                             <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
@@ -139,6 +185,11 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         {nameOrder !== 'none' && (
                                             <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
                                                 Orden: {nameOrder === 'asc' ? 'A-Z' : 'Z-A'}
+                                            </span>
+                                        )}
+                                        {selectedValue !== 0 && selectedCategoryLabel && (
+                                            <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
+                                                Categoría: {selectedCategoryLabel}
                                             </span>
                                         )}
                                     </div>

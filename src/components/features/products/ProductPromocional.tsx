@@ -14,7 +14,6 @@ const PROMO_DISCOUNT_BADGE_CLASS =
 export function ProductPromocional({ codigoPromocional }: { codigoPromocional: CodigoPromocional }) {
     const { pro_nom, pro_url_foto, suc_nom, cod_prom_desc } = codigoPromocional;
     const [imageError, setImageError] = useState(false);
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
 
     const openModal = useModalStore((state) => state.openModal);
     const setCodigoPromocional = useCodigoPromocionalStore((state) => state.setCodigoPromocional);
@@ -29,18 +28,11 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
         openModal("codigoPromocional");
     };
 
-    const getImageSrc = (): string => {
-        if (imageError && imageSrc) return imageSrc;
-        if (!imageError && isValidImageSrc(pro_url_foto)) {
-            return pro_url_foto;
-        }
-        return "/placeholder.jpg";
-    };
+    const hasValidImage = !imageError && isValidImageSrc(pro_url_foto);
 
     const handleImageError = () => {
         if (!imageError) {
             setImageError(true);
-            setImageSrc("/placeholder.jpg");
         }
     };
 
@@ -63,13 +55,9 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
                     </div>
                 ) : null}
 
-                {imageError && imageSrc === "/placeholder.jpg" ? (
-                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
-                        <span className="text-sm text-gray-400">Sin imagen</span>
-                    </div>
-                ) : (
+                {hasValidImage ? (
                     <Image
-                        src={getImageSrc()}
+                        src={pro_url_foto}
                         alt={pro_nom || "Promoción"}
                         className="h-full w-full object-cover"
                         width={640}
@@ -77,10 +65,11 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
                         sizes={IMAGE_SIZES.productGrid}
                         unoptimized={pro_url_foto?.includes("firebasestorage.googleapis.com")}
                         onError={handleImageError}
-                        onLoad={() => {
-                            if (imageError) setImageError(false);
-                        }}
                     />
+                ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                        <span className="text-sm text-gray-400">Sin imagen</span>
+                    </div>
                 )}
             </div>
 

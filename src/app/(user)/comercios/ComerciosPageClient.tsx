@@ -16,7 +16,8 @@ import { useMemo } from "react";
 function filterAndSortSucursales(
     sucursales: Sucursal[],
     searchTerm: string,
-    nameOrder: 'none' | 'asc' | 'desc'
+    nameOrder: 'none' | 'asc' | 'desc',
+    categoria: number | null
 ): Sucursal[] {
     let resultado = [...sucursales];
 
@@ -24,6 +25,10 @@ function filterAndSortSucursales(
         resultado = resultado.filter((restaurant) =>
             restaurant.suc_nom.toLowerCase().includes(searchTerm.toLowerCase().trim())
         );
+    }
+
+    if (categoria !== null) {
+        resultado = resultado.filter((restaurant) => restaurant.rub_id === categoria);
     }
 
     if (nameOrder !== 'none') {
@@ -40,11 +45,11 @@ function filterAndSortSucursales(
 
 export default function ComerciosPageClient() {
     const { sucursales, loading, error } = useSucursalesCliente();
-    const { searchTerm, nameOrder } = useUserSearchParams();
+    const { searchTerm, nameOrder, categoria } = useUserSearchParams();
 
     const filteredRestaurantes = useMemo(
-        () => filterAndSortSucursales(sucursales, searchTerm, nameOrder),
-        [sucursales, searchTerm, nameOrder]
+        () => filterAndSortSucursales(sucursales, searchTerm, nameOrder, categoria),
+        [sucursales, searchTerm, nameOrder, categoria]
     );
 
     if (loading) {
@@ -104,7 +109,9 @@ export default function ComerciosPageClient() {
                     ) : (
                         <div className="flex flex-col items-center justify-center py-12 text-center">
                             <p className="text-gray-500 text-sm max-w-md">
-                                {`No se encontraron comercios que coincidan con "${searchTerm}"`}
+                                {searchTerm
+                                    ? `No se encontraron comercios que coincidan con "${searchTerm}"`
+                                    : 'No se encontraron comercios para el filtro seleccionado'}
                             </p>
                         </div>
                     )}

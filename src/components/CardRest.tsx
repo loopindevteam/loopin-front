@@ -8,7 +8,6 @@ import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { createRestaurantUrl } from "@/data/utils";
 import { SafeImage } from "./ui/SafeImage";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
-import { isValidImageSrc } from "@/utils/imageUrl";
 
 interface CardRestProps {
     restaurant: Sucursal;
@@ -34,7 +33,7 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
                 className="flex items-center gap-3 md:gap-4 flex-1 min-w-0"
             >
                 <SafeImage
-                    src={isValidImageSrc(suc_url_foto) ? suc_url_foto : "/placeholder.jpg"}
+                    src={suc_url_foto}
                     alt="pizza"
                     className="h-[4.25rem] w-[5.25rem] sm:h-[4.5rem] sm:w-24 md:h-20 md:w-[120px] object-contain shrink-0 bg-white rounded-lg p-1.5 sm:p-2 md:p-2 shadow-sm border border-gray-100"
                     width={120}
