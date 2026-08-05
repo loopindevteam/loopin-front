@@ -4,13 +4,13 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { Ticket, Lock } from "lucide-react";
+import { Ticket, Lock, Star } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
 const PILL_HEIGHT_CLASS = "h-9 flex items-center justify-center";
-const PUNTOS_BADGE_CLASS = `${PILL_HEIGHT_CLASS} max-w-[min(100%,15rem)] shrink-0 rounded-full px-2.5 text-[10px] sm:text-xs font-bold leading-none shadow-md ring-1 ring-white/30 backdrop-blur-md`;
+const PUNTOS_BADGE_CLASS = `${PILL_HEIGHT_CLASS} shrink-0 gap-1 rounded-full bg-black/45 px-2.5 text-[10px] sm:text-xs font-bold leading-none text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md`;
 
 export function ProductCanje({
     product,
@@ -120,8 +120,9 @@ export function ProductCanje({
                 </h3>
 
                 <div className="flex items-center gap-1.5">
-                    <span className={`${PUNTOS_BADGE_CLASS} bg-emerald-500/70 text-white`}>
-                        {pro_puntos_canje} Puntos
+                    <span className={PUNTOS_BADGE_CLASS}>
+                        <Star size={12} className="shrink-0 fill-current" />
+                        {pro_puntos_canje}
                     </span>
 
                     <Button
