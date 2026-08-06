@@ -11,11 +11,14 @@ interface SafeImageProps {
     className?: string;
     /** Texto fuente para iniciales (máx. 2). No se muestra el string completo. */
     fallbackText?: string;
-    fallbackColor?: string;
     priority?: boolean;
     sizes?: string;
 }
 
+/**
+ * Imagen con fallback tipo hero: iniciales en chip suave (nunca el nombre completo).
+ * Las clases de `className` solo aplican a la imagen real, no al fallback.
+ */
 export const SafeImage = ({
     src,
     alt,
@@ -23,7 +26,6 @@ export const SafeImage = ({
     height,
     className = '',
     fallbackText,
-    fallbackColor = 'var(--lp-color-action-secondary)',
     priority = false,
     sizes,
 }: SafeImageProps) => {
@@ -37,9 +39,8 @@ export const SafeImage = ({
         const initials = getImageSiglas(fallbackText || alt, '◆', 2);
         return (
             <div
-                className={`flex items-center justify-center rounded-md ${className}`}
+                className="flex shrink-0 items-center justify-center rounded-lg bg-[var(--lp-color-action-secondary)]"
                 style={{
-                    backgroundColor: fallbackColor,
                     width: `${width}px`,
                     height: `${height}px`,
                     minWidth: `${width}px`,

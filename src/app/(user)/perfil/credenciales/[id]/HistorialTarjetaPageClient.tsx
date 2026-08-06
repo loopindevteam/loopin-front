@@ -12,6 +12,9 @@ import Input from "@/components/ui/inputs/Input";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import HistorialTarjetaStats from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaStats";
 import HistorialTarjetaTransactionList from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaTransactionList";
+import { SafeImage } from "@/components/ui/SafeImage";
+import { fixedSizePx } from "@/lib/next-image/imageSizes";
+import { getCleanUrl } from "@/data/utils";
 import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros, getTipoTransaccion } from "@/utils/utils";
 
@@ -26,6 +29,10 @@ export default function HistorialTarjetaPageClient({
     const { tarjetas } = useTarjetas();
     const tarjeta = tarjetas.find((t) => t.tar_id === tarjetaId);
     const brandStyle = buildCommerceBrandStyle(tarjeta?.suc_color);
+    const logoUrl = tarjeta?.suc_url_foto
+        ? getCleanUrl(tarjeta.suc_url_foto)
+        : "";
+    const commerceName = tarjeta?.suc_nom?.trim() || "Credencial";
 
     const {
         historial,
@@ -56,7 +63,10 @@ export default function HistorialTarjetaPageClient({
                             item.his_tar_saldo_nuevo
                         ) === "resta"
                 )
-                .reduce((total, item) => total + Math.abs(item.his_tar_puntos_trans), 0),
+                .reduce(
+                    (total, item) => total + Math.abs(item.his_tar_puntos_trans),
+                    0
+                ),
         [historial]
     );
 
@@ -71,16 +81,35 @@ export default function HistorialTarjetaPageClient({
                     <div className="flex items-center justify-between">
                         <div className="flex flex-col items-start gap-4">
                             <BackButton />
-                            <div>
-                                <p className="text-sm text-[var(--lp-color-text-secondary)]">
-                                    {tarjeta?.suc_nom ?? "Credencial"}
-                                </p>
-                                <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
-                                    {formatPuntosEnteros(saldoActual)} pts
-                                </h1>
-                                <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
-                                    Saldo · {totalTransacciones} movimientos
-                                </p>
+                            <div className="flex items-center gap-3">
+                                <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+                                    {logoUrl ? (
+                                        <SafeImage
+                                            src={logoUrl}
+                                            alt=""
+                                            className="size-full object-contain p-1"
+                                            width={48}
+                                            height={48}
+                                            sizes={fixedSizePx(48)}
+                                            fallbackText={commerceName}
+                                        />
+                                    ) : (
+                                        <span className="text-sm font-bold text-[var(--commerce-brand)]">
+                                            ◆
+                                        </span>
+                                    )}
+                                </div>
+                                <div>
+                                    <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                        {commerceName}
+                                    </p>
+                                    <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
+                                        {formatPuntosEnteros(saldoActual)} pts
+                                    </h1>
+                                    <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                                        Saldo · {totalTransacciones} movimientos
+                                    </p>
+                                </div>
                             </div>
                         </div>
                         <CreditCard
@@ -93,22 +122,47 @@ export default function HistorialTarjetaPageClient({
 
             <div className="md:hidden">
                 <HeroLayout background="var(--commerce-gradient)">
-                    <div className="flex w-full items-center justify-between">
+                    <div className="flex w-full items-center justify-between gap-2">
                         <BackButton />
-                        <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold text-white">
+                        <span className="rounded-full bg-black/20 px-3 py-1.5 text-xs font-semibold text-white">
                             {totalTransacciones} mov.
                         </span>
                     </div>
-                    <div className="flex w-full flex-col items-center gap-0.5">
-                        <p className="text-sm text-white/75">
-                            {tarjeta?.suc_nom ?? "Credencial"}
-                        </p>
-                        <p className="text-sm font-medium text-white/90">Saldo</p>
-                        <h3 className="text-3xl font-bold text-white">
-                            {formatPuntosEnteros(saldoActual)}
-                            <span className="ml-1 text-lg font-semibold">pts</span>
-                        </h3>
+
+                    <div className="flex w-full items-center gap-3">
+                        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+                            {logoUrl ? (
+                                <SafeImage
+                                    src={logoUrl}
+                                    alt=""
+                                    className="size-full object-contain p-1"
+                                    width={44}
+                                    height={44}
+                                    sizes={fixedSizePx(44)}
+                                    fallbackText={commerceName}
+                                />
+                            ) : (
+                                <span className="text-sm font-bold text-[var(--commerce-brand)]">
+                                    ◆
+                                </span>
+                            )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] text-white/75">
+                                Credencial
+                            </p>
+                            <h1 className="truncate text-lg font-semibold text-white">
+                                {commerceName}
+                            </h1>
+                            <p className="text-sm text-white/80">
+                                Saldo{" "}
+                                <span className="font-bold text-white">
+                                    {formatPuntosEnteros(saldoActual)} pts
+                                </span>
+                            </p>
+                        </div>
                     </div>
+
                     <div
                         data-hero-expand
                         className="grid w-full grid-cols-2 gap-2 pt-1"
