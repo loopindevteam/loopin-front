@@ -52,12 +52,16 @@ export default function SideBarEncargadoHeader({
     managerRoleLabel = "Encargado",
     restaurant,
     planName,
-    publicationState,
+    publicationState = "unknown",
     showConfigure = true,
     onConfigure,
     onLogout,
 }: SideBarEncargadoHeaderProps) {
     const chipLabel = SIDEBAR_PUBLICATION_CHIP[publicationState];
+    const badgeTone =
+        publicationState !== "unknown"
+            ? PUBLICATION_BADGE_TONE[publicationState]
+            : null;
 
     return (
         <div
@@ -82,10 +86,8 @@ export default function SideBarEncargadoHeader({
                                 <p className="truncate text-sm text-white/60">
                                     {planName}
                                 </p>
-                                {chipLabel && publicationState !== "unknown" ? (
-                                    <StatusBadge
-                                        tone={PUBLICATION_BADGE_TONE[publicationState]}
-                                    >
+                                {chipLabel && badgeTone ? (
+                                    <StatusBadge tone={badgeTone}>
                                         {chipLabel}
                                     </StatusBadge>
                                 ) : null}
