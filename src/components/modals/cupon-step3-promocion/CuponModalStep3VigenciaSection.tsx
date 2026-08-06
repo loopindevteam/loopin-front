@@ -42,7 +42,7 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
         <p className="cupon-modal-section-label">Vigencia y condiciones</p>
 
         {benefitError ? (
-            <p className="text-sm text-red-300" role="alert">
+            <p className="text-sm text-[var(--lp-color-danger)]" role="alert">
                 {benefitError}
             </p>
         ) : null}
@@ -50,7 +50,8 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
         <div className="cupon-modal-datetime w-full min-w-0 [&>div]:w-full">
             <Input
                 label="Fecha de expiración *"
-                variant="modal"
+                variant="desktop"
+                compact
                 type="datetime-local"
                 className="w-full"
                 {...register("cod_prom_fecha_expiracion")}
@@ -61,7 +62,8 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
         <div className="w-full min-w-0 [&>div]:w-full">
             <Input
                 label="Usos máximos *"
-                variant="modal"
+                variant="desktop"
+                compact
                 type="number"
                 min="1"
                 max="10000"
@@ -82,11 +84,11 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
                     id="hasCustomTerms"
                     checked={hasCustomTerms}
                     onChange={(e) => onHasCustomTermsChange(e.target.checked)}
-                    className="h-4 w-4 shrink-0 rounded border border-white/40 bg-transparent text-[var(--violet-200)] focus:ring-[var(--violet-200)]"
+                    className="h-4 w-4 shrink-0 rounded border border-[var(--lp-color-border)] text-[var(--lp-color-action-primary)] focus:ring-[var(--lp-color-action-primary)]"
                 />
                 <label
                     htmlFor="hasCustomTerms"
-                    className="text-sm font-medium text-white/95"
+                    className="text-sm font-medium text-[var(--lp-color-text)]"
                 >
                     Términos personalizados
                 </label>
@@ -96,7 +98,7 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
                 <div className="mt-3 w-full min-w-0">
                     <label
                         htmlFor={termsTextareaId}
-                        className="mb-1.5 block text-sm font-medium text-white/95"
+                        className="mb-1.5 block text-sm font-medium text-[var(--lp-color-text)]"
                     >
                         Términos y condiciones *
                     </label>
@@ -104,11 +106,11 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
                         id={termsTextareaId}
                         {...register("cod_prom_tyc")}
                         placeholder="Describe los términos y condiciones del cupón..."
-                        className="w-full rounded-lg border border-white/30 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/40 focus:border-white/50 focus:outline-none"
+                        className="w-full rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
                         rows={4}
                     />
                     {errors.cod_prom_tyc ? (
-                        <p className="mt-1 text-sm text-red-300">
+                        <p className="mt-1 text-sm text-[var(--lp-color-danger)]">
                             {errors.cod_prom_tyc.message}
                         </p>
                     ) : null}

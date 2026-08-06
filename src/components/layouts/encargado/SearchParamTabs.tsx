@@ -1,5 +1,12 @@
 'use client';
 
+import {
+    TOOLBAR_TAB_ACTIVE_CLASS,
+    TOOLBAR_TAB_BUTTON_CLASS,
+    TOOLBAR_TAB_IDLE_CLASS,
+} from '@/components/table/tableToolbarConstants';
+import { cn } from '@/utils/utils';
+
 export interface SearchParamTabItem<T extends string> {
     id: T;
     label: string;
@@ -20,7 +27,10 @@ export default function SearchParamTabs<T extends string>({
 }: SearchParamTabsProps<T>) {
     return (
         <div
-            className={`shrink-0 flex gap-2 overflow-x-auto pb-2 border-b border-[var(--violet-100)] mb-2 ${className}`}
+            className={cn(
+                'mb-4 flex shrink-0 gap-2 overflow-x-auto border-b border-[var(--lp-color-border)] pb-3',
+                className
+            )}
             role="tablist"
         >
             {tabs.map((tab) => {
@@ -32,11 +42,10 @@ export default function SearchParamTabs<T extends string>({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => onTabChange(tab.id)}
-                        className={`shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                            isActive
-                                ? 'bg-[var(--violet)] text-white'
-                                : 'bg-white text-[var(--violet)] border border-[var(--violet-100)] hover:border-[var(--violet-200)]'
-                        }`}
+                        className={cn(
+                            TOOLBAR_TAB_BUTTON_CLASS,
+                            isActive ? TOOLBAR_TAB_ACTIVE_CLASS : TOOLBAR_TAB_IDLE_CLASS
+                        )}
                     >
                         {tab.label}
                     </button>

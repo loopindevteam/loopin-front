@@ -46,7 +46,10 @@ export default function AdminMobileNav() {
                 />
             ) : null}
 
-            <header className="fixed left-0 right-0 top-0 z-[9898] border-b border-white/20 bg-[var(--violet)] shadow-lg md:hidden">
+            <header
+                className="fixed left-0 right-0 top-0 z-[9898] border-b border-white/20 shadow-[var(--lp-shadow-md)] md:hidden"
+                style={{ background: "var(--lp-gradient-brand)" }}
+            >
                 <div className="flex h-14 items-center gap-3 px-4">
                     <button
                         type="button"
@@ -73,6 +76,7 @@ export default function AdminMobileNav() {
                     className={`overflow-hidden border-t border-white/10 transition-[max-height] duration-300 ${
                         isOpen ? 'max-h-[70dvh]' : 'max-h-0'
                     }`}
+                    style={{ background: "var(--lp-gradient-brand)" }}
                 >
                     <ul className="space-y-2 px-4 py-3">
                         {menuItems.map((item) => (

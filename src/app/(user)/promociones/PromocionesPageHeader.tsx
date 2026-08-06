@@ -14,16 +14,16 @@ export default function PromocionesPageHeader({ promoCount }: PromocionesPageHea
         <>
             <div className="md:hidden">
                 <HeroLayout>
-                    <div className="flex items-center justify-between w-full">
+                    <div className="flex w-full items-center justify-between">
                         <BackButton />
                     </div>
-                    <div className="flex items-center flex-col justify-center">
-                        <Gift className="mb-1.5 text-white" size={32} />
+                    <div className="flex flex-col items-center justify-center">
+                        <Gift className="mb-1 text-white" size={28} />
                         <h3 className="text-2xl font-bold text-white">Promociones</h3>
-                        <p className="mt-1.5 text-center text-sm text-white/80">
-                            Descubre todas nuestras ofertas especiales
-                        </p>
                     </div>
+                    <p data-hero-expand className="text-center text-sm text-white/80">
+                        Descubre todas nuestras ofertas especiales
+                    </p>
                 </HeroLayout>
             </div>
 
@@ -33,28 +33,29 @@ export default function PromocionesPageHeader({ promoCount }: PromocionesPageHea
                         <BackButton />
 
                         <div className="flex flex-wrap items-center gap-4 md:gap-5">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/70">
-                                <Gift size={22} className="text-[var(--violet)]" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)]">
+                                <Gift size={22} className="text-[var(--lp-color-action-primary)]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h1 className="mb-0.5 text-lg font-medium text-[var(--violet)]">
+                                <h1 className="mb-0.5 text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
                                     Ofertas especiales
                                 </h1>
-                                <p className="text-xs text-gray-600 sm:text-sm">
+                                <p className="text-xs text-[var(--lp-color-text-secondary)] sm:text-sm">
                                     Descubre todas nuestras promociones disponibles
                                 </p>
                             </div>
                             {promoCount != null && (
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-lg border border-white/60 bg-white/70 px-3 py-1.5 text-center">
+                                    <div className="rounded-lg border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-3 py-1.5 text-center">
                                         <div className="flex items-center gap-1.5">
                                             <TrendingUp size={14} className="text-green-500" />
-                                            <span className="text-base font-bold text-[var(--violet)]">
+                                            <span className="text-base font-bold text-[var(--lp-color-text)]">
                                                 {promoCount}
                                             </span>
                                         </div>
-                                        <p className="text-[10px] text-gray-600 sm:text-xs">
-                                            {promoCount === 1 ? "Promoción" : "Promociones"} {promoCount === 1 ? "disponible" : "disponibles"}
+                                        <p className="text-[10px] text-[var(--lp-color-text-secondary)] sm:text-xs">
+                                            {promoCount === 1 ? "Promoción" : "Promociones"}{" "}
+                                            {promoCount === 1 ? "disponible" : "disponibles"}
                                         </p>
                                     </div>
                                 </div>

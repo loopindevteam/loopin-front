@@ -112,6 +112,15 @@
     color: var(--lp-color-on-brand);
   }
 
+  .lp-coupon-card--ticket.lp-coupon-card--promo {
+    background: linear-gradient(
+      135deg,
+      var(--lp-coral-700) 0%,
+      var(--lp-coral-800) 58%,
+      var(--lp-brand-900) 140%
+    );
+  }
+
   .lp-coupon-card--ticket.lp-coupon-card--redeemed {
     background: var(--lp-color-surface-subtle);
     color: var(--lp-color-text-secondary);

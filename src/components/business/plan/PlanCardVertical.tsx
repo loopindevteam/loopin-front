@@ -5,6 +5,7 @@ import type { PlanCardBaseProps } from './planCardTypes';
 import PlanCtaButton from './PlanCtaButton';
 import PlanLimitList from './PlanLimitList';
 import { usePlanCardPresentation } from './usePlanCardPresentation';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 
 export default function PlanCardVertical({
     plan,
@@ -31,42 +32,42 @@ export default function PlanCardVertical({
     const inverted = isPremium;
 
     const articleClass = isApplied
-        ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
+        ? 'border-[var(--lp-color-success-border)] shadow-md ring-1 ring-[var(--lp-color-success)]/30'
         : isPremium
-          ? 'border-zinc-800 shadow-md ring-1 ring-zinc-900/20'
-          : 'border-[var(--lp-color-border)] hover:border-[var(--violet-200)] hover:shadow-md';
+          ? 'border-[var(--lp-color-text)]/20 shadow-md ring-1 ring-[var(--lp-color-text)]/10'
+          : 'border-[var(--lp-color-border)] hover:border-[var(--lp-color-text)]/25 hover:shadow-md';
 
     const headerClass = inverted
-        ? 'bg-zinc-950 text-white'
+        ? 'bg-[var(--lp-color-text)] text-white'
         : isApplied
-          ? 'bg-emerald-50'
+          ? 'bg-[var(--lp-color-success-surface)]'
           : 'bg-[var(--lp-color-surface-subtle)]';
 
     return (
         <article
             className={`flex h-full flex-col rounded-[var(--lp-radius-lg)] border bg-[var(--lp-color-surface)] p-3 shadow-sm transition-shadow sm:p-4 ${articleClass}`}
         >
-            <div className={`mb-4 rounded-xl p-4 ${headerClass}`}>
+            <div className={`mb-4 rounded-[var(--lp-radius-md)] p-4 ${headerClass}`}>
                 <div className="mb-3 flex items-start justify-between gap-2">
                     <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide shadow-sm ${
+                        className={`inline-flex rounded-[var(--lp-radius-md)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
                             inverted
                                 ? 'bg-white/15 text-white'
-                                : 'bg-white text-[var(--violet)]'
+                                : 'bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]'
                         }`}
                     >
                         {plan.pla_nombre}
                     </span>
                     {isApplied ? (
-                        <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-medium text-white">
+                        <StatusBadge tone={inverted ? 'onBrandSuccess' : 'success'}>
                             {badgeLabel}
-                        </span>
+                        </StatusBadge>
                     ) : null}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
                     <span
                         className={`text-2xl font-bold sm:text-3xl ${
-                            inverted ? 'text-white' : 'text-[var(--violet)]'
+                            inverted ? 'text-white' : 'text-[var(--lp-color-text)]'
                         }`}
                     >
                         {amount}
@@ -74,7 +75,9 @@ export default function PlanCardVertical({
                     {suffix ? (
                         <span
                             className={`text-sm font-medium ${
-                                inverted ? 'text-white/80' : 'text-[var(--lp-color-text-secondary)]'
+                                inverted
+                                    ? 'text-white/80'
+                                    : 'text-[var(--lp-color-text-secondary)]'
                             }`}
                         >
                             {suffix}
@@ -99,7 +102,7 @@ export default function PlanCardVertical({
                 <PlanCtaButton
                     cta={cta}
                     onSubscribe={() => onSubscribe?.(plan)}
-                    rounded="full"
+                    invertedSurface={inverted}
                 />
             </div>
 

@@ -25,10 +25,24 @@ interface UseModalA11yOptions {
  * agregar `role="dialog"` + `aria-modal="true"` a mano en ese mismo
  * elemento — el hook no inyecta esos atributos porque el JSX del panel ya
  * existe en cada componente, no hace falta duplicar el nodo.
+ *
+ * El focus inicial corre solo al abrir (`isOpen` → true). `onClose` /
+ * `closeOnEscape` van en refs para que un re-render del padre (p. ej. tipeo
+ * en un input) no reinicie el effect y robe el foco al primer botón.
  */
 export function useModalA11y({ isOpen, onClose, closeOnEscape = true }: UseModalA11yOptions) {
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLElement | null>(null);
+    const onCloseRef = useRef(onClose);
+    const closeOnEscapeRef = useRef(closeOnEscape);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
+
+    useEffect(() => {
+        closeOnEscapeRef.current = closeOnEscape;
+    }, [closeOnEscape]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -42,9 +56,9 @@ export function useModalA11y({ isOpen, onClose, closeOnEscape = true }: UseModal
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
-                if (!closeOnEscape) return;
+                if (!closeOnEscapeRef.current) return;
                 event.preventDefault();
-                onClose();
+                onCloseRef.current();
                 return;
             }
 
@@ -70,7 +84,7 @@ export function useModalA11y({ isOpen, onClose, closeOnEscape = true }: UseModal
             document.removeEventListener("keydown", handleKeyDown);
             triggerRef.current?.focus?.();
         };
-    }, [isOpen, onClose, closeOnEscape]);
+    }, [isOpen]);
 
     return { containerRef };
 }

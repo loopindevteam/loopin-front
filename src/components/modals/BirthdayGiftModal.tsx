@@ -17,6 +17,7 @@ export default function BirthdayGiftModal() {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isBirthdayModalOpen, closeBirthdayModal, 800);
 
     const [giftOpened, setGiftOpened] = useState(false);
+    const [isOpening, setIsOpening] = useState(false);
     const [showConfetti, setShowConfetti] = useState(false);
 
     const {
@@ -37,12 +38,17 @@ export default function BirthdayGiftModal() {
     useEffect(() => {
         if (isBirthdayModalOpen) {
             setGiftOpened(false);
+            setIsOpening(false);
             setShowConfetti(false);
             cargarCuponesCumpleanos();
         }
     }, [isBirthdayModalOpen, cargarCuponesCumpleanos]);
 
     const handleGiftClick = () => {
+        setIsOpening(true);
+    };
+
+    const handleOpenComplete = () => {
         setGiftOpened(true);
         setShowConfetti(true);
     };
@@ -80,7 +86,7 @@ export default function BirthdayGiftModal() {
         }
 
         return {
-            title: giftOpened ? "¡Feliz cumpleaños! 🎉" : "¡Tienes un regalo!",
+            title: giftOpened ? "¡Feliz cumpleaños!" : "¡Tienes un regalo!",
             subtitle: giftOpened
                 ? `${cuponesCumpleanos.length} regalo${cuponesCumpleanos.length > 1 ? "s" : ""} especial${cuponesCumpleanos.length > 1 ? "es" : ""} para ti`
                 : "Tocá el regalo para descubrir tu sorpresa",
@@ -119,10 +125,12 @@ export default function BirthdayGiftModal() {
                         aria-modal="true"
                         aria-label={message.title}
                         tabIndex={-1}
-                        className="relative bg-white w-full shadow-2xl max-h-[70vh] overflow-y-auto overflow-x-hidden"
+                        className="relative w-full max-h-[70vh] overflow-y-auto overflow-x-hidden ring-1 ring-inset ring-white/10"
                         style={{
-                            borderBottomLeftRadius: "3rem",
-                            borderBottomRightRadius: "3rem",
+                            background: "var(--lp-gradient-brand)",
+                            borderBottomLeftRadius: "var(--lp-radius-xl)",
+                            borderBottomRightRadius: "var(--lp-radius-xl)",
+                            boxShadow: "var(--lp-shadow-lg)",
                         }}
                         initial={{ y: "-100%", opacity: 0 }}
                         animate={{
@@ -146,8 +154,10 @@ export default function BirthdayGiftModal() {
                             <BirthdayGiftModalContent
                                 messageType={message.type}
                                 giftOpened={giftOpened}
+                                isOpening={isOpening}
                                 cuponesCumpleanos={cuponesCumpleanos}
                                 onGiftClick={handleGiftClick}
+                                onOpenComplete={handleOpenComplete}
                                 onRetry={cargarCuponesCumpleanos}
                             />
                         )}

@@ -2,6 +2,7 @@
 
 import { UseFormRegister, FieldErrors, UseFormWatch } from "react-hook-form";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AUTH_BRAND_COPY } from "@/components/auth/authBrandCopy";
 import { SocialButton } from "@/components/auth/SocialButton";
 import { RegisterEmailForm } from "@/components/auth/RegisterEmailForm";
 import { AuthFooter } from "@/components/auth/AuthFooter";
@@ -51,6 +52,8 @@ export function RegisterStep1FormView({
             mobileSubtitle="Registrate con Google en segundos"
             desktopTitle="Crear cuenta"
             desktopSubtitle="Registrate con Google en segundos"
+            brandEyebrow={AUTH_BRAND_COPY.registerStep1.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.registerStep1.headline]}
             onBackToHome={onGoToHome}
         >
             <div className="w-full flex flex-col gap-4">

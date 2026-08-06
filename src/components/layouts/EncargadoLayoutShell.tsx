@@ -13,7 +13,7 @@ const ManagerSidebar = dynamic(
     {
         loading: () => (
             <aside
-                className="fixed left-0 top-0 z-9901 hidden h-screen w-20 shrink-0 animate-pulse bg-gray-100 md:block"
+                className="fixed left-0 top-0 z-9901 hidden h-screen w-20 shrink-0 animate-pulse bg-[var(--lp-color-surface-subtle)] md:block"
                 aria-hidden
             />
         ),
@@ -28,9 +28,10 @@ export default function EncargadoLayoutShell({
     return (
         <UnsavedEditGuardProvider>
             <EncargadoNavProvider>
-                <AccountStatusStripContainer />
-                <PlanUpgradeStrip />
-                <EncargadoMobileNav />
+                <div className="flex flex-col gap-2">
+                    <AccountStatusStripContainer />
+                    <PlanUpgradeStrip />
+                </div>                <EncargadoMobileNav />
                 <ManagerSidebar />
                 <EncargadoLayout>{children}</EncargadoLayout>
             </EncargadoNavProvider>

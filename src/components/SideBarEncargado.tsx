@@ -42,7 +42,8 @@ const ManagerSidebar = () => {
         <aside
             className={`${
                 isExpanded ? "w-80" : "w-20"
-            } fixed top-0 left-0 z-9901 hidden h-screen flex-col overflow-y-auto border-r border-gray-200 bg-[var(--violet)] shadow-lg transition-all duration-300 md:flex`}
+            } fixed top-0 left-0 z-9901 hidden h-screen flex-col overflow-y-auto border-r border-white/15 shadow-[var(--lp-shadow-md)] transition-all duration-300 md:flex`}
+            style={{ background: "var(--lp-gradient-brand)" }}
         >
             <SideBarEncargadoHeader
                 isExpanded={isExpanded}

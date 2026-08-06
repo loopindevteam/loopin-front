@@ -15,3 +15,8 @@ export type { StackProps } from "./Stack";
 export { Inline } from "./Inline";
 export type { InlineProps } from "./Inline";
 export { Divider } from "./Divider";
+export { ClienteHeroHeader } from "./ClienteHeroHeader";
+export type {
+  ClienteHeroHeaderProps,
+  ClienteHeroAction,
+} from "./ClienteHeroHeader";

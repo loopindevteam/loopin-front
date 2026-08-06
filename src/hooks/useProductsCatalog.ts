@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useTarjetas } from '@/hooks/useTarjetas';
 
@@ -28,7 +26,6 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
     const restauranteSeleccionado = useRestauranteSeleccionadoStore((s) => s.restauranteSeleccionado);
 
     const [visibleCountBase, setVisibleCountBase] = useState(CATALOG_LIMITE);
-    const queryClient = useQueryClient();
 
     const {
         tableConfig,
@@ -69,12 +66,6 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         setStoredFilterResetKey(filterResetKey);
         setVisibleCountBase(pageSize);
     }
-
-    useEffect(() => {
-        if (restauranteSeleccionado) {
-            queryClient.invalidateQueries({ queryKey: ['productos'] });
-        }
-    }, [restauranteSeleccionado, queryClient]);
 
     const puntosDisponibles = useMemo(() => {
         if (sucursalId && negocioId) {

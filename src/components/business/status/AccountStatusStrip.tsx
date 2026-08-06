@@ -13,19 +13,20 @@ import {
     scrollToCommercePublicationStatus,
 } from '@/lib/business/accountStatus';
 import type { AccountStatusVariant } from '@/lib/business/accountStatus';
+import { panelStripCtaClass } from '@/lib/ui/panelChrome';
 
 const VARIANT_STYLES: Record<AccountStatusVariant, string> = {
-    info: 'bg-sky-50 border-b border-sky-200 text-sky-900',
-    warning: 'bg-amber-50 border-b border-amber-200 text-amber-900',
-    critical: 'bg-red-50 border-b border-red-200 text-red-900',
-    success: 'bg-emerald-50 border-b border-emerald-200 text-emerald-900',
+    info: 'bg-[var(--lp-color-info-surface)] border-b border-[var(--lp-color-info-border)] text-[var(--lp-color-info)]',
+    warning: 'bg-[var(--lp-color-warning-surface)] border-b border-[var(--lp-color-warning-border)] text-[var(--lp-color-warning)]',
+    critical: 'bg-[var(--lp-color-danger-surface)] border-b border-[var(--lp-color-danger-border)] text-[var(--lp-color-danger)]',
+    success: 'bg-[var(--lp-color-success-surface)] border-b border-[var(--lp-color-success-border)] text-[var(--lp-color-success)]',
 };
 
 const CTA_STYLES: Record<AccountStatusVariant, string> = {
-    info: 'bg-sky-700 text-white hover:bg-sky-800',
-    warning: 'bg-amber-700 text-white hover:bg-amber-800',
-    critical: 'bg-red-700 text-white hover:bg-red-800',
-    success: 'bg-emerald-700 text-white hover:bg-emerald-800',
+    info: panelStripCtaClass('info'),
+    warning: panelStripCtaClass('warning'),
+    critical: panelStripCtaClass('danger'),
+    success: panelStripCtaClass('success'),
 };
 
 interface AccountStatusStripProps {
@@ -109,7 +110,7 @@ export default function AccountStatusStrip({
                         <button
                             type="button"
                             onClick={handleCta}
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${CTA_STYLES[primary.variant]}`}
+                            className={CTA_STYLES[primary.variant]}
                         >
                             {primary.cta.label}
                             <ArrowRight size={14} aria-hidden />
@@ -124,7 +125,7 @@ export default function AccountStatusStrip({
                                     ? handleViewRequestClick
                                     : undefined
                             }
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${CTA_STYLES[primary.variant]}`}
+                            className={CTA_STYLES[primary.variant]}
                         >
                             {primary.cta.label}
                             <ArrowRight size={14} aria-hidden />

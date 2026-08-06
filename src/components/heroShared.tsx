@@ -1,19 +1,24 @@
 "use client";
 
+import {
+    PAGE_REVEAL,
+    PAGE_REVEAL_ANIMATE,
+    PAGE_REVEAL_INITIAL,
+    getPageRevealTransition,
+} from "@/lib/ui/pageReveal";
+
+/** @deprecated Prefer PAGE_REVEAL / PageReveal — se mantiene por Hero. */
 export const ANIMATION_CONFIG = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-    stagger: 0.15
+    initial: PAGE_REVEAL_INITIAL,
+    animate: PAGE_REVEAL_ANIMATE,
+    transition: getPageRevealTransition(0),
+    stagger: PAGE_REVEAL.stagger,
 };
 
 export const createStaggeredVariant = (delay: number) => ({
-    initial: ANIMATION_CONFIG.initial,
-    animate: ANIMATION_CONFIG.animate,
-    transition: {
-        ...ANIMATION_CONFIG.transition,
-        delay: delay * ANIMATION_CONFIG.stagger
-    }
+    initial: PAGE_REVEAL_INITIAL,
+    animate: PAGE_REVEAL_ANIMATE,
+    transition: getPageRevealTransition(delay * PAGE_REVEAL.stagger),
 });
 
 export const SkeletonBox = ({ className = "", rounded = "rounded-lg" }) => (
@@ -34,5 +39,13 @@ export function loadedSectionsReducer(
     state: LoadedSections,
     patch: Partial<LoadedSections>
 ): LoadedSections {
+    let changed = false;
+    for (const key of Object.keys(patch) as (keyof LoadedSections)[]) {
+        if (state[key] !== patch[key]) {
+            changed = true;
+            break;
+        }
+    }
+    if (!changed) return state;
     return { ...state, ...patch };
 }

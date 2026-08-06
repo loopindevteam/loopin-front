@@ -5,6 +5,7 @@ import { Building, MapPin, Phone, Tag, User } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { AUTH_BRAND_COPY } from '@/components/auth/authBrandCopy';
 import Button from '@/components/ui/buttons/Button';
 import { authPrimary } from '@/components/ui/buttons/buttonPresets';
 import FormInput from '@/components/ui/inputs/FormInput';
@@ -120,6 +121,8 @@ export function EncargadoRegisterStep3Container() {
                 mobileSubtitle="Necesitás iniciar sesión para crear tu negocio"
                 desktopTitle="Iniciá sesión"
                 desktopSubtitle="Necesitás iniciar sesión para crear tu negocio"
+                brandEyebrow={AUTH_BRAND_COPY.encargadoNeedLogin.eyebrow}
+                brandHeadline={[...AUTH_BRAND_COPY.encargadoNeedLogin.headline]}
             >
                 <Button
                     {...authPrimary}
@@ -190,6 +193,8 @@ export function EncargadoRegisterStep3Container() {
                 mobileSubtitle="Paso 3 de 3 — datos del comercio y sucursal"
                 desktopTitle="Tu negocio"
                 desktopSubtitle="Paso 3 de 3 — datos del comercio y sucursal"
+                brandEyebrow={AUTH_BRAND_COPY.encargadoStep3.eyebrow}
+                brandHeadline={[...AUTH_BRAND_COPY.encargadoStep3.headline]}
             >
                 <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                     Tu comercio se crea activo internamente y pasa por revisión
@@ -249,6 +254,40 @@ export function EncargadoRegisterStep3Container() {
                         )}
                     />
 
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <Select
+                            variant="form"
+                            label="Provincia"
+                            icon={<MapPin size={18} />}
+                            options={location.provinciaOptions}
+                            value={location.selectedProvincia ?? ''}
+                            onCustomChange={(value) => {
+                                location.setSelectedProvincia(Number(value));
+                                form.setValue('sucursal.loc_id', 0, {
+                                    shouldValidate: true,
+                                });
+                            }}
+                            placeholder="Seleccioná una provincia"
+                        />
+
+                        <Select
+                            variant="form"
+                            label="Localidad"
+                            icon={<MapPin size={18} />}
+                            options={location.localidadOptions}
+                            value={locId > 0 ? locId : ''}
+                            onCustomChange={(value) => {
+                                const id = Number(value);
+                                location.setSelectedLocalidad(id);
+                                form.setValue('sucursal.loc_id', id, {
+                                    shouldValidate: true,
+                                });
+                            }}
+                            placeholder="Seleccioná una localidad"
+                            disabled={!location.selectedProvincia}
+                        />
+                    </div>
+
                     <Controller
                         control={form.control}
                         name="sucursal.suc_dir"
@@ -292,40 +331,6 @@ export function EncargadoRegisterStep3Container() {
                         }
                         placeholder="Seleccioná un rubro"
                     />
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <Select
-                            variant="form"
-                            label="Provincia"
-                            icon={<MapPin size={18} />}
-                            options={location.provinciaOptions}
-                            value={location.selectedProvincia ?? ''}
-                            onCustomChange={(value) => {
-                                location.setSelectedProvincia(Number(value));
-                                form.setValue('sucursal.loc_id', 0, {
-                                    shouldValidate: true,
-                                });
-                            }}
-                            placeholder="Seleccioná una provincia"
-                        />
-
-                        <Select
-                            variant="form"
-                            label="Localidad"
-                            icon={<MapPin size={18} />}
-                            options={location.localidadOptions}
-                            value={locId > 0 ? locId : ''}
-                            onCustomChange={(value) => {
-                                const id = Number(value);
-                                location.setSelectedLocalidad(id);
-                                form.setValue('sucursal.loc_id', id, {
-                                    shouldValidate: true,
-                                });
-                            }}
-                            placeholder="Seleccioná una localidad"
-                            disabled={!location.selectedProvincia}
-                        />
-                    </div>
 
                     <Button
                         {...authPrimary}

@@ -445,6 +445,32 @@ input:-webkit-autofill:active {
 }
 
 @layer utilities {
+  /* Cliente hero: hide expandable blocks when sticky hero is collapsed */
+  [data-hero-collapsed="true"] [data-hero-expand] {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    border-width: 0 !important;
+    transform: translateY(-4px);
+  }
+
+  [data-hero-expand] {
+    max-height: 40rem;
+    opacity: 1;
+    overflow: hidden;
+    transition:
+      max-height 160ms ease,
+      opacity 140ms ease,
+      margin 140ms ease,
+      padding 140ms ease,
+      transform 140ms ease;
+  }
+
   .animate-slide-in-left {
     animation: slideInLeft 0.3s ease-out forwards;
   }
@@ -1148,7 +1174,7 @@ module.exports = {
   animation: googleGradient 6s ease infinite;
 }
 
-/* Modal cupón promoción — contraste legible sobre fondo violeta */
+/* Modal cupón — controles sobre superficie clara (FlowModalShell) */
 .cupon-modal-product-pill {
   display: inline-flex;
   align-items: center;
@@ -1158,10 +1184,10 @@ module.exports = {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.01em;
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 9999px;
+  color: var(--lp-color-text);
+  background: var(--lp-color-surface-subtle);
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1174,10 +1200,9 @@ module.exports = {
   align-items: stretch;
   gap: 5px;
   padding: 3px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: var(--lp-radius-md);
+  background: var(--lp-color-surface-subtle);
+  border: 1px solid var(--lp-color-border);
 }
 
 .cupon-modal-benefit-switch button {
@@ -1188,8 +1213,8 @@ module.exports = {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
+  color: var(--lp-color-text-secondary);
+  border-radius: calc(var(--lp-radius-md) - 2px);
   border: none;
   background: transparent;
   cursor: pointer;
@@ -1198,14 +1223,15 @@ module.exports = {
 }
 
 .cupon-modal-benefit-switch button:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--lp-color-surface);
+  color: var(--lp-color-text);
 }
 
 .cupon-modal-benefit-switch button.is-active {
-  background: var(--white);
-  color: var(--violet);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: var(--lp-color-surface-raised);
+  color: var(--lp-color-text);
+  box-shadow: var(--lp-shadow-sm);
+  border: 1px solid var(--lp-color-border);
 }
 
 .cupon-modal-tile {
@@ -1216,28 +1242,28 @@ module.exports = {
   padding: 0.45rem 0.65rem;
   font-size: 0.875rem;
   font-weight: 600;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--lp-radius-md);
+  border: 1px solid var(--lp-color-border);
+  color: var(--lp-color-text);
+  background: var(--lp-color-surface);
   transition: border-color 0.15s, background 0.15s;
 }
 
 .cupon-modal-tile:hover {
-  border-color: rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--lp-color-action-primary);
+  background: var(--lp-color-surface-subtle);
 }
 
 .cupon-modal-tile.is-selected {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  border-color: var(--lp-color-action-primary);
+  background: var(--lp-color-action-secondary);
+  color: var(--lp-color-action-on-secondary);
 }
 
 .cupon-modal-tile.is-other.is-selected {
-  border-color: rgba(251, 191, 36, 0.85);
-  background: rgba(251, 191, 36, 0.15);
-  color: #fff;
+  border-color: var(--lp-color-warning);
+  background: var(--lp-color-warning-surface);
+  color: var(--lp-color-warning);
 }
 
 .cupon-modal-section-label {
@@ -1245,14 +1271,14 @@ module.exports = {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--lp-color-text-secondary);
   margin-bottom: 0.5rem;
 }
 
 .cupon-modal-other-panel {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--lp-color-border);
 }
 
 .cupon-modal-nx1-row {
@@ -1262,25 +1288,24 @@ module.exports = {
   gap: 0.5rem 0.75rem;
 }
 
-/* datetime-local en modal: icono nativo legible sobre fondo violeta (sin icono Lucide extra) */
 .cupon-modal-datetime input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.85;
-  filter: invert(1);
+  opacity: 0.7;
+  filter: none;
 }
 
 .cupon-modal-nx1-suffix {
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--lp-color-text);
   line-height: 1;
 }
 
 .cupon-modal-hint-muted {
   font-size: 0.75rem;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--lp-color-text-secondary);
   max-width: none;
 }
 

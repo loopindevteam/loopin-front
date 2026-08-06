@@ -18,7 +18,6 @@ export default function ProfileEditForm() {
         setIsEditing,
         email,
         dni,
-        username,
         location,
         handleSave,
         saveForUnsavedGuard,
@@ -106,14 +105,6 @@ export default function ProfileEditForm() {
                         {...register('usu_apellido')}
                     />
                 </div>
-
-                <Input
-                    type="text"
-                    label="Usuario"
-                    value={username}
-                    disabled
-                    readOnly
-                />
 
                 <Input
                     type="email"

@@ -1,24 +1,33 @@
 'use client';
 
+import { PageRevealItem } from '@/components/ui/PageReveal';
+
 interface EncargadoPageHeaderProps {
     title: string;
     subtitle?: string;
     className?: string;
+    delay?: number;
 }
 
 export default function EncargadoPageHeader({
     title,
     subtitle,
     className = '',
+    delay,
 }: EncargadoPageHeaderProps) {
     return (
-        <div className={`shrink-0 mb-4 ${className}`.trim()}>
-            <h1 className="text-xl md:text-2xl font-semibold text-[var(--violet)]">
+        <PageRevealItem
+            delay={delay}
+            className={`mb-4 shrink-0 ${className}`.trim()}
+        >
+            <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
                 {title}
             </h1>
             {subtitle ? (
-                <p className="text-sm text-[var(--violet-200)] mt-1">{subtitle}</p>
+                <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                    {subtitle}
+                </p>
             ) : null}
-        </div>
+        </PageRevealItem>
     );
 }

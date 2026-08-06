@@ -12,6 +12,7 @@ import {
     PANEL_LAYOUT_CONTENT_CLASS,
     PANEL_LAYOUT_MAIN_CLASS,
 } from '@/components/layouts/EncargadoLayout';
+import { PageReveal } from '@/components/ui/PageReveal';
 
 function AdminMain({ children }: { children: React.ReactNode }) {
     const { isExpanded } = useAdminSidebar();
@@ -21,9 +22,9 @@ function AdminMain({ children }: { children: React.ReactNode }) {
                 isExpanded ? 'md:pl-80' : 'md:pl-20'
             }`}
         >
-            <div className={PANEL_LAYOUT_CONTENT_CLASS}>
+            <PageReveal className={PANEL_LAYOUT_CONTENT_CLASS}>
                 {children}
-            </div>
+            </PageReveal>
         </main>
     );
 }

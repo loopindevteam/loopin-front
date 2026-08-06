@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Button from "@/components/ui/buttons/Button";
 import { PlusCircle } from "lucide-react";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
@@ -7,6 +6,8 @@ import toast from "react-hot-toast";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { logger } from "@/utils/logger";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 interface Props {
     handleClose: () => void;
@@ -19,12 +20,15 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
     const { refresh: refreshSucursalesCliente } = useSucursalesCliente();
 
     const idRestaurantSelected = useRestaurantStore((state) => state.idRestaurantSelected);
-    const clearIdRestaurantSelected = useRestaurantStore((state) => state.clearIdRestaurantSelected);
+    const clearIdRestaurantSelected = useRestaurantStore(
+        (state) => state.clearIdRestaurantSelected
+    );
 
     const sucId = idRestaurantSelected?.suc_id;
     const negId = idRestaurantSelected?.neg_id;
 
-    const tarjetaExistente = sucId && negId ? getTarjetaBySucursal(sucId, negId) : null;
+    const tarjetaExistente =
+        sucId && negId ? getTarjetaBySucursal(sucId, negId) : null;
 
     const handleConfirm = async () => {
         if (!sucId || !negId) {
@@ -41,11 +45,8 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
 
         try {
             await createTarjeta(+sucId, +negId);
-
             await refreshSucursalesCliente();
-
             toast.success("Comercio agregado con éxito");
-
         } catch (error) {
             logger.error("Error al agregar negocio", error, { category: "api" });
             toast.error("Hubo un error al agregar el negocio");
@@ -63,43 +64,43 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
     };
 
     return (
-        <div className="flex flex-col items-center text-center gap-4">
-            <PlusCircle className="text-[var(--violet)] w-10 h-8" />
-            <h2 className="text-xl font-bold">¿Agregar negocio?</h2>
+        <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex size-12 items-center justify-center rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)]">
+                <PlusCircle className="size-6 text-[var(--lp-color-action-primary)]" />
+            </div>
+            <h2 className="text-xl font-semibold text-[var(--lp-color-text)]">
+                ¿Agregar negocio?
+            </h2>
 
-            {sucId && negId && (
-                <p className="text-sm text-gray-500">
+            {sucId && negId ? (
+                <p className="text-sm text-[var(--lp-color-text-secondary)]">
                     ¿Estás seguro de que querés agregar este negocio a tu cuenta?
                 </p>
-            )}
+            ) : null}
 
-            {tarjetaExistente && (
-                <p className="text-sm text-red-600  p-2 rounded">
+            {tarjetaExistente ? (
+                <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-2 text-sm text-[var(--lp-color-danger)]">
                     Este negocio ya está en tu cuenta
                 </p>
-            )}
+            ) : null}
 
-            <div className="mx-auto flex w-full flex-row items-stretch gap-3 pt-4">
-                <Button
-                    variant="danger"
-                    className="w-full"
+            <div className="mx-auto flex w-full flex-row items-stretch gap-3 pt-2">
+                <button
+                    type="button"
+                    className={cn(panelToolbarBtnClass("quiet"), "min-h-11 flex-1")}
                     onClick={handleCancel}
                     disabled={loading}
                 >
                     Cancelar
-                </Button>
-                <Button
-                    variant="primary"
-                    className="w-full"
-                    onClick={handleConfirm}
+                </button>
+                <button
+                    type="button"
+                    className={cn(panelToolbarBtnClass("primary"), "min-h-11 flex-1")}
+                    onClick={() => void handleConfirm()}
                     disabled={loading || !!tarjetaExistente}
                 >
-                    {loading ? (
-                        <SpinnerLoader />
-                    ) : (
-                        tarjetaExistente ? "Ya agregado" : "Agregar"
-                    )}
-                </Button>
+                    {loading ? <SpinnerLoader /> : tarjetaExistente ? "Ya agregado" : "Agregar"}
+                </button>
             </div>
         </div>
     );

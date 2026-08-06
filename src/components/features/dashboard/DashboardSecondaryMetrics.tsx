@@ -50,7 +50,7 @@ export const DashboardSecondaryMetrics: React.FC<Props> = ({
             className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4"
         >
             {/* A: Retención */}
-            <m.div variants={METRICS_ITEM_VARIANTS} className="p-6 bg-white rounded-[1.25rem] border border-[var(--violet-0)] flex items-center gap-5 relative overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+            <m.div variants={METRICS_ITEM_VARIANTS} className="relative flex items-center gap-5 overflow-hidden rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6 shadow-[var(--lp-shadow-sm)] transition-shadow hover:shadow-[var(--lp-shadow-md)]">
                 {/* Gauge ligero */}
                 <div className="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
                     <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
@@ -79,14 +79,14 @@ export const DashboardSecondaryMetrics: React.FC<Props> = ({
                     <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5 mb-1">
                         <Activity size={16} /> Retención
                     </h3>
-                    <p className="text-xs text-black leading-snug font-medium">
-                        <span className="font-bold text-black">{formatMetricNumber(clientesRetenidos || 0)}</span> de <span className="font-bold text-black">{formatMetricNumber(totalClientes || 0)}</span> clientes<br/>volvieron
+                    <p className="text-xs font-medium leading-snug text-[var(--lp-color-text-secondary)]">
+                        <span className="font-bold text-[var(--lp-color-text)]">{formatMetricNumber(clientesRetenidos || 0)}</span> de <span className="font-bold text-[var(--lp-color-text)]">{formatMetricNumber(totalClientes || 0)}</span> clientes<br/>volvieron
                     </p>
                 </div>
             </m.div>
 
             {/* B: Tasa Canje */}
-            <m.div variants={METRICS_ITEM_VARIANTS} className="p-6 bg-white rounded-[1.25rem] border border-[var(--skyblue)]/30 flex flex-col justify-center relative shadow-sm hover:shadow-md transition-shadow">
+            <m.div variants={METRICS_ITEM_VARIANTS} className="relative flex flex-col justify-center rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6 shadow-[var(--lp-shadow-sm)] transition-shadow hover:shadow-[var(--lp-shadow-md)]">
                 <div className="flex justify-between items-end mb-2.5">
                     <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5">
                         <Gift size={16} className="text-[var(--skyblue)]" /> 
@@ -100,14 +100,14 @@ export const DashboardSecondaryMetrics: React.FC<Props> = ({
                         style={{ width: `${Math.min(tasaCanje || 0, 100)}%` }}
                     />
                 </div>
-                <p className="text-[11px] text-black flex justify-between font-bold">
+                <p className="flex justify-between text-[11px] font-bold text-[var(--lp-color-text-secondary)]">
                     <span>{formatMetricNumber(puntosCanjeados || 0)} canjeados</span>
                     <span>{formatMetricNumber(puntosEmitidos || 0)} emit.</span>
                 </p>
             </m.div>
 
             {/* C: Frecuencia */}
-            <m.div variants={METRICS_ITEM_VARIANTS} className="p-6 bg-gradient-to-br from-white to-[var(--rose-50)]/10 rounded-[1.25rem] border border-[var(--rose-50)]/50 relative shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+            <m.div variants={METRICS_ITEM_VARIANTS} className="relative flex items-center justify-between rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6 shadow-[var(--lp-shadow-sm)] transition-shadow hover:shadow-[var(--lp-shadow-md)]">
                 <div>
                     <h3 className="text-sm text-[var(--violet)] font-medium flex items-center gap-1.5 mb-1.5">
                         <Clock size={16} className="text-[var(--rose)]" /> Frecuencia de compra
@@ -120,7 +120,7 @@ export const DashboardSecondaryMetrics: React.FC<Props> = ({
                             <span className="text-sm font-semibold text-[var(--violet)]">días prom.</span>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-black mt-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-fit">
+                        <div className="mt-2 flex w-fit items-center gap-1.5 rounded-lg bg-[var(--lp-color-surface-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--lp-color-text-secondary)]">
                             <AlertCircle size={14} /> Sin datos suficientes
                         </div>
                     )}

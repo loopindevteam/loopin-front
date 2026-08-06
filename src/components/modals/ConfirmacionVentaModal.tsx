@@ -2,7 +2,6 @@
 
 import React from 'react';
 import {
-    X,
     AlertTriangle,
     Check,
     DollarSign,
@@ -10,12 +9,21 @@ import {
     CreditCard,
     Award,
     ArrowLeft,
+    User,
     type LucideIcon,
 } from 'lucide-react';
-import Button from '../ui/buttons/Button';
-import { useModalA11y } from '@/hooks/useModalA11y';
-import { maskDNI, formatPuntos } from '@/utils/utils';
+import { formatPuntos } from '@/utils/utils';
 import { formatRelacionPuntosLabel } from '@/lib/business/commerce';
+import type { ClienteCompraSearchResult } from '@/types/venta';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
+import SpinnerLoader from '../ui/SpinerLoader';
 
 interface ConfirmacionVentaModalProps {
     visibility: {
@@ -27,7 +35,8 @@ interface ConfirmacionVentaModalProps {
     onBack: () => void;
     onConfirm: () => void;
     ventaData: {
-        usu_cli_dni: string;
+        usu_cli_dni?: string;
+        cliente: ClienteCompraSearchResult;
         com_nro_ticket: string;
         com_monto: number;
         puntos_asignar: number;
@@ -46,14 +55,12 @@ function DetailRow({
     value: React.ReactNode;
 }) {
     return (
-        <div className="flex items-center justify-between gap-3 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--lp-color-border)] py-3 last:border-b-0">
             <div className="flex min-w-0 items-center gap-2">
-                <Icon size={18} className="shrink-0 text-[var(--violet-100)]" />
-                <span className="text-sm font-medium text-[var(--violet-100)]">
-                    {label}
-                </span>
+                <Icon size={16} className="shrink-0 text-[var(--lp-color-text-secondary)]" />
+                <span className="text-sm text-[var(--lp-color-text-secondary)]">{label}</span>
             </div>
-            <span className="truncate text-right text-base font-semibold text-white">
+            <span className="truncate text-right text-sm font-semibold text-[var(--lp-color-text)]">
                 {value}
             </span>
         </div>
@@ -70,73 +77,48 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
 }) => {
     const { open, mounted, closing } = visibility;
 
-    const { containerRef } = useModalA11y({
-        isOpen: open && mounted,
-        onClose: onClose,
-        closeOnEscape: !busy,
-    });
-
     if (!open && !mounted) return null;
 
-    const visible = mounted && !closing;
+    const clienteLabel = ventaData
+        ? `${ventaData.cliente.cli_nom} ${ventaData.cliente.cli_ape} · ···${ventaData.cliente.dni_ultimos_3}`
+        : '';
 
     return (
-        <div
-            className={`fixed inset-0 z-[10001] flex items-center justify-center transition-opacity duration-300 ease-out ${
-                visible ? 'opacity-100' : 'pointer-events-none opacity-0'
-            }`}
+        <FlowModalShell
+            isMounted={mounted}
+            isClosing={closing}
+            onClose={onClose}
+            label="Confirmar venta"
+            closeOnEscape={!busy}
+            zClass="z-[10001]"
         >
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 h-full w-full cursor-default border-0 bg-[var(--lp-color-overlay)] p-0"
-                onClick={onClose}
+            <FlowModalHeader
+                title="Confirmar venta"
+                subtitle="Revisá los datos antes de confirmar"
+                icon={<AlertTriangle className="size-4" strokeWidth={2} aria-hidden />}
+                accent="warning"
+                onClose={onClose}
+                closeDisabled={busy}
             />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Confirmar venta"
-                tabIndex={-1}
-                className={`relative max-h-[90dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
-                    visible
-                        ? 'translate-y-0 scale-100 opacity-100'
-                        : 'translate-y-8 scale-95 opacity-0'
-                }`}
-            >
-                <div className="mb-6 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-[var(--violet-200)] p-2 text-[var(--violet-600)]">
-                            <AlertTriangle size={24} />
-                        </div>
-                        <div>
-                            <h2 className="text-2xl font-bold">
-                                Confirmar venta
-                            </h2>
-                            <p className="mt-0.5 text-sm text-[var(--violet-100)]">
-                                Revisá los datos antes de confirmar
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        aria-label="Cerrar"
-                        className="shrink-0 p-2 text-[var(--white)] transition-transform hover:scale-110 active:scale-90"
-                        onClick={onClose}
-                        disabled={busy}
-                    >
-                        <X size={24} />
-                    </button>
-                </div>
 
+            <FlowModalBody className="space-y-4">
                 {ventaData ? (
-                    <div className="mb-6">
-                        <div className="divide-y divide-white/10">
-                            <DetailRow
-                                icon={CreditCard}
-                                label="DNI del cliente"
-                                value={maskDNI(ventaData.usu_cli_dni)}
-                            />
+                    <>
+                        <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3">
+                            <DetailRow icon={User} label="Cliente" value={clienteLabel} />
+                            {ventaData.usu_cli_dni ? (
+                                <DetailRow
+                                    icon={CreditCard}
+                                    label="DNI"
+                                    value={`·······${ventaData.usu_cli_dni.slice(-3)}`}
+                                />
+                            ) : (
+                                <DetailRow
+                                    icon={CreditCard}
+                                    label="Nº cliente"
+                                    value={String(ventaData.cliente.cli_id)}
+                                />
+                            )}
                             <DetailRow
                                 icon={Receipt}
                                 label="Nº Ticket"
@@ -159,44 +141,51 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                             ) : null}
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3">
-                            <span className="text-sm font-semibold text-[var(--violet-100)]">
+                        <div className="flex items-center justify-between gap-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-action-secondary)] bg-[var(--lp-color-action-secondary)] px-4 py-3">
+                            <span className="text-sm font-semibold text-[var(--lp-color-action-on-secondary)]">
                                 Puntos a asignar
                             </span>
-                            <span className="text-2xl font-black text-white">
+                            <span className="text-2xl font-bold text-[var(--lp-color-action-primary)]">
                                 {formatPuntos(ventaData.puntos_asignar)}
                             </span>
                         </div>
-                    </div>
+                    </>
                 ) : null}
 
-                <p className="mb-6 text-sm text-[var(--violet-100)]/80">
+                <p className="text-sm text-[var(--lp-color-text-secondary)]">
                     Verificá que el monto y los puntos sean correctos.
                 </p>
+            </FlowModalBody>
 
-                <div className="flex gap-3 border-t border-white/10 pt-6">
-                    <Button
-                        onClick={onBack}
-                        variant="modalQuiet"
-                        className="flex-1"
-                        disabled={busy}
-                    >
-                        <ArrowLeft size={16} className="shrink-0" />
-                        Volver
-                    </Button>
-                    <Button
-                        onClick={onConfirm}
-                        variant="primary"
-                        className="flex-1"
-                        loading={busy}
-                        loadingLabel="Confirmando..."
-                        disabled={busy}
-                    >
-                        <Check size={16} />
-                        Confirmar venta
-                    </Button>
-                </div>
-            </div>
-        </div>
+            <FlowModalFooter>
+                <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                >
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden />
+                    Volver
+                </button>
+                <button
+                    type="button"
+                    onClick={onConfirm}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                >
+                    {busy ? (
+                        <>
+                            <SpinnerLoader size="h-4 w-4" color="text-white" />
+                            Confirmando...
+                        </>
+                    ) : (
+                        <>
+                            <Check className="size-4" aria-hidden />
+                            Confirmar venta
+                        </>
+                    )}
+                </button>
+            </FlowModalFooter>
+        </FlowModalShell>
     );
 };

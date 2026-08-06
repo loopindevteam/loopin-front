@@ -4,7 +4,7 @@ export const STAFF_LIST_COPY = {
     tabAlta: 'Alta',
     tabEquipo: 'Equipo',
     emptyTitle: 'Sin usuarios',
-    emptyBody: 'Todavía no hay usuarios del equipo. Creá uno desde la pestaña Alta.',
+    emptyBody: 'Todavía no hay usuarios del equipo. Usá “+ Alta” para crear el primero.',
     active: 'Activo',
     inactive: 'Inactivo',
     you: 'Vos',

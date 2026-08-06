@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
+export type CuponTicketVariant = "default" | "promo";
+
 export interface CuponTicketCardProps {
     /** Texto corto sobre el título (ej. "CUPÓN DESCUENTO"). */
     eyebrow?: ReactNode;
@@ -20,17 +22,24 @@ export interface CuponTicketCardProps {
     footerRight?: ReactNode;
     /** DESIGN.md §10.7: redeemed cambia a superficie neutral, no gradiente. */
     redeemed?: boolean;
+    /** Color theme. `promo` = coral ticket; default = brand (cumple / puntos). */
+    variant?: CuponTicketVariant;
     onClick?: () => void;
     className?: string;
     /** Contenido extra al final (ej. términos y condiciones). */
     children?: ReactNode;
+    /**
+     * Color de la muesca lateral (debe coincidir con el fondo detrás del ticket).
+     * Default: blanco de página (listados cliente).
+     */
+    notchBg?: string;
 }
 
 /**
  * Ticket de cupón sobre .lp-coupon-card--ticket (DESIGN.md §10.7): misma
  * silueta que CouponTicketCard en mobile. La muesca lateral se resuelve
  * recortando dos círculos del color de la superficie real detrás del
- * ticket (--lp-coupon-notch-bg) — acá se fija a var(--white), el fondo de
+ * ticket (--lp-coupon-notch-bg) — por defecto var(--white), el fondo de
  * página real donde viven CuponCard y BirthdayCuponCard.
  */
 export function CuponTicketCard({
@@ -44,14 +53,23 @@ export function CuponTicketCard({
     footerLeft,
     footerRight,
     redeemed = false,
+    variant = "default",
     onClick,
     className = "",
     children,
+    notchBg = "var(--white)",
 }: CuponTicketCardProps) {
-    const classes = `lp-coupon-card lp-coupon-card--ticket${
-        redeemed ? " lp-coupon-card--redeemed" : ""
-    } w-full text-left ${className}`;
-    const style = { "--lp-coupon-notch-bg": "var(--white)" } as CSSProperties;
+    const classes = [
+        "lp-coupon-card",
+        "lp-coupon-card--ticket",
+        variant === "promo" ? "lp-coupon-card--promo" : "",
+        redeemed ? "lp-coupon-card--redeemed" : "",
+        "w-full text-left",
+        className,
+    ]
+        .filter(Boolean)
+        .join(" ");
+    const style = { "--lp-coupon-notch-bg": notchBg } as CSSProperties;
 
     const content = (
         <>

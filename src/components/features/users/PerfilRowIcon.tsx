@@ -6,8 +6,8 @@ interface PerfilRowIconProps {
 
 const TONE_CLASSES: Record<NonNullable<PerfilRowIconProps["tone"]>, string> = {
     editable:
-        "bg-[var(--violet)] group-hover:bg-[var(--violet-100)] group-hover:text-[var(--violet)]",
-    readonly: "bg-[var(--gray-200)]",
+        "bg-[var(--lp-color-action-primary)] group-hover:bg-[var(--lp-color-action-secondary)] group-hover:text-[var(--lp-color-action-primary)]",
+    readonly: "bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text-secondary)]",
 };
 
 export function PerfilRowIcon({ icon: Icon, tone = "editable" }: PerfilRowIconProps) {

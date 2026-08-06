@@ -31,7 +31,8 @@ export default function SideBarDesktop({
     return (
         <aside
             className={`hidden md:flex ${isExpanded ? "w-80" : "w-20"
-                } fixed top-0 left-0 h-screen bg-[var(--violet)] border-r border-gray-200 flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
+                } fixed top-0 left-0 h-screen border-r border-gray-200 flex-col shadow-lg transition-all duration-300 overflow-y-auto`}
+            style={{ background: "var(--lp-gradient-brand)" }}
         >
             <div
                 className={`${isExpanded ? "p-6" : "p-3"} border-b border-white/20`}

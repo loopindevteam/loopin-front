@@ -1,72 +1,114 @@
 "use client";
 
-import { useState } from "react";
-import { FrenteCard } from "./FrenteCard"; 
-import { DorsoCard } from "./DorsoCard"; 
-import { Tarjeta } from "@/types/canje";
-import { ClienteCompleto } from "@/types/clienteCompleto";
+import Link from "next/link";
+import { Store } from "lucide-react";
+import { SafeImage } from "@/components/ui/SafeImage";
+import { fixedSizePx } from "@/lib/next-image/imageSizes";
+import { getCleanUrl } from "@/data/utils";
+import { resolveBrandColor } from "@/lib/business/brand";
+import { formatPuntosEnteros } from "@/utils/utils";
+import {
+    formatCredentialIssuedAt,
+    maskCredentialNumber,
+} from "@/lib/credentials/maskCredentialNumber";
+import type { Tarjeta } from "@/types/canje";
+import type { ClienteCompleto } from "@/types/clienteCompleto";
 
-interface TarjetasProps {
+interface CredencialRestProps {
     tarjeta: Tarjeta;
     cliente: ClienteCompleto;
 }
 
-export default function CredencialRest({ tarjeta, cliente }: TarjetasProps) {
-    const [isFlipping, setIsFlipping] = useState(false);
-    const [revealed, setRevealed] = useState(true);
-
-    const { tar_puntos_disponibles, tar_fecha_emision, tar_nro, tar_id } = tarjeta || {};
-
+/** Mobile-parity credential card: brand fill, masked number, tap → historial. */
+export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps) {
     if (!tarjeta || !cliente) {
         return (
-            <div className="w-full p-4 bg-gray-100 rounded-lg">
+            <div className="w-full rounded-lg bg-gray-100 p-4">
                 <p className="text-gray-500">Datos de tarjeta incompletos</p>
             </div>
         );
     }
 
-    const toggleRevealed = () => {
-        if (isFlipping) return;
-
-        setIsFlipping(true);
-        setTimeout(() => {
-            setRevealed(!revealed);
-            setTimeout(() => {
-                setIsFlipping(false);
-            }, 300);
-        }, 150);
-    };
+    const brandColor = resolveBrandColor(tarjeta.suc_color);
+    const logoUrl = tarjeta.suc_url_foto ? getCleanUrl(tarjeta.suc_url_foto) : "";
+    const isActive = Boolean(tarjeta.tar_activa);
+    const pointsLabel = `${formatPuntosEnteros(tarjeta.tar_puntos_disponibles)} pts`;
+    const holderName =
+        [cliente.cli_nom, cliente.cli_ape].filter(Boolean).join(" ").trim() ||
+        "Cliente Loopin";
+    const issuedAt = formatCredentialIssuedAt(tarjeta.tar_fecha_emision);
 
     return (
-        <div className="w-full flex flex-col gap-4">
-            <h3 className="text-xl font-medium text-[var(--violet)]">
-                {tarjeta.suc_nom}
-            </h3>
+        <Link
+            href={`/perfil/credenciales/${tarjeta.tar_id}`}
+            className={`relative block w-full overflow-hidden rounded-2xl p-4 shadow-[0_5px_16px_rgba(17,13,40,0.22)] transition-transform active:scale-[0.99] ${
+                isActive ? "" : "opacity-60"
+            }`}
+            style={{
+                backgroundColor: brandColor,
+                aspectRatio: "1.62",
+            }}
+            aria-label={`Credencial de ${tarjeta.suc_nom}, ${pointsLabel}`}
+        >
+            <span
+                aria-hidden
+                className="pointer-events-none absolute -top-24 -right-20 size-[220px] rounded-full bg-white/10"
+            />
 
-            <div className="w-full perspective-[1000px]">
-                <div
-                    className={`relative h-64 w-full transition-transform duration-500 mb-4 ${isFlipping ? "scale-[0.95]" : "scale-100"
+            <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+                        {logoUrl ? (
+                            <SafeImage
+                                src={logoUrl}
+                                alt=""
+                                width={48}
+                                height={48}
+                                className="size-full object-contain"
+                                sizes={fixedSizePx(48)}
+                            />
+                        ) : (
+                            <Store className="size-5 text-[var(--violet)]" aria-hidden />
+                        )}
+                    </div>
+                    <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                            isActive
+                                ? "bg-emerald-500/25 text-emerald-50"
+                                : "bg-white/15 text-white/80"
                         }`}
-                >
-                    <FrenteCard
-                        onToggle={toggleRevealed}
-                        isVisible={revealed}
-                        isFlipping={isFlipping}
-                        clientNombre={cliente.cli_nom}
-                        dni={cliente.cli_ape}
-                        tarjeta_nro={tar_nro}
-                        fechaAlta={tar_fecha_emision}
-                        puntos={tar_puntos_disponibles}
-                    />
+                    >
+                        {isActive ? "ACTIVA" : "INACTIVA"}
+                    </span>
+                </div>
 
-                    <DorsoCard
-                        onToggle={toggleRevealed}
-                        isVisible={!revealed}
-                        isFlipping={isFlipping}
-                        tarjetaId={tar_id}
-                    />
+                <div className="min-w-0">
+                    <p className="truncate text-base font-semibold text-white">
+                        {tarjeta.suc_nom || "Comercio adherido"}
+                    </p>
+                    <p className="text-2xl font-bold text-white">{pointsLabel}</p>
+                    {issuedAt ? (
+                        <p className="mt-0.5 text-[11px] text-white/70">Alta {issuedAt}</p>
+                    ) : null}
+                </div>
+
+                <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-medium tracking-wide text-white/70">
+                            TITULAR
+                        </p>
+                        <p className="truncate text-xs font-medium text-white">{holderName}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                        <p className="text-[10px] font-medium tracking-wide text-white/70">
+                            CREDENCIAL
+                        </p>
+                        <p className="font-mono text-xs font-medium text-white">
+                            {maskCredentialNumber(tarjeta.tar_nro)}
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }

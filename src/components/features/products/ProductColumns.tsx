@@ -7,6 +7,7 @@ import { CheckCircle, Gift, Package, Percent, Sparkles, XCircle, type LucideIcon
 import { PRO_TIPO_PRODUCTO_REGALO } from '@/types/product';
 import { ProductoActions } from '@/components/features/products/ProductoActions';
 import ProductPublicationBadge from '@/components/features/products/ProductPublicationBadge';
+import { formatPuntosEnteros } from '@/utils/utils';
 
 /** Alineado con PRODUCTO_FISICO_ID en product-form/constants */
 const PRO_TIPO_PRODUCTO_FISICO_ID = 1;
@@ -127,7 +128,7 @@ export const createProductoColumns = (
                             <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
                             </svg>
-                            {puntos.toLocaleString()}
+                            {formatPuntosEnteros(puntos)}
                         </span>
                     </div>
                 );
@@ -140,9 +141,6 @@ export const createProductoColumns = (
                 // Obtener el valor y convertirlo a número, manejando casos edge
                 const rawCantidad = row.getValue('pro_cantidad_disp');
                 const cantidad = rawCantidad ? Number(rawCantidad) : 0;
-
-                // Debug: descomenta esta línea para ver qué valores recibes
-                // logger.log('Stock para producto:', row.original.pro_id, 'Raw:', rawCantidad, 'Parsed:', cantidad);
 
                 // Validar que sea un número válido
                 if (isNaN(cantidad)) {
@@ -205,20 +203,6 @@ export const createProductoColumns = (
                 );
             },
         },
-            // {
-            //     accessorKey: 'cat_tip_nom',
-            //     header: 'Tipo',
-            //     cell: ({ row }) => {
-            //         const tipoProducto = row.getValue(
-            //             "cat_tip_nom"
-            //         ) as String;
-            //         return (
-            //             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-            //                 {tipoProducto}
-            //             </span>
-            //         );
-            //     },
-            // },
         {
             id: 'publicacion',
             header: 'Publicación',

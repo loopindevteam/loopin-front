@@ -20,14 +20,14 @@ export const DashboardTopClientes: React.FC<Props> = ({ clientes }) => {
     const maxMonto = list.length > 0 ? Math.max(...list.map(c => c.monto_total)) : 1;
 
     return (
-        <div className="bg-white rounded-[1.5rem] p-6 md:p-8 border border-[var(--violet-0)] shadow-sm h-full flex flex-col hover:shadow-md transition-shadow">
+        <div className="flex h-full flex-col rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6 shadow-[var(--lp-shadow-sm)] transition-shadow hover:shadow-[var(--lp-shadow-md)] md:p-8">
             <h3 className="text-lg font-medium text-[var(--violet)] mb-6 flex items-center gap-2">
                 <Star className="text-[var(--violet)]" fill="currentColor" size={20} />
                 Top clientes
             </h3>
 
             {list.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center text-gray-800 min-h-[150px]">
+                <div className="flex min-h-[150px] flex-1 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
                     <span className="text-sm font-medium">Sin clientes en este período</span>
                 </div>
             ) : (

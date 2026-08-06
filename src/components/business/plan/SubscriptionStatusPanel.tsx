@@ -60,6 +60,21 @@ function statusTone(status: SubscriptionStatus): string {
     }
 }
 
+/** Estados donde la suscripción sigue "viva" y se puede cancelar. */
+const ACTIVE_LIKE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
+    'active',
+    'grace_period',
+    'paused',
+]);
+
+/** Estados donde tiene sentido ofrecer "sincronizar" contra el proveedor de pago. */
+const SYNCABLE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
+    'pending_checkout',
+    'grace_period',
+    'payment_failed',
+    'error',
+]);
+
 function actionErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof ApiDomainError && error.code === 'RATE_LIMITED') {
         return 'Demasiados intentos. Esperá un minuto antes de actualizar de nuevo.';
@@ -158,14 +173,8 @@ export default function SubscriptionStatusPanel({
 
     const resumeUrl = resolveInitPointRedirect(subscription.init_point);
     const canResumeCheckout = status === 'pending_checkout' && resumeUrl != null;
-    const canCancel =
-        showCancel &&
-        (status === 'active' || status === 'grace_period' || status === 'paused');
-    const canSync =
-        status === 'pending_checkout' ||
-        status === 'grace_period' ||
-        status === 'payment_failed' ||
-        status === 'error';
+    const canCancel = showCancel && ACTIVE_LIKE_STATUSES.has(status);
+    const canSync = SYNCABLE_STATUSES.has(status);
 
     const handleSync = async () => {
         try {

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { Gift, IdCard, LogOut, ChevronLeft, ChevronRight, X } from "lucide-react";
-import Button from "@/components/ui/buttons/Button";
+import { useAvatarPreference } from "@/hooks/useAvatarPreference";
+import { panelGlassBtnClass } from "@/lib/ui/panelChrome";
 
 interface SideBarProfileSectionProps {
     isExpanded: boolean;
@@ -26,31 +27,33 @@ export default function SideBarProfileSection({
     collapseIcon = "chevron-left",
 }: SideBarProfileSectionProps) {
     const CollapseIcon = collapseIcon === "x" ? X : ChevronLeft;
+    const { avatarSrc } = useAvatarPreference();
 
     if (!isExpanded) {
         return (
             <div className="flex flex-col items-center space-y-3">
                 <button
                     type="button"
-                    className="w-11 h-11 rounded-full overflow-hidden shadow-md bg-white/10 cursor-pointer hover:ring-2 hover:ring-white/30 transition-all border-0 p-0"
+                    className="h-11 w-11 cursor-pointer overflow-hidden rounded-full border-0 bg-white/10 p-0 shadow-md transition-all hover:ring-2 hover:ring-white/30"
                     onClick={goToPerfil}
                     aria-label="Ir al perfil"
                 >
                     <Image
-                        src="/imgs/foto-perfil.jpg"
-                        alt="perfil del usuario"
+                        src={avatarSrc}
+                        alt=""
                         width={36}
                         height={36}
-                        className="w-full h-full object-cover"
+                        sizes="36px"
+                        className="h-full w-full object-cover"
                     />
                 </button>
 
                 <button
                     type="button"
                     onClick={toggleSidebar}
-                    className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors w-10 h-10 flex items-center justify-center"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                 >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="h-4 w-4" />
                 </button>
             </div>
         );
@@ -58,27 +61,26 @@ export default function SideBarProfileSection({
 
     return (
         <>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="mb-4 flex items-center gap-3">
                 <button
                     type="button"
-                    className="flex items-center gap-3 flex-1 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left"
                     onClick={goToPerfil}
                     aria-label="Ir al perfil"
                 >
-                    <div
-                        className="w-14 h-14 rounded-full overflow-hidden shadow-md flex-shrink-0 bg-white/10 cursor-pointer hover:ring-2 hover:ring-white/30 transition-all"
-                    >
+                    <div className="h-14 w-14 flex-shrink-0 cursor-pointer overflow-hidden rounded-full bg-white/10 shadow-md transition-all hover:ring-2 hover:ring-white/30">
                         <Image
-                            src="/imgs/foto-perfil.jpg"
-                            alt="perfil del usuario"
+                            src={avatarSrc}
+                            alt=""
                             width={56}
                             height={56}
-                            className="w-full h-full object-cover"
+                            sizes="56px"
+                            className="h-full w-full object-cover"
                         />
                     </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-white/80 text-sm">¡Bienvenido</p>
-                        <h1 className="text-white text-xl font-bold truncate">
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm text-white/80">¡Bienvenido</p>
+                        <h1 className="truncate text-xl font-bold text-white">
                             {nombreCompleto}!
                         </h1>
                     </div>
@@ -86,36 +88,42 @@ export default function SideBarProfileSection({
                 <button
                     type="button"
                     onClick={toggleSidebar}
-                    className="p-2 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors flex-shrink-0"
+                    className="flex-shrink-0 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                     aria-label="Cerrar menú"
                 >
-                    <CollapseIcon className="w-4 h-4" />
+                    <CollapseIcon className="h-4 w-4" />
                 </button>
             </div>
 
-            <div className="flex gap-2 flex-col w-full">
-                <div className="flex gap-2 w-full mx-auto">
-                    <Button
-                        variant="glass"
+            <div className="flex w-full flex-col gap-2">
+                <div className="flex w-full gap-2">
+                    <button
+                        type="button"
                         onClick={handleOpenCuponModal}
-                        className="w-1/4"
+                        className={`shrink-0 ${panelGlassBtnClass("default")}`}
+                        aria-label="Tengo un código"
+                        title="Tengo un código"
                     >
-                        <Gift size={22} />
-                    </Button>
-                    <Button
-                        variant="glass"
+                        <Gift size={16} />
+                    </button>
+                    <button
+                        type="button"
                         onClick={goToCredencials}
-                        className="w-3/4"
+                        className={`min-w-0 flex-1 ${panelGlassBtnClass("default")}`}
                     >
-                        <IdCard size={22} />
+                        <IdCard size={16} />
                         Credenciales
-                    </Button>
+                    </button>
                 </div>
 
-                <Button variant="danger" onClick={handleLogout}>
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className={`w-full ${panelGlassBtnClass("danger")}`}
+                >
                     <LogOut size={16} />
                     Salir
-                </Button>
+                </button>
             </div>
         </>
     );

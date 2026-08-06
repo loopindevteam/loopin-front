@@ -36,7 +36,8 @@ export default function AdminSidebar() {
         <aside
             className={`${
                 isExpanded ? 'w-80' : 'w-20'
-            } fixed top-0 left-0 z-9901 hidden h-screen flex-col overflow-y-auto border-r border-gray-200 bg-[var(--violet)] shadow-lg transition-all duration-300 md:flex`}
+            } fixed top-0 left-0 z-9901 hidden h-screen flex-col overflow-y-auto border-r border-white/15 shadow-[var(--lp-shadow-md)] transition-all duration-300 md:flex`}
+            style={{ background: "var(--lp-gradient-brand)" }}
         >
             <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
                 <div className="flex min-w-0 items-center gap-3 text-white">

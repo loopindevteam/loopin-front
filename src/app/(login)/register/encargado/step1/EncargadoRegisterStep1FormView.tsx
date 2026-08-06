@@ -2,6 +2,7 @@
 
 import { UseFormRegister, FieldErrors, UseFormWatch } from 'react-hook-form';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { AUTH_BRAND_COPY } from '@/components/auth/authBrandCopy';
 import { SocialButton } from '@/components/auth/SocialButton';
 import { RegisterEmailForm } from '@/components/auth/RegisterEmailForm';
 import { AuthFooter } from '@/components/auth/AuthFooter';
@@ -52,6 +53,8 @@ export function EncargadoRegisterStep1FormView({
             mobileSubtitle="Paso 1 de 3 — creá tu cuenta con email verificado"
             desktopTitle="Registrá tu negocio"
             desktopSubtitle="Paso 1 de 3 — creá tu cuenta con email verificado"
+            brandEyebrow={AUTH_BRAND_COPY.encargadoStep1.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.encargadoStep1.headline]}
             onBackToHome={onGoToHome}
         >
             <div className="w-full flex flex-col gap-4">

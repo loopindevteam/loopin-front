@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import dynamic from "next/dynamic";
 import type { ListSearchParams } from "@/lib/server/page/parseListSearchParams";
 import type {
@@ -74,14 +74,17 @@ function CanjesTableInner({
 export default function CanjesPageClient(props: CanjesPageClientProps) {
     const { initialData, ...rest } = props;
 
+    const initialDataValue = useMemo(
+        () => ({
+            canjesEncargado: initialData.canjesEncargado,
+            canjesPromocion: initialData.canjesPromocion,
+            canjesPuntos: initialData.canjesPuntos,
+        }),
+        [initialData.canjesEncargado, initialData.canjesPromocion, initialData.canjesPuntos]
+    );
+
     return (
-        <InitialDataProvider
-            value={{
-                canjesEncargado: initialData.canjesEncargado,
-                canjesPromocion: initialData.canjesPromocion,
-                canjesPuntos: initialData.canjesPuntos,
-            }}
-        >
+        <InitialDataProvider value={initialDataValue}>
             <EncargadoPageShell>
                 <Suspense
                 fallback={

@@ -1,15 +1,20 @@
 ﻿"use client";
-import { useState } from "react";
+
+import type { CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import BackButton from "@/components/ui/buttons/BackButton";
 import GradientCard from "@/components/GradientCard";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import Section from "@/components/Section";
 import { useHistorialTarjeta } from "@/hooks/useHistorialTarjeta";
+import { useTarjetas } from "@/hooks/useTarjetas";
 import { CreditCard, Search } from "lucide-react";
 import Input from "@/components/ui/inputs/Input";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import HistorialTarjetaStats from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaStats";
 import HistorialTarjetaTransactionList from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaTransactionList";
+import { resolveBrandColor } from "@/lib/business/brand";
+import { formatPuntosEnteros, getTipoTransaccion } from "@/utils/utils";
 
 interface HistorialTarjetaPageClientProps {
     tarjetaId: number;
@@ -19,6 +24,9 @@ export default function HistorialTarjetaPageClient({
     tarjetaId,
 }: HistorialTarjetaPageClientProps) {
     const [searchTerm, setSearchTerm] = useState("");
+    const { tarjetas } = useTarjetas();
+    const tarjeta = tarjetas.find((t) => t.tar_id === tarjetaId);
+    const brandColor = resolveBrandColor(tarjeta?.suc_color);
 
     const {
         historial,
@@ -34,47 +42,91 @@ export default function HistorialTarjetaPageClient({
         enabled: !!tarjetaId,
     });
 
+    const saldoActual =
+        ultimaTransaccion?.his_tar_saldo_nuevo ??
+        tarjeta?.tar_puntos_disponibles ??
+        0;
+
+    const puntosUsados = useMemo(
+        () =>
+            historial
+                .filter(
+                    (item) =>
+                        getTipoTransaccion(
+                            item.his_tar_saldo_anterior,
+                            item.his_tar_saldo_nuevo
+                        ) === "resta"
+                )
+                .reduce((total, item) => total + Math.abs(item.his_tar_puntos_trans), 0),
+        [historial]
+    );
+
     const historialFiltrado = historial.filter((transaccion) =>
         transaccion.tra_tip_nom.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
-        <>
-            <div className="hidden md:block mb-6">
+        <div
+            style={
+                {
+                    ["--commerce-brand" as string]: brandColor,
+                } as CSSProperties
+            }
+        >
+            <div className="mb-6 hidden md:block">
                 <GradientCard>
                     <div className="flex items-center justify-between">
-                        <div className="flex items-start gap-4 flex-col">
+                        <div className="flex flex-col items-start gap-4">
                             <BackButton />
                             <div>
-                                <h1 className="text-[var(--violet)] text-2xl font-bold">
-                                    Historial de Tarjeta
+                                <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                    {tarjeta?.suc_nom ?? "Credencial"}
+                                </p>
+                                <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
+                                    {formatPuntosEnteros(saldoActual)} pts
                                 </h1>
-                                <p className="text-gray-600 text-sm mt-1">
-                                    Revisa todos los movimientos de tu tarjeta
+                                <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                                    Saldo · {totalTransacciones} movimientos
                                 </p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <CreditCard size={24} className="text-[var(--violet)]" />
-                        </div>
+                        <CreditCard size={24} className="text-[var(--lp-color-action-primary)]" />
                     </div>
                 </GradientCard>
             </div>
 
             <div className="md:hidden">
                 <HeroLayout>
-                    <div className="flex items-center justify-between w-full">
+                    <div className="flex w-full items-center justify-between">
                         <BackButton />
-                        <span className="flex items-center justify-center gap-2" />
+                        <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold text-white">
+                            {totalTransacciones} mov.
+                        </span>
                     </div>
-                    <div className="flex items-center flex-col gap-4 w-full">
-                        <div className="flex flex-col items-center justify-center">
-                            <CreditCard size={30} className="mb-2" />
-                            <h3 className="text-3xl font-bold text-white">
-                                Historial de Tarjeta
-                            </h3>
-                            <p className="text-sm text-white/80">
-                                Movimientos de tu tarjeta
+                    <div className="flex w-full flex-col items-center gap-0.5">
+                        <p className="text-sm text-white/75">
+                            {tarjeta?.suc_nom ?? "Credencial"}
+                        </p>
+                        <p className="text-sm font-medium text-white/90">Saldo</p>
+                        <h3 className="text-3xl font-bold text-white">
+                            {formatPuntosEnteros(saldoActual)}
+                            <span className="ml-1 text-lg font-semibold">pts</span>
+                        </h3>
+                    </div>
+                    <div
+                        data-hero-expand
+                        className="grid w-full grid-cols-2 gap-2 pt-1"
+                    >
+                        <div className="rounded-xl bg-white/15 px-3 py-2 text-center">
+                            <p className="text-[10px] text-white/70">Sumados</p>
+                            <p className="text-sm font-bold text-white">
+                                +{formatPuntosEnteros(totalPuntos)}
+                            </p>
+                        </div>
+                        <div className="rounded-xl bg-white/15 px-3 py-2 text-center">
+                            <p className="text-[10px] text-white/70">Usados</p>
+                            <p className="text-sm font-bold text-white">
+                                -{formatPuntosEnteros(puntosUsados)}
                             </p>
                         </div>
                     </div>
@@ -83,26 +135,25 @@ export default function HistorialTarjetaPageClient({
 
             <MobileLayout>
                 <Section>
-                    <div className="mb-6">
-                        <div className="relative">
-                            <Input
-                                type="text"
-                                placeholder="Buscar por tipo de transacción..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full py-3 border border-[var(--violet-200)] rounded-lg focus:ring-2 focus:ring-[var(--violet)] focus:border-transparent outline-none"
-                                icon={<Search size={20} className="text-[var(--violet)]" />}
-                            />
-                        </div>
+                    <div className="mb-4">
+                        <Input
+                            type="text"
+                            placeholder="Buscar por tipo de transacción..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            icon={<Search size={20} />}
+                        />
                     </div>
 
-                    <HistorialTarjetaStats
-                        totalTransacciones={totalTransacciones}
-                        totalPuntos={totalPuntos}
-                        totalCanjes={totalCanjes}
-                        totalComprasAnuladas={totalComprasAnuladas}
-                        saldoActual={ultimaTransaccion?.his_tar_saldo_nuevo || 0}
-                    />
+                    <div className="hidden md:block">
+                        <HistorialTarjetaStats
+                            totalTransacciones={totalTransacciones}
+                            totalPuntos={totalPuntos}
+                            totalCanjes={totalCanjes}
+                            totalComprasAnuladas={totalComprasAnuladas}
+                            saldoActual={saldoActual}
+                        />
+                    </div>
 
                     <HistorialTarjetaTransactionList
                         historial={historialFiltrado}
@@ -112,6 +163,6 @@ export default function HistorialTarjetaPageClient({
                     />
                 </Section>
             </MobileLayout>
-        </>
+        </div>
     );
 }

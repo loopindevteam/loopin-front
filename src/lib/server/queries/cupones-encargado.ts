@@ -5,27 +5,37 @@ import {
     REVALIDATE_CATALOG,
 } from '@/lib/server/cache/tags';
 
+function encargadoCuponesPath(base: string, estado?: number): string {
+    if (estado == null) return base;
+    return `${base}?estado=${encodeURIComponent(String(estado))}`;
+}
+
 export async function getCuponesPromocionalesEncargado(
     token: string,
-    estado: number = 1
+    estado?: number
 ): Promise<ApiResponsePromocional> {
-    return serverFetch<ApiResponsePromocional>(
-        `/codigos_promocion/encargado/${estado}`,
-        {
-            token,
-            tags: [CACHE_TAGS.cupones, `cupones-promo-${estado}`],
-            revalidate: REVALIDATE_CATALOG,
-        }
-    );
+    const path = encargadoCuponesPath('/codigos_promocion/encargado', estado);
+    return serverFetch<ApiResponsePromocional>(path, {
+        token,
+        tags: [
+            CACHE_TAGS.cupones,
+            estado != null ? `cupones-promo-${estado}` : 'cupones-promo-all',
+        ],
+        revalidate: REVALIDATE_CATALOG,
+    });
 }
 
 export async function getCuponesPuntosEncargado(
     token: string,
-    estado: number = 1
+    estado?: number
 ): Promise<ApiResponsePuntos> {
-    return serverFetch<ApiResponsePuntos>(`/codigos_puntos/encargado/${estado}`, {
+    const path = encargadoCuponesPath('/codigos_puntos/encargado', estado);
+    return serverFetch<ApiResponsePuntos>(path, {
         token,
-        tags: [CACHE_TAGS.cupones, `cupones-puntos-${estado}`],
+        tags: [
+            CACHE_TAGS.cupones,
+            estado != null ? `cupones-puntos-${estado}` : 'cupones-puntos-all',
+        ],
         revalidate: REVALIDATE_CATALOG,
     });
 }

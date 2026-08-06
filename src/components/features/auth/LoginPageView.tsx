@@ -2,6 +2,7 @@
 import { m } from "framer-motion";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AUTH_BRAND_COPY } from "@/components/auth/authBrandCopy";
 import { SocialButton } from "@/components/auth/SocialButton";
 import { LoginEmailForm } from "@/components/auth/LoginEmailForm";
 import { AuthFooter } from "@/components/auth/AuthFooter";
@@ -69,6 +70,8 @@ export default function LoginPageView({
             mobileSubtitle="Te extrañamos! Por favor ingresá tus datos."
             desktopTitle="¡Bienvenido de vuelta!"
             desktopSubtitle="Te extrañamos! Por favor ingresá tus datos."
+            brandEyebrow={AUTH_BRAND_COPY.login.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.login.headline]}
             onBackToHome={onNavigateToHome}
         >
             <EmailVerificationModal

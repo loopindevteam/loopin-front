@@ -18,6 +18,7 @@ import { cn } from '@/utils/utils';
 import ErrorMessage from '../ui/ErrorMessage';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import type { CursorPaginationState } from '@/types/api/common.types';
+import { PageRevealItem } from '@/components/ui/PageReveal';
 
 /** TanStack: false | 'asc' | 'desc' → WAI-ARIA aria-sort del <th> (DESIGN.md §10.8 Table). */
 function toAriaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 'none' {
@@ -116,14 +117,16 @@ export function DataTable<TData>({
 
     if (error) {
         return (
-            <ErrorMessage error={error} />
+            <PageRevealItem>
+                <ErrorMessage error={error} />
+            </PageRevealItem>
         );
     }
 
     return (
-        <div
+        <PageRevealItem
             className={cn(
-                "overflow-hidden rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)]",
+                "overflow-hidden rounded-b-[var(--lp-radius-md)] border border-t-0 border-[var(--lp-color-border)] bg-[var(--lp-color-surface)]",
                 className
             )}
         >
@@ -162,9 +165,9 @@ export function DataTable<TData>({
                     {loading ? (
                         <tr>
                             <td colSpan={columns.length} className="text-center">
-                                <div className="flex items-center justify-center gap-2 py-4 text-[var(--lp-color-text-secondary)]">
+                                <div className="flex items-center justify-center gap-2 py-8 text-[var(--lp-color-text-secondary)]">
                                     <SpinnerLoader color="text-[var(--lp-color-link)]" size="h-4 w-4 sm:h-5 sm:w-5" />
-                                    <span className="text-xs">Cargando...</span>
+                                    <span className="text-sm">Cargando...</span>
                                 </div>
                             </td>
                         </tr>
@@ -180,14 +183,17 @@ export function DataTable<TData>({
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={columns.length} className="text-center">
-                                <div className="flex flex-col items-center gap-2 py-6 text-[var(--lp-color-text-secondary)]">
+                            <td
+                                colSpan={columns.length}
+                                className="bg-[var(--lp-color-surface)] text-center"
+                            >
+                                <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-[var(--lp-color-text-secondary)]">
                                     {emptyIcon ?? (
-                                        <svg className="h-8 w-8 sm:h-10 sm:w-10 text-[var(--lp-color-icon-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                                        <svg className="h-9 w-9 text-[var(--lp-color-icon-muted)] sm:h-10 sm:w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.25} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                         </svg>
                                     )}
-                                    <p className="text-xs font-medium text-[var(--lp-color-text)]">{emptyMessage}</p>
+                                    <p className="text-sm font-medium text-[var(--lp-color-text)]">{emptyMessage}</p>
                                 </div>
                             </td>
                         </tr>
@@ -196,7 +202,6 @@ export function DataTable<TData>({
             </table>
             </div>
 
-            {/* Paginación */}
             {pagination && (
                 <div className="border-t border-[var(--lp-color-border)]">
                     <TablePagination
@@ -207,6 +212,6 @@ export function DataTable<TData>({
                     />
                 </div>
             )}
-        </div>
+        </PageRevealItem>
     );
 }

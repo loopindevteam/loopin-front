@@ -6,6 +6,7 @@ import SideBarProfileSection from "@/components/SideBarProfileSection";
 import SideBarNav from "@/components/SideBarNav";
 import SideBarFooter from "@/components/SideBarFooter";
 import type { SideBarNavItem } from "@/components/sideBarTypes";
+import { useAvatarPreference } from "@/hooks/useAvatarPreference";
 
 interface SideBarMobileProps {
     isExpanded: boolean;
@@ -30,9 +31,14 @@ export default function SideBarMobile({
     navItems,
     pathname,
 }: SideBarMobileProps) {
+    const { avatarSrc } = useAvatarPreference();
+
     return (
         <>
-            <nav className="md:hidden fixed top-0 left-0 right-0 z-[9999] bg-[var(--violet)] border-b border-white/20 shadow-lg">
+            <nav
+                className="md:hidden fixed top-0 left-0 right-0 z-[9999] border-b border-white/20 shadow-lg"
+                style={{ background: "var(--lp-gradient-brand)" }}
+            >
                 <div className="flex items-center justify-between px-4 py-3 h-16">
                     <button
                         type="button"
@@ -58,8 +64,8 @@ export default function SideBarMobile({
                         </span>
                         <div className="w-9 h-9 rounded-full overflow-hidden shadow-md bg-white/10 ring-2 ring-white/20">
                             <Image
-                                src="/imgs/foto-perfil.jpg"
-                                alt="perfil del usuario"
+                                src={avatarSrc}
+                                alt=""
                                 width={36}
                                 height={36}
                                 className="w-full h-full object-cover"
@@ -79,9 +85,10 @@ export default function SideBarMobile({
             )}
 
             <aside
-                className={`md:hidden fixed top-0 left-0 h-screen bg-[var(--violet)] border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300 overflow-y-auto z-[9899] ${
+                className={`md:hidden fixed top-0 left-0 h-screen border-r border-gray-200 flex flex-col shadow-lg transition-all duration-300 overflow-y-auto z-[9899] ${
                     isExpanded ? "w-80 translate-x-0" : "-translate-x-full"
                 }`}
+                style={{ background: "var(--lp-gradient-brand)" }}
             >
                 <div className="p-6 border-b border-white/20">
                     <SideBarProfileSection

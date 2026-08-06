@@ -146,6 +146,21 @@ export function useCuponTableFlow({
         setPlanUpgradePrompt(null);
     };
 
+    /**
+     * Si el error es de límite de plan, abre el diálogo de upgrade; si no, muestra un toast
+     * con el mensaje más específico disponible. Mismo patrón que se repetía en submit
+     * promoción/puntos y en confirmar cambio de estado.
+     */
+    const resolveAndToastCuponError = (
+        error: unknown,
+        limitContext: 'cupon_promocion' | 'cupon_puntos' | 'cupon_cumpleanos',
+        fallbackMessage: string
+    ): void => {
+        if (openPlanUpgradeIfNeeded(error, limitContext)) return;
+        const planLimitMessage = resolvePlanLimitMutationMessage(error, limitContext);
+        showToast(planLimitMessage ?? getErrorMessage(error, fallbackMessage), 'error', 200);
+    };
+
     const handleSubmitPromocion = async (data: CreateCuponPromocionFormData) => {
         const limitContext =
             promocionSubtipo === 'cumpleanos' ? 'cupon_cumpleanos' : 'cupon_promocion';
@@ -169,18 +184,10 @@ export function useCuponTableFlow({
             showToast('Cupón promocional creado exitosamente', 'success', 400);
         } catch (submitError: unknown) {
             logger.error('Error creating promocional', submitError, { category: 'api' });
-            if (openPlanUpgradeIfNeeded(submitError, limitContext)) {
-                throw submitError;
-            }
-            const planLimitMessage = resolvePlanLimitMutationMessage(
+            resolveAndToastCuponError(
                 submitError,
-                limitContext
-            );
-            showToast(
-                planLimitMessage ??
-                    getErrorMessage(submitError, 'Error al crear el cupón promocional'),
-                'error',
-                200
+                limitContext,
+                'Error al crear el cupón promocional'
             );
             throw submitError;
         }
@@ -206,18 +213,10 @@ export function useCuponTableFlow({
             );
         } catch (submitError: unknown) {
             logger.error('Error creating puntos', submitError, { category: 'api' });
-            if (openPlanUpgradeIfNeeded(submitError, 'cupon_puntos')) {
-                throw submitError;
-            }
-            const planLimitMessage = resolvePlanLimitMutationMessage(
+            resolveAndToastCuponError(
                 submitError,
-                'cupon_puntos'
-            );
-            showToast(
-                planLimitMessage ??
-                    getErrorMessage(submitError, 'Error al crear el cupón de puntos'),
-                'error',
-                200
+                'cupon_puntos',
+                'Error al crear el cupón de puntos'
             );
             throw submitError;
         }
@@ -263,18 +262,10 @@ export function useCuponTableFlow({
             logger.error('Error updating estado', updateError, { category: 'api' });
             const limitContext =
                 cuponToUpdateEstado.tipo === 'puntos' ? 'cupon_puntos' : 'cupon_promocion';
-            if (openPlanUpgradeIfNeeded(updateError, limitContext)) {
-                return;
-            }
-            const planLimitMessage = resolvePlanLimitMutationMessage(
+            resolveAndToastCuponError(
                 updateError,
-                limitContext
-            );
-            showToast(
-                planLimitMessage ??
-                    getErrorMessage(updateError, 'Error al actualizar el estado del cupón'),
-                'error',
-                200
+                limitContext,
+                'Error al actualizar el estado del cupón'
             );
         }
     };

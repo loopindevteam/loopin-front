@@ -15,7 +15,7 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [isExpanded, setIsExpanded] = useState(true);
     const { sucursal } = useSucursalEncargado();
-    const { setSucEncargado } = useSucEncargadoStore();
+    const setSucEncargado = useSucEncargadoStore((s) => s.setSucEncargado);
 
     const toggleSidebar = useCallback(() => {
         setIsExpanded((prev) => !prev);

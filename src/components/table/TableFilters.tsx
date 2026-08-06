@@ -1,25 +1,28 @@
 import React from 'react';
-import Button from '../ui/buttons/Button';
 import { RefreshCw } from 'lucide-react';
 import { TableSearchInput } from './TableSearchInput';
 import { TableToolbarRow } from './TableToolbarRow';
-import { TOOLBAR_ACTION_BUTTON_CLASS } from './tableToolbarConstants';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 export { TABLE_REFRESH_SUCCESS_TOAST } from './tableRefreshConstants';
 export { TOOLBAR_ACTION_BUTTON_CLASS } from './tableToolbarConstants';
 
-type ToolbarActionButtonProps = React.ComponentProps<typeof Button>;
+type ToolbarActionButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    tone?: 'primary' | 'quiet';
+};
 
-/** CTA del header de tablas — misma altura que filtros y Refrescar */
+/** CTA del header de tablas — misma familia que filtros y Refrescar */
 export function ToolbarActionButton({
     className = '',
-    size = 'sm',
+    tone = 'primary',
+    type = 'button',
     ...props
 }: ToolbarActionButtonProps) {
     return (
-        <Button
-            size={size}
-            className={`${TOOLBAR_ACTION_BUTTON_CLASS} ${className}`.trim()}
+        <button
+            type={type}
+            className={cn(panelToolbarBtnClass(tone), className)}
             {...props}
         />
     );
@@ -34,18 +37,16 @@ export function RefreshToolbarButton({
     disabled?: boolean;
 }) {
     return (
-        <Button
+        <button
             type="button"
-            variant="secondary"
-            size="sm"
             onClick={onClick}
             disabled={disabled}
-            className={`${TOOLBAR_ACTION_BUTTON_CLASS} w-9 gap-0 p-0 sm:w-auto sm:px-4`}
+            className={cn(panelToolbarBtnClass('quiet'), 'w-9 gap-0 p-0 sm:w-auto sm:px-4')}
             aria-label="Refrescar datos"
         >
             <RefreshCw className="h-4 w-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Refrescar</span>
-        </Button>
+        </button>
     );
 }
 
@@ -66,7 +67,7 @@ export const TableFilters: React.FC<TableFiltersProps> = ({
     searchLabel = 'Buscar',
 }) => {
     return (
-        <div className="bg-white p-3 sm:p-4 border-b border-gray-200">
+        <div className="border-b border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-3 sm:p-4">
             <TableToolbarRow
                 filters={
                     <>
@@ -76,7 +77,7 @@ export const TableFilters: React.FC<TableFiltersProps> = ({
                                 onChange={onSearchChange}
                                 label={searchLabel}
                                 placeholder={placeHolder}
-                                className="w-full sm:w-64 sm:flex-1 sm:max-w-md"
+                                className="w-full sm:min-w-[16rem] sm:flex-1 sm:max-w-md"
                             />
                         ) : null}
                         {children}

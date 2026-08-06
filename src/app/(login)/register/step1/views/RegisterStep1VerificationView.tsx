@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { Mail, CheckCircle, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
 import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AUTH_BRAND_COPY } from "@/components/auth/authBrandCopy";
 import { AuthFooter } from "@/components/auth/AuthFooter";
+import useWhp from "@/components/landing/hooks/useWhp";
 
 interface RegisterStep1VerificationViewProps {
     email: string;
@@ -29,12 +30,18 @@ export function RegisterStep1VerificationView({
     onGoToLogin,
     onGoToHome,
 }: RegisterStep1VerificationViewProps) {
+    const { sendMessage: contactSupport } = useWhp({
+        message: "Hola, tengo problemas con la verificación de email en Loopin",
+    });
+
     return (
         <AuthLayout
             mobileTitle="Verificá tu email"
             mobileSubtitle="Revisá tu bandeja de entrada y hacé clic en el enlace"
             desktopTitle="Verificá tu email"
             desktopSubtitle="Revisá tu bandeja de entrada y hacé clic en el enlace"
+            brandEyebrow={AUTH_BRAND_COPY.registerVerification.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.registerVerification.headline]}
             onBackToHome={onGoToHome}
         >
             <div className="w-full flex flex-col gap-4">
@@ -87,15 +94,16 @@ export function RegisterStep1VerificationView({
                     </div>
                 )}
 
-                {/* Soporte */}
+                {/* Soporte → WhatsApp (fallback hasta que exista /contact) */}
                 <div className="text-center text-xs lg:text-sm text-gray-500 pt-1">
                     <p>¿Problemas con la verificación?</p>
-                    <Link
-                        href="/contact"
-                        className="text-[var(--violet)] hover:text-purple-800 font-semibold"
+                    <button
+                        type="button"
+                        onClick={contactSupport}
+                        className="font-semibold text-[var(--violet)] hover:text-purple-800"
                     >
                         Contactar soporte
-                    </Link>
+                    </button>
                 </div>
 
                 {!canResendEmail && (

@@ -4,8 +4,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import { useModalA11y } from '@/hooks/useModalA11y';
-import Button from '@/components/ui/buttons/Button';
 import { ArrowLeft, Percent } from 'lucide-react';
 import { Product } from '@/types/product';
 import { PromocionSubtipo } from '@/types/codigos';
@@ -17,7 +15,14 @@ import { buildCodPromNom } from '@/utils/imageUrl';
 import { CuponModalStep3BenefitSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3BenefitSection';
 import { CuponModalStep3Summary } from '@/components/modals/cupon-step3-promocion/CuponModalStep3Summary';
 import { CuponModalStep3VigenciaSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3VigenciaSection';
-import { CuponModalStep3Header } from '@/components/modals/cupon-step3-promocion/CuponModalStep3Header';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 import {
     benefitFormReducer,
     type BenefitKind,
@@ -248,159 +253,139 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
-    const { containerRef } = useModalA11y({
-        isOpen: isOpen && isMounted,
-        onClose,
-        closeOnEscape: !isSubmitting && !isLoading,
-    });
-
     if (!isOpen && !isMounted) return null;
 
+    const busy = isSubmitting || isLoading;
+
     return (
-        <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={onClose}
+        <FlowModalShell
+            isMounted={isMounted}
+            isClosing={effectiveIsClosing}
+            onClose={onClose}
+            label="Crear cupón de promoción"
+            closeOnEscape={!busy}
+            zClass="z-[9999]"
+        >
+            <FlowModalHeader
+                step={stepBadge}
+                title="Configurar cupón promocional"
+                subtitle={
+                    productoSeleccionado ? (
+                        <span className="cupon-modal-product-pill" title={productoSeleccionado.pro_nom}>
+                            {productoSeleccionado.pro_nom}
+                        </span>
+                    ) : undefined
+                }
+                icon={<Percent className="size-4" strokeWidth={2} aria-hidden />}
+                accent="reward"
+                onClose={onClose}
+                closeDisabled={busy}
             />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Crear cupón de promoción"
-                tabIndex={-1}
-                className={`relative flex max-h-[93dvh] w-[95%] max-w-5xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 text-[var(--white)] shadow-xl transition-all duration-300 sm:p-8 ${
-                    isMounted && !effectiveIsClosing
-                        ? 'opacity-100 scale-100 translate-y-0'
-                        : 'opacity-0 scale-95 translate-y-8'
-                }`}
-            >
-                <CuponModalStep3Header
-                    isMounted={isMounted}
-                    effectiveIsClosing={effectiveIsClosing}
-                    stepBadge={stepBadge}
-                    productoSeleccionado={productoSeleccionado}
-                    isSubmitting={isSubmitting}
-                    isLoading={isLoading}
-                    onClose={onClose}
-                />
 
-                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-                    <form
-                        id="promo-cupon-step3-form"
-                        onSubmit={handleSubmit(handleFormSubmit)}
-                        className="mb-2 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.85fr)] lg:items-start"
-                    >
-                        <div className="flex min-w-0 flex-col gap-6">
-                            <CuponModalStep3BenefitSection
-                                isMounted={isMounted}
-                                effectiveIsClosing={effectiveIsClosing}
-                                benefitKind={benefitKind}
-                                percentChoice={percentChoice}
-                                percentOtherStr={percentOtherStr}
-                                bundleChoice={bundleChoice}
-                                bundleNx1Str={bundleNx1Str}
-                                onBenefitKindChange={(value) =>
-                                    dispatchBenefit({ type: 'setBenefitKind', value })
-                                }
-                                onPercentChoiceChange={(value) =>
-                                    dispatchBenefit({ type: 'setPercentChoice', value })
-                                }
-                                onPercentOtherStrChange={(value) =>
-                                    dispatchBenefit({ type: 'setPercentOtherStr', value })
-                                }
-                                onBundleChoiceChange={(value) =>
-                                    dispatchBenefit({ type: 'setBundleChoice', value })
-                                }
-                                onBundleNx1StrChange={(value) =>
-                                    dispatchBenefit({ type: 'setBundleNx1Str', value })
-                                }
-                                onBenefitErrorClear={() =>
-                                    dispatchBenefit({ type: 'setBenefitError', value: null })
-                                }
-                                sanitizePercentDigits={sanitizePercentDigits}
-                                sanitizeNx1Digits={sanitizeNx1Digits}
-                            />
-
-                            <CuponModalStep3VigenciaSection
-                                isMounted={isMounted}
-                                effectiveIsClosing={effectiveIsClosing}
-                                register={register}
-                                errors={errors}
-                                benefitError={benefitError}
-                                hasCustomTerms={hasCustomTerms}
-                                onHasCustomTermsChange={(value) =>
-                                    dispatchBenefit({ type: 'setHasCustomTerms', value })
-                                }
-                                termsTextareaId={termsTextareaId}
-                            />
-                        </div>
-
-                        <aside className="min-w-0 lg:sticky lg:top-0">
-                            <CuponModalStep3Summary
-                                isMounted={isMounted}
-                                effectiveIsClosing={effectiveIsClosing}
-                                previewDesc={previewDesc}
-                                productoSeleccionado={productoSeleccionado}
-                                fechaValue={fechaValue}
-                                usosValue={usosValue}
-                            />
-                        </aside>
-                    </form>
-                </div>
-
-                <div
-                    className={`flex flex-wrap items-center justify-between gap-3 border-t border-[var(--violet-200)] pt-6 transition-all duration-500 delay-500 ${
-                        isMounted && !effectiveIsClosing
-                            ? 'opacity-100 translate-y-0'
-                            : 'opacity-0 translate-y-4'
-                    }`}
+            <FlowModalBody>
+                <form
+                    id="promo-cupon-step3-form"
+                    onSubmit={handleSubmit(handleFormSubmit)}
+                    className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(12rem,0.8fr)] sm:items-start"
                 >
-                    <Button
-                        variant="modalQuiet"
-                        onClick={onBack}
-                        disabled={isSubmitting || isLoading}
-                        className="flex items-center"
-                        type="button"
-                    >
-                        <ArrowLeft size={16} className="mr-2 shrink-0" />
-                        Volver
-                    </Button>
+                    <div className="flex min-w-0 flex-col gap-5">
+                        <CuponModalStep3BenefitSection
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            benefitKind={benefitKind}
+                            percentChoice={percentChoice}
+                            percentOtherStr={percentOtherStr}
+                            bundleChoice={bundleChoice}
+                            bundleNx1Str={bundleNx1Str}
+                            onBenefitKindChange={(value) =>
+                                dispatchBenefit({ type: 'setBenefitKind', value })
+                            }
+                            onPercentChoiceChange={(value) =>
+                                dispatchBenefit({ type: 'setPercentChoice', value })
+                            }
+                            onPercentOtherStrChange={(value) =>
+                                dispatchBenefit({ type: 'setPercentOtherStr', value })
+                            }
+                            onBundleChoiceChange={(value) =>
+                                dispatchBenefit({ type: 'setBundleChoice', value })
+                            }
+                            onBundleNx1StrChange={(value) =>
+                                dispatchBenefit({ type: 'setBundleNx1Str', value })
+                            }
+                            onBenefitErrorClear={() =>
+                                dispatchBenefit({ type: 'setBenefitError', value: null })
+                            }
+                            sanitizePercentDigits={sanitizePercentDigits}
+                            sanitizeNx1Digits={sanitizeNx1Digits}
+                        />
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                            variant="modalQuiet"
-                            onClick={onClose}
-                            disabled={isSubmitting || isLoading}
-                            type="button"
-                        >
-                            Cancelar
-                        </Button>
-
-                        <Button
-                            type="submit"
-                            form="promo-cupon-step3-form"
-                            disabled={isSubmitting || isLoading}
-                            className="flex items-center"
-                            variant='light'
-                        >
-                            {isSubmitting || isLoading ? (
-                                <div className="flex items-center gap-2">
-                                    <SpinnerLoader />
-                                    Creando cupón...
-                                </div>
-                            ) : (
-                                <>
-                                    <Percent size={16} className="mr-2" />
-                                    Crear cupón
-                                </>
-                            )}
-                        </Button>
+                        <CuponModalStep3VigenciaSection
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            register={register}
+                            errors={errors}
+                            benefitError={benefitError}
+                            hasCustomTerms={hasCustomTerms}
+                            onHasCustomTermsChange={(value) =>
+                                dispatchBenefit({ type: 'setHasCustomTerms', value })
+                            }
+                            termsTextareaId={termsTextareaId}
+                        />
                     </div>
+
+                    <aside className="min-w-0">
+                        <CuponModalStep3Summary
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            previewDesc={previewDesc}
+                            productoSeleccionado={productoSeleccionado}
+                            fechaValue={fechaValue}
+                            usosValue={usosValue}
+                        />
+                    </aside>
+                </form>
+            </FlowModalBody>
+
+            <FlowModalFooter>
+                <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                >
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden />
+                    Volver
+                </button>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={busy}
+                        className={panelToolbarBtnClass('quiet')}
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="submit"
+                        form="promo-cupon-step3-form"
+                        disabled={busy}
+                        className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                    >
+                        {busy ? (
+                            <>
+                                <SpinnerLoader size="h-4 w-4" color="text-white" />
+                                Creando...
+                            </>
+                        ) : (
+                            <>
+                                <Percent className="size-4" aria-hidden />
+                                Crear cupón
+                            </>
+                        )}
+                    </button>
                 </div>
-            </div>
-        </div>
+            </FlowModalFooter>
+        </FlowModalShell>
     );
 };

@@ -49,10 +49,10 @@ export const formatDateTime = (dateString: string, locale: string = 'es-AR'): st
 /**
  * Formatea una fecha corta (solo fecha, sin hora)
  * @param dateString - Fecha en formato string
- * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @param locale - Locale para formateo (por defecto 'es-AR')
  * @returns Fecha formateada como DD/MM/YY
  */
-export const formatDateShort = (dateString: string, locale: string = 'es-ES'): string => {
+export const formatDateShort = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
         return date.toLocaleDateString(locale, {
@@ -68,10 +68,10 @@ export const formatDateShort = (dateString: string, locale: string = 'es-ES'): s
 /**
  * Formatea solo la hora de una fecha
  * @param dateString - Fecha en formato string
- * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @param locale - Locale para formateo (por defecto 'es-AR')
  * @returns Hora formateada como HH:MM
  */
-export const formatTime = (dateString: string, locale: string = 'es-ES'): string => {
+export const formatTime = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
         return date.toLocaleTimeString(locale, {
@@ -154,4 +154,13 @@ export const calcularPuntosOtorgados = (monto: number, relacionPuntos: number): 
 export const formatPuntos = (puntos: number | null | undefined): string => {
     if (puntos == null || Number.isNaN(puntos)) return '0,00';
     return puntos.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
+/**
+ * Puntos con separador de miles es-AR, sin forzar decimales — para saldos/conteos que ya son
+ * enteros (a diferencia de `formatPuntos`, que siempre muestra 2 decimales).
+ */
+export const formatPuntosEnteros = (puntos: number | null | undefined): string => {
+    if (puntos == null || Number.isNaN(puntos)) return '0';
+    return puntos.toLocaleString('es-AR');
 };

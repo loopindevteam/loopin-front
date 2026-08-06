@@ -7,6 +7,8 @@ import {
     STAFF_ROLE_OPERATIVO,
 } from '@/lib/business/staff';
 import type { BusinessUserRole } from '@/types/domain/staff';
+import { PANEL_CONTROL_RADIUS } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface StaffRoleSelectorProps {
     value: BusinessUserRole;
@@ -31,11 +33,11 @@ export default function StaffRoleSelector({
     disabled = false,
 }: StaffRoleSelectorProps) {
     return (
-        <fieldset className="space-y-3" disabled={disabled}>
-            <legend className="mb-2 block text-xs font-medium text-[var(--violet)]">
+        <fieldset className="space-y-2" disabled={disabled}>
+            <legend className="mb-1 block text-sm font-medium text-[var(--lp-color-text)]">
                 Tipo de usuario
             </legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2">
                 {ROLE_OPTIONS.map(({ role, icon: Icon }) => {
                     const copy = STAFF_ROLE_COPY[role];
                     const selected = value === role;
@@ -43,11 +45,14 @@ export default function StaffRoleSelector({
                     return (
                         <label
                             key={role}
-                            className={`relative cursor-pointer rounded-xl border-2 p-4 transition-all duration-200 ${
+                            className={cn(
+                                'relative cursor-pointer border p-3 transition-colors',
+                                PANEL_CONTROL_RADIUS,
                                 selected
-                                    ? 'border-[var(--violet)] bg-[var(--violet-50)] shadow-sm'
-                                    : 'border-gray-200 bg-white hover:border-[var(--violet-200)] hover:bg-[var(--violet-50)]/40'
-                            } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                                    ? 'border-[var(--lp-color-action-primary)] bg-[var(--lp-color-action-secondary)]'
+                                    : 'border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] hover:bg-[var(--lp-color-surface-subtle)]',
+                                disabled && 'cursor-not-allowed opacity-60'
+                            )}
                         >
                             <input
                                 type="radio"
@@ -58,28 +63,35 @@ export default function StaffRoleSelector({
                                 className="sr-only"
                                 disabled={disabled}
                             />
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-start gap-2.5">
                                 <span
-                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+                                    className={cn(
+                                        'flex size-9 shrink-0 items-center justify-center border',
+                                        PANEL_CONTROL_RADIUS,
                                         selected
-                                            ? 'bg-[var(--violet)] text-white'
-                                            : 'bg-gray-100 text-gray-500'
-                                    }`}
+                                            ? 'border-[var(--lp-brand-200)] bg-[var(--lp-color-surface-raised)] text-[var(--lp-color-action-primary)]'
+                                            : 'border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text-secondary)]'
+                                    )}
                                 >
-                                    <Icon className="h-5 w-5" aria-hidden />
+                                    <Icon className="size-4" aria-hidden />
                                 </span>
-                                <div className="min-w-0 flex-1 pr-6">
-                                    <span className="block text-sm font-semibold text-[var(--violet)]">
+                                <div className="min-w-0 flex-1 pr-5">
+                                    <span className="block text-sm font-semibold text-[var(--lp-color-text)]">
                                         {copy.label}
                                     </span>
-                                    <span className="mt-1.5 block text-xs leading-relaxed text-gray-600">
+                                    <span className="mt-1 block text-xs leading-snug text-[var(--lp-color-text-secondary)]">
                                         {copy.description}
                                     </span>
                                 </div>
                             </div>
                             {selected ? (
-                                <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--violet)] text-white">
-                                    <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
+                                <span
+                                    className={cn(
+                                        'absolute right-2.5 top-2.5 flex size-5 items-center justify-center bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]',
+                                        PANEL_CONTROL_RADIUS
+                                    )}
+                                >
+                                    <Check className="size-3" strokeWidth={3} aria-hidden />
                                 </span>
                             ) : null}
                         </label>

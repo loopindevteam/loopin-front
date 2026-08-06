@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Button from "@/components/ui/buttons/Button";
 import { AlertCircle } from "lucide-react";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { useTarjetaStore } from "@/stores/useTarjetasStore";
@@ -8,6 +7,8 @@ import SpinnerLoader from "@/components/ui/SpinerLoader";
 import toast from "react-hot-toast";
 import { useUserProfile } from "@/hooks/userProfile";
 import { logger } from "@/utils/logger";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 interface Props {
     handleClose: () => void;
@@ -16,16 +17,15 @@ interface Props {
 export default function ModalConfirmationBody({ handleClose }: Props) {
     const [loading, setLoading] = useState(false);
 
-    const clearIdRestaurantDelete = useRestaurantStore((state) => state.clearIdRestaurantSelected);
+    const clearIdRestaurantDelete = useRestaurantStore(
+        (state) => state.clearIdRestaurantSelected
+    );
     const idRestaurante = useRestaurantStore((state) => state.idRestaurantSelected);
-    // const cliente = useClienteStore((state) => state.cliente);
     const tarjetas = useTarjetaStore((state) => state.tarjetas);
     const actualizarTarjetas = useTarjetaStore((state) => state.fetchTarjetasByCliente);
     const { clienteId } = useUserProfile();
 
-
     const handleConfirm = async () => {
-
         if (!clienteId || !idRestaurante) {
             toast.error("Falta cliente o restaurante");
             return null;
@@ -61,25 +61,37 @@ export default function ModalConfirmationBody({ handleClose }: Props) {
     };
 
     return (
-        <div className="flex flex-col items-center text-center gap-4">
-            <AlertCircle className="text-[var(--violet)] w-10 h-8" />
-            <h2 className="text-xl font-bold">¿Eliminar negocio?</h2>
-            <p className="text-sm text-gray-500">
+        <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex size-12 items-center justify-center rounded-full border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)]">
+                <AlertCircle className="size-6 text-[var(--lp-color-danger)]" />
+            </div>
+            <h2 className="text-xl font-semibold text-[var(--lp-color-text)]">
+                ¿Eliminar negocio?
+            </h2>
+            <p className="text-sm text-[var(--lp-color-text-secondary)]">
                 ¿Estás seguro de que querés eliminar este negocio?
                 <br />
                 Esta acción eliminará todos tus puntos y no se puede deshacer.
             </p>
-            <div className="flex gap-4 pt-4 w-full">
-                <Button variant="danger" className="w-full" onClick={handleCancel} disabled={loading}>
+            <div className="flex w-full gap-3 pt-2">
+                <button
+                    type="button"
+                    className={cn(panelToolbarBtnClass("quiet"), "min-h-11 flex-1")}
+                    onClick={handleCancel}
+                    disabled={loading}
+                >
                     Cancelar
-                </Button>
-                <Button variant="primary" className="w-full" onClick={handleConfirm} disabled={loading}>
-                    {loading ? (
-                        <SpinnerLoader />
-                    ) : (
-                        "Eliminar"
+                </button>
+                <button
+                    type="button"
+                    className={cn(
+                        "inline-flex h-9 min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--lp-radius-md)] border border-transparent bg-[var(--lp-color-danger)] px-3 text-sm font-medium text-white transition-colors hover:bg-[var(--lp-color-danger-strong)] disabled:pointer-events-none disabled:opacity-50 sm:px-4"
                     )}
-                </Button>
+                    onClick={() => void handleConfirm()}
+                    disabled={loading}
+                >
+                    {loading ? <SpinnerLoader /> : "Eliminar"}
+                </button>
             </div>
         </div>
     );

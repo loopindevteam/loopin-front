@@ -1,3 +1,5 @@
+import { formatDate } from '@/utils/utils';
+
 const INVALID_IMAGE_URLS = new Set(['URL', 'url', 'NULL', 'null', '', '#', 'undefined', 'placeholder']);
 
 export function isValidImageSrc(src: string | null | undefined): boolean {
@@ -64,7 +66,10 @@ export function formatPromoDateLong(fechaISO: string): string {
 
 export function formatProfileDate(fecha: string | null): string {
     if (!fecha) return '';
-    return new Date(fecha).toLocaleDateString('es-AR');
+    // Delega en el formatter centralizado (utils.ts) en vez de toLocaleDateString sin
+    // opciones — ese último depende del formato "default" del engine para es-AR, que no
+    // está tan garantizado como pasar explícitamente day/month/year.
+    return formatDate(fecha);
 }
 
 export function getEncargadoActiveItemFromPath(path: string): string {

@@ -1,355 +1,199 @@
 "use client";
 
-
-
 import type { CSSProperties } from "react";
-
 import FilterCategory from "@/components/FilterCategory";
-
 import HeroLayout from "@/components/layouts/HeroLayout";
-
 import MobileLayout from "@/components/layouts/MobileLayout";
-
 import GradientCard from "@/components/GradientCard";
-
 import ProductsContainer from "@/components/ProductsContainer";
-
 import Section from "@/components/Section";
-
 import BackButton from "@/components/ui/buttons/BackButton";
-
-import Icon from "@/components/ui/Icon";
-
-import PuntosCounter from "@/components/PuntosCounter";
-
 import ComercioStickyHeader from "@/components/ComercioStickyHeader";
-
-import { Heart, MapPin } from "lucide-react";
-
-import { useSucursalesCliente } from "@/hooks/useSucursales";
-
-import { useTarjetas } from "@/hooks/useTarjetas";
-
-import { getCleanUrl } from "@/data/utils";
-
+import { OsmMapEmbed, buildGoogleMapsSearchUrl } from "@/components/OsmMapEmbed";
 import { SafeImage } from "@/components/ui/SafeImage";
-
 import { fixedSizePx } from "@/lib/next-image/imageSizes";
-
+import { getCleanUrl } from "@/data/utils";
+import { Heart, MapPin, Star } from "lucide-react";
+import { useSucursalesCliente } from "@/hooks/useSucursales";
+import { useTarjetas } from "@/hooks/useTarjetas";
 import type { Sucursal } from "@/types/sucursal";
-
 import { resolveBrandColor } from "@/lib/business/brand";
-
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
-
 import { useModalStore } from "@/stores/useModalStore";
-
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
-
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
-
 import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
 
-
-
 interface ComercioDetailPageClientProps {
-
     sucursal: Sucursal;
-
 }
 
-
-
-export default function ComercioDetailPageClient({
-
-    sucursal,
-
-}: ComercioDetailPageClientProps) {
-
+export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPageClientProps) {
     const { isAdherida } = useSucursalesCliente();
-
     const { getTarjetaBySucursal } = useTarjetas();
-
     const setIdRestaurantSelected = useRestaurantStore((state) => state.setIdRestaurantSelected);
-
     const openModal = useModalStore((state) => state.openModal);
-
     const modalType = useModalStore((state) => state.modalType);
 
-
-
     const tarjetaActual = getTarjetaBySucursal(sucursal.suc_id, sucursal.neg_id);
-
     const restauranteIsAdherido = isAdherida(sucursal.suc_id, sucursal.neg_id);
-
     const brandColor = resolveBrandColor(sucursal.suc_color);
-
-    const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    const mapsSearchHref = buildGoogleMapsSearchUrl(sucursal.suc_dir);
+    const puntos = tarjetaActual?.tar_puntos_disponibles ?? 0;
+    const logoUrl = getCleanUrl(sucursal.suc_url_foto);
 
     const handleToggleAdherido = () => {
         setIdRestaurantSelected(sucursal.suc_id, sucursal.neg_id);
         openModal(restauranteIsAdherido ? "confirmDelete" : "addRest");
     };
 
-
-
     return (
-
         <div
-
             style={
-
                 {
-
                     ["--commerce-brand" as string]: brandColor,
-
-                    ["--violet" as string]: brandColor,
-
                 } as CSSProperties
-
             }
-
         >
             <div className="md:hidden">
-
                 <HeroLayout>
-
-                    {tarjetaActual && (
-
-                        <PuntosCounter
-
-                            tarjetaActual={tarjetaActual}
-
-                            restauranteSeleccionado={sucursal}
-
-                            variant="mobile"
-
-                        />
-
-                    )}
-
-
-
-                    <div className={`flex items-center justify-between w-full ${tarjetaActual ? 'mt-12' : ''}`}>
-
+                    <div className="flex w-full items-center justify-between gap-2">
                         <BackButton />
-
-                        <span className="flex items-center justify-center gap-2">
-
-                            <Icon
-                                name="heart"
-                                filled={restauranteIsAdherido}
-                                onClick={handleToggleAdherido}
-                                ariaLabel={restauranteIsAdherido ? "Quitar de mis comercios" : "Agregar a mis comercios"}
-                            />
-
-                        </span>
-
+                        <button
+                            type="button"
+                            onClick={handleToggleAdherido}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-sm font-semibold text-white"
+                            aria-label={`${puntos} puntos`}
+                        >
+                            <Star className="size-3.5 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
+                            {puntos.toLocaleString("es-AR")} pts
+                        </button>
                     </div>
 
-
-
-                    <div className="md:hidden w-full">
-
-                        <Section>
-
-                            <div className="flex flex-col w-full">
-
-                                <h2 className="text-2xl font-bold text-white/90">
-
-                                    {sucursal.suc_nom}
-
-                                </h2>
-
-                            </div>
-
-                            <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 flex items-center justify-center shadow-sm border border-white/60 hover:shadow-md hover:border-[var(--rose)] transition-all duration-200 min-h-[6rem]">
-
+                    <div className="flex w-full items-center gap-3">
+                        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+                            {logoUrl ? (
                                 <SafeImage
-
-                                    src={getCleanUrl(sucursal.suc_url_foto)}
-
-                                    alt="logo"
-
-                                    className="w-20 h-20 object-contain"
-
-                                    width={64}
-
-                                    height={64}
-
-                                    sizes={fixedSizePx(80)}
-
+                                    src={logoUrl}
+                                    alt=""
+                                    className="size-full object-contain p-1"
+                                    width={44}
+                                    height={44}
+                                    sizes={fixedSizePx(44)}
                                 />
-
-                            </div>
-
-                        </Section>
-
+                            ) : (
+                                <span className="text-sm font-bold text-[var(--commerce-brand)]">◆</span>
+                            )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] text-white/75">
+                                {sucursal.rub_nom ?? "Comercio"}
+                            </p>
+                            <h1 className="truncate text-lg font-semibold text-white">
+                                {sucursal.suc_nom}
+                            </h1>
+                            {sucursal.suc_dir ? (
+                                <p className="truncate text-xs text-white/70">{sucursal.suc_dir}</p>
+                            ) : null}
+                        </div>
                     </div>
 
+                    <div data-hero-expand className="w-full">
+                        <button
+                            type="button"
+                            onClick={handleToggleAdherido}
+                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-white ${
+                                restauranteIsAdherido ? "bg-red-500/80" : "bg-black/20"
+                            }`}
+                        >
+                            <Heart
+                                className={`size-4 ${restauranteIsAdherido ? "fill-current" : ""}`}
+                            />
+                            {restauranteIsAdherido ? "Quitar favorito" : "Quiero adherirme"}
+                        </button>
+                    </div>
                 </HeroLayout>
-
             </div>
-
-
 
             <ComercioStickyHeader
                 logoUrl={sucursal.suc_url_foto}
                 nombre={sucursal.suc_nom}
-                puntos={tarjetaActual?.tar_puntos_disponibles ?? 0}
+                puntos={puntos}
             />
 
-            <div className="hidden md:block">
-
-                <div className="space-y-6 pt-20">
-
-                    <GradientCard>
-
-                        <div className="flex items-center justify-between">
-
-                            <BackButton />
-
-                            <div className="flex items-center gap-3">
-
-                                <button type="button"
-
-                                    onClick={handleToggleAdherido}
-
-                                    aria-label={restauranteIsAdherido ? "Quitar de mis comercios" : "Agregar a mis comercios"}
-
-                                    className={`p-2 rounded-lg hover:bg-white transition-colors border border-white/60 ${restauranteIsAdherido
-
-                                        ? "bg-red-100 border-red-200"
-
-                                        : "bg-white/70"
-
-                                        }`}
-
-                                >
-
-                                    <Heart
-
-                                        size={20}
-
-                                        className={
-
-                                            restauranteIsAdherido
-
-                                                ? "text-red-500 fill-current"
-
-                                                : "text-[var(--violet)]"
-
-                                        }
-
-                                    />
-
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </GradientCard>
-
-                </div>
-
-            </div>
-
-
-
-            <MobileLayout>
-
+            <MobileLayout className="md:pt-20">
                 <Section title="Ubicación">
+                    <div className="hidden md:block">
+                        <GradientCard>
+                            <div className="flex items-center justify-between gap-3">
+                                <BackButton />
+                                <button
+                                    type="button"
+                                    onClick={handleToggleAdherido}
+                                    aria-label={
+                                        restauranteIsAdherido
+                                            ? "Quitar favorito"
+                                            : "Quiero adherirme"
+                                    }
+                                    className={`rounded-lg border border-white/60 p-2 transition-colors hover:bg-white ${
+                                        restauranteIsAdherido
+                                            ? "border-red-200 bg-red-100"
+                                            : "bg-white/70"
+                                    }`}
+                                >
+                                    <Heart
+                                        size={20}
+                                        className={
+                                            restauranteIsAdherido
+                                                ? "fill-current text-red-500"
+                                                : "text-[var(--lp-color-text-secondary)]"
+                                        }
+                                    />
+                                </button>
+                            </div>
+                        </GradientCard>
+                    </div>
 
-                    {googleMapsApiKey ? (
-                        <div className="w-full h-60 overflow-hidden rounded-xl shadow-md">
-                            <iframe
-                                src={`https://www.google.com/maps/embed/v1/place?key=${googleMapsApiKey}&q=${encodeURIComponent(sucursal.suc_dir)}`}
-                                title={`Ubicación de ${sucursal.suc_nom}`}
-                                className="h-full w-full border-0"
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                            />
-                        </div>
-                    ) : (
-                        <div className="w-full h-60 p-2 bg-[var(--violet)] rounded-xl shadow-md">
-                            <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sucursal.suc_dir)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl bg-violet-50 text-violet-700 transition-colors hover:bg-violet-100"
-                            >
-                                <MapPin size={32} aria-hidden />
-                                <span className="px-4 text-center text-sm font-medium">Ver ubicación en Google Maps</span>
-                            </a>
-                        </div>
-                    )}
-
-                    <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sucursal.suc_dir)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 mt-2 text-[var(--violet)] hover:underline"
-                    >
-
-                        <MapPin size={16} />
-
-                        <p className="text-sm">{sucursal.suc_dir}</p>
-
-                    </a>
-
-                </Section>
-
-
-
-                <Section title="Productos">
-
-                    <FilterCategory />
-
-                </Section>
-
-
-
-                <Section>
-
-                    <ProductsContainer
-
-                        negocioId={Number(sucursal.neg_id)}
-
-                        sucursalId={Number(sucursal.suc_id)}
-
+                    <OsmMapEmbed
+                        address={sucursal.suc_dir}
+                        title={sucursal.suc_nom}
+                        className="mt-0 h-56 w-full overflow-hidden rounded-xl shadow-md md:mt-1 md:aspect-square md:h-auto md:max-w-md"
                     />
 
+                    <a
+                        href={mapsSearchHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 flex items-center gap-2 text-[var(--lp-color-text-secondary)] transition-colors hover:text-[var(--lp-color-action-primary)] hover:underline"
+                    >
+                        <MapPin size={16} />
+                        <p className="text-sm">{sucursal.suc_dir}</p>
+                    </a>
                 </Section>
 
+                <Section title="Productos">
+                    <FilterCategory />
+                </Section>
+
+                <Section>
+                    <ProductsContainer
+                        negocioId={Number(sucursal.neg_id)}
+                        sucursalId={Number(sucursal.suc_id)}
+                    />
+                </Section>
             </MobileLayout>
 
             <ModalConfirmation>
-
                 {(handleClose) => {
-
                     if (modalType === "confirmDelete") {
-
                         return <ModalConfirmationBody handleClose={handleClose} />;
-
                     }
-
                     if (modalType === "addRest") {
-
                         return <ModalAgregarRestBody handleClose={handleClose} />;
-
                     }
-
                     return null;
-
                 }}
-
             </ModalConfirmation>
-
         </div>
-
     );
-
 }
-
-

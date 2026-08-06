@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Upload } from 'lucide-react';
-import Button from './ui/buttons/Button';
 import InfoPopupButton from './ui/InfoPopupButton';
 import SettingsCard from './layouts/encargado/SettingsCard';
 import { useToast } from '@/hooks/useToast';
@@ -11,6 +10,8 @@ import { logger } from '@/utils/logger';
 import { getErrorMessage } from '@/types/api-error';
 import { resolveImageModerationErrorMessage } from '@/lib/business/images/resolveImageModerationErrorMessage';
 import { validateLogoFile } from '@/utils/imageUrl';
+import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface ConfiguracionLogoCardProps {
     nombre: string | undefined;
@@ -52,7 +53,6 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         try {
             const response = await updateSucursalPhoto(file);
             showToast(response.mensaje || 'Logo actualizado exitosamente', 'success');
-            // updatePhotoMutation ya invalida + setQueryData
         } catch (error: unknown) {
             logger.error('Error updating logo', error, { category: 'api' });
             showToast(
@@ -75,7 +75,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         <SettingsCard
             title="Logo del comercio"
             subtitle="Imagen principal de tu establecimiento"
-            icon={<Camera className="w-5 h-5 text-white" />}
+            icon={<Camera className="size-4" aria-hidden />}
             headerAction={
                 <InfoPopupButton
                     title="Requisitos para el logo"
@@ -84,7 +84,10 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                     <ul className="space-y-2">
                         {LOGO_REQUIREMENTS.map((item) => (
                             <li key={item} className="flex gap-2">
-                                <span className="text-[var(--violet-200)]" aria-hidden>
+                                <span
+                                    className="text-[var(--lp-color-text-secondary)]"
+                                    aria-hidden
+                                >
                                     •
                                 </span>
                                 <span>{item}</span>
@@ -94,35 +97,41 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                 </InfoPopupButton>
             }
         >
-            <div className="inline-flex flex-col gap-2 w-fit">
-                <div className="inline-flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2">
+            <div className="flex w-full flex-col items-stretch gap-3">
+                <div
+                    className={cn(
+                        'flex items-center justify-center border border-dashed border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3',
+                        PANEL_CONTROL_RADIUS
+                    )}
+                >
                     {logoUrl ? (
                         <SafeImage
                             src={logoUrl}
                             alt="Logo del comercio"
-                            className="object-contain h-[100px] w-[100px]"
-                            width={100}
-                            height={100}
+                            className="h-[120px] w-[120px] object-contain"
+                            width={120}
+                            height={120}
                             sizes={IMAGE_SIZES.configLogoPreview}
                             fallbackText={nombre?.slice(0, 3)}
                             key={logoUrl}
                         />
                     ) : (
-                        <div className="flex flex-col items-center justify-center h-[100px] w-[100px] text-gray-400">
-                            <Camera className="w-7 h-7 mb-1" />
+                        <div className="flex h-[120px] w-[120px] flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
+                            <Camera className="mb-1 size-7" />
                             <span className="text-xs">Sin logo</span>
                         </div>
                     )}
                 </div>
 
-                <Button
+                <button
+                    type="button"
                     onClick={handleLogoChange}
                     disabled={isLoading}
-                    className="flex items-center w-full justify-center"
+                    className={cn(panelToolbarBtnClass('primary'), 'w-full gap-1.5')}
                 >
-                    <Upload className="w-4 h-4 mr-2" />
+                    <Upload className="size-4" aria-hidden />
                     {isLoading ? 'Subiendo...' : 'Cambiar logo'}
-                </Button>
+                </button>
             </div>
 
             <input

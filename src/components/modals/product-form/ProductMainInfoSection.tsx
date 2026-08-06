@@ -5,6 +5,7 @@ import Input from '@/components/ui/inputs/Input';
 import { Select } from '@/components/ui/inputs/Select';
 import { ProductFormValues } from './schema';
 import { SelectOption } from './types';
+import { cn } from '@/utils/utils';
 
 interface ProductMainInfoSectionProps {
     register: UseFormRegister<ProductFormValues>;
@@ -35,16 +36,10 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
         <div
             className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
         >
-            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
-                <Package size={20} className="text-[var(--violet-200)]" />
-                <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                    Información del producto
-                </h3>
-            </div>
-
             <Input
                 label="Nombre del producto *"
-                variant="modal"
+                variant="desktop"
+                compact
                 {...register('pro_nom')}
                 error={errors.pro_nom?.message}
                 placeholder="Ingrese el nombre del producto"
@@ -54,7 +49,8 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
             <Select
                 label="Tipo de producto *"
                 icon={<Package size={16} />}
-                variant="modal"
+                variant="desktop"
+                compact
                 placeholder="Seleccione un tipo"
                 options={tiposProductoOptions}
                 {...register('pro_tip_id', { valueAsNumber: true })}
@@ -66,7 +62,8 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
                 <>
                     <Input
                         label="Puntos de canje *"
-                        variant="modal"
+                        variant="desktop"
+                        compact
                         type="number"
                         {...register('pro_puntos_canje', { valueAsNumber: true })}
                         error={errors.pro_puntos_canje?.message}
@@ -77,7 +74,8 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
 
                     <Input
                         label="Cantidad en stock *"
-                        variant="modal"
+                        variant="desktop"
+                        compact
                         type="number"
                         {...register('pro_cantidad_disp', { valueAsNumber: true })}
                         error={errors.pro_cantidad_disp?.message}
@@ -89,39 +87,53 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
             )}
 
             <div className="space-y-2">
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-2">
                     <input
                         type="checkbox"
                         id="hasCustomTerms"
                         checked={hasCustomTerms}
                         onChange={(e) => setHasCustomTerms(e.target.checked)}
-                        className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-200)] rounded focus:ring-[var(--violet-200)]"
+                        className="h-4 w-4 rounded border border-[var(--lp-color-border)] text-[var(--lp-color-action-primary)] focus:ring-[var(--lp-color-action-primary)]"
                     />
-                    <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
+                    <label
+                        htmlFor="hasCustomTerms"
+                        className="text-sm font-medium text-[var(--lp-color-text)]"
+                    >
                         Agregar términos y condiciones personalizados
                     </label>
                 </div>
 
-                {hasCustomTerms && (
-                    <>
-                        <label
-                            htmlFor={termsTextareaId}
-                            className="block text-sm font-medium text-[var(--violet-100)]"
-                        >
-                            Términos y condiciones *
-                        </label>
-                        <textarea
-                            id={termsTextareaId}
-                            {...register('pro_tyc')}
-                            placeholder="Describe los términos y condiciones del producto..."
-                            className="w-full px-3 py-2 bg-transparent border border-[var(--violet-200)] rounded-lg text-white placeholder-[var(--violet-200)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
-                            rows={4}
-                        />
-                        {errors.pro_tyc && (
-                            <p className="text-red-300 text-sm">{errors.pro_tyc.message}</p>
-                        )}
-                    </>
-                )}
+                <div
+                    className={cn(
+                        'grid transition-[grid-template-rows] duration-300 ease-out',
+                        hasCustomTerms ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    )}
+                >
+                    <div className="min-h-0 overflow-hidden">
+                        <div className="space-y-2 pt-2">
+                            <label
+                                htmlFor={termsTextareaId}
+                                className="block text-sm font-medium text-[var(--lp-color-text)]"
+                            >
+                                Términos y condiciones *
+                            </label>
+                            <textarea
+                                id={termsTextareaId}
+                                {...register('pro_tyc')}
+                                placeholder="Describe los términos y condiciones del producto..."
+                                className="w-full resize-none rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
+                                rows={4}
+                                tabIndex={hasCustomTerms ? undefined : -1}
+                                aria-hidden={!hasCustomTerms}
+                            />
+                            {errors.pro_tyc ? (
+                                <p className="text-sm text-[var(--lp-color-danger)]">
+                                    {errors.pro_tyc.message}
+                                </p>
+                            ) : null}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

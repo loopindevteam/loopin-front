@@ -40,8 +40,16 @@ export default function Filters() {
                     <Icon
                         name={sortIcon}
                         size="sm"
-                        backgroundColor={pointsSortOrder !== 'none' ? "var(--rose)" : "var(--violet-50)"}
-                        iconColor="var(--white)"
+                        backgroundColor={
+                            pointsSortOrder !== "none"
+                                ? "var(--lp-color-action-primary)"
+                                : "var(--lp-color-surface-subtle)"
+                        }
+                        iconColor={
+                            pointsSortOrder !== "none"
+                                ? "var(--lp-color-action-on-primary)"
+                                : "var(--lp-color-text-secondary)"
+                        }
                         ariaLabel={sortTitle}
                         onClick={togglePointsSort}
                     />
@@ -49,8 +57,16 @@ export default function Filters() {
                     <Icon
                         name={showAdvancedFilters ? "check" : "funnel"}
                         size="sm"
-                        backgroundColor={showAdvancedFilters ? "var(--rose)" : "var(--violet-200)"}
-                        iconColor="var(--white)"
+                        backgroundColor={
+                            showAdvancedFilters
+                                ? "var(--lp-color-action-primary)"
+                                : "var(--lp-color-surface-subtle)"
+                        }
+                        iconColor={
+                            showAdvancedFilters
+                                ? "var(--lp-color-action-on-primary)"
+                                : "var(--lp-color-text-secondary)"
+                        }
                         ariaLabel={showAdvancedFilters ? 'Limpiar todos los filtros' : 'Mostrar más filtros'}
                         onClick={showAdvancedFilters ? clearFilters : toggleAdvancedFilters}
                     />

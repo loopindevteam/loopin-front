@@ -49,7 +49,7 @@ function PlanComplianceAlerts({ context }: { context: PlanContext }) {
 
 function PlanSectionHeading({ children }: { children: string }) {
     return (
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--violet-200)] text-center md:text-left">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--lp-color-text-secondary)] text-center md:text-left">
             {children}
         </h2>
     );
@@ -97,7 +97,7 @@ export function PlanBillingSummary() {
                 <button
                     type="button"
                     onClick={() => void refetch()}
-                    className="text-sm font-medium text-[var(--violet)] underline"
+                    className="text-sm font-medium text-[var(--lp-color-action-primary)] underline"
                 >
                     Reintentar
                 </button>
@@ -142,11 +142,11 @@ export function PlanBillingSummary() {
                         onSubscribe={openSubscribeCheckout}
                     />
                 ) : (
-                    <div className="mx-auto w-full max-w-md rounded-xl border border-[var(--violet)] bg-white p-6">
-                        <p className="text-lg font-semibold text-[var(--violet)]">
+                    <div className="mx-auto w-full max-w-md rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6">
+                        <p className="text-lg font-semibold text-[var(--lp-color-text)]">
                             {displayPlanName ?? context.planName}
                         </p>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
                             {context.isFreePlan
                                 ? PLAN_STATUS.freeIncluded
                                 : PLAN_STATUS.activeSubscription}

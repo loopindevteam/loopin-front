@@ -1,16 +1,17 @@
 "use client";
 
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
-import { useModalA11y } from "@/hooks/useModalA11y";
 import { useCodigosStore } from "@/stores/useCodigosStore";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
-import { X, RefreshCw, Check } from "lucide-react";
+import { X, RefreshCw, Check, Ticket } from "lucide-react";
 import { useProductoStore } from "@/stores/useProductStore";
-import Button from "../ui/buttons/Button";
 import SpinnerLoader from "../ui/SpinerLoader";
 import { useEffect, useRef } from "react";
 import { logger } from "@/utils/logger";
+import ModalShell from "@/components/modals/ModalShell";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 export default function CuponModal() {
     const clearSeleccionados = useCodigosStore((state) => state.clearSeleccionados);
@@ -19,26 +20,26 @@ export default function CuponModal() {
     const isCuponModalOpen = useModalStore((state) => state.modalType === "cupon");
     const closeCuponModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isCuponModalOpen, closeCuponModal);
+    const { isMounted, isClosing, handleClose } = useAnimatedModal(
+        isCuponModalOpen,
+        closeCuponModal
+    );
 
-    // 🚨 CAMBIO CLAVE: autoGenerate: false, usar generarCodigoManual
     const {
         codigoResponse,
         loading: loadingGeneracion,
         error: errorGeneracion,
         regenerarCodigo,
         invalidarCodigos,
-        generarCodigoManual // ← Usar función manual
-    } = useCodigoGenerado(producto, 'activos', undefined, undefined, false, false); // ← autoGenerate: false
+        generarCodigoManual,
+    } = useCodigoGenerado(producto, "activos", undefined, undefined, false, false);
 
-    // 🚨 SOLUCIÓN AL LOOP: Usar ref para controlar ejecución única
     const hasGeneratedRef = useRef(false);
     const currentProductIdRef = useRef<number | null>(null);
 
     const generarCodigoManualRef = useRef(generarCodigoManual);
     generarCodigoManualRef.current = generarCodigoManual;
 
-    // Generar código SOLO cuando se abra este modal (una vez por producto)
     useEffect(() => {
         if (isCuponModalOpen && producto) {
             if (currentProductIdRef.current !== producto.pro_id) {
@@ -59,171 +60,159 @@ export default function CuponModal() {
         }
     }, [isCuponModalOpen, producto, codigoResponse]);
 
-    const { containerRef } = useModalA11y({
-        isOpen: isCuponModalOpen && isMounted,
-        onClose: handleClose,
-    });
-
     if (!isCuponModalOpen && !isMounted) return null;
 
     const closeAndClearCuponModal = () => {
         handleClose();
         clearSeleccionados();
         invalidarCodigos();
-        // Resetear refs al cerrar
         hasGeneratedRef.current = false;
         currentProductIdRef.current = null;
     };
 
     if (loadingGeneracion || !codigoResponse) {
         return (
-            <div
-                className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={closeAndClearCuponModal}
-            />
-                <div
-                    ref={containerRef}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Generando cupón"
-                    tabIndex={-1}
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
-                            ? "opacity-100 scale-100 translate-y-0"
-                            : "opacity-0 scale-95 translate-y-8"
-                        }`}
-                >
-                    <div className="flex items-center justify-center w-full flex-col gap-2">
-                        <SpinnerLoader />
-                        <span>Generando cupón...</span>
-                    </div>
+            <ModalShell
+                isMounted={isMounted}
+                isClosing={isClosing}
+                handleClose={closeAndClearCuponModal}
+                size="md"
+                label="Generando cupón"
+            >
+                <div className="flex w-full flex-col items-center justify-center gap-3 py-8">
+                    <SpinnerLoader />
+                    <span className="text-sm text-[var(--lp-color-text-secondary)]">
+                        Generando cupón...
+                    </span>
                 </div>
-            </div>
+            </ModalShell>
         );
     }
 
-    // Mostrar error si falló la generación
     if (errorGeneracion) {
         return (
-            <div
-                className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={closeAndClearCuponModal}
-            />
-                <div
-                    ref={containerRef}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Error al generar cupón"
-                    tabIndex={-1}
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
-                            ? "opacity-100 scale-100 translate-y-0"
-                            : "opacity-0 scale-95 translate-y-8"
-                        }`}
+            <ModalShell
+                isMounted={isMounted}
+                isClosing={isClosing}
+                handleClose={closeAndClearCuponModal}
+                size="md"
+                label="Error al generar cupón"
+            >
+                <button
+                    type="button"
+                    className="absolute right-2 top-2 rounded-[var(--lp-radius-md)] p-1.5 text-[var(--lp-color-text-secondary)] transition-colors hover:bg-[var(--lp-color-surface-subtle)] hover:text-[var(--lp-color-text)] sm:right-3 sm:top-3"
+                    onClick={closeAndClearCuponModal}
+                    aria-label="Cerrar"
                 >
-                    <button type="button"
-                        className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                        onClick={closeAndClearCuponModal}
+                    <X size={20} />
+                </button>
+                <div className="py-4 text-center">
+                    <h3 className="mb-2 text-lg font-semibold text-[var(--lp-color-text)]">
+                        Error al generar cupón
+                    </h3>
+                    <p className="mb-6 text-sm text-[var(--lp-color-text-secondary)]">
+                        {errorGeneracion}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            hasGeneratedRef.current = false;
+                            regenerarCodigo();
+                        }}
+                        className={cn(panelToolbarBtnClass("quiet"), "mx-auto gap-1.5")}
                     >
-                        <X size={24} className="hover:rotate-90 transition-transform duration-200" />
+                        <RefreshCw size={16} />
+                        Reintentar
                     </button>
-                    <div className="text-center">
-                        <h3 className="text-lg font-bold mb-4">Error al generar cupón</h3>
-                        <p className="mb-6">{errorGeneracion}</p>
-                        <button type="button"
-                            onClick={() => {
-                                hasGeneratedRef.current = false; // Permitir regenerar
-                                regenerarCodigo();
-                            }}
-                            className="bg-[var(--violet-600)] hover:bg-[var(--violet-700)] px-4 py-2 rounded-lg transition-colors flex items-center gap-2 mx-auto"
-                        >
-                            <RefreshCw size={16} />
-                            Reintentar
-                        </button>
-                    </div>
                 </div>
-            </div>
+            </ModalShell>
         );
     }
 
-    const fechaExpiracion = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString("es-AR", {
+    const fechaExpiracion = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000
+    ).toLocaleDateString("es-AR", {
         day: "2-digit",
         month: "2-digit",
-        year: "numeric"
+        year: "numeric",
     });
 
     return (
-        <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+        <ModalShell
+            isMounted={isMounted}
+            isClosing={isClosing}
+            handleClose={closeAndClearCuponModal}
+            size="md"
+            label="Cupón generado"
+        >
             <button
                 type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
+                className="absolute right-2 top-2 rounded-[var(--lp-radius-md)] p-1.5 text-[var(--lp-color-text-secondary)] transition-colors hover:bg-[var(--lp-color-surface-subtle)] hover:text-[var(--lp-color-text)] sm:right-3 sm:top-3"
                 onClick={closeAndClearCuponModal}
-            />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Cupón generado"
-                tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ease-out ${isMounted && !isClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
-                    }`}
+                aria-label="Cerrar"
             >
-                <button type="button"
-                    className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                    onClick={closeAndClearCuponModal}
-                >
-                    <X size={24} className="hover:rotate-90 transition-transform duration-200" />
-                </button>
+                <X size={20} />
+            </button>
 
-                <div className="flex flex-col gap-3">
-                    <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg w-fit font-bold text-lg">
-                        CUPÓN GENERADO
-                    </span>
-
-                    <h2 className="text-xl font-semibold">
-                        {producto?.pro_nom} por {producto?.pro_puntos_canje} puntos
-                    </h2>
-
-                    <div className="flex items-star flex-col">
-                        <p className="text-sm font-medium text-[var(--violet-100)]">Válido hasta:</p>
-                        <p className="text-lg font-semibold">{fechaExpiracion}</p>
+            <div className="flex flex-col gap-4 pt-1">
+                <div className="flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)]">
+                        <Ticket
+                            size={20}
+                            className="text-[var(--lp-color-action-primary)]"
+                        />
                     </div>
-
-                    <div className="flex flex-col gap-2">
-                        <p className="text-sm font-semibold text-[var(--violet-100)] flex flex-col items-start ">Código:</p>
-                        <div className="bg-[var(--violet-600)] rounded-lg text-start">
-                            <p className="text-3xl font-bold tracking-widest text-start">
-                                {codigoResponse.codigo_cupon}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="pt-4 mt-2 border-t border-[var(--violet-200)] text-sm text-[var(--violet-100)]">
-                        Acércale este código al gerente o cajero para canjear tu cupón.
-                    </div>
-
-                    <div className="flex gap-3 pt-4">
-                        <Button
-                            onClick={closeAndClearCuponModal}
-                            variant="primary"
-                            className="w-full flex items-center justify-center gap-2"
-                        >
-                            <Check size={16} />
-                            Finalizar
-                        </Button>
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                            Cupón generado
+                        </p>
+                        <h2 className="text-lg font-semibold text-[var(--lp-color-text)]">
+                            {producto?.pro_nom}
+                        </h2>
                     </div>
                 </div>
+
+                <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                    Canje por{" "}
+                    <span className="font-semibold text-[var(--lp-color-text)]">
+                        {producto?.pro_puntos_canje} puntos
+                    </span>
+                </p>
+
+                <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3">
+                    <p className="text-xs font-medium text-[var(--lp-color-text-secondary)]">
+                        Válido hasta
+                    </p>
+                    <p className="text-base font-semibold text-[var(--lp-color-text)]">
+                        {fechaExpiracion}
+                    </p>
+                </div>
+
+                <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-4">
+                    <p className="mb-1 text-xs font-medium text-[var(--lp-color-text-secondary)]">
+                        Código
+                    </p>
+                    <p className="text-2xl font-bold tracking-widest text-[var(--lp-color-text)] sm:text-3xl">
+                        {codigoResponse.codigo_cupon}
+                    </p>
+                </div>
+
+                <p className="border-t border-[var(--lp-color-border)] pt-3 text-sm text-[var(--lp-color-text-secondary)]">
+                    Acércale este código al gerente o cajero para canjear tu cupón.
+                </p>
+
+                <button
+                    type="button"
+                    onClick={closeAndClearCuponModal}
+                    className={cn(
+                        panelToolbarBtnClass("primary"),
+                        "min-h-11 w-full gap-1.5"
+                    )}
+                >
+                    <Check size={16} />
+                    Finalizar
+                </button>
             </div>
-        </div>
+        </ModalShell>
     );
 }

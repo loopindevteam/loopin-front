@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { validateEmailDomain } from "@/utils/emaiValidator";
+import { validateEmailDomain } from "@/utils/emailValidator";
 
 const step1Schema = z.object({
     email: z

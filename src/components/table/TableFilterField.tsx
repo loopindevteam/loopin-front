@@ -9,7 +9,7 @@ interface TableFilterFieldProps {
 
 export function TableFilterField({
     children,
-    className = 'w-full sm:w-48',
+    className = 'w-full sm:min-w-[12rem] sm:w-auto',
 }: TableFilterFieldProps) {
     return <div className={className}>{children}</div>;
 }

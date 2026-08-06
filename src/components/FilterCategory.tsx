@@ -46,17 +46,8 @@ export default function FilterCategory() {
 
     const sortBanner =
         pointsSortOrder !== "none" ? (
-            <div
-                className="w-full rounded-md px-2 py-1"
-                style={{
-                    backgroundColor: "var(--violet-50)",
-                    border: "1px solid var(--violet-100)",
-                }}
-            >
-                <p
-                    className="text-[11px] font-medium leading-snug sm:text-xs"
-                    style={{ color: "var(--violet)" }}
-                >
+            <div className="w-full rounded-md border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-2 py-1">
+                <p className="text-[11px] font-medium leading-snug text-[var(--lp-color-text)] sm:text-xs">
                     Ordenado por puntos:{" "}
                     <span className="font-semibold">
                         {pointsSortOrder === "asc"

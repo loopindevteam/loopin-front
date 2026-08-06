@@ -37,18 +37,20 @@ export default function PlanLimitList({
                 return (
                     <li
                         key={code}
-                        className="flex items-center justify-between gap-2 border-b border-gray-200/60 pb-2 last:border-b-0 last:pb-0"
+                        className="flex items-center justify-between gap-2 border-b border-[var(--lp-color-border)]/60 pb-2 last:border-b-0 last:pb-0"
                     >
-                        <span className="flex min-w-0 items-center gap-2 text-[var(--violet-200)]">
+                        <span className="flex min-w-0 items-center gap-2 text-[var(--lp-color-text-secondary)]">
                             <Icon
-                                className="h-4 w-4 shrink-0 text-[var(--violet)]"
+                                className="h-4 w-4 shrink-0 text-[var(--lp-color-text-secondary)]"
                                 aria-hidden
                             />
                             <span className="truncate">{getPlanLimitLabel(code)}</span>
                         </span>
                         <span
                             className={`shrink-0 font-medium ${
-                                isNegative ? 'text-gray-400' : 'text-[var(--violet)]'
+                                isNegative
+                                    ? 'text-[var(--lp-color-text-secondary)]'
+                                    : 'text-[var(--lp-color-text)]'
                             }`}
                         >
                             {formatted}

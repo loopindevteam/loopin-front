@@ -19,6 +19,7 @@ import type {
 } from '@/types/domain/encargado-register';
 import { useEncargadoRegisterDraft } from '@/context/EncargadoRegisterContext';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { generateUsernameFromName } from '@/lib/auth/generateUsername';
 
 const ENCARGADO_PROFILE_STORAGE_KEY = 'loopin_encargado_profile';
 
@@ -62,6 +63,7 @@ export function useEncargadoManagerSubmit() {
                 }
                 const managerRequest = {
                     ...rest,
+                    usu_username: generateUsernameFromName(es_nom, es_ape),
                     tyc_version: tycVersion,
                 };
                 const result = await registerManagerAction(managerRequest);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import { redirect } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
@@ -7,15 +7,10 @@ import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { z } from "zod";
 import { getOnboardingRedirectTarget } from "@/lib/client/authRedirectTarget";
-import { generateUsernameFromName } from '@/lib/auth/generateUsername';
 
 export const onboardingSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
     apellido: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-    username: z.string()
-        .min(3, "El username debe tener al menos 3 caracteres")
-        .max(20, "El username no puede tener más de 20 caracteres")
-        .regex(/^[a-zA-Z0-9_]+$/, "Solo letras, números y guiones bajos"),
     dni: z.string().min(7, "El DNI debe tener entre 7 y 8 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
     dniConfirmacion: z.string().min(1, "Ingresá nuevamente tu DNI"),
     celular: z.string().optional(),
@@ -55,12 +50,6 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
         isLoading: locationsLoading,
     } = useLocationForm();
 
-    const [usernameGenerated, setUsernameGenerated] = useState(false);
-
-    // Watch para generar username automático
-    const nombre = watch("nombre");
-    const apellido = watch("apellido");
-
     // ============================================================================
     // HANDLER: Logout
     // ============================================================================
@@ -91,28 +80,6 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
             }
         }
     }, [logout]);
-
-    // ============================================================================
-    // EFFECT: Generar username automático
-    // ============================================================================
-    useEffect(() => {
-        const currentUsername = watch("username");
-
-        if (nombre && apellido && (!usernameGenerated || !currentUsername)) {
-            const timer = setTimeout(() => {
-                const autoUsername = generateUsernameFromName(nombre, apellido);
-                setValue("username", autoUsername, { shouldValidate: true });
-                setUsernameGenerated(true);
-            }, 1000);
-
-            return () => clearTimeout(timer);
-        }
-    }, [nombre, apellido, usernameGenerated, setValue, watch]);
-
-    const currentUsername = watch("username");
-    if (!currentUsername && usernameGenerated) {
-        setUsernameGenerated(false);
-    }
 
     if (hasLoadedFromStorage && !authLoading) {
         const target = getOnboardingRedirectTarget({

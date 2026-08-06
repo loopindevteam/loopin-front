@@ -188,13 +188,23 @@ export const useSucursalesCliente = (config: UseSucursalesConfig = {}): UseSucur
         return new Set(ids);
     }, [sucursales]);
 
+    // Set de claves compuestas suc_id-neg_id para lookup O(1) en isAdherida — el Set de
+    // arriba solo indexa por suc_id y no alcanza para el chequeo de ambos campos.
+    const sucursalNegocioKeysSet = useMemo(() => {
+        const keys = sucursales.map(suc => {
+            const sucId = typeof suc.suc_id === 'string' ? parseInt(suc.suc_id, 10) : suc.suc_id;
+            const negId = typeof suc.neg_id === 'string' ? parseInt(suc.neg_id, 10) : suc.neg_id;
+            return `${sucId}-${negId}`;
+        });
+
+        return new Set(keys);
+    }, [sucursales]);
+
     const isAdherida = (sucId: number | string, negId: number | string): boolean => {
         const normalizedSucId = typeof sucId === 'string' ? parseInt(sucId, 10) : sucId;
         const normalizedNegId = typeof negId === 'string' ? parseInt(negId, 10) : negId;
 
-        return sucursales.some(suc =>
-            suc.suc_id === normalizedSucId && suc.neg_id === normalizedNegId
-        );
+        return sucursalNegocioKeysSet.has(`${normalizedSucId}-${normalizedNegId}`);
     };
 
     return {

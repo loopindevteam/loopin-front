@@ -28,7 +28,7 @@ export default function HistorialCanjesPageClient() {
 
     return (
         <>
-            <HistorialCanjesHeader />
+            <HistorialCanjesHeader totalCount={canjesCliente.length} />
 
             <MobileLayout>
                 <Section>
@@ -39,32 +39,37 @@ export default function HistorialCanjesPageClient() {
                                 placeholder="Buscar por producto o ticket..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full py-3 border border-[var(--violet-200)] rounded-lg focus:ring-2 focus:ring-[var(--violet)] focus:border-transparent outline-none"
-                                icon={<Search size={20} className="text-[var(--violet)]" />}
+                                icon={<Search size={20} />}
                             />
                         </div>
                     </div>
 
-                    <div className="hidden md:grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                        <div className="border text-[var(--violet-200)] rounded-lg p-4 text-center">
-                            <p className="text-2xl font-bold text-[var(--violet-200)]">
+                    <div className="mb-6 hidden grid-cols-1 gap-4 sm:grid-cols-3 md:grid">
+                        <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-4 text-center">
+                            <p className="text-2xl font-bold text-[var(--lp-color-text)]">
                                 {canjesCliente.length}
                             </p>
-                            <p className="text-[var(--violet-200)] text-sm">Total de canjes</p>
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                Total de canjes
+                            </p>
                         </div>
-                        <div className="border text-[var(--violet-200)] rounded-lg p-4 text-center">
-                            <p className="text-2xl font-bold text-[var(--violet-200)]">
+                        <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-4 text-center">
+                            <p className="text-2xl font-bold text-[var(--lp-color-text)]">
                                 {canjesFiltrados.length}
                             </p>
-                            <p className="text-[var(--violet-200)] text-sm">Resultados</p>
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                Resultados
+                            </p>
                         </div>
-                        <div className="border text-[var(--violet-200)] rounded-lg p-4 text-center">
-                            <p className="text-2xl font-bold text-[var(--violet-200)]">
+                        <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-4 text-center">
+                            <p className="text-2xl font-bold text-[var(--lp-color-text)]">
                                 {canjesCliente.length > 0
                                     ? new Date(canjesCliente[0]?.can_fecha_canje).getFullYear()
                                     : "2025"}
                             </p>
-                            <p className="text-[var(--violet-200)] text-sm">Último año</p>
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                Último año
+                            </p>
                         </div>
                     </div>
 

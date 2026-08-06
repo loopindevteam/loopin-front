@@ -53,15 +53,16 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
         <>
             <div className="md:hidden">
                 <HeroLayout>
-                    <div className="flex items-center justify-between w-full">
+                    <div className="flex w-full items-center justify-between">
                         <BackButton />
                     </div>
 
-                    <div className="flex items-start justify-between w-full flex-col gap-3">
-                        <h3 className="text-2xl font-semibold text-white">{title}</h3>
+                    <h3 className="w-full truncate text-center text-xl font-semibold text-white sm:text-2xl">
+                        {title}
+                    </h3>
 
-                        {hasItems && (
-                            <>
+                    {hasItems && (
+                        <div data-hero-expand className="flex w-full flex-col gap-3">
                                 <div className="flex items-center justify-between w-full gap-2">
                                     <Input
                                         name="buscar"
@@ -71,11 +72,12 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         value={searchTerm}
                                         onChange={handleChange}
                                         allowOnlyLetters
+                                        variant="onBrand"
                                     />
                                     <span title={getSortTooltip()}>
                                         <Icon
                                             name={nameOrder === 'asc' ? 'up' : 'down'}
-                                            backgroundColor="var(--violet-200)"
+                                            backgroundColor="var(--lp-gradient-brand)"
                                             ariaLabel={getSortTooltip()}
                                             onClick={toggleNameOrder}
                                         />
@@ -89,7 +91,7 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                             value={selectedValue}
                                             onCustomChange={handleCategoryChange}
                                             aria-label="Categoría"
-                                            compact
+                                            variant="onBrand"
                                         />
                                     </div>
                                 )}
@@ -113,9 +115,8 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         )}
                                     </div>
                                 )}
-                            </>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </HeroLayout>
             </div>
 
@@ -123,7 +124,7 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                 <GradientCard>
                     <div className="flex flex-col gap-4">
                         <BackButton />
-                        <h1 className="text-[var(--violet)] text-2xl font-semibold">
+                        <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
                             {title}
                         </h1>
 
@@ -143,9 +144,9 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                     </div>
 
                                     <button type="button"
-                                        className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${nameOrder !== 'none'
-                                                ? 'bg-[var(--violet)] text-white border-[var(--violet)]'
-                                                : 'bg-white border-[var(--violet-100)] text-[var(--violet)] hover:bg-[var(--violet-50)]'
+                                        className={`flex items-center gap-2 px-4 py-2 border rounded-[var(--lp-radius-md)] transition-colors ${nameOrder !== 'none'
+                                                ? 'bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)] border-transparent'
+                                                : 'bg-[var(--lp-color-surface)] border-[var(--lp-color-border)] text-[var(--lp-color-text)] hover:bg-[var(--lp-color-surface-subtle)]'
                                             }`}
                                         onClick={toggleNameOrder}
                                         title={getSortTooltip()}
@@ -168,8 +169,7 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                                 value={selectedValue}
                                                 onCustomChange={handleCategoryChange}
                                                 aria-label="Categoría"
-                                                variant="desktop"
-                                                compact
+                                                variant="input"
                                             />
                                         </div>
                                     )}
@@ -178,17 +178,17 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                 {(searchTerm || nameOrder !== 'none' || selectedValue !== 0) && (
                                     <div className="flex flex-wrap gap-2 text-sm">
                                         {searchTerm && (
-                                            <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
                                                 Buscando: &quot;{searchTerm}&quot;
                                             </span>
                                         )}
                                         {nameOrder !== 'none' && (
-                                            <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
                                                 Orden: {nameOrder === 'asc' ? 'A-Z' : 'Z-A'}
                                             </span>
                                         )}
                                         {selectedValue !== 0 && selectedCategoryLabel && (
-                                            <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
                                                 Categoría: {selectedCategoryLabel}
                                             </span>
                                         )}

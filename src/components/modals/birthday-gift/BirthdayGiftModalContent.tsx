@@ -1,56 +1,60 @@
 "use client";
 
-import { X, Calendar } from "lucide-react";
+import { X, Calendar, Sparkles } from "lucide-react";
 import { m } from "framer-motion";
 import SuperAnimatedGift from "@/components/birthday/SuperAnimatedGift";
 import BirthdayCuponCard from "@/components/birthday/BirthdayCuponCard";
+import { promoSlideClass, promoSliderTrackClass } from "@/components/promoSliderClasses";
 import type { CuponCumpleanos } from "@/types/codigos";
 
 interface BirthdayGiftModalContentProps {
     messageType: "loading" | "error" | "empty" | "gift";
     giftOpened: boolean;
+    isOpening: boolean;
     cuponesCumpleanos: CuponCumpleanos[];
     onGiftClick: () => void;
+    onOpenComplete: () => void;
     onRetry: () => void;
 }
 
 export default function BirthdayGiftModalContent({
     messageType,
     giftOpened,
+    isOpening,
     cuponesCumpleanos,
     onGiftClick,
+    onOpenComplete,
     onRetry,
 }: BirthdayGiftModalContentProps) {
     return (
-        <div className="p-4 sm:p-8 bg-white">
+        <div className="p-4 sm:p-8 pt-2 sm:pt-4">
             {messageType === "loading" && (
                 <div className="text-center">
                     <m.div
-                        className="w-16 h-16 border-4 border-violet rounded-full border-t-transparent mx-auto mb-6"
+                        className="mx-auto mb-6 size-16 rounded-full border-4 border-white/40 border-t-transparent"
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     />
-                    <p className="text-gray-600 text-lg">Cargando regalos mágicos...</p>
+                    <p className="text-lg text-white/90">Cargando regalos mágicos...</p>
                 </div>
             )}
 
             {messageType === "error" && (
                 <div className="text-center">
                     <m.div
-                        className="text-rose mb-6"
+                        className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/10"
                         initial={{ scale: 0.95, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ type: "spring", damping: 10 }}
                     >
-                        <X size={60} className="mx-auto" />
+                        <X size={30} className="text-white" strokeWidth={1.75} />
                     </m.div>
-                    <p className="text-gray-600 mb-6 text-lg">Algo salió mal con la magia...</p>
+                    <p className="mb-6 text-lg text-white/90">Algo salió mal con la magia...</p>
                     <m.button
                         onClick={onRetry}
-                        className="px-6 py-3 bg-gradient-to-r from-violet to-rose text-white rounded-2xl font-semibold shadow-lg"
-                        whileHover={{ scale: 1.05, y: -2 }}
-                        whileTap={{ scale: 0.95 }}
-                        style={{ boxShadow: "0 10px 30px rgba(123,97,255,0.3)" }}
+                        className="rounded-[var(--lp-radius-md)] border border-white/15 bg-white/10 px-6 py-3 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                        whileHover={{ scale: 1.03, y: -2 }}
+                        whileTap={{ scale: 0.97 }}
                     >
                         Intentar de nuevo
                     </m.button>
@@ -60,64 +64,63 @@ export default function BirthdayGiftModalContent({
             {messageType === "empty" && (
                 <div className="text-center">
                     <m.div
-                        className="text-gray-400 mb-6"
-                        initial={{ scale: 0.95, opacity: 0, rotate: -180 }}
+                        className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/10"
+                        initial={{ scale: 0.95, opacity: 0, rotate: -12 }}
                         animate={{ scale: 1, opacity: 1, rotate: 0 }}
                         transition={{ type: "spring", damping: 15 }}
                     >
-                        <Calendar size={60} className="mx-auto" />
+                        <Calendar size={30} className="text-white/80" strokeWidth={1.75} />
                     </m.div>
-                    <p className="text-gray-600 text-lg">Los regalos mágicos aparecen en tu mes especial</p>
+                    <p className="text-lg text-white/90">
+                        Los regalos mágicos aparecen en tu mes especial
+                    </p>
                 </div>
             )}
 
             {messageType === "gift" && (
-                <div className="space-y-8">
+                <div className="space-y-6">
                     {!giftOpened && (
                         <m.div
-                            className="cursor-pointer"
-                            onClick={onGiftClick}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
+                            className={isOpening ? "" : "cursor-pointer"}
+                            onClick={isOpening ? undefined : onGiftClick}
+                            whileHover={isOpening ? undefined : { scale: 1.02 }}
+                            whileTap={isOpening ? undefined : { scale: 0.98 }}
                         >
                             <SuperAnimatedGift
-                                isOpening={giftOpened}
-                                onOpenComplete={() => {}}
+                                isOpening={isOpening}
+                                onOpenComplete={onOpenComplete}
                             />
                             <m.p
-                                className="text-center text-gray-600 font-medium"
-                                animate={{ opacity: [0.7, 1, 0.7] }}
-                                transition={{ duration: 2, repeat: Infinity }}
+                                className="flex items-center justify-center gap-1.5 text-center font-medium text-white/90"
+                                animate={{ opacity: isOpening ? 0 : [0.7, 1, 0.7] }}
+                                transition={{ duration: 2, repeat: isOpening ? 0 : Infinity }}
                             >
-                                ¡Toca para abrir! ✨
+                                <Sparkles size={16} className="text-white/80" />
+                                ¡Toca para abrir!
                             </m.p>
                         </m.div>
                     )}
 
                     {giftOpened && (
                         <m.div
-                            className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full min-w-0"
+                            className="w-full min-w-0"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ delay: 0.5 }}
+                            transition={{ duration: 0.4 }}
                         >
-                            {cuponesCumpleanos.map((cupon, index) => (
-                                <BirthdayCuponCard
-                                    key={cupon.cod_prom_publico}
-                                    cupon={cupon}
-                                    index={index}
-                                />
-                            ))}
+                            <div
+                                className={`${promoSliderTrackClass} md:justify-center`}
+                            >
+                                {cuponesCumpleanos.map((cupon, index) => (
+                                    <div
+                                        key={cupon.cod_prom_publico}
+                                        className={promoSlideClass}
+                                    >
+                                        <BirthdayCuponCard cupon={cupon} index={index} />
+                                    </div>
+                                ))}
+                            </div>
                         </m.div>
-                    )}
-
-                    {cuponesCumpleanos.length === 0 && (
-                        <div className="text-center">
-                            <SuperAnimatedGift
-                                isOpening={false}
-                                onOpenComplete={() => {}}
-                            />
-                        </div>
                     )}
                 </div>
             )}

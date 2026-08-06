@@ -9,34 +9,44 @@ import Link from "next/link";
 import { Ticket } from "lucide-react";
 
 interface OffMainContainerProps {
-    neg_id: number;
-    suc_id: number;
+    /** Optional: when set, try branch-specific promos first. */
+    neg_id?: number;
+    suc_id?: number;
 }
 
 export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerProps) {
+    const hasBranch = typeof neg_id === "number" && typeof suc_id === "number";
+
     const {
         codigosPromocionales,
         loadingPromocionales,
         errorPromocionales,
     } = useCodigoGenerado(
         null,
-        'activos',
-        neg_id,
-        suc_id,
-        true
+        "activos",
+        hasBranch ? neg_id : null,
+        hasBranch ? suc_id : null,
+        hasBranch
     );
 
-    const shouldLoadPublicos = !loadingPromocionales && codigosPromocionales.length === 0;
+    const shouldLoadPublicos =
+        !hasBranch || (!loadingPromocionales && codigosPromocionales.length === 0);
+
     const {
         codigosPromocionales: codigosPublicos,
         loading: loadingPublicos,
         error: errorPublicos,
     } = useTodosCodigosPromocionales(shouldLoadPublicos);
 
-    const usandoFallbackPublicos = shouldLoadPublicos;
-    const codigosParaMostrar = usandoFallbackPublicos ? codigosPublicos : codigosPromocionales;
-    const isLoading = loadingPromocionales || (usandoFallbackPublicos && loadingPublicos);
-    const error = errorPromocionales || (usandoFallbackPublicos ? errorPublicos : null);
+    const usandoFallbackPublicos = !hasBranch || shouldLoadPublicos;
+    const codigosParaMostrar =
+        hasBranch && !usandoFallbackPublicos ? codigosPromocionales : codigosPublicos;
+    const isLoading =
+        (hasBranch && loadingPromocionales) ||
+        (usandoFallbackPublicos && loadingPublicos);
+    const error =
+        (hasBranch ? errorPromocionales : null) ||
+        (usandoFallbackPublicos ? errorPublicos : null);
 
     if (isLoading) {
         return (
@@ -54,8 +64,10 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
 
     if (error) {
         return (
-            <div className="flex items-start justify-start w-full">
-                <p className="text-start text-sm text-red-500">Error al cargar códigos promocionales: {error}</p>
+            <div className="flex w-full items-start justify-start">
+                <p className="text-start text-sm text-red-500">
+                    Error al cargar códigos promocionales: {error}
+                </p>
             </div>
         );
     }
@@ -66,7 +78,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
                 <EmptyState icon={Ticket} message="No hay ofertas por ahora" />
                 <Link
                     href="/promociones"
-                    className="inline-flex items-center gap-1 border-b border-[var(--violet-100)] text-sm font-semibold text-[var(--violet-200)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)] group"
+                    className="group inline-flex items-center gap-1 border-b border-[var(--violet-100)] text-sm font-semibold text-[var(--violet-200)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)]"
                 >
                     Ver todas las promociones
                     <svg
@@ -75,7 +87,12 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                     >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 8l4 4m0 0l-4 4m4-4H3"
+                        />
                     </svg>
                 </Link>
             </div>

@@ -59,7 +59,7 @@ export default function PlanPricingStack({
                     <button
                         type="button"
                         onClick={onRetry}
-                        className="text-sm font-medium text-[var(--violet)] underline"
+                        className="text-sm font-medium text-[var(--lp-color-action-primary)] underline"
                     >
                         Reintentar
                     </button>

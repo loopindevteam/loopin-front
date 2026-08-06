@@ -3,8 +3,9 @@
 import React from "react";
 import { Coins, Users, Shuffle } from "lucide-react";
 import Input from "@/components/ui/inputs/Input";
-import Button from "@/components/ui/buttons/Button";
 import { FieldErrors, UseFormHandleSubmit, UseFormRegister, UseFormSetValue } from "react-hook-form";
+import { PANEL_CONTROL_RADIUS } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 interface FormData {
     cod_pun_publico: string;
@@ -34,16 +35,21 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
     onGenerateCode,
     onSubmit,
 }) => (
-    <div className={`space-y-6 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-        <form onSubmit={onSubmit} className="space-y-6">
+    <div
+        className={`shrink-0 transition-opacity duration-300 ${
+            isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0"
+        }`}
+    >
+        <form onSubmit={onSubmit} className="w-full space-y-3">
             <div>
-                <label className="mb-2 block text-sm font-light text-[var(--violet-100)]">
+                <label className="mb-1 block text-sm font-medium text-[var(--lp-color-text)]">
                     Código del cupón *
                 </label>
-                <div className="flex items-start gap-2">
+                <div className="flex items-stretch gap-2">
                     <div className="min-w-0 flex-1">
                         <Input
-                            variant="modal"
+                            variant="desktop"
+                            compact
                             {...register("cod_pun_publico")}
                             placeholder="PUNTOS2024"
                             error={errors.cod_pun_publico?.message}
@@ -55,64 +61,69 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                             }}
                         />
                     </div>
-                    <Button
+                    <button
                         type="button"
                         onClick={onGenerateCode}
-                        className="h-[46px] w-[46px] shrink-0 p-0 hover:text-[var(--violet-100)]"
                         disabled={isSubmitting}
                         aria-label="Generar código aleatorio"
+                        title="Generar código"
+                        className={cn(
+                            "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 border border-[var(--lp-color-success-border)] bg-[var(--lp-color-success-surface)] px-3 text-sm font-semibold text-[var(--lp-color-success)] transition-colors",
+                            "hover:bg-[var(--lp-green-100)] disabled:pointer-events-none disabled:opacity-50",
+                            PANEL_CONTROL_RADIUS
+                        )}
                     >
-                        <Shuffle size={20} />
-                    </Button>
+                        <Shuffle size={18} strokeWidth={2.25} aria-hidden />
+                        <span className="hidden sm:inline">Generar</span>
+                    </button>
                 </div>
-                <p className="text-xs text-[var(--violet-300)] mt-1">
-                    Solo letras mayúsculas y números. Máximo 20 caracteres.
+                <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
+                    Solo mayúsculas y números · máx. 20
                 </p>
             </div>
 
-            <div>
-                <Input
-                    label="Cantidad de puntos *"
-                    variant="modal"
-                    type="number"
-                    min="1"
-                    max="100000"
-                    {...register("cod_pun_cant", { valueAsNumber: true })}
-                    error={errors.cod_pun_cant?.message}
-                    placeholder="50"
-                    icon={<Coins size={16} />}
-                />
-                <p className="text-xs text-[var(--violet-300)] mt-1">
-                    Cantidad de puntos que otorgará cada canje del cupón.
-                </p>
+            <div className="grid grid-cols-2 gap-3">
+                <div className="min-w-0">
+                    <Input
+                        label="Cantidad de puntos *"
+                        variant="desktop"
+                        compact
+                        type="number"
+                        min="1"
+                        max="100000"
+                        {...register("cod_pun_cant", { valueAsNumber: true })}
+                        error={errors.cod_pun_cant?.message}
+                        placeholder="50"
+                        icon={<Coins size={16} />}
+                    />
+                </div>
+
+                <div className="min-w-0">
+                    <Input
+                        label="Usos máximos *"
+                        variant="desktop"
+                        compact
+                        type="number"
+                        min="1"
+                        max="10000"
+                        {...register("cod_pun_uso_max", { valueAsNumber: true })}
+                        error={errors.cod_pun_uso_max?.message}
+                        placeholder="100"
+                        icon={<Users size={16} />}
+                    />
+                </div>
             </div>
 
             <div className="cupon-modal-datetime">
                 <Input
                     label="Fecha de expiración *"
-                    variant="modal"
+                    variant="desktop"
+                    compact
                     type="datetime-local"
                     className="w-full"
                     {...register("cod_pun_fecha_expiracion")}
                     error={errors.cod_pun_fecha_expiracion?.message}
                 />
-            </div>
-
-            <div>
-                <Input
-                    label="Usos máximos *"
-                    variant="modal"
-                    type="number"
-                    min="1"
-                    max="10000"
-                    {...register("cod_pun_uso_max", { valueAsNumber: true })}
-                    error={errors.cod_pun_uso_max?.message}
-                    placeholder="100"
-                    icon={<Users size={16} />}
-                />
-                <p className="text-xs text-[var(--violet-300)] mt-1">
-                    Número de veces que el cupón puede ser utilizado.
-                </p>
             </div>
         </form>
     </div>

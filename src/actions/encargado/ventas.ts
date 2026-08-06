@@ -5,7 +5,7 @@ import type {
     CompraAnularResponse,
     CompraFormData,
 } from '@/types/venta';
-import { requireRole } from '@/lib/server/auth/requireAuth';
+import { requireAnyRole, requireRole } from '@/lib/server/auth/requireAuth';
 import { serverFetch } from '@/lib/server/api/serverFetch';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
 import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
@@ -18,12 +18,30 @@ function revalidateVentaTags() {
 export async function createVentaAction(
     data: CompraFormData
 ): Promise<ActionResult<CompraAltaResponse>> {
-    const session = await requireRole('encargado');
+    const session = await requireAnyRole(['encargado', 'operativo']);
     return toActionResult(async () => {
+        const hasDni = typeof data.usu_cli_dni === 'string' && data.usu_cli_dni.trim().length > 0;
+        const hasCliId = typeof data.cli_id === 'number' && Number.isFinite(data.cli_id);
+        if (hasDni === hasCliId) {
+            throw new Error('Indicá exactamente un identificador de cliente (DNI o nº de cliente).');
+        }
+
+        const body = hasDni
+            ? {
+                  usu_cli_dni: data.usu_cli_dni!.trim(),
+                  com_nro_ticket: data.com_nro_ticket,
+                  com_monto: data.com_monto,
+              }
+            : {
+                  cli_id: data.cli_id,
+                  com_nro_ticket: data.com_nro_ticket,
+                  com_monto: data.com_monto,
+              };
+
         const result = await serverFetch<CompraAltaResponse>('/compras/alta', {
             method: 'POST',
             token: session.token,
-            body: JSON.stringify(data),
+            body: JSON.stringify(body),
         });
         revalidateVentaTags();
         return result;

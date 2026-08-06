@@ -40,19 +40,27 @@ export class CuponService {
     }
 
     /**
-     * Obtiene códigos promocionales por encargado y estado
-     * @param estado Estado del cupón (1=ACTIVO, 4=AGOTADO, 6=CANCELADO)
+     * Obtiene códigos promocionales del encargado.
+     * `estado` opcional: 1 activo, 3 expirado, 4 agotado, 5 pausado, 6 cancelado.
+     * Sin filtro: hasta 1000 de esos estados.
      */
-    async getCodigosPromocionales(estado: number = 1): Promise<ApiResponsePromocional> {
-        return this.api.get<ApiResponsePromocional>(`/codigos_promocion/encargado/${estado}`);
+    async getCodigosPromocionales(estado?: number): Promise<ApiResponsePromocional> {
+        const qs =
+            estado != null ? `?estado=${encodeURIComponent(String(estado))}` : '';
+        return this.api.get<ApiResponsePromocional>(
+            `/codigos_promocion/encargado${qs}`
+        );
     }
 
     /**
-     * Obtiene códigos de puntos por encargado y estado
-     * @param estado Estado del cupón (1=ACTIVO, 4=AGOTADO, 6=CANCELADO)
+     * Obtiene códigos de puntos del encargado.
+     * `estado` opcional: 1 activo, 3 expirado, 4 agotado, 5 pausado, 6 cancelado.
+     * Sin filtro: hasta 1000 de esos estados.
      */
-    async getCodigosPuntos(estado: number = 1): Promise<ApiResponsePuntos> {
-        return this.api.get<ApiResponsePuntos>(`/codigos_puntos/encargado/${estado}`);
+    async getCodigosPuntos(estado?: number): Promise<ApiResponsePuntos> {
+        const qs =
+            estado != null ? `?estado=${encodeURIComponent(String(estado))}` : '';
+        return this.api.get<ApiResponsePuntos>(`/codigos_puntos/encargado${qs}`);
     }
 
     /**

@@ -11,7 +11,6 @@ export function useEncargadoManagerForm() {
         defaultValues: {
             es_nom: '',
             es_ape: '',
-            usu_username: '',
             usu_cel: '',
             usu_dni: '',
             usu_loc_id: 9999,

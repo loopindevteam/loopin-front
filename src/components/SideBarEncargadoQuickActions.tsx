@@ -2,6 +2,7 @@
 
 import { Gift, ShoppingBag } from "lucide-react";
 import { GlassmorphismButton } from "@/components/ui/buttons/ButtonGlass";
+import { PANEL_CONTROL_RADIUS, PANEL_GLASS_TONE } from "@/lib/ui/panelChrome";
 
 interface SideBarEncargadoQuickActionsProps {
     isExpanded: boolean;
@@ -9,8 +10,7 @@ interface SideBarEncargadoQuickActionsProps {
     onNewCanje: () => void;
 }
 
-const COLLAPSED_BTN =
-    "flex h-10 w-10 items-center justify-center rounded-lg border backdrop-blur-sm transition-all duration-200 hover:scale-105";
+const COLLAPSED_BTN = `flex h-10 w-10 items-center justify-center ${PANEL_CONTROL_RADIUS} border backdrop-blur-sm transition-all duration-200 hover:scale-105 ${PANEL_GLASS_TONE.default}`;
 
 export default function SideBarEncargadoQuickActions({
     isExpanded,
@@ -47,7 +47,7 @@ export default function SideBarEncargadoQuickActions({
                 title="Nueva venta"
                 aria-label="Nueva venta"
                 onClick={onNewVenta}
-                className={`${COLLAPSED_BTN} border-blue-300/20 bg-blue-500/20 text-blue-100 hover:bg-blue-500/30`}
+                className={COLLAPSED_BTN}
             >
                 <ShoppingBag size={20} />
             </button>
@@ -56,7 +56,7 @@ export default function SideBarEncargadoQuickActions({
                 title="Nuevo canje"
                 aria-label="Nuevo canje"
                 onClick={onNewCanje}
-                className={`${COLLAPSED_BTN} border-orange-300/20 bg-orange-500/20 text-orange-100 hover:bg-orange-500/30`}
+                className={COLLAPSED_BTN}
             >
                 <Gift size={20} />
             </button>

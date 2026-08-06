@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import { Building, MapPin, Phone, Tag, Palette } from 'lucide-react';
 import { Controller } from 'react-hook-form';
-import Button from '@/components/ui/buttons/Button';
 import Input from '@/components/ui/inputs/Input';
 import RelacionPuntosInput from '@/components/ui/inputs/RelacionPuntosInput';
 import { Select } from '@/components/ui/inputs/Select';
+import { StatusBadge, type StatusBadgeTone } from '@/components/ui/StatusBadge';
 import { COMMERCE_PAGE } from '@/lib/business/commerce';
 import { resolveBrandColor } from '@/lib/business/brand';
 import { useCommerceEditFlow } from '@/hooks/commerce/useCommerceEditFlow';
@@ -19,13 +19,15 @@ import {
 import RelacionPuntosConfirmModal from './RelacionPuntosConfirmModal';
 import UnsavedChangesDialog from '@/components/modals/UnsavedChangesDialog';
 import { useUnsavedEditGuard } from '@/hooks/useUnsavedEditGuard';
+import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
-const BADGE_CLASSES: Record<CommercePublicationState, string> = {
-    under_review: 'bg-sky-50 text-sky-800 border-sky-200',
-    rejected: 'bg-red-50 text-red-700 border-red-200',
-    not_published: 'bg-amber-50 text-amber-800 border-amber-200',
-    published: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    unknown: 'bg-gray-100 text-gray-700 border-gray-200',
+const BADGE_TONE: Record<CommercePublicationState, StatusBadgeTone> = {
+    under_review: 'info',
+    rejected: 'danger',
+    not_published: 'warning',
+    published: 'success',
+    unknown: 'neutral',
 };
 
 export default function CommerceEditForm() {
@@ -74,55 +76,55 @@ export default function CommerceEditForm() {
     }
 
     return (
-        <>
+        <div className="min-w-0">
             <div
                 id={COMMERCE_PUBLICATION_STATUS_ID}
-                className="scroll-mt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+1rem)] rounded-lg border border-gray-200 bg-white p-6"
+                className="scroll-mt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+1rem)] rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-5 sm:p-6"
             >
                 <div className="mb-4 flex items-start justify-between gap-4">
-                    <div className="flex items-center space-x-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--violet)]">
-                            <Building className="h-5 w-5 text-white" />
+                    <div className="flex min-w-0 items-start gap-3">
+                        <div
+                            className={cn(
+                                'flex size-9 shrink-0 items-center justify-center border border-[var(--lp-brand-200)] bg-[var(--lp-color-action-secondary)] text-[var(--lp-color-action-primary)]',
+                                PANEL_CONTROL_RADIUS
+                            )}
+                        >
+                            <Building className="size-4" aria-hidden />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-lg font-semibold text-gray-900">
+                                <h3 className="text-base font-semibold text-[var(--lp-color-text)] sm:text-lg">
                                     {COMMERCE_PAGE.editTitle}
                                 </h3>
-                                <span
-                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${BADGE_CLASSES[commerceState]}`}
-                                >
+                                <StatusBadge tone={BADGE_TONE[commerceState]}>
                                     {COMMERCE_PAGE.publicationBadge[commerceState]}
-                                </span>
+                                </StatusBadge>
                             </div>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
                                 {COMMERCE_PAGE.editSubtitle}
                             </p>
-                            <p className="mt-1 text-sm text-gray-600">
-                                {
-                                    COMMERCE_PAGE.publicationStatusHint[
-                                        commerceState
-                                    ]
-                                }
+                            <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                                {COMMERCE_PAGE.publicationStatusHint[commerceState]}
                             </p>
                         </div>
                     </div>
                     {canEdit && !isEditing ? (
-                        <Button
+                        <button
                             type="button"
-                            variant="secondary"
-                            size="sm"
                             onClick={() => setIsEditing(true)}
+                            className={cn(panelToolbarBtnClass('quiet'), 'shrink-0')}
                         >
                             {COMMERCE_PAGE.editButton}
-                        </Button>
+                        </button>
                     ) : null}
                 </div>
 
-                <form onSubmit={handleSave} className="space-y-4">
+                <form onSubmit={handleSave} className="space-y-3">
                     <Input
                         type="text"
                         label="Nombre del comercio"
+                        variant="desktop"
+                        compact
                         disabled={!isEditing}
                         readOnly={!isEditing}
                         error={errors.suc_nom?.message}
@@ -132,7 +134,9 @@ export default function CommerceEditForm() {
                     <Input
                         type="text"
                         label="Dirección"
-                        icon={<MapPin />}
+                        variant="desktop"
+                        compact
+                        icon={<MapPin size={16} />}
                         disabled={!isEditing}
                         readOnly={!isEditing}
                         error={errors.suc_dir?.message}
@@ -142,7 +146,9 @@ export default function CommerceEditForm() {
                     <Input
                         type="text"
                         label="Celular de contacto"
-                        icon={<Phone />}
+                        variant="desktop"
+                        compact
+                        icon={<Phone size={16} />}
                         disabled={!isEditing}
                         readOnly={!isEditing}
                         error={errors.suc_cel?.message}
@@ -156,9 +162,10 @@ export default function CommerceEditForm() {
                                 name="rub_id"
                                 render={({ field }) => (
                                     <Select
-                                        variant="input"
+                                        variant="desktop"
+                                        compact
                                         label="Rubro"
-                                        icon={<Tag />}
+                                        icon={<Tag size={16} />}
                                         options={rubroOptions}
                                         value={field.value || ''}
                                         onCustomChange={(value) =>
@@ -175,7 +182,8 @@ export default function CommerceEditForm() {
                             />
 
                             <Select
-                                variant="input"
+                                variant="desktop"
+                                compact
                                 label="Provincia"
                                 options={location.provinciaOptions}
                                 value={location.selectedProvincia ?? ''}
@@ -190,7 +198,8 @@ export default function CommerceEditForm() {
                                 name="loc_id"
                                 render={({ field }) => (
                                     <Select
-                                        variant="input"
+                                        variant="desktop"
+                                        compact
                                         label="Localidad"
                                         options={location.localidadOptions}
                                         value={field.value || ''}
@@ -215,7 +224,9 @@ export default function CommerceEditForm() {
                             <Input
                                 type="text"
                                 label="Rubro"
-                                icon={<Tag />}
+                                variant="desktop"
+                                compact
+                                icon={<Tag size={16} />}
                                 value={displayData.rub_nom ?? '—'}
                                 disabled
                                 readOnly
@@ -223,7 +234,9 @@ export default function CommerceEditForm() {
                             <Input
                                 type="text"
                                 label="Localidad"
-                                icon={<MapPin />}
+                                variant="desktop"
+                                compact
+                                icon={<MapPin size={16} />}
                                 value={displayData.loc_nom ?? '—'}
                                 disabled
                                 readOnly
@@ -256,9 +269,9 @@ export default function CommerceEditForm() {
                                 <div className="space-y-2">
                                     <label
                                         htmlFor="suc-color-picker"
-                                        className="block text-sm font-medium text-gray-500"
+                                        className="block text-sm font-medium text-[var(--lp-color-text-secondary)]"
                                     >
-                                        <Palette className="mr-1 inline h-4 w-4" />
+                                        <Palette className="mr-1 inline size-4" />
                                         {COMMERCE_PAGE.brandColorLabel}
                                     </label>
                                     <div className="flex flex-wrap items-center gap-3">
@@ -273,30 +286,37 @@ export default function CommerceEditForm() {
                                                 )
                                             }
                                             aria-label={COMMERCE_PAGE.brandColorLabel}
-                                            className="h-11 w-12 cursor-pointer rounded-lg border border-gray-300 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className={cn(
+                                                'h-9 w-12 cursor-pointer border border-[var(--lp-color-border)] disabled:cursor-not-allowed disabled:opacity-60',
+                                                PANEL_CONTROL_RADIUS
+                                            )}
                                         />
-                                        <Input
-                                            type="text"
-                                            value={field.value}
-                                            disabled={!isEditing}
-                                            readOnly={!isEditing}
-                                            onChange={(event) =>
-                                                field.onChange(event.target.value)
-                                            }
-                                            error={errors.suc_color?.message}
-                                            className="flex-1"
-                                        />
+                                        <div className="min-w-0 flex-1">
+                                            <Input
+                                                type="text"
+                                                variant="desktop"
+                                                compact
+                                                value={field.value}
+                                                disabled={!isEditing}
+                                                readOnly={!isEditing}
+                                                onChange={(event) =>
+                                                    field.onChange(event.target.value)
+                                                }
+                                                error={errors.suc_color?.message}
+                                            />
+                                        </div>
                                         <div
-                                            className="h-11 min-w-16 rounded-lg border border-gray-200 px-3 text-xs font-medium text-white shadow-sm"
+                                            className={cn(
+                                                'flex h-9 min-w-16 items-center justify-center border border-[var(--lp-color-border)] px-3 text-xs font-medium text-white',
+                                                PANEL_CONTROL_RADIUS
+                                            )}
                                             style={{ backgroundColor: preview }}
                                             title="Vista previa en credenciales"
                                         >
-                                            <span className="flex h-full items-center justify-center">
-                                                Preview
-                                            </span>
+                                            Preview
                                         </div>
                                     </div>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-[var(--lp-color-text-secondary)]">
                                         {COMMERCE_PAGE.brandColorHint}
                                     </p>
                                 </div>
@@ -305,20 +325,24 @@ export default function CommerceEditForm() {
                     />
 
                     {isEditing ? (
-                        <div className="flex flex-wrap gap-3 pt-2">
-                            <Button type="submit" disabled={isSaving}>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                            <button
+                                type="submit"
+                                disabled={isSaving}
+                                className={panelToolbarBtnClass('primary')}
+                            >
                                 {isSaving
                                     ? COMMERCE_PAGE.savingButton
                                     : COMMERCE_PAGE.saveButton}
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                                 type="button"
-                                variant="secondary"
                                 onClick={confirmExitEdit}
                                 disabled={isSaving}
+                                className={panelToolbarBtnClass('quiet')}
                             >
                                 {COMMERCE_PAGE.cancelButton}
-                            </Button>
+                            </button>
                         </div>
                     ) : null}
                 </form>
@@ -332,6 +356,6 @@ export default function CommerceEditForm() {
                 isSaving={isSaving}
             />
             <UnsavedChangesDialog {...dialog} />
-        </>
+        </div>
     );
 }

@@ -28,8 +28,13 @@ export default function AdminKpiGrid({ items }: AdminKpiGridProps) {
                         key={item.id}
                         className={
                             isPrimary
-                                ? 'rounded-3xl bg-[var(--violet)] p-5 text-white shadow-xl'
-                                : 'rounded-3xl border border-[var(--violet-0)] bg-white p-5 shadow-sm'
+                                ? 'rounded-[var(--lp-radius-lg)] p-5 text-white shadow-[var(--lp-shadow-md)]'
+                                : 'rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-5 shadow-[var(--lp-shadow-sm)]'
+                        }
+                        style={
+                            isPrimary
+                                ? { background: 'var(--lp-gradient-brand)' }
+                                : undefined
                         }
                     >
                         <p

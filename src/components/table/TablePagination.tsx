@@ -1,7 +1,8 @@
 import React from 'react';
-import Button from '../ui/buttons/Button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CursorPaginationState } from '@/types/api/common.types';
+import { panelToolbarBtnClass, PANEL_CONTROL_RADIUS } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface TablePaginationProps {
     pagination: CursorPaginationState;
@@ -35,7 +36,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               : 'Sin resultados';
 
     return (
-        <div className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-2 px-2 sm:px-4 py-2 bg-white border-t border-gray-200">
+        <div className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-2 bg-[var(--lp-color-surface)] px-3 py-2.5 sm:px-4">
             <div className="flex min-w-0 flex-1 items-center gap-2">
                 {onLimiteChange && (
                     <label className="flex items-center gap-1.5 whitespace-nowrap">
@@ -43,7 +44,11 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
                             value={limite}
                             onChange={handleLimiteChange}
                             aria-label="Filas por página"
-                            className="h-7 min-w-[2.75rem] rounded border border-gray-200 bg-white px-1.5 text-xs text-gray-700 shadow-sm focus:border-[var(--violet)] focus:outline-none focus:ring-1 focus:ring-[var(--violet)]"
+                            className={cn(
+                                'h-9 min-w-[3rem] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-2 text-sm text-[var(--lp-color-text)]',
+                                'focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20',
+                                PANEL_CONTROL_RADIUS
+                            )}
                         >
                             {LIMITE_OPTIONS.map((n) => (
                                 <option key={n} value={n}>
@@ -53,39 +58,35 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
                         </select>
                     </label>
                 )}
-                <span className="text-[10px] sm:text-xs text-gray-400 truncate">
+                <span className="truncate text-xs text-[var(--lp-color-text-secondary)]">
                     {label}
                 </span>
             </div>
 
-            <div className="flex items-center gap-1">
-                <Button
+            <div className="flex items-center gap-1.5">
+                <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
                     onClick={() => onPrev?.()}
                     disabled={!canGoBack || !onPrev}
-                    className="h-8 gap-1 px-2 text-[10px] sm:text-xs"
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1 px-2 sm:px-3')}
                     aria-label="Página anterior"
                 >
                     <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                     <span className="hidden sm:inline">Anterior</span>
-                </Button>
+                </button>
 
-                <Button
+                <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
                     onClick={() => {
                         if (siguiente_cursor != null) onNext?.(siguiente_cursor);
                     }}
                     disabled={!hay_mas || siguiente_cursor == null || !onNext}
-                    className="h-8 gap-1 px-2 text-[10px] sm:text-xs"
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1 px-2 sm:px-3')}
                     aria-label="Página siguiente"
                 >
                     <span className="hidden sm:inline">Siguiente</span>
                     <ChevronRight className="h-4 w-4" strokeWidth={2} />
-                </Button>
+                </button>
             </div>
         </div>
     );

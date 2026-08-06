@@ -30,22 +30,29 @@ export default function ComercioStickyHeader({
                 isExpanded ? "md:pl-80" : "md:pl-20"
             }`}
         >
-            <div className="flex items-center gap-3 border-b border-[var(--violet-100)] bg-white/90 px-8 py-3 shadow-sm backdrop-blur-sm">
+            <div className="flex items-center gap-3 border-b border-[var(--lp-color-border)] bg-[var(--lp-color-surface)]/90 px-8 py-3 shadow-sm backdrop-blur-sm">
                 <SafeImage
                     src={getCleanUrl(logoUrl)}
                     alt={`Logo de ${nombre}`}
-                    className="h-10 w-10 shrink-0 rounded-full border border-gray-100 bg-white object-contain"
+                    className="h-10 w-10 shrink-0 rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] object-contain"
                     width={40}
                     height={40}
                     sizes={fixedSizePx(40)}
                 />
-                <span className="truncate font-semibold text-[var(--violet)]">{nombre}</span>
-                <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-[var(--violet-50)] px-4 py-1.5">
-                    <StarIcon className="h-5 w-5 text-[var(--violet)]" fill="currentColor" />
-                    <span className="text-lg font-bold leading-none text-[var(--violet)]">
+                <span className="truncate font-semibold text-[var(--lp-color-text)]">
+                    {nombre}
+                </span>
+                <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-4 py-1.5">
+                    <StarIcon
+                        className="h-5 w-5 text-[var(--commerce-brand,var(--lp-color-action-primary))]"
+                        fill="currentColor"
+                    />
+                    <span className="text-lg font-bold leading-none text-[var(--lp-color-text)]">
                         {puntos}
                     </span>
-                    <span className="text-xs text-gray-500">puntos</span>
+                    <span className="text-xs text-[var(--lp-color-text-secondary)]">
+                        puntos
+                    </span>
                 </div>
             </div>
         </div>

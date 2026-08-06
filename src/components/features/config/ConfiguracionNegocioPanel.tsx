@@ -9,19 +9,23 @@ export default function ConfiguracionNegocioPanel() {
 
     if (loading && !comercioData) {
         return (
-            <div className="flex justify-center items-center h-40 text-gray-500">
+            <div className="flex h-40 items-center justify-center text-[var(--lp-color-text-secondary)]">
                 Cargando comercio...
             </div>
         );
     }
 
     return (
-        <div className="max-w-2xl space-y-6">
-            <ConfiguracionLogoCard
-                logoUrl={comercioData?.suc_url_foto}
-                nombre={comercioData?.suc_nom}
-            />
-            <CommerceEditForm />
+        <div className="grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:items-start">
+            <div className="min-w-0 self-start">
+                <CommerceEditForm />
+            </div>
+            <div className="self-start">
+                <ConfiguracionLogoCard
+                    logoUrl={comercioData?.suc_url_foto}
+                    nombre={comercioData?.suc_nom}
+                />
+            </div>
         </div>
     );
 }

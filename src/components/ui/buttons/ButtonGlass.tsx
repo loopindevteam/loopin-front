@@ -1,4 +1,11 @@
-import React from 'react';
+"use client";
+
+import React from "react";
+import {
+    PANEL_CONTROL_RADIUS,
+    PANEL_GLASS_TONE,
+    type PanelGlassTone,
+} from "@/lib/ui/panelChrome";
 
 interface GlassmorphismButtonProps {
     icon?: React.ReactNode | string;
@@ -6,64 +13,65 @@ interface GlassmorphismButtonProps {
     onClick?: () => void;
     className?: string;
     disabled?: boolean;
-    size?: 'sm' | 'md' | 'lg';
-    variant?: 'default' | 'success' | 'warning' | 'danger' | 'info';
+    size?: "sm" | "md" | "lg";
+    /** Semántica visual; el shell es siempre la misma familia glass. */
+    variant?: "default" | "success" | "warning" | "danger" | "info";
 }
 
-const GLASS_SIZE_CLASSES = {
-    sm: 'p-2',
-    md: 'p-3',
-    lg: 'p-4'
+const SIZE_PAD = {
+    sm: "p-2.5 gap-1",
+    md: "p-3 gap-1.5",
+    lg: "p-4 gap-2",
 } as const;
 
-const GLASS_VARIANT_CLASSES = {
-    default: 'bg-white/10 border-white/10 text-white hover:bg-white/20',
-    success: 'bg-green-500/20 border-green-300/20 text-green-100 hover:bg-green-500/30',
-    warning: 'bg-orange-500/20 border-orange-300/20 text-orange-100 hover:bg-orange-500/30',
-    danger: 'bg-red-500/20 border-red-300/20 text-red-100 hover:bg-red-500/30',
-    info: 'bg-blue-500/20 border-blue-300/20 text-blue-100 hover:bg-blue-500/30'
+const LABEL_SIZE = {
+    sm: "text-xs",
+    md: "text-sm",
+    lg: "text-base",
 } as const;
 
-const GLASS_ICON_SIZE_CLASSES = {
-    sm: 'text-xs',
-    md: 'text-xs',
-    lg: 'text-sm'
-} as const;
+function toneFromVariant(
+    variant: NonNullable<GlassmorphismButtonProps["variant"]>,
+): PanelGlassTone {
+    if (variant === "danger") return "danger";
+    return "default";
+}
 
-const GLASS_LABEL_SIZE_CLASSES = {
-    sm: 'text-sm',
-    md: 'text-lg',
-    lg: 'text-xl'
-} as const;
-
+/**
+ * Acción rápida sobre brand (Venta / Canje).
+ * Misma familia que Configurar/Salir: glass + --lp-radius-md.
+ */
 export const GlassmorphismButton: React.FC<GlassmorphismButtonProps> = ({
-    icon = '+',
+    icon = "+",
     label,
     onClick,
-    className = '',
+    className = "",
     disabled = false,
-    size = 'md',
-    variant = 'default'
+    size = "md",
+    variant = "default",
 }) => {
+    const tone = toneFromVariant(variant);
+
     return (
         <button
             type="button"
             disabled={disabled}
             onClick={onClick}
             className={`
-                flex flex-col items-center justify-center gap-1
-                ${GLASS_SIZE_CLASSES[size]}
-                ${GLASS_VARIANT_CLASSES[variant]}
-                rounded-lg backdrop-blur-sm border cursor-pointer
-                transition-all duration-200 scale-100 hover:scale-105
-                ${disabled ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}
+                flex w-full flex-col items-center justify-center
+                ${SIZE_PAD[size]}
+                ${PANEL_CONTROL_RADIUS}
+                ${PANEL_GLASS_TONE[tone]}
+                border backdrop-blur-sm
+                transition-all duration-200
+                ${disabled ? "cursor-not-allowed opacity-50" : "hover:scale-[1.02]"}
                 ${className}
             `}
         >
-            <div className={`flex items-center justify-center opacity-80 ${GLASS_ICON_SIZE_CLASSES[size]}`}>
+            <div className="flex items-center justify-center text-white/90 opacity-90">
                 {icon}
             </div>
-            <div className={`${GLASS_LABEL_SIZE_CLASSES[size]} font-bold leading-none`}>
+            <div className={`${LABEL_SIZE[size]} font-semibold leading-none text-white`}>
                 {label}
             </div>
         </button>

@@ -8,8 +8,7 @@ type AuthState =
     | { type: 'UNAUTHENTICATED' }
     | { type: 'EMAIL_NOT_VERIFIED'; firebaseUser: User }
     | { type: 'NEEDS_ONBOARDING'; firebaseUser: User | null; token: string }
-    | { type: 'AUTHENTICATED'; firebaseUser: User | null; token: string; role: AuthRole; profile: AuthUserProfile }
-    | { type: 'UPDATE_LOADING' }; // 🆕 Para forzar re-renders
+    | { type: 'AUTHENTICATED'; firebaseUser: User | null; token: string; role: AuthRole; profile: AuthUserProfile };
 
 interface AuthStore {
     // Estado principal
@@ -72,18 +71,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         isResendingEmail: false,
     },
 
-    setState: (state) => {
-        // 🆕 Manejar el caso especial de UPDATE_LOADING
-        if (state.type === 'UPDATE_LOADING') {
-            set((currentState) => ({ 
-                ...currentState, 
-                // Simplemente cambiar algo para forzar re-render
-                _lastUpdate: Date.now() 
-            }));
-        } else {
-            set({ state });
-        }
-    },
+    setState: (state) => set({ state }),
     
     setHasLoadedFromStorage: (loaded) => set({ hasLoadedFromStorage: loaded }),
 
@@ -153,7 +141,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
     getUser: () => {
         const state = get().state;
-        if (state.type === 'UNAUTHENTICATED' || state.type === 'LOADING' || state.type === 'UPDATE_LOADING') {
+        if (state.type === 'UNAUTHENTICATED' || state.type === 'LOADING') {
             return null;
         }
         return state.firebaseUser;

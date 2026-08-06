@@ -71,6 +71,14 @@ export class TarjetaService {
         return this.api.post(endpoint, { suc_id, neg_id });
     }
 
+    /** Reactiva (1) o desactiva (0) la tarjeta del cliente en la sucursal del token. */
+    async updateEstadoTarjeta(
+        cliId: number,
+        estado: 0 | 1
+    ): Promise<{ mensaje: string }> {
+        return this.api.put(`/tarjetas/${cliId}/${estado}`, {});
+    }
+
     async getHistorialTarjeta(id_tarjeta: number): Promise<HistorialTarjetaResponse> {
         const endpoint = this.endpoints.historialTarjeta.replace(':id_tarjeta', id_tarjeta.toString());
         return this.api.get(endpoint);

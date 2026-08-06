@@ -1,7 +1,6 @@
 import { staffFormSchema } from '@/lib/business/staff/staffFormSchema';
 
 const validPayload = {
-    usu_username: 'operador_caja',
     usu_mail: 'caja@example.com',
     usu_password: 'Password!',
     confirmPassword: 'Password!',
@@ -12,7 +11,7 @@ const validPayload = {
 };
 
 describe('staffFormSchema', () => {
-    it('accepts valid staff payload', () => {
+    it('accepts valid staff payload without username', () => {
         expect(() => staffFormSchema.parse(validPayload)).not.toThrow();
     });
 

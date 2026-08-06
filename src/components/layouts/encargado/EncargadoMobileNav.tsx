@@ -9,6 +9,7 @@ import MenuItem from '@/components/MenItem';
 import { GlassmorphismButton } from '@/components/ui/buttons/ButtonGlass';
 import { useEncargadoNavContext } from '@/components/layouts/encargado/EncargadoNavProvider';
 import { SIDEBAR_PUBLICATION_CHIP } from '@/lib/business/accountStatus';
+import { panelGlassBtnClass } from '@/lib/ui/panelChrome';
 
 const MOBILE_NAV_BAR_HEIGHT = '3.5rem';
 const STRIPS_TOP =
@@ -110,8 +111,8 @@ export default function EncargadoMobileNav() {
             ) : null}
 
             <header
-                className="md:hidden fixed left-0 right-0 z-[9898] bg-[var(--violet)] border-b border-white/20 shadow-lg"
-                style={{ top: STRIPS_TOP }}
+                className="md:hidden fixed left-0 right-0 z-[9898] border-b border-white/20 shadow-[var(--lp-shadow-md)]"
+                style={{ top: STRIPS_TOP, background: "var(--lp-gradient-brand)" }}
             >
                 <div className="flex h-14 items-center gap-3 px-4">
                     <button
@@ -182,11 +183,12 @@ export default function EncargadoMobileNav() {
                 </div>
 
                 <div
-                    className={`overflow-hidden border-t border-white/10 bg-[var(--violet)] transition-[max-height] duration-300 ease-in-out ${
+                    className={`overflow-hidden border-t border-white/10 transition-[max-height] duration-300 ease-in-out ${
                         isOpen
                             ? 'max-h-[calc(100dvh-var(--account-status-h,0px)-var(--plan-banner-h,0px)-3.5rem)]'
                             : 'max-h-0'
                     }`}
+                    style={{ background: "var(--lp-gradient-brand)" }}
                 >
                     <div className="max-h-[calc(100dvh-var(--account-status-h,0px)-var(--plan-banner-h,0px)-3.5rem)] overflow-y-auto px-4 pb-4 pt-3">
                         <div className="mb-4 rounded-xl border border-white/10 bg-white/10 p-3 text-sm text-white/80">
@@ -230,7 +232,7 @@ export default function EncargadoMobileNav() {
                         <button
                             type="button"
                             onClick={handleLogoutClick}
-                            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-red-300/20 bg-red-500/20 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-red-500/30"
+                            className={`mt-4 w-full ${panelGlassBtnClass('danger')}`}
                         >
                             <LogOut size={16} />
                             Cerrar sesión

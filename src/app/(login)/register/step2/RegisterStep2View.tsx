@@ -2,6 +2,7 @@
 
 import { ArrowLeft, User, Hash, Phone, MapPin, Calendar, Building } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AUTH_BRAND_COPY } from "@/components/auth/authBrandCopy";
 import Button from "@/components/ui/buttons/Button";
 import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import Input from "@/components/ui/inputs/Input";
@@ -96,6 +97,8 @@ export function RegisterStep2View({
                 mobileSubtitle="Completa tu perfil"
                 desktopTitle="Datos personales"
                 desktopSubtitle="Completa tu perfil"
+                brandEyebrow={AUTH_BRAND_COPY.registerStep2.eyebrow}
+                brandHeadline={[...AUTH_BRAND_COPY.registerStep2.headline]}
                 onBackToHome={onGoToHome}
             >
                 <div className="flex items-center justify-center py-12">
@@ -111,6 +114,8 @@ export function RegisterStep2View({
             mobileSubtitle="Completa tu perfil"
             desktopTitle="Datos personales"
             desktopSubtitle="Completa tu perfil"
+            brandEyebrow={AUTH_BRAND_COPY.registerStep2.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.registerStep2.headline]}
             onBackToHome={onGoToHome}
         >
             {/* Form - Solo inputs y botones */}

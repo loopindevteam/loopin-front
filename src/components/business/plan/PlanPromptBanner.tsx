@@ -3,37 +3,39 @@
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
 import type { PlanPrompt } from '@/lib/business/plan';
+import { StatusBadge, type StatusBadgeTone } from '@/components/ui/StatusBadge';
+import { panelStripCtaClass, type PanelStripCtaTone } from '@/lib/ui/panelChrome';
 
 const VARIANT_STYLES: Record<PlanPrompt['variant'], string> = {
-    basic: 'bg-gradient-to-r from-[var(--gray-100)] to-[var(--white-100)] border-b border-[var(--gray-200)] text-[var(--gray-700)]',
-    info: 'bg-[var(--info-50)] border-b border-[var(--info-400)] text-[var(--info-800)]',
-    warning: 'bg-[var(--warning-100)] border-b border-[var(--warning-400)] text-[var(--warning-800)]',
-    critical: 'bg-[var(--error-100)] border-b border-[var(--error-400)] text-[var(--error-800)]',
-    promo: 'bg-gradient-to-r from-[var(--violet)] to-[var(--violet-200)] border-b border-[var(--violet)] text-white',
+    basic: 'bg-[var(--lp-color-surface-subtle)] border-b border-[var(--lp-color-border)] text-[var(--lp-color-text)]',
+    info: 'bg-[var(--lp-color-info-surface)] border-b border-[var(--lp-color-info-border)] text-[var(--lp-color-info)]',
+    warning: 'bg-[var(--lp-color-warning-surface)] border-b border-[var(--lp-color-warning-border)] text-[var(--lp-color-warning)]',
+    critical: 'bg-[var(--lp-color-danger-surface)] border-b border-[var(--lp-color-danger-border)] text-[var(--lp-color-danger)]',
+    promo: 'border-b border-white/10 text-white',
 };
 
 const CHIP_VARIANT_STYLES: Record<PlanPrompt['variant'], string> = {
-    basic: 'border-[var(--gray-200)] bg-[var(--gray-100)] text-[var(--gray-700)]',
-    info: 'border-[var(--info-400)] bg-[var(--info-50)] text-[var(--info-800)]',
-    warning: 'border-amber-200 bg-amber-50 text-amber-900',
-    critical: 'border-red-200 bg-red-50 text-red-800',
+    basic: 'border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text-secondary)]',
+    info: 'border-[var(--lp-color-info-border)] bg-[var(--lp-color-info-surface)] text-[var(--lp-color-info)]',
+    warning: 'border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] text-[var(--lp-color-warning)]',
+    critical: 'border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] text-[var(--lp-color-danger)]',
     promo: 'border-[var(--violet)] bg-[var(--violet-200)] text-[var(--violet)]',
 };
 
-const BADGE_STYLES: Record<PlanPrompt['variant'], string> = {
-    basic: 'bg-[var(--gray-600)] text-white',
-    info: 'bg-[var(--info-400)] text-white',
-    warning: 'bg-[var(--rose)] text-white',
-    critical: 'bg-[var(--error)] text-white',
-    promo: 'bg-white/20 text-white',
+const BADGE_TONE: Record<PlanPrompt['variant'], StatusBadgeTone> = {
+    basic: 'solid',
+    info: 'info',
+    warning: 'warning',
+    critical: 'danger',
+    promo: 'onBrand',
 };
 
-const CTA_STYLES: Record<PlanPrompt['variant'], string> = {
-    basic: 'bg-[var(--rose)] hover:bg-[var(--rose-100)] text-white',
-    info: 'bg-[var(--info-400)] hover:opacity-90 text-white',
-    warning: 'bg-[var(--rose)] hover:bg-[var(--rose-100)] text-white',
-    critical: 'bg-[var(--error)] hover:opacity-90 text-white',
-    promo: 'bg-white text-[var(--violet)] hover:bg-white/90',
+const CTA_TONE: Record<PlanPrompt['variant'], PanelStripCtaTone> = {
+    basic: 'neutral',
+    info: 'info',
+    warning: 'warning',
+    critical: 'danger',
+    promo: 'inverse',
 };
 
 interface PlanPromptBannerProps {
@@ -57,15 +59,18 @@ export default function PlanPromptBanner({
         return (
             <div
                 className={`flex min-h-[var(--plan-banner-h,3rem)] w-full items-center justify-between gap-3 px-[var(--encargado-gutter)] py-2 ${VARIANT_STYLES[prompt.variant]}`}
+                style={
+                    prompt.variant === 'promo'
+                        ? { background: 'var(--lp-gradient-brand)' }
+                        : undefined
+                }
                 role="status"
             >
-                <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-4">
                     {prompt.badge ? (
-                        <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${BADGE_STYLES[prompt.variant]}`}
-                        >
+                        <StatusBadge tone={BADGE_TONE[prompt.variant]} className="mr-0.5">
                             {prompt.badge}
-                        </span>
+                        </StatusBadge>
                     ) : null}
                     <div className="min-w-0">
                         {prompt.badge ? (
@@ -89,7 +94,7 @@ export default function PlanPromptBanner({
                     {prompt.cta ? (
                         <Link
                             href={prompt.cta.href}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors md:px-4 md:py-2 md:text-sm ${CTA_STYLES[prompt.variant]}`}
+                            className={panelStripCtaClass(CTA_TONE[prompt.variant])}
                         >
                             <span className="hidden sm:inline">{prompt.cta.label}</span>
                             <span className="sm:hidden">Planes</span>
@@ -101,7 +106,7 @@ export default function PlanPromptBanner({
                             type="button"
                             aria-label="Cerrar aviso"
                             onClick={() => onDismiss(prompt.id)}
-                            className="rounded p-1 hover:opacity-80"
+                            className="rounded-[var(--lp-radius-md)] p-1.5 hover:opacity-80"
                         >
                             <X size={16} />
                         </button>
@@ -115,7 +120,7 @@ export default function PlanPromptBanner({
         const isPromo = prompt.variant === 'promo';
         return (
             <div
-                className={`inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${CHIP_VARIANT_STYLES[prompt.variant]}`}
+                className={`inline-flex max-w-full items-center gap-2 rounded-[var(--lp-radius-md)] border px-3 py-1.5 text-sm ${CHIP_VARIANT_STYLES[prompt.variant]}`}
                 role="status"
             >
                 <span className="min-w-0 truncate font-medium">{prompt.title}</span>
@@ -134,7 +139,7 @@ export default function PlanPromptBanner({
                         type="button"
                         aria-label="Cerrar aviso"
                         onClick={() => onDismiss(prompt.id)}
-                        className={`shrink-0 rounded-full p-0.5 hover:opacity-80 ${
+                        className={`shrink-0 rounded-[var(--lp-radius-md)] p-0.5 hover:opacity-80 ${
                             isPromo ? 'text-[var(--violet)]' : ''
                         }`}
                     >
@@ -149,9 +154,12 @@ export default function PlanPromptBanner({
 
     return (
         <div
-            className={`flex items-start justify-between gap-3 rounded-lg border ${
+            className={`flex items-start justify-between gap-3 rounded-[var(--lp-radius-md)] border ${
                 compact ? 'px-3 py-2' : 'px-4 py-3'
             } ${VARIANT_STYLES[prompt.variant]}`}
+            style={
+                isPromo ? { background: 'var(--lp-gradient-brand)' } : undefined
+            }
             role="status"
         >
             <div className="min-w-0 flex-1">
@@ -164,11 +172,10 @@ export default function PlanPromptBanner({
                 {prompt.cta ? (
                     <Link
                         href={prompt.cta.href}
-                        className={`mt-2 inline-block text-sm font-semibold underline ${
-                            isPromo ? 'text-white' : ''
-                        }`}
+                        className={`mt-2 inline-flex items-center gap-1.5 ${panelStripCtaClass(CTA_TONE[prompt.variant])}`}
                     >
                         {prompt.cta.label}
+                        <ArrowRight size={14} aria-hidden />
                     </Link>
                 ) : null}
             </div>
@@ -177,7 +184,7 @@ export default function PlanPromptBanner({
                     type="button"
                     aria-label="Cerrar aviso"
                     onClick={() => onDismiss(prompt.id)}
-                    className={`shrink-0 rounded p-1 hover:opacity-80 ${
+                    className={`shrink-0 rounded-[var(--lp-radius-md)] p-1.5 hover:opacity-80 ${
                         isPromo ? 'text-white' : ''
                     }`}
                 >

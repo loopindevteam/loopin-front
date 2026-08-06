@@ -1,7 +1,7 @@
 import { Product as ProductType } from "@/types/product";
 import { CodigoPromocional } from "@/types/codigos";
 import { memo } from "react";
-import { ProductPromocional } from "./ProductPromocional";
+import PromoCuponCard from "./PromoCuponCard";
 import { ProductCanje } from "./ProductCanje";
 
 type ProductProps =
@@ -18,7 +18,7 @@ type ProductProps =
 
 function ProductInner(props: ProductProps) {
     if (props.variant === "promocional") {
-        return <ProductPromocional codigoPromocional={props.codigoPromocional} />;
+        return <PromoCuponCard codigoPromocional={props.codigoPromocional} />;
     }
 
     return (

@@ -9,6 +9,8 @@ import {
     CompraFormData,
     ComprasHistorialResponse,
     CompraAnularResponse,
+    ClienteCompraSearchPayload,
+    ClienteCompraSearchResponse,
 } from '@/types/venta';
 import { VENTAS_FETCH_LIMITE } from '@/lib/ventas/ventasListUtils';
 
@@ -72,6 +74,17 @@ export class VentaService {
                 total: compras.length,
             },
         };
+    }
+
+    async buscarClientes(
+        payload: ClienteCompraSearchPayload,
+        signal?: AbortSignal
+    ): Promise<ClienteCompraSearchResponse> {
+        return this.api.post<ClienteCompraSearchResponse>(
+            '/encargado_sucursal/clientes/buscar',
+            payload,
+            { signal }
+        );
     }
 
     async createVenta(data: CompraFormData): Promise<CompraAltaResponse> {

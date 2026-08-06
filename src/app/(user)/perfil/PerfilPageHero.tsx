@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import BackButton from "@/components/ui/buttons/BackButton";
 import Button from "@/components/ui/buttons/Button";
+import ProfileAvatarPicker from "@/components/ProfileAvatarPicker";
 import { MapPin, Ticket } from "lucide-react";
 
 interface PerfilPageHeroProps {
@@ -21,45 +21,45 @@ export default function PerfilPageHero({
 }: PerfilPageHeroProps) {
     return (
         <div className="md:hidden">
-            <HeroLayout className="py-6 gap-4">
-                <div className="flex items-center justify-between w-full">
+            <HeroLayout>
+                <div className="flex w-full items-center justify-between">
                     <BackButton />
                 </div>
 
-                <div className="flex items-center gap-4 w-full">
-                    <Image
-                        src="/user-default.webp"
-                        alt=""
-                        width={72}
-                        height={72}
-                        className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-full bg-[var(--violet-100)] object-cover p-1.5"
+                <div className="flex w-full items-center gap-4">
+                    <ProfileAvatarPicker
+                        label={displayName}
+                        size={72}
+                        editable
                     />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <h3 className="text-lg font-semibold text-white leading-tight truncate">
+                        <h3 className="truncate text-lg font-semibold leading-tight text-white">
                             {displayName}
                         </h3>
-                        {email && (
-                            <p className="text-sm text-white/80 truncate">{email}</p>
-                        )}
-                        {localidad && (
-                            <span className="inline-flex items-center gap-1 text-xs text-white/70">
-                                <MapPin className="size-3 shrink-0" />
-                                {localidad}
-                            </span>
-                        )}
+                        {email ? (
+                            <p className="truncate text-sm text-white/80">{email}</p>
+                        ) : null}
                     </div>
                 </div>
 
-                <Button
-                    variant="light"
-                    size="md"
-                    fullWidth
-                    className="py-3.5 text-sm"
-                    onClick={onOpenCuponModal}
-                >
-                    <Ticket className="size-4 shrink-0" />
-                    Tengo un código!
-                </Button>
+                <div data-hero-expand className="flex w-full flex-col gap-3">
+                    {localidad ? (
+                        <span className="inline-flex items-center gap-1 text-xs text-white/70">
+                            <MapPin className="size-3 shrink-0" />
+                            {localidad}
+                        </span>
+                    ) : null}
+                    <Button
+                        variant="light"
+                        size="md"
+                        fullWidth
+                        className="py-3.5 text-sm !border-white/30 !bg-white/20 !text-white hover:!bg-white/30 hover:!text-white"
+                        onClick={onOpenCuponModal}
+                    >
+                        <Ticket className="size-4 shrink-0" />
+                        Tengo un código!
+                    </Button>
+                </div>
             </HeroLayout>
         </div>
     );

@@ -1,16 +1,14 @@
 "use client";
 import { useState, useCallback, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { CuponService } from '@/services/cupon.service';
 import {
     TipoCuponView,
-    EstadoCupon,
     CodigoPromocional,
     CodigoPuntos,
     CuponView,
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
-    UpdateEstadoRequest
 } from '@/types/codigos';
 import { liveStaleTime } from '@/lib/react-query/queryConfig';
 import {
@@ -19,23 +17,16 @@ import {
     TableConfig
 } from '@/types/common.types';
 import { useInitialData } from '@/lib/client/InitialDataContext';
-import {
-    createCuponPromocionAction,
-    createCuponPuntosAction,
-    updateEstadoPromocionalAction,
-    updateEstadoPuntosAction,
-} from '@/actions/encargado/cupones';
-import { unwrapActionResult } from '@/types/api/action-result';
 import type { ApiResponsePromocional, ApiResponsePuntos } from '@/types/codigos';
 import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
 import { parseEstadoCuponEncargado } from '@/components/features/coupons/cuponTableConstants';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
-import { cuponCategoryId, cuponSearchFields } from '@/lib/lists/unifyCupones';
+import { cuponCategoryId, cuponSearchFields, filterCuponesByTipo, unifyCupones } from '@/lib/lists/unifyCupones';
 import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+import { useCuponMutations, type CuponUpdatePayload } from '@/hooks/useCuponMutations';
 
-/** Payload de actualización (endpoint pendiente de implementar) */
-export type CuponUpdatePayload = Record<string, unknown>;
+export type { CuponUpdatePayload };
 
 export interface UseCuponesConfig {
     encargadoId: number;
@@ -107,7 +98,6 @@ export interface UseCuponesReturn {
     ) => Promise<void>;
     deleteCupon: (id: string, tipo: "promocional" | "puntos") => Promise<void>;
 
-    // Nuevas funciones para actualizar estados
     updateEstadoCupon: (
         codId: number,
         nuevoEstado: number,
@@ -133,6 +123,11 @@ export interface UseCuponesReturn {
     cuponesTotales: number;
 }
 
+/**
+ * Orquestador delgado: las 2 queries (promocionales/puntos) + su unificación (vía
+ * `lib/lists/unifyCupones.ts` — antes reimplementada inline acá, duplicada) + `tableConfig`, y
+ * compone `useCuponMutations` para las 5 mutations CRUD.
+ */
 export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -161,13 +156,11 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             : { enabled: false }
     );
 
-    const queryClient = useQueryClient();
     const clientInitial = useInitialData();
     const initialPromocionales =
         initialPromocionalesProp ?? clientInitial?.cuponesPromocionales;
     const initialPuntos = initialPuntosProp ?? clientInitial?.cuponesPuntos;
 
-    // Instancia del servicio
     const cuponService = useMemo(
         () => new CuponService(apiBaseURL || URI_API),
         [apiBaseURL, URI_API]
@@ -208,7 +201,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
           )
         : parseEstadoCuponEncargado(estadoPuntos);
 
-    // Query para cupones promocionales
     const {
         data: responsePromocionales,
         isLoading: loadingPromocionales,
@@ -226,7 +218,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
                 : undefined,
     });
 
-    // Query para cupones de puntos
     const {
         data: responsePuntos,
         isLoading: loadingPuntos,
@@ -242,7 +233,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             initialPuntos && estadoPuntosState === 1 ? initialPuntos : undefined,
     });
 
-    // Datos de cupones
     const cuponesPromocionales = useMemo(
         () => responsePromocionales?.codigos_promocionales || [],
         [responsePromocionales?.codigos_promocionales]
@@ -252,7 +242,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         [responsePuntos?.codigos_puntos]
     );
 
-    // Estados computados
     const loading = useMemo(
         () => loadingPromocionales || loadingPuntos || isRefreshing,
         [loadingPromocionales, loadingPuntos, isRefreshing]
@@ -264,54 +253,14 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         return promError || puntosError || null;
     }, [errorPromocionales, errorPuntos]);
 
-    // Función para normalizar texto en búsquedas
-    const normalizeText = useCallback((text: string): string => {
-        return text
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^\w\s]/g, '')
-            .trim();
-    }, []);
-
-    // Unificar cupones para la vista
-    const cuponesUnificados = useMemo((): CuponView[] => {
-        const promocionales: CuponView[] = cuponesPromocionales.map(cupon => ({
-            id: cupon.cod_prom_publico,
-            cod_id: cupon.cod_prom_id ?? undefined,
-            tipo: 'promocional' as const,
-            codigo_publico: cupon.cod_prom_publico,
-            fecha_emision: cupon.cod_prom_fecha_emision,
-            fecha_expiracion: cupon.cod_prom_fecha_expiracion,
-            uso_maximo: cupon.cod_prom_uso_max,
-            estado: cupon.est_cod_nom as EstadoCupon,
-            producto_nombre: cupon.pro_nom
-        }));
-
-        const puntos: CuponView[] = cuponesPuntos.map(cupon => ({
-            id: cupon.cod_pun_publico,
-            cod_id: cupon.cod_pun_id,
-            tipo: 'puntos' as const,
-            codigo_publico: cupon.cod_pun_publico,
-            fecha_emision: cupon.cod_pun_fecha_emision,
-            fecha_expiracion: cupon.cod_pun_fecha_expiracion,
-            uso_maximo: cupon.cod_pun_uso_max,
-            estado: cupon.est_cod_nom as EstadoCupon,
-            cantidad_puntos: cupon.cod_pun_cant
-        }));
-
-        // Combinar y ordenar por fecha de emisión
-        return [...promocionales, ...puntos].toSorted((a, b) =>
-            new Date(b.fecha_emision).getTime() - new Date(a.fecha_emision).getTime()
-        );
-    }, [cuponesPromocionales, cuponesPuntos]);
+    const cuponesUnificados = useMemo(
+        () => unifyCupones(cuponesPromocionales, cuponesPuntos),
+        [cuponesPromocionales, cuponesPuntos]
+    );
 
     // Aplicar filtros y procesamiento (search/categoría/sort local; paginación en URL)
     const processedData = useMemo(() => {
-        const baseItems =
-            tipoVista === 'todos'
-                ? cuponesUnificados
-                : cuponesUnificados.filter((cupon) => cupon.tipo === tipoVista);
+        const baseItems = filterCuponesByTipo(cuponesUnificados, tipoVista);
 
         const effectiveParams: ListSearchParams = {
             ...effectiveListParams,
@@ -378,74 +327,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         urlState.canGoBack,
     ]);
 
-    // Mutaciones para operaciones CRUD
-    const createPromocionMutation = useMutation({
-        mutationFn: async (data: CreateCuponPromocionRequest) => {
-            return unwrapActionResult(await createCuponPromocionAction(data));
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ['cupones-promocionales', estadoPromocionalState]
-            });
-        },
-    });
-
-    const createPuntosMutation = useMutation({
-        mutationFn: async (data: CreateCuponPuntosRequest) => {
-            return unwrapActionResult(await createCuponPuntosAction(data));
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ['cupones-puntos', estadoPuntosState]
-            });
-        },
-    });
-
-    const updateMutation = useMutation({
-        mutationFn: async ({ id: _id, tipo: _tipo, data: _data }: { id: string; tipo: 'promocional' | 'puntos'; data: CuponUpdatePayload }) => {
-            // TODO: Implementar cuando tengamos los endpoints
-            throw new Error('Endpoint no implementado');
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['cupones-promocionales'] });
-            queryClient.invalidateQueries({ queryKey: ['cupones-puntos'] });
-        }
-    });
-
-    const deleteMutation = useMutation({
-        mutationFn: async ({ id: _id, tipo: _tipo }: { id: string; tipo: 'promocional' | 'puntos' }) => {
-            // TODO: Implementar cuando tengamos los endpoints
-            throw new Error('Endpoint no implementado');
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['cupones-promocionales'] });
-            queryClient.invalidateQueries({ queryKey: ['cupones-puntos'] });
-        }
-    });
-
-    // Nueva mutación para actualizar estados
-    const updateEstadoMutation = useMutation({
-        mutationFn: async ({ codId, nuevoEstado, tipo }: { codId: number; nuevoEstado: number; tipo: 'promocional' | 'puntos' }) => {
-            const data: UpdateEstadoRequest = {
-                cod_id: codId,
-                est_cod_id: nuevoEstado
-            };
-
-            if (tipo === 'promocional') {
-                return unwrapActionResult(await updateEstadoPromocionalAction(data));
-            }
-            return unwrapActionResult(await updateEstadoPuntosAction(data));
-        },
-        onSuccess: (_data, _variables) => {
-            // Invalidar queries relevantes
-            queryClient.invalidateQueries({
-                queryKey: ['cupones-promocionales', estadoPromocionalState]
-            });
-            queryClient.invalidateQueries({
-                queryKey: ['cupones-puntos', estadoPuntosState]
-            });
-        },
-    });
+    const mutations = useCuponMutations({ estadoPromocionalState, estadoPuntosState });
 
     const setTipoVista = useCallback(
         (tipo: TipoCuponView) => {
@@ -523,28 +405,6 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         [syncUrl, urlState]
     );
 
-    // Funciones CRUD
-    const createCuponPromocion = useCallback(async (data: CreateCuponPromocionRequest) => {
-        await createPromocionMutation.mutateAsync(data);
-    }, [createPromocionMutation]);
-
-    const createCuponPuntos = useCallback(async (data: CreateCuponPuntosRequest) => {
-        await createPuntosMutation.mutateAsync(data);
-    }, [createPuntosMutation]);
-
-    const updateCupon = useCallback(async (id: string, tipo: 'promocional' | 'puntos', data: CuponUpdatePayload) => {
-        await updateMutation.mutateAsync({ id, tipo, data });
-    }, [updateMutation]);
-
-    const deleteCupon = useCallback(async (id: string, tipo: 'promocional' | 'puntos') => {
-        await deleteMutation.mutateAsync({ id, tipo });
-    }, [deleteMutation]);
-
-    // Nueva función para actualizar estado
-    const updateEstadoCupon = useCallback(async (codId: number, nuevoEstado: number, tipo: 'promocional' | 'puntos') => {
-        await updateEstadoMutation.mutateAsync({ codId, nuevoEstado, tipo });
-    }, [updateEstadoMutation]);
-
     const refreshPromocionales = useCallback(async () => {
         await refetchPromocionales();
     }, [refetchPromocionales]);
@@ -560,12 +420,10 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         return;
     }, [refetchPromocionales, refetchPuntos]);
 
-    // Función para buscar cupón por ID
     const getCuponById = useCallback((id: string): CuponView | undefined => {
         return cuponesUnificados.find(cupon => cupon.id === id);
     }, [cuponesUnificados]);
 
-    // Total de cupones
     const cuponesTotales = useMemo(
         () => tableConfig.pagination.total ?? 0,
         [tableConfig.pagination.total]
@@ -602,20 +460,11 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         setSearch,
         setCategoria,
 
-        createCuponPromocion,
-        createCuponPuntos,
-        updateCupon,
-        deleteCupon,
-        updateEstadoCupon,
+        ...mutations,
 
         refreshPromocionales,
         refreshPuntos,
         refreshAll,
-
-        isCreating: createPromocionMutation.isPending || createPuntosMutation.isPending,
-        isUpdating: updateMutation.isPending,
-        isDeleting: deleteMutation.isPending,
-        isUpdatingEstado: updateEstadoMutation.isPending,
 
         cuponService,
         getCuponById,

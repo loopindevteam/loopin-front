@@ -22,11 +22,35 @@ export interface ComprasHistorialResponse {
     paginacion?: VentasPaginationMeta;
 }
 
+/** Exactamente uno de `usu_cli_dni` | `cli_id` (contrato POST /compras/alta). */
 export interface CompraFormData {
-    usu_cli_dni: string;
+    usu_cli_dni?: string;
+    cli_id?: number;
     com_nro_ticket: string;
     com_monto: number;
 }
+
+export type EstadoTarjetaSucursal = 'activa' | 'inactiva' | 'sin_tarjeta';
+
+export type ClienteCompraSearchMode = 'dni' | 'cli_id' | 'nombre';
+
+export interface ClienteCompraSearchResult {
+    cli_id: number;
+    cli_nom: string;
+    cli_ape: string;
+    dni_ultimos_3: string;
+    estado_tarjeta_sucursal: EstadoTarjetaSucursal;
+}
+
+export interface ClienteCompraSearchResponse {
+    mensaje: string;
+    data: ClienteCompraSearchResult[];
+}
+
+export type ClienteCompraSearchPayload =
+    | { dni: string }
+    | { cli_id: number }
+    | { nombre?: string; apellido?: string };
 
 export interface CompraAltaResponse {
     mensaje: string;

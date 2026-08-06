@@ -36,6 +36,7 @@ function buildContentSecurityPolicy() {
     'https://*.google-analytics.com',
     'https://www.googletagmanager.com',
     'https://firebasestorage.googleapis.com',
+    'https://nominatim.openstreetmap.org',
     ...(apiOrigin ? [apiOrigin] : []),
     ...(isProd
       ? []
@@ -52,6 +53,7 @@ function buildContentSecurityPolicy() {
     'https://accounts.google.com',
     'https://firebasestorage.googleapis.com',
     'https://www.google.com',
+    'https://www.openstreetmap.org',
     ...(firebaseAuthDomain ? [`https://${firebaseAuthDomain}`] : []),
   ];
 

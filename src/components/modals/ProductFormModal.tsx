@@ -1,13 +1,20 @@
 import React from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import { useModalA11y } from '@/hooks/useModalA11y';
+import { Package } from 'lucide-react';
 import { ESTADO_OPTIONS } from './product-form/constants';
 import { ProductConfigSection } from './product-form/ProductConfigSection';
 import { ProductFormActions } from './product-form/ProductFormActions';
 import { ProductMainInfoSection } from './product-form/ProductMainInfoSection';
-import { ProductModalHeader } from './product-form/ProductModalHeader';
 import { ProductoFormModalProps } from './product-form/types';
 import { useProductFormModal } from './product-form/useProductFormModal';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import ProductPublicationBadge from '@/components/features/products/ProductPublicationBadge';
+import { PRODUCT_PUBLICATION_REASONS } from '@/lib/business/publication';
 
 const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
     isOpen,
@@ -21,10 +28,6 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
     const isEditing = !!producto;
     const mode = isEditing ? 'edit' : 'create';
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
-    const { containerRef } = useModalA11y({
-        isOpen: isOpen && isMounted,
-        onClose: handleClose,
-    });
     const {
         register,
         handleSubmit,
@@ -45,41 +48,65 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
         isEditing,
         producto,
         onSubmit,
-        onCloseAnimated: handleClose
+        onCloseAnimated: handleClose,
     });
 
     if (!isOpen && !isMounted) return null;
 
-    return (
-        <div
-            className={`fixed inset-0 z-9996 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={handleClose}
-            />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label={isEditing ? 'Editar producto' : 'Nuevo producto'}
-                tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[95%] max-w-4xl max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-95 translate-y-8"
-                    }`}
-            >
-                <ProductModalHeader
-                    mode={mode}
-                    producto={producto}
-                    transition={{ mounted: isMounted, closing: isClosing }}
-                    disabled={isSubmitting || isLoading}
-                    onClose={handleClose}
-                />
+    const showEditWarning =
+        isEditing && producto && (producto.pro_est === 9 || producto.pro_est === 10);
 
-                <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    return (
+        <FlowModalShell
+            isMounted={isMounted}
+            isClosing={isClosing}
+            onClose={handleClose}
+            label={isEditing ? 'Editar producto' : 'Nuevo producto'}
+            zClass="z-[9996]"
+        >
+            <FlowModalHeader
+                step={isEditing ? 'Editar' : 'Nuevo'}
+                title={isEditing ? 'Editar producto' : 'Nuevo producto'}
+                subtitle={
+                    isEditing && producto ? (
+                        <div className="mt-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span>
+                                    Activo:{' '}
+                                    <span
+                                        className={
+                                            producto.pro_activo === 1
+                                                ? 'text-[var(--lp-color-success)]'
+                                                : 'text-[var(--lp-color-danger)]'
+                                        }
+                                    >
+                                        {producto.pro_activo === 1 ? 'Sí' : 'No'}
+                                    </span>
+                                </span>
+                                <ProductPublicationBadge product={producto} />
+                            </div>
+                            {showEditWarning ? (
+                                <p className="text-xs text-[var(--lp-color-warning)]">
+                                    {PRODUCT_PUBLICATION_REASONS.editResetsDraft}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : (
+                        'Podés guardar como borrador o crear y enviar a revisión.'
+                    )
+                }
+                icon={<Package className="size-4" strokeWidth={2} aria-hidden />}
+                accent="brand"
+                onClose={handleClose}
+                closeDisabled={isSubmitting || isLoading}
+            />
+
+            <form
+                onSubmit={handleSubmit(onFormSubmit)}
+                className="flex min-h-0 flex-1 flex-col"
+            >
+                <FlowModalBody>
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <ProductMainInfoSection
                             register={register}
                             errors={errors}
@@ -102,7 +129,9 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             previewImage={previewImage}
                         />
                     </div>
+                </FlowModalBody>
 
+                <FlowModalFooter>
                     <ProductFormActions
                         transition={{ mounted: isMounted, closing: isClosing }}
                         busy={{ submitting: isSubmitting, loading: isLoading }}
@@ -114,13 +143,12 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         onPublish={onPublish}
                         onPrepareSubmitIntent={prepareSubmitIntent}
                     />
-                </form>
-            </div>
-        </div>
+                </FlowModalFooter>
+            </form>
+        </FlowModalShell>
     );
 };
 
-// Container simplificado
 export const ProductoFormModalContainer: React.FC<ProductoFormModalProps> = (props) => {
     return <ProductoFormModal {...props} />;
 };

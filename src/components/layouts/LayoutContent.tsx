@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useUserSidebar } from "@/context/UserSideBarContext";
+import { PageReveal } from "@/components/ui/PageReveal";
 
 const Sidebar = dynamic(() => import("@/components/SideBar"), {
     loading: () => (
@@ -22,18 +23,18 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="min-h-screen bg-white">
-            <div className="hidden md:flex h-screen">
+            <div className="hidden h-screen md:flex">
                 <Sidebar />
 
                 <main
                     className={`${isExpanded ? "ml-80" : "ml-20"} flex-1 bg-gray-50/50 transition-all duration-300 ${isExpanded ? "w-[calc(100vw-320px)]" : "w-[calc(100vw-80px)]"}`}
                 >
-                    <div className="w-full px-8 py-8">{children}</div>
+                    <PageReveal className="w-full px-8 py-8">{children}</PageReveal>
                 </main>
             </div>
 
-            <div className="md:hidden min-h-screen bg-white">
-                {children}
+            <div className="min-h-screen bg-white md:hidden">
+                <PageReveal>{children}</PageReveal>
                 <MenuBottom />
             </div>
         </div>

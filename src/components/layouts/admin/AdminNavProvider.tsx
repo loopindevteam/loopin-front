@@ -1,23 +1,11 @@
 'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
 import { useAdminNav } from '@/hooks/admin/useAdminNav';
+import { createNavContext } from '@/lib/createNavContext';
 
-type AdminNavContextValue = ReturnType<typeof useAdminNav>;
+const { Provider: AdminNavProvider, useNavContext: useAdminNavContext } = createNavContext(
+    useAdminNav,
+    'useAdminNavContext must be used within AdminNavProvider'
+);
 
-const AdminNavContext = createContext<AdminNavContextValue | null>(null);
-
-export function AdminNavProvider({ children }: { children: ReactNode }) {
-    const value = useAdminNav();
-    return (
-        <AdminNavContext.Provider value={value}>{children}</AdminNavContext.Provider>
-    );
-}
-
-export function useAdminNavContext(): AdminNavContextValue {
-    const context = useContext(AdminNavContext);
-    if (!context) {
-        throw new Error('useAdminNavContext must be used within AdminNavProvider');
-    }
-    return context;
-}
+export { AdminNavProvider, useAdminNavContext };

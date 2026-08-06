@@ -5,6 +5,7 @@ import type { PlanCardBaseProps } from './planCardTypes';
 import PlanCtaButton from './PlanCtaButton';
 import PlanLimitList from './PlanLimitList';
 import { usePlanCardPresentation } from './usePlanCardPresentation';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 
 export default function PlanCardHorizontal({
     plan,
@@ -31,12 +32,12 @@ export default function PlanCardHorizontal({
     const inverted = isPremium;
 
     const articleClass = isApplied
-        ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
+        ? 'border-[var(--lp-color-success-border)] shadow-md ring-1 ring-[var(--lp-color-success)]/30'
         : isPremium
-          ? 'border-zinc-800 shadow-md ring-1 ring-zinc-900/20'
-          : 'border-[var(--lp-color-border)] hover:border-[var(--violet-200)] hover:shadow-md';
+          ? 'border-[var(--lp-color-text)]/20 shadow-md ring-1 ring-[var(--lp-color-text)]/10'
+          : 'border-[var(--lp-color-border)] hover:border-[var(--lp-color-text)]/25 hover:shadow-md';
 
-    const panelClass = inverted ? 'bg-zinc-950 text-white' : 'bg-[var(--lp-color-surface)]';
+    const panelClass = inverted ? 'bg-[var(--lp-color-text)] text-white' : 'bg-[var(--lp-color-surface)]';
 
     return (
         <article
@@ -49,22 +50,22 @@ export default function PlanCardHorizontal({
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         <h3
                             className={`text-lg font-semibold ${
-                                inverted ? 'text-white' : 'text-[var(--violet)]'
+                                inverted ? 'text-white' : 'text-[var(--lp-color-text)]'
                             }`}
                         >
                             {plan.pla_nombre}
                         </h3>
                         {isApplied ? (
-                            <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-medium text-white">
+                            <StatusBadge tone={inverted ? 'onBrandSuccess' : 'success'}>
                                 {badgeLabel}
-                            </span>
+                            </StatusBadge>
                         ) : null}
                     </div>
 
                     <div className="mb-3 flex flex-wrap items-baseline gap-x-2">
                         <span
                             className={`text-3xl font-bold sm:text-4xl ${
-                                inverted ? 'text-white' : 'text-[var(--violet)]'
+                                inverted ? 'text-white' : 'text-[var(--lp-color-text)]'
                             }`}
                         >
                             {amount}
@@ -72,7 +73,9 @@ export default function PlanCardHorizontal({
                         {suffix ? (
                             <span
                                 className={`text-sm font-medium ${
-                                    inverted ? 'text-white/80' : 'text-[var(--lp-color-text-secondary)]'
+                                    inverted
+                                        ? 'text-white/80'
+                                        : 'text-[var(--lp-color-text-secondary)]'
                                 }`}
                             >
                                 {suffix}
@@ -83,7 +86,9 @@ export default function PlanCardHorizontal({
                     {plan.pla_descripcion ? (
                         <p
                             className={`mb-6 text-sm leading-relaxed ${
-                                inverted ? 'text-white/85' : 'text-[var(--lp-color-text-secondary)]'
+                                inverted
+                                    ? 'text-white/85'
+                                    : 'text-[var(--lp-color-text-secondary)]'
                             } ${expandDescription ? '' : 'line-clamp-3'}`}
                         >
                             {plan.pla_descripcion}
@@ -96,14 +101,13 @@ export default function PlanCardHorizontal({
                         <PlanCtaButton
                             cta={cta}
                             onSubscribe={() => onSubscribe?.(plan)}
-                            rounded="full"
-                            buttonVariant={inverted ? 'light' : undefined}
+                            invertedSurface={inverted}
                         />
                     </div>
                 </div>
 
                 <div className="border-t border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-5 sm:p-6 lg:flex-1 lg:border-l lg:border-t-0 lg:p-8">
-                    <h4 className="mb-4 text-sm font-semibold text-[var(--violet)]">
+                    <h4 className="mb-4 text-sm font-semibold text-[var(--lp-color-text)]">
                         {PLAN_UI.featuresHeading}
                     </h4>
                     <PlanLimitList limits={plan.limites} compact layout="grid" />

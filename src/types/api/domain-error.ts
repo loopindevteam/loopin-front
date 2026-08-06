@@ -14,6 +14,8 @@ export type ApiDomainErrorCode =
     | 'TYC_VERSION_OUTDATED'
     | 'TYC_NOT_CONFIGURED'
     | 'NOT_FOUND'
+    | 'CARD_INACTIVE'
+    | 'USER_INACTIVE'
     | 'RATE_LIMITED'
     | 'PAYMENT_PROVIDER_ERROR'
     | 'INVALID_RESPONSE'
@@ -134,6 +136,10 @@ export function toApiDomainError(error: unknown): ApiDomainError {
         else if (error.status === 404) code = 'NOT_FOUND';
         else if (error.status === 409 && messageIncludes(error, 'limite')) {
             code = 'PLAN_LIMIT_REACHED';
+        } else if (typedCode === 'CARD_INACTIVE') {
+            code = 'CARD_INACTIVE';
+        } else if (typedCode === 'USER_INACTIVE') {
+            code = 'USER_INACTIVE';
         } else if (error.status === 409) code = 'CONFLICT';
         else if (error.status === 400 || error.status === 422) code = 'VALIDATION_ERROR';
         else if (error.status === 429) code = 'RATE_LIMITED';

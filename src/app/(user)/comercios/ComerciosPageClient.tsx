@@ -12,6 +12,7 @@ import { Sucursal } from "@/types/sucursal";
 import Link from "next/link";
 import { Store } from "lucide-react";
 import { useMemo } from "react";
+import EmptyState from "@/components/ui/EmptyState";
 
 function filterAndSortSucursales(
     sucursales: Sucursal[],
@@ -101,19 +102,20 @@ export default function ComerciosPageClient() {
                             </p>
                             <Link
                                 href="/explorar"
-                                className="mt-2 inline-flex items-center gap-2 rounded-lg bg-[var(--violet)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--violet-200)]"
+                                className="mt-2 inline-flex items-center gap-2 rounded-[var(--lp-radius-md)] bg-[var(--lp-color-action-primary)] px-4 py-2 text-sm font-medium text-[var(--lp-color-action-on-primary)] transition-colors hover:bg-[var(--lp-color-action-primary-hover)]"
                             >
                                 Explorar comercios
                             </Link>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-12 text-center">
-                            <p className="text-gray-500 text-sm max-w-md">
-                                {searchTerm
+                        <EmptyState
+                            icon={Store}
+                            message={
+                                searchTerm
                                     ? `No se encontraron comercios que coincidan con "${searchTerm}"`
-                                    : 'No se encontraron comercios para el filtro seleccionado'}
-                            </p>
-                        </div>
+                                    : 'No se encontraron comercios para el filtro seleccionado'
+                            }
+                        />
                     )}
                 </Section>
             </MobileLayout>

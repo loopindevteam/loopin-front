@@ -1,145 +1,160 @@
 "use client";
 
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
-import { useModalA11y } from "@/hooks/useModalA11y";
 import { useCodigosStore } from "@/stores/useCodigosStore";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
 import { X, Check, AlertTriangle } from "lucide-react";
 import { useProductoStore } from "@/stores/useProductStore";
-import Button from "../ui/buttons/Button";
 import Image from "next/image";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
+import ModalShell from "@/components/modals/ModalShell";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 export default function ConfirmacionCuponModal() {
     const clearSeleccionados = useCodigosStore((state) => state.clearSeleccionados);
     const producto = useProductoStore((state) => state.producto);
     const openModal = useModalStore((state) => state.openModal);
 
-    const isConfirmacionModalOpen = useModalStore((state) => state.modalType === "confirmacion-cupon");
+    const isConfirmacionModalOpen = useModalStore(
+        (state) => state.modalType === "confirmacion-cupon"
+    );
     const closeConfirmacionModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isConfirmacionModalOpen, closeConfirmacionModal);
+    const { isMounted, isClosing, handleClose } = useAnimatedModal(
+        isConfirmacionModalOpen,
+        closeConfirmacionModal
+    );
 
-    // 🚨 AÑADIR: Hook solo para limpiar códigos previos
-    const { limpiarCodigo } = useCodigoGenerado(null, 'activos', undefined, undefined, false, false);
-
-    const { containerRef } = useModalA11y({
-        isOpen: isConfirmacionModalOpen && isMounted,
-        onClose: handleClose,
-    });
+    const { limpiarCodigo } = useCodigoGenerado(
+        null,
+        "activos",
+        undefined,
+        undefined,
+        false,
+        false
+    );
 
     if (!isConfirmacionModalOpen && !isMounted) return null;
 
     const closeAndClearModal = () => {
         handleClose();
         clearSeleccionados();
-        limpiarCodigo(); // ← Limpiar cualquier código previo
+        limpiarCodigo();
     };
 
     const handleConfirmar = () => {
-        // Cerrar modal de confirmación y abrir modal de cupón
         closeConfirmacionModal();
         openModal("cupon");
     };
 
     return (
-        <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-opacity duration-300 ease-out ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+        <ModalShell
+            isMounted={isMounted}
+            isClosing={isClosing}
+            handleClose={closeAndClearModal}
+            size="md"
+            label="Confirmar canje"
+        >
             <button
                 type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
+                className="absolute right-2 top-2 rounded-[var(--lp-radius-md)] p-1.5 text-[var(--lp-color-text-secondary)] transition-colors hover:bg-[var(--lp-color-surface-subtle)] hover:text-[var(--lp-color-text)] sm:right-3 sm:top-3"
                 onClick={closeAndClearModal}
-            />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Confirmar canje"
-                tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-95 translate-y-8"
-                    }`}
+                aria-label="Cerrar"
             >
-                <button type="button"
-                    className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                    onClick={closeAndClearModal}
-                >
-                    <X size={24} className="hover:rotate-90 transition-transform duration-200" />
-                </button>
+                <X size={20} />
+            </button>
 
-                <div className="flex flex-col gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0">
-                            <AlertTriangle size={32} className="text-[var(--violet-200)]" />
-                        </div>
-                        <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-lg">
-                            CONFIRMAR CANJE
-                        </span>
+            <div className="flex flex-col gap-4 pt-1">
+                <div className="flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)]">
+                        <AlertTriangle
+                            size={20}
+                            className="text-[var(--lp-color-warning)]"
+                        />
                     </div>
-
-                    {producto && (
-                        <div className="flex gap-4">
-                            <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-[var(--violet-600)]">
-                                <Image
-                                    src={producto.pro_url_foto}
-                                    alt={producto.pro_nom}
-                                    width={64}
-                                    height={64}
-                                    sizes={IMAGE_SIZES.modalProductThumb}
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <div className="flex flex-col items-start justify-center">
-                                <h3 className="font-bold text-lg leading-tight">{producto.pro_nom}</h3>
-                                <p className="text-[var(--violet-100)] text-sm">{producto.suc_nom}</p>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="text-center text-md text-[var(--violet-100)]">
-                        ¿Estás seguro de que deseas canjear este producto? Se descontarán {producto?.pro_puntos_canje} puntos de tu cuenta.
-                    </div>
-
-                    {producto?.pro_tyc && (
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                            <div className="flex items-start space-x-2">
-                                <div className="flex-shrink-0 mt-0.5">
-                                    <AlertTriangle size={15} className="text-amber-800" />
-                                </div>
-                                <div className="text-left">
-                                    <div className="font-medium text-amber-800 text-sm mb-1">
-                                        Términos y condiciones:
-                                    </div>
-                                    <div className="text-sm text-amber-700 leading-relaxed whitespace-pre-line">
-                                        {producto.pro_tyc}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="flex gap-3 pt-4">
-                        <Button
-                            onClick={closeAndClearModal}
-                            variant="danger"
-                            className="flex-1"
-                        >
-                            Cancelar
-                        </Button>
-                        <Button
-                            onClick={handleConfirmar}
-                            variant="primary"
-                            className="flex-1 flex items-center justify-center gap-2"
-                        >
-                            <Check size={16} />
-                            Confirmar
-                        </Button>
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                            Confirmar canje
+                        </p>
+                        <h2 className="text-lg font-semibold text-[var(--lp-color-text)]">
+                            ¿Canjear este producto?
+                        </h2>
                     </div>
                 </div>
+
+                {producto ? (
+                    <div className="flex gap-3 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3">
+                        <div className="size-14 shrink-0 overflow-hidden rounded-[var(--lp-radius-md)] bg-[var(--lp-color-surface)]">
+                            <Image
+                                src={producto.pro_url_foto}
+                                alt={producto.pro_nom}
+                                width={56}
+                                height={56}
+                                sizes={IMAGE_SIZES.modalProductThumb}
+                                className="size-full object-cover"
+                            />
+                        </div>
+                        <div className="flex min-w-0 flex-col items-start justify-center">
+                            <h3 className="truncate text-base font-semibold text-[var(--lp-color-text)]">
+                                {producto.pro_nom}
+                            </h3>
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                {producto.suc_nom}
+                            </p>
+                        </div>
+                    </div>
+                ) : null}
+
+                <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                    Se descontarán{" "}
+                    <span className="font-semibold text-[var(--lp-color-text)]">
+                        {producto?.pro_puntos_canje} puntos
+                    </span>{" "}
+                    de tu cuenta.
+                </p>
+
+                {producto?.pro_tyc ? (
+                    <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] p-3">
+                        <div className="flex items-start gap-2">
+                            <AlertTriangle
+                                size={15}
+                                className="mt-0.5 shrink-0 text-[var(--lp-color-warning)]"
+                            />
+                            <div className="text-left">
+                                <p className="mb-1 text-sm font-medium text-[var(--lp-color-text)]">
+                                    Términos y condiciones
+                                </p>
+                                <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--lp-color-text-secondary)]">
+                                    {producto.pro_tyc}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                ) : null}
+
+                <div className="flex gap-3 pt-1">
+                    <button
+                        type="button"
+                        onClick={closeAndClearModal}
+                        className={cn(panelToolbarBtnClass("quiet"), "min-h-11 flex-1")}
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleConfirmar}
+                        className={cn(
+                            panelToolbarBtnClass("primary"),
+                            "min-h-11 flex-1 gap-1.5"
+                        )}
+                    >
+                        <Check size={16} />
+                        Confirmar
+                    </button>
+                </div>
             </div>
-        </div>
+        </ModalShell>
     );
 }

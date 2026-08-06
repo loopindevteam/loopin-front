@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useWelcomeMessage } from "@/hooks/useWelcomeMessage";
 import DashboardPageSkeleton from "@/components/skeletons/DashboardPageSkeleton";
 import type { DashboardInitialBundle } from "@/lib/server/queries/dashboard";
 
@@ -14,6 +13,5 @@ interface DashboardPageClientProps {
 }
 
 export default function DashboardPageClient({ initialBundle }: DashboardPageClientProps) {
-    useWelcomeMessage();
     return <Dashboard initialBundle={initialBundle} />;
 }

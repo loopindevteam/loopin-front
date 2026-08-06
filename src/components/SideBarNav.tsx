@@ -28,7 +28,13 @@ export default function SideBarNav({
             )}
             <ul className="space-y-2">
                 {navItems.map((item) => {
-                    const isActive = pathname === item.href;
+                    const isActive =
+                        pathname === item.href ||
+                        (item.href !== "/perfil" &&
+                            pathname.startsWith(`${item.href}/`)) ||
+                        (item.href === "/perfil" &&
+                            pathname.startsWith("/perfil/") &&
+                            !pathname.startsWith("/perfil/credenciales"));
                     return (
                         <li key={item.href}>
                             <Link

@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
 import PerfilItemCard from "@/components/PerfilItemCard";
+import ProfileAvatarPicker from "@/components/ProfileAvatarPicker";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
-import Button from "@/components/ui/buttons/Button";
 import { User, Store, Ticket, History, UserCircle, LogOut, MapPin } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +14,8 @@ import toast from "react-hot-toast";
 import { useLocations } from "@/hooks/useLocations";
 import { useMemo } from "react";
 import PerfilPageHero from "@/app/(user)/perfil/PerfilPageHero";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 export default function PerfilPageClient() {
     const { userData: usuario, nombreCompleto, email } = useUserProfile();
@@ -27,7 +28,7 @@ export default function PerfilPageClient() {
         return getLocalidadById(usuario.usu_loc_id);
     }, [usuario?.usu_loc_id, getLocalidadById]);
 
-    const displayName = nombreCompleto || usuario?.usu_username || "Usuario";
+    const displayName = nombreCompleto || "Usuario";
 
     const handleOpenCuponModal = () => {
         openModal("cupon-puntos");
@@ -35,8 +36,10 @@ export default function PerfilPageClient() {
 
     if (!usuario) {
         return (
-            <div className="flex items-center justify-center min-h-[50vh]">
-                <p className="text-gray-500 text-lg">Cargando perfil...</p>
+            <div className="flex min-h-[50vh] items-center justify-center">
+                <p className="text-lg text-[var(--lp-color-text-secondary)]">
+                    Cargando perfil...
+                </p>
             </div>
         );
     }
@@ -58,56 +61,108 @@ export default function PerfilPageClient() {
                 onOpenCuponModal={handleOpenCuponModal}
             />
 
-            <div className="hidden md:block">
+            {/* Desktop */}
+            <div className="hidden w-full space-y-5 md:block">
                 <GradientCard>
-                    <div className="flex flex-col gap-4">
-                        <div className="flex items-center gap-4">
+                    <div className="flex flex-col gap-5">
+                        <div className="flex items-center gap-3">
                             <BackButton />
-                            <h1 className="text-[var(--violet)] text-2xl font-semibold">
+                            <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
                                 Mi perfil
                             </h1>
                         </div>
 
-                        <div className="flex items-center gap-4 md:gap-6">
-                            <Image
-                                src="/user-default.webp"
-                                alt="Perfil"
-                                width={96}
-                                height={96}
-                                className="h-20 w-20 md:h-24 md:w-24 rounded-full bg-white/70 object-cover p-2.5 md:p-3 border border-white/60"
+                        <div className="flex items-center gap-5">
+                            <ProfileAvatarPicker
+                                label={displayName}
+                                size={80}
+                                ringClassName="border border-[var(--lp-color-border)] shadow-sm"
+                                editable
                             />
-                            <div className="flex-1 min-w-0">
-                                <h2 className="text-[var(--violet)] text-xl md:text-2xl font-medium">
+                            <div className="min-w-0 flex-1">
+                                <h2 className="truncate text-xl font-semibold text-[var(--lp-color-text)]">
                                     {displayName}
                                 </h2>
-                                {email && (
-                                    <p className="text-[var(--gray-400)] text-sm mt-1 truncate">
+                                {email ? (
+                                    <p className="mt-1 truncate text-sm text-[var(--lp-color-text-secondary)]">
                                         {email}
                                     </p>
-                                )}
-                                {localidadInfo?.loc_nom && (
-                                    <span className="inline-flex items-center gap-1 text-sm text-[var(--gray-400)] mt-1">
+                                ) : null}
+                                {localidadInfo?.loc_nom ? (
+                                    <span className="mt-1 inline-flex items-center gap-1 text-sm text-[var(--lp-color-text-secondary)]">
                                         <MapPin className="size-3.5 shrink-0" />
                                         {localidadInfo.loc_nom}
                                     </span>
-                                )}
+                                ) : null}
                                 <div className="mt-3">
-                                    <Button
-                                        variant="light"
-                                        size="sm"
-                                        className="md:text-base md:px-4 md:py-2"
+                                    <button
+                                        type="button"
                                         onClick={handleOpenCuponModal}
+                                        className={cn(panelToolbarBtnClass("primary"), "gap-1.5")}
                                     >
-                                        <Ticket className="size-5 md:size-6 shrink-0" />
+                                        <Ticket className="size-4 shrink-0" />
                                         Tengo un código!
-                                    </Button>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </GradientCard>
+
+                <GradientCard>
+                    <h3 className="mb-4 text-base font-semibold text-[var(--lp-color-text)]">
+                        Accesos rápidos
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <PerfilItemCard compact text="Tus cupones" icon={Ticket} url="/cupones" />
+                        <PerfilItemCard
+                            compact
+                            text="Credenciales"
+                            icon={User}
+                            url="/perfil/credenciales"
+                        />
+                        <PerfilItemCard
+                            compact
+                            text="Tus comercios"
+                            icon={Store}
+                            url="/comercios"
+                        />
+                        <PerfilItemCard
+                            compact
+                            text="Ver historial"
+                            icon={History}
+                            url="/perfil/historial-canjes"
+                        />
+                    </div>
+                </GradientCard>
+
+                <GradientCard>
+                    <h3 className="mb-4 text-base font-semibold text-[var(--lp-color-text)]">
+                        Cuenta
+                    </h3>
+                    <div className="space-y-3">
+                        <PerfilItemCard
+                            text="Mis datos personales"
+                            icon={UserCircle}
+                            url="/perfil/datos"
+                        />
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="flex w-full items-center gap-2 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-3 text-left transition-colors hover:border-[var(--lp-color-danger-border)] hover:bg-[var(--lp-color-danger-surface)] md:p-4"
+                        >
+                            <span className="flex shrink-0 items-center justify-center rounded-full bg-[var(--lp-color-danger-surface)] p-2 text-[var(--lp-color-danger)] md:p-2.5">
+                                <LogOut className="size-[18px] md:size-5" strokeWidth={2} />
+                            </span>
+                            <span className="text-sm font-medium text-[var(--lp-color-danger)] md:text-base">
+                                Cerrar sesión
+                            </span>
+                        </button>
+                    </div>
+                </GradientCard>
             </div>
 
+            {/* Mobile — sin cambios de layout */}
             <div className="md:hidden">
                 <MobileLayout>
                     <Section title="Accesos rápidos">
@@ -144,55 +199,18 @@ export default function PerfilPageClient() {
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="w-full flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-transparent px-4 py-3 text-sm font-semibold text-[var(--rose)] transition-colors duration-200 hover:bg-red-50 hover:text-[var(--rose)]"
+                                className="flex w-full items-center gap-2 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-3 text-left transition-colors hover:border-[var(--lp-color-danger-border)] hover:bg-[var(--lp-color-danger-surface)]"
                             >
-                                <LogOut className="size-4 shrink-0" />
-                                Cerrar sesión
+                                <span className="flex shrink-0 items-center justify-center rounded-full bg-[var(--lp-color-danger-surface)] p-2 text-[var(--lp-color-danger)]">
+                                    <LogOut className="size-[18px]" strokeWidth={2} />
+                                </span>
+                                <span className="text-sm font-medium text-[var(--lp-color-danger)]">
+                                    Cerrar sesión
+                                </span>
                             </button>
                         </div>
                     </Section>
                 </MobileLayout>
-            </div>
-
-            <div className="hidden md:block space-y-6 mt-6">
-                <GradientCard delay={0.2}>
-                    <h3 className="text-lg font-semibold text-[var(--violet)] mb-4">
-                        Accesos rápidos
-                    </h3>
-                    <div className="space-y-3">
-                        <PerfilItemCard text="Tus cupones" icon={Ticket} url="/cupones" />
-                        <PerfilItemCard
-                            text="Credenciales"
-                            icon={User}
-                            url="/perfil/credenciales"
-                        />
-                        <PerfilItemCard text="Tus comercios" icon={Store} url="/comercios" />
-                        <PerfilItemCard
-                            text="Ver historial"
-                            icon={History}
-                            url="/perfil/historial-canjes"
-                        />
-                    </div>
-                </GradientCard>
-
-                <GradientCard delay={0.3}>
-                    <h3 className="text-lg font-semibold text-[var(--violet)] mb-4">Cuenta</h3>
-                    <div className="space-y-3">
-                        <PerfilItemCard
-                            text="Mis datos personales"
-                            icon={UserCircle}
-                            url="/perfil/datos"
-                        />
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="w-full flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-transparent px-4 py-3 text-sm font-semibold text-[var(--rose)] transition-colors duration-200 hover:bg-red-50 hover:text-[var(--rose)]"
-                        >
-                            <LogOut className="size-4 shrink-0" />
-                            Cerrar sesión
-                        </button>
-                    </div>
-                </GradientCard>
             </div>
         </>
     );

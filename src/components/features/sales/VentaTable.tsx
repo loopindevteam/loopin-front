@@ -79,8 +79,18 @@ export const VentaTable: React.FC<VentaTableProps> = ({
             let errorMessage = 'Error al registrar la venta';
 
             if (error && typeof error === 'object') {
-                const err = error as { detail?: string; data?: { detail?: string }; message?: string };
-                if (err.detail) {
+                const err = error as {
+                    code?: string;
+                    detail?: string;
+                    data?: { detail?: string };
+                    message?: string;
+                };
+                if (err.code === 'CARD_INACTIVE') {
+                    errorMessage =
+                        'La tarjeta del cliente está inactiva en esta sucursal.';
+                } else if (err.code === 'USER_INACTIVE') {
+                    errorMessage = 'El cliente fue dado de baja.';
+                } else if (err.detail) {
                     errorMessage = err.detail;
                 } else if (err.data?.detail) {
                     errorMessage = err.data.detail;

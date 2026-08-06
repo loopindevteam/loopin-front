@@ -1,3 +1,5 @@
+"use client";
+
 import { Sucursal } from "@/types/sucursal";
 import { m } from "framer-motion";
 import Link from "next/link";
@@ -6,22 +8,45 @@ import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { getImageSiglas, isValidImageUrl } from "@/utils/imageUrl";
 import { resolveBrandColor } from "@/lib/business/brand";
+import { PANEL_CONTROL_RADIUS } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
 interface MarcaSliderItemDesktopProps {
     sucursalesSlider: Sucursal[];
 }
 
 export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesktopProps) => {
+    if (sucursalesSlider.length === 0) {
+        return (
+            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                No hay comercios para mostrar todavía.
+            </p>
+        );
+    }
+
+    const loop = [...sucursalesSlider, ...sucursalesSlider];
+
     return (
         <div className="relative w-full overflow-hidden">
+            <div
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[var(--lp-color-surface)] to-transparent"
+                aria-hidden
+            />
+            <div
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[var(--lp-color-surface)] to-transparent"
+                aria-hidden
+            />
             <m.div
-                className="flex animate-marquee whitespace-nowrap"
+                className="flex animate-marquee gap-3 whitespace-nowrap py-1"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.4 }}
             >
-                {sucursalesSlider.map((sucursal, i) => (
-                    <MarcaSliderDesktopItem key={`${sucursal.suc_id}-${i}`} sucursal={sucursal} />
+                {loop.map((sucursal, i) => (
+                    <MarcaSliderDesktopItem
+                        key={`${sucursal.suc_id}-${i}`}
+                        sucursal={sucursal}
+                    />
                 ))}
             </m.div>
         </div>
@@ -30,49 +55,52 @@ export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesk
 
 const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
     const [imageError, setImageError] = useState(false);
-
     const hasValidImage = isValidImageUrl(sucursal.suc_url_foto) && !imageError;
-
     const backgroundColor = resolveBrandColor(sucursal.suc_color);
 
     return (
-        <m.div
-            className="w-32 flex-shrink-0 px-2 sm:w-36 sm:px-3"
-            whileHover={{
-                scale: 1.02,
-                transition: { duration: 0.2 },
-            }}
-        >
+        <div className="w-28 flex-shrink-0 sm:w-32">
             <Link
-                className="flex h-12 items-center justify-center overflow-hidden sm:h-14"
                 href={`/comercios/${sucursal.suc_nom}`}
+                className={cn(
+                    "flex flex-col gap-2 border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-2.5 transition-colors hover:border-[var(--lp-color-action-primary)]/40 hover:bg-[var(--lp-color-action-secondary)]/50",
+                    PANEL_CONTROL_RADIUS
+                )}
             >
-                {hasValidImage ? (
-                    <div className="relative w-full h-full flex items-center justify-center">
+                <div
+                    className={cn(
+                        "flex h-14 items-center justify-center overflow-hidden bg-[var(--lp-color-surface)] sm:h-16",
+                        PANEL_CONTROL_RADIUS
+                    )}
+                >
+                    {hasValidImage ? (
                         <Image
                             src={sucursal.suc_url_foto}
                             alt={sucursal.suc_nom}
-                            className="max-w-full max-h-full object-contain"
+                            className="max-h-full max-w-full object-contain p-1.5"
                             width={96}
-                            height={40}
+                            height={48}
                             sizes={IMAGE_SIZES.brandSliderDesktop}
                             onError={() => setImageError(true)}
                         />
-                    </div>
-                ) : (
-                    <div
-                        className="flex h-7 w-full items-center justify-center rounded-md"
-                        style={{ backgroundColor }}
-                    >
-                        <span className="text-sm font-bold tracking-wider text-white sm:text-base">
-                            {getImageSiglas(sucursal.suc_nom, 'S/N')}
-                        </span>
-                    </div>
-                )}
+                    ) : (
+                        <div
+                            className={cn(
+                                "flex h-full w-full items-center justify-center",
+                                PANEL_CONTROL_RADIUS
+                            )}
+                            style={{ backgroundColor }}
+                        >
+                            <span className="text-sm font-semibold tracking-wide text-white sm:text-base">
+                                {getImageSiglas(sucursal.suc_nom, "S/N")}
+                            </span>
+                        </div>
+                    )}
+                </div>
+                <p className="truncate text-center text-xs font-medium text-[var(--lp-color-text)]">
+                    {sucursal.suc_nom}
+                </p>
             </Link>
-            <p className="mt-1 truncate text-center text-[10px] text-gray-600 sm:text-xs">
-                {sucursal.suc_nom}
-            </p>
-        </m.div>
+        </div>
     );
 };

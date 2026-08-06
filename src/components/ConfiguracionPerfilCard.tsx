@@ -17,7 +17,7 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
         <SettingsCard
             title="Perfil del encargado"
             subtitle="Información personal del responsable"
-            icon={<User className="w-5 h-5 text-white" />}
+            icon={<User className="size-4" aria-hidden />}
         >
             <div className="space-y-4">
                 {/* Nombre y Apellido */}
@@ -58,27 +58,6 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
                             />
                         )}
                     </div>
-                </div>
-
-                {/* Usuario */}
-                <div>
-                    {isEditing ? (
-                        <Input
-                            type="text"
-                            label="Usuario"
-                            icon={<User />}
-                            defaultValue={data?.usu_username}
-                        />
-                    ) : (
-                        <Input
-                            type="text"
-                            label="Usuario"
-                            icon={<User />}
-                            value={`@${data?.usu_username}`}
-                            disabled
-                            readOnly
-                        />
-                    )}
                 </div>
 
                 {/* Email */}

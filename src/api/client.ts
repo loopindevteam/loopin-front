@@ -175,6 +175,13 @@ export class ApiClient {
                 throw error;
             }
 
+            if (
+                (error instanceof DOMException && error.name === 'AbortError') ||
+                (error instanceof Error && error.name === 'AbortError')
+            ) {
+                throw error;
+            }
+
             throw new Error(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
     }
@@ -227,10 +234,15 @@ export class ApiClient {
         return this.request<T>(endpoint, { method: 'GET' });
     }
 
-    async post<T>(endpoint: string, data: unknown): Promise<T> {
+    async post<T>(
+        endpoint: string,
+        data: unknown,
+        init?: { signal?: AbortSignal }
+    ): Promise<T> {
         return this.request<T>(endpoint, {
             method: 'POST',
             body: JSON.stringify(data),
+            signal: init?.signal,
         });
     }
 

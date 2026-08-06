@@ -120,7 +120,8 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                         <div className="cupon-modal-other-panel w-full transition-opacity duration-200">
                             <Input
                                 label="Porcentaje (5–100) *"
-                                variant="modal"
+                                variant="desktop"
+compact
                                 type="text"
                                 inputMode="numeric"
                                 autoComplete="off"
@@ -179,7 +180,8 @@ export const CuponModalStep3BenefitSection: React.FC<CuponModalStep3BenefitSecti
                                 <div className="min-w-0 flex-1 [&>div]:w-full">
                                     <Input
                                         label="N en N×1 (2 a 5) *"
-                                        variant="modal"
+                                        variant="desktop"
+compact
                                         type="text"
                                         inputMode="numeric"
                                         autoComplete="off"

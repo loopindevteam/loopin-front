@@ -24,7 +24,8 @@ export const DashboardHeroMetrics: React.FC<Props> = ({ montoGenerado, montoRecu
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4 }}
-                className="md:col-span-8 p-6 rounded-3xl bg-[var(--violet)] text-white shadow-xl overflow-hidden relative flex flex-col justify-between"
+                className="md:col-span-8 relative flex flex-col justify-between overflow-hidden rounded-[var(--lp-radius-lg)] p-6 text-white shadow-[var(--lp-shadow-md)]"
+                style={{ background: "var(--lp-gradient-brand)" }}
             >
                 {/* Decorative background chart (Smooth curve) */}
                 <svg className="absolute bottom-0 left-0 w-full h-2/3 opacity-30 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 400 100">
@@ -56,25 +57,25 @@ export const DashboardHeroMetrics: React.FC<Props> = ({ montoGenerado, montoRecu
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.1 }}
-                className="md:col-span-4 p-5 rounded-3xl border-2 border-[var(--violet-0)] bg-white shadow-md flex flex-col justify-between relative overflow-hidden"
+                className="md:col-span-4 relative flex flex-col justify-between overflow-hidden rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-5 shadow-[var(--lp-shadow-sm)]"
             >
                 <h3 className="text-[var(--violet)] text-base font-medium flex items-center gap-2 relative z-10">
                     <Users size={18} strokeWidth={2}/>
                     Ingresos recurrentes
                 </h3>
-                <div className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight relative z-10 my-2">
+                <div className="text-3xl md:text-4xl font-black tracking-tight relative z-10 my-2 text-[var(--lp-color-text)]">
                     {formatARS(montoRecurrentes)}
                 </div>
                 
                 <div className="flex flex-col gap-2 mt-auto relative z-10">
-                    <div className="w-full bg-[var(--violet-0)] h-3 rounded-full overflow-hidden">
+                    <div className="w-full bg-[var(--lp-color-surface-subtle)] h-3 rounded-full overflow-hidden">
                         <div className="bg-[var(--violet)] h-full rounded-full transition-all duration-1000" style={{ width: `${recurrentesPct}%` }} />
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="text-[var(--violet)] text-sm font-black whitespace-nowrap">
                             {recurrentesPct.toFixed(1)}%
                         </div>
-                        <span className="text-gray-800 text-xs font-bold uppercase tracking-wider truncate">del monto total</span>
+                        <span className="text-[var(--lp-color-text-secondary)] text-xs font-bold uppercase tracking-wider truncate">del monto total</span>
                     </div>
                 </div>
             </m.div>

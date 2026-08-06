@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useCodigoGenerado } from "@/hooks/useCodigoGenerado";
 import CuponCard from "./CuponCard";
 import CardCuponContainerSkeleton from "@/components/skeletons/CardCuponContainerSkeleton";
@@ -12,6 +13,7 @@ export default function CardCuponContainer({ tipo = 'activos' }: CardCuponContai
     const { codigosActivos, codigosInactivos, loadingCodigos, errorCodigos } = useCodigoGenerado(null, tipo);
 
     const codigos = tipo === 'activos' ? codigosActivos : codigosInactivos;
+    const codigosReversed = useMemo(() => [...codigos].reverse(), [codigos]);
 
     if (loadingCodigos || errorCodigos) {
         return <CardCuponContainerSkeleton />;
@@ -27,7 +29,7 @@ export default function CardCuponContainer({ tipo = 'activos' }: CardCuponContai
 
     return (
         <div className="flex w-full gap-3 overflow-hidden overflow-x-auto pb-1.5 pt-1.5">
-            {[...codigos].reverse().map((codigo) => (
+            {codigosReversed.map((codigo) => (
                 <CuponCard
                     codigo={codigo}
                     key={codigo.cod_publico ?? `${codigo.pro_id}-${codigo.suc_id}`}

@@ -2,7 +2,11 @@
 
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { TOOLBAR_TAB_BUTTON_CLASS } from './tableToolbarConstants';
+import {
+    TOOLBAR_TAB_ACTIVE_CLASS,
+    TOOLBAR_TAB_BUTTON_CLASS,
+    TOOLBAR_TAB_IDLE_CLASS,
+} from './tableToolbarConstants';
 
 export interface TableViewTabOption<T extends string = string> {
     value: T;
@@ -45,9 +49,7 @@ export function TableViewTabs<T extends string = string>({
                         title={option.title ?? option.label}
                         aria-pressed={isActive}
                         className={`${TOOLBAR_TAB_BUTTON_CLASS} ${
-                            isActive
-                                ? 'bg-[var(--violet)] text-white'
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            isActive ? TOOLBAR_TAB_ACTIVE_CLASS : TOOLBAR_TAB_IDLE_CLASS
                         }`}
                     >
                         {Icon ? (

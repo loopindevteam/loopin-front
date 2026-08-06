@@ -27,16 +27,19 @@ export function TableStatChips({ items, compact = true }: TableStatChipsProps) {
                 {items.map((item, index) => (
                     <React.Fragment key={item.label}>
                         {index > 0 ? (
-                            <span className="hidden sm:inline text-gray-300" aria-hidden>
+                            <span
+                                className="hidden text-[var(--lp-color-border)] sm:inline"
+                                aria-hidden
+                            >
                                 ·
                             </span>
                         ) : null}
                         <span className="inline-flex items-center gap-1">
-                            <span className="text-gray-500">
+                            <span className="text-[var(--lp-color-text-secondary)]">
                                 <span className="sm:hidden">{item.shortLabel ?? item.label}</span>
                                 <span className="hidden sm:inline">{item.label}</span>
                             </span>
-                            <span className="font-semibold tabular-nums text-[var(--violet)]">
+                            <span className="font-semibold tabular-nums text-[var(--lp-color-text)]">
                                 {item.value}
                             </span>
                         </span>
@@ -51,10 +54,10 @@ export function TableStatChips({ items, compact = true }: TableStatChipsProps) {
             {items.map((item) => (
                 <span
                     key={item.label}
-                    className={`inline-flex ${TOOLBAR_CONTROL_HEIGHT} items-center gap-1 rounded-full bg-gray-100 px-2.5 text-xs text-gray-600`}
+                    className={`inline-flex ${TOOLBAR_CONTROL_HEIGHT} items-center gap-1 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-2.5 text-xs text-[var(--lp-color-text-secondary)]`}
                 >
                     <span>{item.shortLabel ?? item.label}</span>
-                    <span className="font-semibold tabular-nums text-[var(--violet)]">
+                    <span className="font-semibold tabular-nums text-[var(--lp-color-text)]">
                         {item.value}
                     </span>
                 </span>

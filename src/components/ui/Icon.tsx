@@ -63,8 +63,8 @@ export default function Icon({
             aria-label={ariaLabel ?? name}
             className={`${sizeClass} cursor-pointer transition-all duration-200 border-0 p-0`}
             style={{
-                backgroundColor,
-                border: `1px solid ${backgroundColor}`,
+                background: backgroundColor,
+                border: "1px solid transparent",
                 boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
             }}
             onMouseEnter={(e) => {

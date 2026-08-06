@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, User, Compass, Store, CirclePercentIcon } from "lucide-react";
+import { Home, User, Compass, Ticket, CreditCard, Store } from "lucide-react";
 import { useUserSidebar } from "@/context/UserSideBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/userProfile";
@@ -48,26 +48,13 @@ export default function Sidebar() {
 
     const goToPerfil = () => router.push('/perfil');
 
+    /** Same destinations as mobile cliente tabs (+ comercios as desktop extra). */
     const navItems: SideBarNavItem[] = [
         {
             href: "/home",
             icon: <Home size={22} />,
-            label: "Home",
-            description: "Promociones y ofertas"
-        },
-        {
-            href: "/promociones",
-            icon: <CirclePercentIcon size={22} />,
-            label: "Promos",
-            description: "Todas las promociones"
-        },
-        {
-            href: "/comercios",
-            icon: <Store size={22} />,
-            label: "Comercios",
-            description: "Tus comercios adheridos",
-            badge: totalSucursalesCliente,
-            badgeColor: "bg-[var(--rose)]"
+            label: "Inicio",
+            description: "Tu feed y ofertas"
         },
         {
             href: "/explorar",
@@ -75,6 +62,26 @@ export default function Sidebar() {
             label: "Explorar",
             description: "Descubrí lugares nuevos",
             badge: totalSucursales,
+            badgeColor: "bg-[var(--rose)]"
+        },
+        {
+            href: "/cupones",
+            icon: <Ticket size={22} />,
+            label: "Cupones",
+            description: "Tus cupones activos"
+        },
+        {
+            href: "/perfil/credenciales",
+            icon: <CreditCard size={22} />,
+            label: "Credenciales",
+            description: "Tarjetas de fidelidad"
+        },
+        {
+            href: "/comercios",
+            icon: <Store size={22} />,
+            label: "Comercios",
+            description: "Tus comercios adheridos",
+            badge: totalSucursalesCliente,
             badgeColor: "bg-[var(--rose)]"
         },
         {

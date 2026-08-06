@@ -1,19 +1,24 @@
 "use client";
 import React, { useMemo, useRef, useState } from 'react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import { useModalA11y } from '@/hooks/useModalA11y';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
-import {
-    CircleCheck,
-    Pause,
-    XCircle,
-} from 'lucide-react';
+import { CircleCheck, Pause, XCircle, Settings, ArrowLeft } from 'lucide-react';
 import { CuponView } from '@/types/codigos';
 import { logger } from '@/utils/logger';
-import { UpdateEstadoCuponModalHeader } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalHeader';
-import { UpdateEstadoCuponModalContent, type EstadoOption } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalContent';
-import { UpdateEstadoCuponModalFooter } from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalFooter';
+import {
+    UpdateEstadoCuponModalContent,
+    type EstadoOption,
+} from '@/components/modals/update-estado-cupon/UpdateEstadoCuponModalContent';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
+import SpinnerLoader from '@/components/ui/SpinerLoader';
 
 export interface UpdateEstadoCuponModalProps {
     isOpen: boolean;
@@ -32,7 +37,7 @@ const ESTADOS_DISPONIBLES: EstadoOption[] = [
         color: 'text-green-700',
         descriptionColor: 'text-green-600',
         bgColor: 'bg-green-50 border-green-200',
-        description: 'El cupón está disponible para uso'
+        description: 'El cupón está disponible para uso',
     },
     {
         id: 5,
@@ -42,7 +47,7 @@ const ESTADOS_DISPONIBLES: EstadoOption[] = [
         color: 'text-yellow-800',
         descriptionColor: 'text-amber-700',
         bgColor: 'bg-amber-50 border-amber-200',
-        description: 'El cupón está temporalmente deshabilitado'
+        description: 'El cupón está temporalmente deshabilitado',
     },
     {
         id: 6,
@@ -52,8 +57,8 @@ const ESTADOS_DISPONIBLES: EstadoOption[] = [
         color: 'text-red-700',
         descriptionColor: 'text-red-600',
         bgColor: 'bg-red-50 border-red-200',
-        description: 'El cupón ha sido cancelado permanentemente'
-    }
+        description: 'El cupón ha sido cancelado permanentemente',
+    },
 ];
 
 export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
@@ -61,7 +66,7 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
     onClose,
     onConfirm,
     cupon,
-    isLoading = false
+    isLoading = false,
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
     const openSession = useOpenSession(isOpen);
@@ -80,14 +85,12 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
 
     const estadosValidos = useMemo(() => {
         if (!cupon) return [];
-
         const estadoActual = cupon.estado;
-
         switch (estadoActual) {
             case 'ACTIVO':
-                return ESTADOS_DISPONIBLES.filter(estado => estado.id === 5 || estado.id === 6);
+                return ESTADOS_DISPONIBLES.filter((estado) => estado.id === 5 || estado.id === 6);
             case 'PAUSADO':
-                return ESTADOS_DISPONIBLES.filter(estado => estado.id === 1 || estado.id === 6);
+                return ESTADOS_DISPONIBLES.filter((estado) => estado.id === 1 || estado.id === 6);
             case 'CANCELADO':
                 return [];
             default:
@@ -96,12 +99,13 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
     }, [cupon]);
 
     const estadoActual = useMemo(() => {
-        return ESTADOS_DISPONIBLES.find(estado => estado.label.toLocaleLowerCase() === cupon?.estado.toLocaleLowerCase());
+        return ESTADOS_DISPONIBLES.find(
+            (estado) => estado.label.toLocaleLowerCase() === cupon?.estado.toLocaleLowerCase()
+        );
     }, [cupon]);
 
     const handleConfirm = async () => {
         if (!selectedEstado || !cupon) return;
-
         try {
             setIsSubmitting(true);
             await onConfirm(selectedEstado);
@@ -113,73 +117,74 @@ export const UpdateEstadoCuponModal: React.FC<UpdateEstadoCuponModalProps> = ({
         }
     };
 
-    const { containerRef } = useModalA11y({
-        isOpen: isOpen && isMounted,
-        onClose,
-        closeOnEscape: !isSubmitting && !isLoading,
-    });
+    const busy = isSubmitting || isLoading;
 
     if (!isOpen && !isMounted) return null;
 
     return (
-        <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={onClose}
+        <FlowModalShell
+            isMounted={isMounted}
+            isClosing={effectiveIsClosing}
+            onClose={onClose}
+            label="Actualizar estado del cupón"
+            closeOnEscape={!busy}
+            zClass="z-[9999]"
+        >
+            <FlowModalHeader
+                step="Estado"
+                title="Cambiar estado"
+                subtitle="Actualizar el estado del cupón"
+                icon={<Settings className="size-4" strokeWidth={2} aria-hidden />}
+                accent="brand"
+                onClose={onClose}
+                closeDisabled={busy}
             />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Actualizar estado del cupón"
-                tabIndex={-1}
-                className={`relative flex max-h-[93dvh] min-h-0 w-[95%] max-w-2xl flex-col overflow-hidden rounded-2xl bg-[var(--violet)] p-4 sm:p-8 text-[var(--white)] shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
-                    }`}
-            >
-                <UpdateEstadoCuponModalHeader
-                    isMounted={isMounted}
-                    effectiveIsClosing={effectiveIsClosing}
-                    isSubmitting={isSubmitting}
-                    isLoading={isLoading}
-                    onClose={onClose}
-                />
 
-                <div
-                    className={`min-h-0 flex-1 overflow-y-auto px-0.5 pb-1 transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing
-                            ? "opacity-100 translate-y-0"
-                            : "opacity-0 -translate-y-4"
-                        }`}
-                    style={{ maxHeight: 'calc(90vh - 220px)' }}
-                >
-                    {cupon && (
-                        <UpdateEstadoCuponModalContent
-                            cupon={cupon}
-                            estadoActual={estadoActual}
-                            estadosValidos={estadosValidos}
-                            selectedEstado={selectedEstado}
-                            onSelectEstado={setSelectedEstado}
-                        />
-                    )}
-                </div>
-
-                {cupon && (
-                    <UpdateEstadoCuponModalFooter
-                        isMounted={isMounted}
-                        effectiveIsClosing={effectiveIsClosing}
-                        estadosValidosCount={estadosValidos.length}
+            <FlowModalBody>
+                {cupon ? (
+                    <UpdateEstadoCuponModalContent
+                        cupon={cupon}
+                        estadoActual={estadoActual}
+                        estadosValidos={estadosValidos}
                         selectedEstado={selectedEstado}
-                        isSubmitting={isSubmitting}
-                        isLoading={isLoading}
-                        onClose={onClose}
-                        onConfirm={handleConfirm}
+                        onSelectEstado={setSelectedEstado}
                     />
-                )}
-            </div>
-        </div>
+                ) : null}
+            </FlowModalBody>
+
+            {cupon ? (
+                <FlowModalFooter>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={busy}
+                        className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                    >
+                        <ArrowLeft className="size-4 shrink-0" aria-hidden />
+                        Cancelar
+                    </button>
+                    {estadosValidos.length > 0 ? (
+                        <button
+                            type="button"
+                            onClick={() => void handleConfirm()}
+                            disabled={!selectedEstado || busy}
+                            className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                        >
+                            {busy ? (
+                                <>
+                                    <SpinnerLoader size="h-4 w-4" color="text-white" />
+                                    Actualizando...
+                                </>
+                            ) : (
+                                <>
+                                    <Settings className="size-4 shrink-0" aria-hidden />
+                                    Actualizar estado
+                                </>
+                            )}
+                        </button>
+                    ) : null}
+                </FlowModalFooter>
+            ) : null}
+        </FlowModalShell>
     );
 };

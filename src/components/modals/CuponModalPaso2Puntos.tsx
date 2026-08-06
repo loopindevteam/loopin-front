@@ -4,8 +4,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import { useModalA11y } from '@/hooks/useModalA11y';
-import Button from '@/components/ui/buttons/Button';
 import { Coins, ArrowLeft } from 'lucide-react';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
@@ -13,7 +11,14 @@ import { useOpenSession } from '@/hooks/useOpenSession';
 import { logger } from '@/utils/logger';
 import { CuponModalPaso2PuntosPreview } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosPreview';
 import { CuponModalPaso2PuntosForm } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosForm';
-import { CuponModalPaso2PuntosHeader } from '@/components/modals/cupon-paso2-puntos/CuponModalPaso2PuntosHeader';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 const puntosSchema = z.object({
     cod_pun_publico: z
@@ -37,7 +42,7 @@ const puntosSchema = z.object({
     cod_pun_cant: z
         .number()
         .min(1, 'Debe otorgar al menos 1 punto')
-        .max(100000, 'Máximo 100,000 puntos')
+        .max(100000, 'Máximo 100,000 puntos'),
 });
 
 type FormData = z.infer<typeof puntosSchema>;
@@ -62,7 +67,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     onClose,
     onBack,
     onSubmit,
-    isLoading = false
+    isLoading = false,
 }) => {
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
     const openSession = useOpenSession(isOpen);
@@ -80,15 +85,15 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
-        watch
+        watch,
     } = useForm<FormData>({
         resolver: zodResolver(puntosSchema),
         defaultValues: {
             cod_pun_publico: '',
             cod_pun_fecha_expiracion: defaultExpiry,
             cod_pun_uso_max: 100,
-            cod_pun_cant: 50
-        }
+            cod_pun_cant: 50,
+        },
     });
 
     const codigoValue = watch('cod_pun_publico');
@@ -108,10 +113,9 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     }
 
     const generateCode = () => {
-        const pointsPart = "PUNTOS";
+        const pointsPart = 'PUNTOS';
         const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
         const code = `${pointsPart}${randomPart}`.slice(0, 15);
-
         setValue('cod_pun_publico', code);
     };
 
@@ -121,7 +125,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                 cod_pun_publico: data.cod_pun_publico,
                 cod_pun_fecha_expiracion: new Date(data.cod_pun_fecha_expiracion).toISOString(),
                 cod_pun_uso_max: data.cod_pun_uso_max,
-                cod_pun_cant: data.cod_pun_cant
+                cod_pun_cant: data.cod_pun_cant,
             };
 
             await onSubmit(submitData);
@@ -133,105 +137,88 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     };
 
     const effectiveIsClosing = isClosing || hookIsClosing;
-
-    const { containerRef } = useModalA11y({
-        isOpen: isOpen && isMounted,
-        onClose,
-        closeOnEscape: !isSubmitting && !isLoading,
-    });
+    const busy = isSubmitting || isLoading;
 
     if (!isOpen && !isMounted) return null;
 
     return (
-        <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-300 ease-out ${isMounted && !effectiveIsClosing ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-            <button
-                type="button"
-                aria-label="Cerrar"
-                className="absolute inset-0 w-full h-full border-0 p-0 bg-[var(--lp-color-overlay)] cursor-default"
-                onClick={onClose}
+        <FlowModalShell
+            isMounted={isMounted}
+            isClosing={effectiveIsClosing}
+            onClose={onClose}
+            label="Crear cupón de puntos"
+            closeOnEscape={!busy}
+            zClass="z-[9999]"
+        >
+            <FlowModalHeader
+                step="PASO 2"
+                title="Configurar cupón de puntos"
+                icon={<Coins className="size-4" strokeWidth={2} aria-hidden />}
+                accent="success"
+                onClose={onClose}
+                closeDisabled={busy}
             />
-            <div
-                ref={containerRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Crear cupón de puntos"
-                tabIndex={-1}
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-[var(--lp-radius-lg)] p-4 sm:p-8 w-[95%] max-w-5xl max-h-[93dvh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
-            >
-                <CuponModalPaso2PuntosHeader
+
+            <FlowModalBody className="flex flex-col gap-3 !py-3">
+                <CuponModalPaso2PuntosForm
                     isMounted={isMounted}
                     effectiveIsClosing={effectiveIsClosing}
-                    isSubmitting={isSubmitting}
-                    isLoading={isLoading}
-                    onClose={onClose}
+                    register={register}
+                    errors={errors}
+                    setValue={setValue}
+                    isSubmitting={busy}
+                    onGenerateCode={generateCode}
+                    onSubmit={handleSubmit(handleFormSubmit)}
                 />
+                <CuponModalPaso2PuntosPreview
+                    isMounted={isMounted}
+                    effectiveIsClosing={effectiveIsClosing}
+                    codigoValue={codigoValue}
+                    puntosValue={puntosValue}
+                    fechaValue={fechaValue}
+                    usosValue={usosValue}
+                />
+            </FlowModalBody>
 
-                <div className="flex-1 overflow-y-auto pr-1" style={{ maxHeight: 'calc(90vh - 250px)' }}>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-stretch gap-6 mb-4 p-2">
-                        <CuponModalPaso2PuntosPreview
-                            isMounted={isMounted}
-                            effectiveIsClosing={effectiveIsClosing}
-                            codigoValue={codigoValue}
-                            puntosValue={puntosValue}
-                            fechaValue={fechaValue}
-                            usosValue={usosValue}
-                        />
-
-                        <CuponModalPaso2PuntosForm
-                            isMounted={isMounted}
-                            effectiveIsClosing={effectiveIsClosing}
-                            register={register}
-                            errors={errors}
-                            setValue={setValue}
-                            isSubmitting={isSubmitting}
-                            onGenerateCode={generateCode}
-                            onSubmit={handleSubmit(handleFormSubmit)}
-                        />
-                    </div>
-                </div>
-
-                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
-                    <Button
-                        variant="modalQuiet"
-                        onClick={onBack}
-                        disabled={isSubmitting || isLoading}
-                        className="flex items-center"
+            <FlowModalFooter>
+                <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                >
+                    <ArrowLeft className="size-4" aria-hidden />
+                    Volver
+                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={busy}
+                        className={panelToolbarBtnClass('quiet')}
                     >
-                        <ArrowLeft size={16} className="mr-2" />
-                        Volver
-                    </Button>
-
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="modalQuiet"
-                            onClick={onClose}
-                            disabled={isSubmitting || isLoading}
-                        >
-                            Cancelar
-                        </Button>
-
-                        <Button
-                            onClick={handleSubmit(handleFormSubmit)}
-                            disabled={isSubmitting || isLoading}
-                            className="flex items-center"
-                            variant='light'
-                        >
-                            {isSubmitting || isLoading ? (
-                                <div className="flex items-center gap-2">
-                                    <SpinnerLoader />
-                                    Creando cupón...
-                                </div>
-                            ) : (
-                                <>
-                                    <Coins size={16} className="mr-2" />
-                                    Crear cupón
-                                </>
-                            )}
-                        </Button>
-                    </div>
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleSubmit(handleFormSubmit)}
+                        disabled={busy}
+                        className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                    >
+                        {busy ? (
+                            <>
+                                <SpinnerLoader size="h-4 w-4" color="text-white" />
+                                Creando...
+                            </>
+                        ) : (
+                            <>
+                                <Coins className="size-4" aria-hidden />
+                                Crear cupón
+                            </>
+                        )}
+                    </button>
                 </div>
-            </div>
-        </div>
+            </FlowModalFooter>
+        </FlowModalShell>
     );
 };

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from 'react';
-import { Hash, User, UserCircle, Phone, RefreshCw } from 'lucide-react';
+import { Hash, User, Phone } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { AuthLayout } from '@/components/auth/AuthLayout';
+import { AUTH_BRAND_COPY } from '@/components/auth/authBrandCopy';
 import { AuthFooter } from '@/components/auth/AuthFooter';
 import Button from '@/components/ui/buttons/Button';
 import { authPrimary } from '@/components/ui/buttons/buttonPresets';
@@ -13,7 +14,6 @@ import SpinnerLoader from '@/components/ui/SpinerLoader';
 import TermsAcceptanceCheckbox from '@/components/business/terminos/TermsAcceptanceCheckbox';
 import type { EncargadoManagerFormValues } from '@/types/domain/encargado-register';
 import { useEncargadoManagerForm } from '@/hooks/register/encargado/useEncargadoManagerForm';
-import { useEncargadoManagerUsername } from '@/hooks/register/encargado/useEncargadoManagerUsername';
 import { useEncargadoManagerSubmit } from '@/hooks/register/encargado/useEncargadoRegisterSubmit';
 import { useEncargadoRegisterNavigation } from '@/hooks/register/encargado/useEncargadoRegisterNavigation';
 import { getEncargadoStepAccess } from '@/lib/register/encargado/encargadoStepAccess';
@@ -37,11 +37,6 @@ export function EncargadoRegisterStep2Container() {
         emailNotVerified,
     });
     const form = useEncargadoManagerForm();
-    const {
-        isGeneratingUsername,
-        regenerateUsername,
-        canRegenerateUsername,
-    } = useEncargadoManagerUsername(form.watch, form.setValue);
     const { submit, isLoading } = useEncargadoManagerSubmit();
     const terminosQuery = useTerminosActual(access === 'ready');
     const [showDniConfirm, setShowDniConfirm] = useState(false);
@@ -67,6 +62,8 @@ export function EncargadoRegisterStep2Container() {
                 mobileSubtitle="Verificá tu email e iniciá sesión para continuar"
                 desktopTitle="Iniciá sesión"
                 desktopSubtitle="Verificá tu email e iniciá sesión para continuar"
+                brandEyebrow={AUTH_BRAND_COPY.encargadoNeedLogin.eyebrow}
+                brandHeadline={[...AUTH_BRAND_COPY.encargadoNeedLogin.headline]}
             >
                 <p className="text-sm text-gray-600 text-center mb-4">
                     Después de verificar tu email, iniciá sesión para completar el registro de tu negocio.
@@ -103,6 +100,8 @@ export function EncargadoRegisterStep2Container() {
             mobileSubtitle="Paso 2 de 3 — registrá tu perfil de negocio"
             desktopTitle="Datos del encargado"
             desktopSubtitle="Paso 2 de 3 — registrá tu perfil de negocio"
+            brandEyebrow={AUTH_BRAND_COPY.encargadoStep2.eyebrow}
+            brandHeadline={[...AUTH_BRAND_COPY.encargadoStep2.headline]}
         >
             <DniConfirmModal
                 open={showDniConfirm}
@@ -145,44 +144,6 @@ export function EncargadoRegisterStep2Container() {
                         )}
                     />
                 </div>
-
-                <Controller
-                    control={form.control}
-                    name="usu_username"
-                    render={({ field }) => (
-                        <FormInput
-                            {...field}
-                            type="text"
-                            placeholder="nombre_usuario"
-                            icon={<UserCircle size={18} />}
-                            label="Nombre de usuario"
-                            error={form.errors.usu_username?.message}
-                            disabled={isGeneratingUsername}
-                            helpText="Se genera automáticamente; podés editarlo o generar otro."
-                            suffix={
-                                isGeneratingUsername ? (
-                                    <div className="[&_svg]:mx-0">
-                                        <SpinnerLoader
-                                            size="h-4 w-4"
-                                            color="text-[var(--violet)]"
-                                        />
-                                    </div>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={regenerateUsername}
-                                        disabled={!canRegenerateUsername}
-                                        className="flex items-center justify-center text-[var(--violet-200)] transition-all hover:text-[var(--violet)] hover:scale-110 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
-                                        title="Generar otro nombre de usuario"
-                                        aria-label="Generar otro nombre de usuario"
-                                    >
-                                        <RefreshCw size={16} />
-                                    </button>
-                                )
-                            }
-                        />
-                    )}
-                />
 
                 <Controller
                     control={form.control}
@@ -237,7 +198,6 @@ export function EncargadoRegisterStep2Container() {
                     type="submit"
                     disabled={
                         !form.isValid ||
-                        isGeneratingUsername ||
                         !terminosQuery.data?.data.version
                     }
                     loading={isLoading}

@@ -1,8 +1,7 @@
 'use client';
 
 import { Loader2, UserMinus, UserPlus, Users } from 'lucide-react';
-import Button from '@/components/ui/buttons/Button';
-import PlanLimitBanner from '@/components/business/plan/PlanLimitBanner';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useStaffListFlow } from '@/hooks/staff/useStaffListFlow';
 import {
     STAFF_LIST_COPY,
@@ -10,22 +9,20 @@ import {
     staffRoleLabel,
 } from '@/lib/business/staff';
 import type { BusinessStaffMember } from '@/types/domain/staff';
-
-function memberInitials(member: BusinessStaffMember): string {
-    const first = member.es_nom?.trim().charAt(0) ?? '';
-    const last = member.es_ape?.trim().charAt(0) ?? '';
-    const initials = `${first}${last}`.toUpperCase();
-    return initials || member.usu_username.slice(0, 2).toUpperCase();
-}
+import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
+import { PageRevealItem } from '@/components/ui/PageReveal';
 
 function StaffMemberCard({
     member,
+    index,
     isPending,
     isSelf,
     canReactivate,
     onToggle,
 }: {
     member: BusinessStaffMember;
+    index: number;
     isPending: boolean;
     isSelf: boolean;
     canReactivate: boolean;
@@ -35,114 +32,99 @@ function StaffMemberCard({
 
     return (
         <li
-            className={`flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between ${
+            className={cn(
+                'flex flex-col gap-4 border bg-[var(--lp-color-surface-raised)] p-4 sm:flex-row sm:items-center sm:justify-between',
+                PANEL_CONTROL_RADIUS,
                 isSelf
-                    ? 'border-[var(--violet-200)] bg-[var(--violet-50)]/50'
-                    : 'border-gray-200'
-            }`}
+                    ? 'border-[var(--lp-brand-200)] bg-[var(--lp-color-action-secondary)]/40'
+                    : 'border-[var(--lp-color-border)]'
+            )}
         >
             <div className="flex min-w-0 items-start gap-3">
                 <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                    className={cn(
+                        'flex size-11 shrink-0 items-center justify-center text-sm font-semibold tabular-nums',
+                        PANEL_CONTROL_RADIUS,
                         isSelf
-                            ? 'bg-[var(--violet)] text-white'
-                            : 'bg-[var(--violet-100)] text-[var(--violet)]'
-                    }`}
+                            ? 'bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]'
+                            : 'bg-[var(--lp-color-action-secondary)] text-[var(--lp-color-action-primary)]'
+                    )}
                     aria-hidden
                 >
-                    {memberInitials(member)}
+                    {index}
                 </span>
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-gray-900 truncate">
+                        <p className="truncate font-semibold text-[var(--lp-color-text)]">
                             {member.es_nom} {member.es_ape}
                         </p>
                         {isSelf ? (
-                            <span className="rounded-full bg-[var(--violet)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                                {STAFF_LIST_COPY.you}
-                            </span>
+                            <StatusBadge tone="info">{STAFF_LIST_COPY.you}</StatusBadge>
                         ) : null}
                     </div>
-                    <p className="mt-0.5 text-sm text-gray-500 truncate">
+                    <p className="mt-0.5 truncate text-sm text-[var(--lp-color-text-secondary)]">
                         @{member.usu_username} · {member.usu_mail}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 font-medium ${
-                                isEncargado
-                                    ? 'bg-[var(--violet-100)] text-[var(--violet)]'
-                                    : 'bg-sky-50 text-sky-800'
-                            }`}
-                        >
+                    <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                        <StatusBadge tone={isEncargado ? 'info' : 'neutral'}>
                             {staffRoleLabel(member.tip_id)}
-                        </span>
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 font-medium ${
-                                member.usu_activo
-                                    ? 'bg-emerald-50 text-emerald-800'
-                                    : 'bg-red-50 text-red-700'
-                            }`}
-                        >
+                        </StatusBadge>
+                        <StatusBadge tone={member.usu_activo ? 'success' : 'danger'}>
                             {member.usu_activo
                                 ? STAFF_LIST_COPY.active
                                 : STAFF_LIST_COPY.inactive}
-                        </span>
+                        </StatusBadge>
                     </div>
                 </div>
             </div>
 
             <div className="flex shrink-0 items-center sm:pl-2">
                 {isSelf ? (
-                    <span className="text-xs font-medium text-[var(--violet)]">
+                    <span className="text-xs font-medium text-[var(--lp-color-action-primary)]">
                         {STAFF_LIST_COPY.yourAccount}
                     </span>
                 ) : member.usu_activo ? (
-                    <Button
+                    <button
                         type="button"
-                        size="sm"
-                        variant="secondary"
                         disabled={isPending}
                         title={STAFF_LIST_COPY.deactivate}
+                        className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
                         onClick={() => {
-                            if (
-                                window.confirm(STAFF_LIST_COPY.deactivateConfirm)
-                            ) {
+                            if (window.confirm(STAFF_LIST_COPY.deactivateConfirm)) {
                                 onToggle(false);
                             }
                         }}
                     >
                         {isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                         ) : (
-                            <UserMinus className="h-4 w-4" />
+                            <UserMinus className="size-4" />
                         )}
-                        <span className="ml-1">{STAFF_LIST_COPY.deactivate}</span>
-                    </Button>
+                        {STAFF_LIST_COPY.deactivate}
+                    </button>
                 ) : (
-                    <Button
+                    <button
                         type="button"
-                        size="sm"
                         disabled={isPending || !canReactivate}
                         title={
                             !canReactivate
                                 ? 'Límite de staff alcanzado'
                                 : STAFF_LIST_COPY.reactivate
                         }
+                        className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
                         onClick={() => {
-                            if (
-                                window.confirm(STAFF_LIST_COPY.reactivateConfirm)
-                            ) {
+                            if (window.confirm(STAFF_LIST_COPY.reactivateConfirm)) {
                                 onToggle(true);
                             }
                         }}
                     >
                         {isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                         ) : (
-                            <UserPlus className="h-4 w-4" />
+                            <UserPlus className="size-4" />
                         )}
-                        <span className="ml-1">{STAFF_LIST_COPY.reactivate}</span>
-                    </Button>
+                        {STAFF_LIST_COPY.reactivate}
+                    </button>
                 )}
             </div>
         </li>
@@ -163,50 +145,64 @@ export default function StaffListPanel() {
 
     if (isLoading) {
         return (
-            <div className="rounded-xl border border-gray-200 bg-white p-8 flex justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-            </div>
+            <PageRevealItem
+                className={cn(
+                    'flex justify-center border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-8',
+                    PANEL_CONTROL_RADIUS
+                )}
+            >
+                <Loader2 className="size-6 animate-spin text-[var(--lp-color-text-secondary)]" />
+            </PageRevealItem>
         );
     }
 
     if (isError) {
         return (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-2">
+            <PageRevealItem
+                className={cn(
+                    'space-y-2 border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 text-sm text-[var(--lp-color-danger)]',
+                    PANEL_CONTROL_RADIUS
+                )}
+            >
                 <p>No se pudo cargar el equipo.</p>
-                <Button type="button" size="sm" variant="secondary" onClick={() => void refetch()}>
+                <button
+                    type="button"
+                    className={panelToolbarBtnClass('quiet')}
+                    onClick={() => void refetch()}
+                >
                     Reintentar
-                </Button>
-            </div>
+                </button>
+            </PageRevealItem>
         );
     }
 
     if (members.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-                <Users className="mx-auto mb-3 h-10 w-10 text-gray-400" />
-                <h3 className="text-lg font-semibold text-gray-900">
+            <PageRevealItem
+                className={cn(
+                    'border border-dashed border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-8 text-center',
+                    PANEL_CONTROL_RADIUS
+                )}
+            >
+                <Users className="mx-auto mb-3 size-10 text-[var(--lp-color-text-secondary)]" />
+                <h3 className="text-lg font-semibold text-[var(--lp-color-text)]">
                     {STAFF_LIST_COPY.emptyTitle}
                 </h3>
-                <p className="mt-2 text-sm text-gray-600">{STAFF_LIST_COPY.emptyBody}</p>
-            </div>
+                <p className="mt-2 text-sm text-[var(--lp-color-text-secondary)]">
+                    {STAFF_LIST_COPY.emptyBody}
+                </p>
+            </PageRevealItem>
         );
     }
 
     return (
-        <div className="space-y-4">
-            <PlanLimitBanner
-                limitGate={{
-                    canProceed: limitGate.canCreate,
-                    reason: limitGate.reason,
-                    ctaHref: limitGate.ctaHref,
-                    ctaLabel: limitGate.ctaLabel,
-                }}
-            />
+        <PageRevealItem>
             <ul className="grid gap-3">
-                {members.map((member) => (
+                {members.map((member, i) => (
                     <StaffMemberCard
                         key={member.usu_id}
                         member={member}
+                        index={i + 1}
                         isPending={pendingId === member.usu_id}
                         isSelf={member.usu_id === currentUserId}
                         canReactivate={limitGate.canCreate}
@@ -214,6 +210,6 @@ export default function StaffListPanel() {
                     />
                 ))}
             </ul>
-        </div>
+        </PageRevealItem>
     );
 }

@@ -6,12 +6,18 @@ import ModalConfirmation from "@/components/modals/ModalConfirmation";
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
 import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
 import Section from "@/components/Section";
+import Button from "@/components/ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
 import { Sucursal } from "@/types/sucursal";
 import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
+import { CATALOG_LIMITE } from "@/hooks/useProductos";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import DesktopLayout from "@/components/layouts/LayoutContent";
+import { ChevronDown, ChevronUp, Store } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
+
+const PAGE_SIZE = CATALOG_LIMITE;
 
 function filterAndSortSucursales(
     sucursales: Sucursal[],
@@ -59,10 +65,42 @@ export default function ExplorarPageClient() {
     const { searchTerm, nameOrder, categoria } = useUserSearchParams();
     const modalType = useModalStore((s) => s.modalType);
 
+    const [visibleCountBase, setVisibleCountBase] = useState(PAGE_SIZE);
+
+    const filterResetKey = `${searchTerm}|${nameOrder}|${categoria ?? ''}|${PAGE_SIZE}`;
+    const [storedFilterResetKey, setStoredFilterResetKey] = useState(filterResetKey);
+
+    if (filterResetKey !== storedFilterResetKey) {
+        setStoredFilterResetKey(filterResetKey);
+        setVisibleCountBase(PAGE_SIZE);
+    }
+
     const sucursalesFiltradas = useMemo(
         () => filterAndSortSucursales(todasLasSucursales, searchTerm, nameOrder, categoria),
         [todasLasSucursales, searchTerm, nameOrder, categoria]
     );
+
+    const totalSucursales = sucursalesFiltradas.length;
+    const visibleCount =
+        totalSucursales > 0 ? Math.min(visibleCountBase, totalSucursales) : visibleCountBase;
+
+    const visibleSucursales = useMemo(
+        () => sucursalesFiltradas.slice(0, visibleCount),
+        [sucursalesFiltradas, visibleCount]
+    );
+
+    const hasMore = visibleCount < totalSucursales;
+    const canShowLess = visibleCount > PAGE_SIZE;
+    const showPaginationControls = totalSucursales > PAGE_SIZE || canShowLess;
+
+    const handleLoadMore = useCallback(() => {
+        setVisibleCountBase((prev) => Math.min(prev + PAGE_SIZE, totalSucursales));
+    }, [totalSucursales]);
+
+    const handleShowLess = useCallback(() => {
+        setVisibleCountBase(PAGE_SIZE);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }, []);
 
     const loading = loadingTodas || loadingCliente;
     const error = errorTodas || errorCliente;
@@ -93,8 +131,8 @@ export default function ExplorarPageClient() {
             <MobileLayout>
                 <Section>
                     <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3 w-full">
-                        {sucursalesFiltradas.length > 0 ? (
-                            sucursalesFiltradas.map((sucursal) => (
+                        {totalSucursales > 0 ? (
+                            visibleSucursales.map((sucursal) => (
                                 <CardRest
                                     key={sucursal.suc_id + sucursal.neg_id}
                                     restaurant={sucursal}
@@ -102,38 +140,57 @@ export default function ExplorarPageClient() {
                                 />
                             ))
                         ) : (
-                            <div className="col-span-full text-center py-8">
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <div className="bg-gray-50 rounded-full p-6">
-                                        <svg
-                                            className="w-12 h-12 text-gray-400"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h6m-6 4h6m-6 4h6"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-lg font-semibold text-gray-700 mb-2">
-                                        No hay comercios disponibles
-                                    </h3>
-                                    <p className="text-gray-500 text-sm max-w-md">
-                                        {searchTerm
-                                            ? `No se encontraron comercios que coincidan con "${searchTerm}"`
-                                            : categoria !== null
-                                                ? "No se encontraron comercios para el filtro seleccionado"
-                                                : "No hay comercios disponibles en este momento. Intenta más tarde."
-                                        }
-                                    </p>
-                                </div>
-                            </div>
+                            <EmptyState
+                                className="col-span-full"
+                                icon={Store}
+                                message={
+                                    searchTerm
+                                        ? `No se encontraron comercios que coincidan con "${searchTerm}"`
+                                        : categoria !== null
+                                            ? "No se encontraron comercios para el filtro seleccionado"
+                                            : "No hay comercios disponibles en este momento. Intenta más tarde."
+                                }
+                            />
                         )}
                     </div>
+
+                    {showPaginationControls && (
+                        <div className="flex flex-col items-center gap-3 py-5">
+                            <div className="text-center text-xs text-gray-600 sm:text-sm">
+                                <span className="font-medium">
+                                    Mostrando {visibleSucursales.length} de {totalSucursales}
+                                </span>
+                            </div>
+
+                            <div className="flex gap-2">
+                                {hasMore && (
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        rounded="full"
+                                        onClick={handleLoadMore}
+                                        className="!flex !items-center !gap-1.5 !border !border-[var(--lp-color-border)] !bg-[var(--lp-color-surface)] !px-4 !py-1.5 !text-xs !font-semibold !text-[var(--lp-color-text)] hover:!bg-[var(--lp-color-surface-subtle)]"
+                                    >
+                                        <span>Ver más</span>
+                                        <ChevronDown size={14} className="shrink-0" />
+                                    </Button>
+                                )}
+
+                                {canShowLess && (
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        rounded="full"
+                                        onClick={handleShowLess}
+                                        className="!flex !items-center !gap-1.5 !border !border-[var(--lp-color-border)] !bg-[var(--lp-color-surface)] !px-4 !py-1.5 !text-xs !font-semibold !text-[var(--lp-color-text)] hover:!bg-[var(--lp-color-surface-subtle)]"
+                                    >
+                                        <span>Ver menos</span>
+                                        <ChevronUp size={14} className="shrink-0" />
+                                    </Button>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </Section>
             </MobileLayout>
 

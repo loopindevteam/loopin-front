@@ -64,10 +64,10 @@ export default function ConfigPageClient() {
                 title="Configuración"
                 subtitle="Gestioná tu comercio, perfil y plan"
             />
-            <Suspense fallback={<div className="h-10 animate-pulse bg-gray-100 rounded-lg mb-4" />}>
+            <Suspense fallback={<div className="mb-4 h-10 animate-pulse rounded-[var(--lp-radius-md)] bg-[var(--lp-color-surface-subtle)]" />}>
                 <ConfigTabsHeader />
             </Suspense>
-            <Suspense fallback={<div className="h-40 animate-pulse bg-gray-100 rounded-lg" />}>
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-[var(--lp-radius-lg)] bg-[var(--lp-color-surface-subtle)]" />}>
                 <ConfigTabPanels />
             </Suspense>
         </EncargadoPageShell>

@@ -5,45 +5,49 @@ import GradientCard from "@/components/GradientCard";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import { History } from "lucide-react";
 
-export default function HistorialCanjesHeader() {
+interface HistorialCanjesHeaderProps {
+    totalCount?: number;
+}
+
+export default function HistorialCanjesHeader({
+    totalCount = 0,
+}: HistorialCanjesHeaderProps) {
     return (
         <>
-            <div className="hidden md:block mb-6">
+            <div className="mb-6 hidden md:block">
                 <GradientCard>
                     <div className="flex items-center justify-between">
-                        <div className="flex items-start gap-4 flex-col">
+                        <div className="flex flex-col items-start gap-4">
                             <BackButton />
                             <div>
-                                <h1 className="text-[var(--violet)] text-2xl font-bold">
+                                <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
                                     Historial de canjes
                                 </h1>
-                                <p className="text-gray-600 text-sm mt-1">
-                                    Revisa todos tus canjes realizados
+                                <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                                    {totalCount} canje{totalCount === 1 ? "" : "s"} realizados
                                 </p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <History size={24} className="text-[var(--violet)]" />
-                        </div>
+                        <History size={24} className="text-[var(--lp-color-action-primary)]" />
                     </div>
                 </GradientCard>
             </div>
 
             <div className="md:hidden">
                 <HeroLayout>
-                    <div className="flex items-center justify-between w-full">
+                    <div className="flex w-full items-center justify-between">
                         <BackButton />
-                        <span className="flex items-center justify-center gap-2" />
+                        <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold text-white">
+                            {totalCount}
+                        </span>
                     </div>
-                    <div className="flex items-center flex-col gap-4 w-full">
-                        <div className="flex flex-col items-center justify-center">
-                            <History size={30} className="mb-2" />
-                            <h3 className="text-3xl font-bold text-white">
-                                Historial de canjes
-                            </h3>
-                            <p className="text-sm text-white/80">Tus canjes realizados</p>
-                        </div>
+                    <div className="flex flex-col items-center justify-center">
+                        <History size={28} className="mb-1 text-white" />
+                        <h3 className="text-2xl font-bold text-white">Historial de canjes</h3>
                     </div>
+                    <p data-hero-expand className="text-center text-sm text-white/80">
+                        Tus canjes realizados
+                    </p>
                 </HeroLayout>
             </div>
         </>

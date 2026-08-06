@@ -1,35 +1,40 @@
 'use client';
 
-import Button from '@/components/ui/buttons/Button';
 import type { PlanCtaResolution } from '@/lib/business/plan';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface PlanCtaButtonProps {
     cta: PlanCtaResolution;
     onSubscribe?: () => void;
     fullWidth?: boolean;
-    rounded?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
-    buttonVariant?: 'primary' | 'secondary' | 'light';
+    /** Superficie oscura (plan Empresa): CTA claro. */
+    invertedSurface?: boolean;
 }
 
 export default function PlanCtaButton({
     cta,
     onSubscribe,
     fullWidth = true,
-    rounded = 'lg',
-    buttonVariant,
+    invertedSurface = false,
 }: PlanCtaButtonProps) {
-    const variant = buttonVariant ?? (cta.disabled ? 'secondary' : 'primary');
+    const quiet = cta.disabled;
+    const className = cn(
+        quiet ? panelToolbarBtnClass('quiet') : panelToolbarBtnClass('primary'),
+        fullWidth && 'w-full',
+        invertedSurface &&
+            !quiet &&
+            'border-transparent bg-white text-[var(--lp-color-text)] hover:bg-white/90'
+    );
 
     return (
-        <Button
+        <button
             type="button"
-            variant={variant}
-            fullWidth={fullWidth}
-            rounded={rounded}
             disabled={cta.disabled}
             onClick={cta.disabled ? undefined : onSubscribe}
+            className={className}
         >
             {cta.label}
-        </Button>
+        </button>
     );
 }

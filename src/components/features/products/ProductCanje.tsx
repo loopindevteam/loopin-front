@@ -4,13 +4,27 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { Ticket, Lock, Star } from "lucide-react";
+import { Ticket, Star } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
 const PILL_HEIGHT_CLASS = "h-9 flex items-center justify-center";
 const PUNTOS_BADGE_CLASS = `${PILL_HEIGHT_CLASS} shrink-0 gap-1 rounded-full bg-black/45 px-2.5 text-[10px] sm:text-xs font-bold leading-none text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md`;
+
+const ACTION_CHIP_BASE =
+    "!min-h-9 !h-9 !min-w-0 !flex-1 !border-0 !px-3 !py-0 !text-[11px] whitespace-nowrap text-center font-semibold shadow-sm sm:!text-xs";
+
+/** Umbral “cerca”: ≤ 25% del costo del producto. */
+const CLOSE_RATIO = 0.25;
+
+type Affordance = "ready" | "close" | "far";
+
+const ACTION_CHIP_TONE: Record<Affordance, string> = {
+    ready: "!bg-white !text-[var(--success)] hover:!bg-[var(--success-50)]",
+    close: "!bg-white !text-[var(--warning-800)] hover:!bg-[var(--warning-50)]",
+    far: "!bg-white !text-[var(--error)] hover:!bg-[var(--error-50)]",
+};
 
 export function ProductCanje({
     product,
@@ -29,6 +43,12 @@ export function ProductCanje({
 
     const alcanza = puntos >= pro_puntos_canje;
     const puntosRestantes = Math.max(0, pro_puntos_canje - puntos);
+    const closeThreshold = Math.max(1, Math.ceil(pro_puntos_canje * CLOSE_RATIO));
+    const affordance: Affordance = alcanza
+        ? "ready"
+        : puntosRestantes <= closeThreshold
+          ? "close"
+          : "far";
 
     const handlePress = () => {
         if (!hasRestaurantSelected) {
@@ -55,14 +75,6 @@ export function ProductCanje({
         <>
             <Ticket size={14} className="shrink-0" />
             Canjear
-        </>
-    ) : puntos === 0 ? (
-        // El déficit acá es siempre igual al costo (badge verde) - repetir
-        // el mismo número en las dos pastillas es redundante. Solo cuando
-        // hay puntos parciales el déficit es información nueva de verdad.
-        <>
-            <Lock size={14} className="shrink-0" />
-            Sin puntos
         </>
     ) : (
         `-${puntosRestantes} puntos`
@@ -118,7 +130,8 @@ export function ProductCanje({
                         variant="primary"
                         fullWidth
                         size="sm"
-                        className="!min-h-9 !h-9 !min-w-0 !flex-1 !border-0 !bg-white !px-3 !py-0 !text-[11px] whitespace-nowrap rounded-full text-center font-semibold !text-[var(--violet)] shadow-sm hover:!bg-white sm:!text-xs"
+                        rounded="full"
+                        className={`${ACTION_CHIP_BASE} ${ACTION_CHIP_TONE[affordance]}`}
                         onClick={handlePress}
                     >
                         {buttonLabel}

@@ -125,55 +125,6 @@ export const createCanjeColumns = (
             },
         },
         ...(esVistaPuntos ? [] : [colEncargado]),
-        /* En grilla encargado promocional y puntos, borrar columna PUNTOS
-        {
-            accessorKey: 'puntos_trans',
-            header: 'Puntos',
-            cell: ({ row }) => {
-                const tipo = row.original.tipo;
-                const puntos = row.original.puntos_trans;
-
-                if (tipo === 'promocion') {
-                    return (
-                        <div className="text-start">
-                            <span className="inline-flex items-center gap-1 text-gray-700">
-                                <Gift className="h-4 w-4 shrink-0" aria-hidden />
-                                Promoción
-                            </span>
-                        </div>
-                    );
-                }
-
-                if (tipo === 'puntos' && puntos) {
-                    return (
-                        <div className="text-start">
-                            <span className="inline-flex items-start px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-gray-700">
-                                <Coins size={16} />
-                                +{puntos.toLocaleString()}
-                            </span>
-                        </div>
-                    );
-                }
-
-                if (tipo === 'encargado') {
-                    return (
-                        <div className="text-start">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-gray-700 gap-2">
-                                <Coins size={16} />
-                                Canje
-                            </span>
-                        </div>
-                    );
-                }
-
-                return (
-                    <div className="text-center text-gray-400">
-                        <span className="text-gray-400 text-xs">-</span>
-                    </div>
-                );
-            },
-        },
-        */
         {
             accessorKey: 'fecha_canje',
             header: 'Fecha',

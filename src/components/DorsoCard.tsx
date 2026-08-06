@@ -2,23 +2,7 @@ import { useHistorialTarjeta } from "@/hooks/useHistorialTarjeta";
 import { Calendar, Eye, MoreHorizontal, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { CredentialCardFace, CredentialCardFaceToggle } from "./CredentialCardFace";
-
-function formatearFechaTarjeta(fecha: string) {
-    const date = new Date(fecha);
-    return date.toLocaleDateString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: '2-digit'
-    });
-}
-
-function formatearHoraTarjeta(fecha: string) {
-    const date = new Date(fecha);
-    return date.toLocaleTimeString('es-AR', {
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
+import { formatDateShort, formatTime } from "@/utils/utils";
 
 interface DorsoCardProps {
     onToggle: () => void;
@@ -90,10 +74,10 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                                         </div>
                                         <div className="text-right">
                                             <p className="text-xs text-white/60">
-                                                {formatearFechaTarjeta(item.his_tar_fecha_trans)}
+                                                {formatDateShort(item.his_tar_fecha_trans)}
                                             </p>
                                             <p className="text-xs text-white/60">
-                                                {formatearHoraTarjeta(item.his_tar_fecha_trans)}
+                                                {formatTime(item.his_tar_fecha_trans)}
                                             </p>
                                         </div>
                                     </div>

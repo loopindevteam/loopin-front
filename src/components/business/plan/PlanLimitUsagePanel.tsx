@@ -19,9 +19,9 @@ function usageBarTone(status: LimitUsageItem['status']): string {
         case 'warning':
             return 'bg-amber-500';
         case 'ok':
-            return 'bg-[var(--violet)]';
+            return 'bg-[var(--lp-color-action-primary)]';
         default:
-            return 'bg-gray-300';
+            return 'bg-[var(--lp-color-border)]';
     }
 }
 
@@ -51,9 +51,9 @@ export default function PlanLimitUsagePanel({
 
     return (
         <section
-            className={`rounded-xl border border-gray-200 bg-white p-5 space-y-5 ${className}`}
+            className={`space-y-5 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-5 ${className}`}
         >
-            <h3 className="text-sm font-semibold text-[var(--violet)]">
+            <h3 className="text-sm font-semibold text-[var(--lp-color-text)]">
                 {PLAN_LIMIT_ERROR_COPY.usageHeading}
             </h3>
 
@@ -69,20 +69,20 @@ export default function PlanLimitUsagePanel({
                     return (
                         <li
                             key={item.code}
-                            className="space-y-2 rounded-lg border border-gray-100 bg-gray-50/50 p-3"
+                            className="space-y-2 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="flex min-w-0 items-center gap-2 text-gray-700">
-                                    <Icon className="h-4 w-4 shrink-0 text-[var(--violet-200)]" />
+                                <span className="flex min-w-0 items-center gap-2 text-[var(--lp-color-text)]">
+                                    <Icon className="h-4 w-4 shrink-0 text-[var(--lp-color-text-secondary)]" />
                                     <span className="truncate">{item.label}</span>
                                 </span>
-                                <span className="shrink-0 text-gray-500 tabular-nums">
+                                <span className="shrink-0 tabular-nums text-[var(--lp-color-text-secondary)]">
                                     {formatUsageLine(item)}
                                 </span>
                             </div>
 
                             {showBar ? (
-                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--lp-color-border)]">
                                     <div
                                         className={`h-full rounded-full transition-all ${usageBarTone(item.status)}`}
                                         style={{ width: `${usagePercent(item)}%` }}
@@ -93,7 +93,7 @@ export default function PlanLimitUsagePanel({
                             {typeof item.disponible === 'number' &&
                             item.disponible > 0 &&
                             item.status !== 'exceeded' ? (
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-[var(--lp-color-text-secondary)]">
                                     {PLAN_LIMIT_ERROR_COPY.remaining(item.disponible)}
                                 </p>
                             ) : null}
