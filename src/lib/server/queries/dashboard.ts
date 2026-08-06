@@ -9,6 +9,7 @@ import {
     REVALIDATE_DASHBOARD,
     REVALIDATE_STATIC,
 } from '@/lib/server/cache/tags';
+import { logger } from '@/utils/logger';
 
 const BASE = '/dashboard';
 
@@ -22,8 +23,8 @@ function withDateQuery(path: string, range: DashboardDateRange): string {
 
 function toLocalYmd(d: Date): string {
     const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
 }
 
@@ -39,26 +40,67 @@ function defaultDashboardDateRange(): DashboardDateRange {
     return dashboardDateRangeForLastDays(30);
 }
 
+const EMPTY_HISTORICAL: DashboardMetricsHistoricalBundle = {
+    retencion: {
+        tasa_retencion: 0,
+        clientes_recurrentes: 0,
+        total_clientes: 0,
+        mensaje: '',
+    },
+    frecuencia: {
+        frecuencia_compra_dias: null,
+        mensaje: '',
+    },
+};
+
+function emptyDateMetrics(): DashboardMetricsDateBundle {
+    return {
+        monto: { monto_generado: 0, mensaje: '' },
+        montoRecurrentes: { monto_recurrentes: 0, mensaje: '' },
+        tasaCanje: {
+            tasa_canje: 0,
+            puntos_emitidos: 0,
+            puntos_canjeados: 0,
+            mensaje: '',
+        },
+        topClientes: { top_clientes: [], mensaje: '' },
+        distribucion: { distribucion_visitas: [], mensaje: '' },
+    };
+}
+
+async function softFetch<T>(
+    label: string,
+    path: string,
+    options: Parameters<typeof serverFetch>[1],
+    fallback: T
+): Promise<T> {
+    try {
+        return await serverFetch<T>(path, options);
+    } catch (error) {
+        logger.error(`Dashboard soft-fail: ${label}`, error);
+        return fallback;
+    }
+}
+
 async function getDashboardHistorical(
     token: string
 ): Promise<DashboardMetricsHistoricalBundle> {
     const [retencion, frecuencia] = await Promise.all([
-        serverFetch(`${BASE}/tasa_retencion`, {
-            token,
-            tags: [CACHE_TAGS.dashboard],
-            revalidate: REVALIDATE_STATIC,
-        }),
-        serverFetch(`${BASE}/frecuencia_compra`, {
-            token,
-            tags: [CACHE_TAGS.dashboard],
-            revalidate: REVALIDATE_STATIC,
-        }),
+        softFetch(
+            'tasa_retencion',
+            `${BASE}/tasa_retencion`,
+            { token, tags: [CACHE_TAGS.dashboard], revalidate: REVALIDATE_STATIC },
+            EMPTY_HISTORICAL.retencion
+        ),
+        softFetch(
+            'frecuencia_compra',
+            `${BASE}/frecuencia_compra`,
+            { token, tags: [CACHE_TAGS.dashboard], revalidate: REVALIDATE_STATIC },
+            EMPTY_HISTORICAL.frecuencia
+        ),
     ]);
 
-    return {
-        retencion: retencion as DashboardMetricsHistoricalBundle['retencion'],
-        frecuencia: frecuencia as DashboardMetricsHistoricalBundle['frecuencia'],
-    };
+    return { retencion, frecuencia };
 }
 
 async function getDashboardDateMetrics(
@@ -66,43 +108,48 @@ async function getDashboardDateMetrics(
     range: DashboardDateRange
 ): Promise<DashboardMetricsDateBundle> {
     const dateTag = CACHE_TAGS.dashboardDates(range.fecha_desde, range.fecha_hasta);
+    const empty = emptyDateMetrics();
+    const opts = {
+        token,
+        tags: [CACHE_TAGS.dashboard, dateTag],
+        revalidate: REVALIDATE_DASHBOARD,
+    };
 
     const [monto, montoRecurrentes, tasaCanje, topClientes, distribucion] =
         await Promise.all([
-            serverFetch(withDateQuery(`${BASE}/monto_generado`, range), {
-                token,
-                tags: [CACHE_TAGS.dashboard, dateTag],
-                revalidate: REVALIDATE_DASHBOARD,
-            }),
-            serverFetch(withDateQuery(`${BASE}/monto_recurrentes`, range), {
-                token,
-                tags: [CACHE_TAGS.dashboard, dateTag],
-                revalidate: REVALIDATE_DASHBOARD,
-            }),
-            serverFetch(withDateQuery(`${BASE}/tasa_canje`, range), {
-                token,
-                tags: [CACHE_TAGS.dashboard, dateTag],
-                revalidate: REVALIDATE_DASHBOARD,
-            }),
-            serverFetch(withDateQuery(`${BASE}/top_clientes`, range), {
-                token,
-                tags: [CACHE_TAGS.dashboard, dateTag],
-                revalidate: REVALIDATE_DASHBOARD,
-            }),
-            serverFetch(withDateQuery(`${BASE}/distribucion_visitas`, range), {
-                token,
-                tags: [CACHE_TAGS.dashboard, dateTag],
-                revalidate: REVALIDATE_DASHBOARD,
-            }),
+            softFetch(
+                'monto_generado',
+                withDateQuery(`${BASE}/monto_generado`, range),
+                opts,
+                empty.monto
+            ),
+            softFetch(
+                'monto_recurrentes',
+                withDateQuery(`${BASE}/monto_recurrentes`, range),
+                opts,
+                empty.montoRecurrentes
+            ),
+            softFetch(
+                'tasa_canje',
+                withDateQuery(`${BASE}/tasa_canje`, range),
+                opts,
+                empty.tasaCanje
+            ),
+            softFetch(
+                'top_clientes',
+                withDateQuery(`${BASE}/top_clientes`, range),
+                opts,
+                empty.topClientes
+            ),
+            softFetch(
+                'distribucion_visitas',
+                withDateQuery(`${BASE}/distribucion_visitas`, range),
+                opts,
+                empty.distribucion
+            ),
         ]);
 
-    return {
-        monto: monto as DashboardMetricsDateBundle['monto'],
-        montoRecurrentes: montoRecurrentes as DashboardMetricsDateBundle['montoRecurrentes'],
-        tasaCanje: tasaCanje as DashboardMetricsDateBundle['tasaCanje'],
-        topClientes: topClientes as DashboardMetricsDateBundle['topClientes'],
-        distribucion: distribucion as DashboardMetricsDateBundle['distribucion'],
-    };
+    return { monto, montoRecurrentes, tasaCanje, topClientes, distribucion };
 }
 
 export async function getDashboardInitialBundle(token: string) {
@@ -114,4 +161,6 @@ export async function getDashboardInitialBundle(token: string) {
     return { range, historical, dateMetrics };
 }
 
-export type DashboardInitialBundle = Awaited<ReturnType<typeof getDashboardInitialBundle>>;
+export type DashboardInitialBundle = Awaited<
+    ReturnType<typeof getDashboardInitialBundle>
+>;

@@ -85,7 +85,7 @@ function FormInput({
                         text-sm font-light w-full min-w-0
                         text-[var(--violet)]
                         placeholder:text-[var(--violet-200)]
-                        placeholder:opacity-60
+                        placeholder:opacity-45
                         input-form
                         ${type === "date" && icon ? "relative form-input-date-hide-native-icon cursor-pointer" : ""}
                         ${disabled ? 'cursor-not-allowed' : ''}

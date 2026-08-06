@@ -16,15 +16,15 @@ export default function AuthActionShell({ title, children }: AuthActionShellProp
     const router = useRouter();
 
     return (
-        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
+        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[var(--violet-50)] to-white p-4 sm:p-6 md:p-8">
 
-            <div className="absolute top-20 left-10 w-20 h-20 bg-[var(--rose)]/20 rounded-full animate-pulse"></div>
-            <div className="absolute bottom-20 right-10 w-32 h-32 bg-[var(--violet)]/20 rounded-full animate-pulse delay-1000"></div>
+            <div className="absolute top-20 left-10 hidden h-20 w-20 animate-pulse rounded-full bg-[var(--rose)]/20 md:block"></div>
+            <div className="absolute bottom-20 right-10 hidden h-32 w-32 animate-pulse rounded-full bg-[var(--violet)]/20 delay-1000 md:block"></div>
 
-            <div className="w-full max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden z-10">
-                <div className="p-8">
-                    <div className="text-center mb-8">
-                        <div className="flex items-center justify-center mb-4">
+            <div className="z-10 mx-auto w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl md:max-w-2xl">
+                <div className="p-6 sm:p-8 md:p-10">
+                    <div className="mb-6 text-center sm:mb-8">
+                        <div className="mb-4 flex items-center justify-center">
                             <Image
                                 src="/logos/logo.svg"
                                 alt="Logo Loopin"
@@ -34,16 +34,16 @@ export default function AuthActionShell({ title, children }: AuthActionShellProp
                                 sizes={IMAGE_SIZES.logo}
                             />
                         </div>
-                        <h2 className="text-3xl font-bold text-[var(--violet)] mb-2">
+                        <h2 className="mb-2 text-2xl font-bold text-[var(--violet)] md:text-3xl">
                             {title}
                         </h2>
                     </div>
 
                     {children}
 
-                    <div className="flex flex-col space-y-4 mt-4">
+                    <div className="mt-4 flex flex-col space-y-4">
                         <button type="button"
-                            className="inline-flex items-center justify-center text-gray-500 hover:text-[var(--violet)] transition-colors text-sm"
+                            className="inline-flex items-center justify-center text-sm text-gray-500 transition-colors hover:text-[var(--violet)]"
                             onClick={() => router.push('/')}
                         >
                             <ArrowLeft size={16} className="mr-1" />

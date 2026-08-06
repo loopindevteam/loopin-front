@@ -54,20 +54,20 @@ const labelColorStyles = {
 
 const inputTextStyles = {
     default:
-        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-80",
+        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
     error:
-        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-80",
+        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
     success:
-        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-80",
+        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
     outline:
-        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-80",
+        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
     minimal:
-        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-80",
-    modal: "text-white placeholder:text-[var(--violet-100)] placeholder:opacity-[0.82]",
+        "text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
+    modal: "text-white placeholder:text-[var(--violet-100)] placeholder:opacity-45",
     disabled: "text-[var(--gray-400)] placeholder:text-[var(--gray-400)] cursor-not-allowed",
     desktop:
-        "text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-100",
-    onBrand: "text-white placeholder:text-white/60",
+        "text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45",
+    onBrand: "text-white placeholder:text-white/45",
 };
 
 const iconStyles = {

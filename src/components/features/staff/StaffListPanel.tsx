@@ -140,7 +140,7 @@ export default function StaffListPanel() {
         pendingId,
         limitGate,
         setActive,
-        currentUserId,
+        isSelfMember,
     } = useStaffListFlow();
 
     if (isLoading) {
@@ -204,7 +204,7 @@ export default function StaffListPanel() {
                         member={member}
                         index={i + 1}
                         isPending={pendingId === member.usu_id}
-                        isSelf={member.usu_id === currentUserId}
+                        isSelf={isSelfMember(member)}
                         canReactivate={limitGate.canCreate}
                         onToggle={(active) => void setActive(member, active)}
                     />

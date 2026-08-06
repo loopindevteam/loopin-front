@@ -47,20 +47,20 @@ export function RegisterStep1VerificationView({
             <div className="w-full flex flex-col gap-4">
                 {/* Icono y email */}
                 <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="w-16 h-16 lg:w-20 lg:h-20 bg-purple-100 rounded-full flex items-center justify-center">
-                        <Mail className="w-8 h-8 lg:w-10 lg:h-10 text-[var(--violet)]" />
+                    <div className="w-16 h-16 md:w-20 md:h-20 bg-purple-100 rounded-full flex items-center justify-center">
+                        <Mail className="w-8 h-8 md:w-10 md:h-10 text-[var(--violet)]" />
                     </div>
-                    <p className="text-sm lg:text-base text-gray-600">
+                    <p className="text-sm md:text-base text-gray-600">
                         Te enviamos un enlace de verificación a:
                     </p>
-                    <p className="font-semibold text-[var(--violet)] text-sm lg:text-base break-all">
+                    <p className="font-semibold text-[var(--violet)] text-sm md:text-base break-all">
                         {email}
                     </p>
                 </div>
 
                 {/* Instrucciones */}
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 lg:p-4">
-                    <p className="text-xs lg:text-sm text-purple-700">
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 md:p-4">
+                    <p className="text-xs md:text-sm text-purple-700">
                         1. Revisá tu bandeja de entrada (y spam)<br />
                         2. Hacé clic en el enlace de verificación<br />
                         3. Volvé acá y verificá manualmente
@@ -70,7 +70,7 @@ export function RegisterStep1VerificationView({
                 {isCheckingVerification ? (
                     <div className="flex flex-col items-center justify-center gap-2 py-4 text-[var(--violet)]">
                         <SpinnerLoader color="text-[var(--violet)]" size="h-5 w-5" />
-                        <span className="text-sm lg:text-base">Verificando...</span>
+                        <span className="text-sm md:text-base">Verificando...</span>
                     </div>
                 ) : (
                     <div className="space-y-2">
@@ -95,7 +95,7 @@ export function RegisterStep1VerificationView({
                 )}
 
                 {/* Soporte → WhatsApp (fallback hasta que exista /contact) */}
-                <div className="text-center text-xs lg:text-sm text-gray-500 pt-1">
+                <div className="text-center text-xs md:text-sm text-gray-500 pt-1">
                     <p>¿Problemas con la verificación?</p>
                     <button
                         type="button"

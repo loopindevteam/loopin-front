@@ -106,7 +106,7 @@ export const CuponModalStep3VigenciaSection: React.FC<CuponModalStep3VigenciaSec
                         id={termsTextareaId}
                         {...register("cod_prom_tyc")}
                         placeholder="Describe los términos y condiciones del cupón..."
-                        className="w-full rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
+                        className="w-full rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45 focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
                         rows={4}
                     />
                     {errors.cod_prom_tyc ? (

@@ -145,7 +145,7 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Buscar productos por nombre..."
                         aria-label="Buscar productos"
-                        className="min-w-0 flex-1 border-none bg-transparent text-sm text-[var(--lp-color-text)] outline-none placeholder:text-[var(--lp-color-text-secondary)]"
+                        className="min-w-0 flex-1 border-none bg-transparent text-sm text-[var(--lp-color-text)] outline-none placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45"
                     />
                 </div>
             </div>

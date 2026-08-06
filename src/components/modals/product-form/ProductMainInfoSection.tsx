@@ -121,7 +121,7 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
                                 id={termsTextareaId}
                                 {...register('pro_tyc')}
                                 placeholder="Describe los términos y condiciones del producto..."
-                                className="w-full resize-none rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
+                                className="w-full resize-none rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3 py-2 text-sm text-[var(--lp-color-text)] placeholder:text-[var(--lp-color-text-secondary)] placeholder:opacity-45 focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20"
                                 rows={4}
                                 tabIndex={hasCustomTerms ? undefined : -1}
                                 aria-hidden={!hasCustomTerms}

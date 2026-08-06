@@ -102,7 +102,7 @@ export function BrandHeadline({
     segments?: BrandHeadlineSegment[];
     size?: "md" | "lg";
 }) {
-    const textSize = size === "lg" ? "text-3xl xl:text-4xl" : "text-2xl";
+    const textSize = size === "lg" ? "text-2xl lg:text-3xl xl:text-4xl" : "text-2xl";
     return (
         <p className={`${textSize} leading-tight text-white`}>
             {segments.map((segment, index) => (

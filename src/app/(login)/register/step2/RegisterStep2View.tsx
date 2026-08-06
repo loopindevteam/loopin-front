@@ -119,9 +119,9 @@ export function RegisterStep2View({
             onBackToHome={onGoToHome}
         >
             {/* Form - Solo inputs y botones */}
-            <div className="space-y-3 lg:space-y-4">
+            <div className="space-y-3 md:space-y-4">
                 {/* Nombre y Apellido */}
-                <div className="grid grid-cols-2 gap-2 lg:gap-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-3">
                     <div>
                         <Input
                             label="Nombre"
@@ -153,7 +153,7 @@ export function RegisterStep2View({
                 </div>
 
                 {/* DNI y Celular */}
-                <div className="grid grid-cols-2 gap-2 lg:gap-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-3">
                     <div>
                         <Input
                             label="DNI"
@@ -185,7 +185,7 @@ export function RegisterStep2View({
                 </div>
 
                 {/* Provincia y Localidad */}
-                <div className="grid grid-cols-2 gap-2 lg:gap-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-3">
                     <div>
                         <Select
                             label="Provincia"
@@ -240,7 +240,7 @@ export function RegisterStep2View({
                 />
 
                 {/* Botones */}
-                <div className="pt-1 lg:pt-2 space-y-2">
+                <div className="pt-1 md:pt-2 space-y-2">
                     <Button
                         {...authPrimary}
                         onClick={onSubmit}

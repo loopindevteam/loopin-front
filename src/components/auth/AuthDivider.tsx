@@ -10,7 +10,7 @@ export function AuthDivider() {
             
             {/* Text */}
             <div className="relative flex justify-center text-xs">
-                <span className="px-2 lg:bg-transparent text-gray-400">O continuá con</span>
+                <span className="px-2 text-gray-400 md:bg-transparent">O continuá con</span>
             </div>
             
             {/* Right line segment */}

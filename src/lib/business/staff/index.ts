@@ -6,3 +6,4 @@ export * from './staffListConstants';
 export * from './mapStaffFormValues';
 export * from './generateStaffPassword';
 export * from './generateStaffUsername';
+export * from './isStaffMemberSelf';

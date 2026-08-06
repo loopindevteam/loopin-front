@@ -10,6 +10,7 @@ import { usePlanEcosystem } from '@/components/business/plan';
 import { useAuthStore } from '@/stores/useAuthStore';
 import {
     findStaffLimitUsage,
+    isStaffMemberSelf,
     resolveStaffLimitGate,
     STAFF_LIST_COPY,
 } from '@/lib/business/staff';
@@ -45,7 +46,17 @@ export function useStaffListFlow() {
         const authState = state.state;
         return authState.type === 'AUTHENTICATED' ? authState.profile : null;
     });
-    const currentUserId = profile?.usuario?.usu_id;
+    const firebaseUid = useAuthStore((state) => state.getUser()?.uid ?? null);
+    const sessionEmail =
+        useAuthStore((state) => {
+            const authState = state.state;
+            const profileMail =
+                authState.type === 'AUTHENTICATED'
+                    ? authState.profile?.usuario?.usu_mail
+                    : null;
+            return profileMail ?? state.getUser()?.email ?? null;
+        });
+    const currentUserId = profile?.usuario?.usu_id ?? firebaseUid;
     const [pendingId, setPendingId] = useState<string | null>(null);
 
     const staffLimit = useMemo(
@@ -59,9 +70,19 @@ export function useStaffListFlow() {
 
     const members = listQuery.data?.data ?? [];
 
+    const isSelfMember = useCallback(
+        (member: BusinessStaffMember) =>
+            isStaffMemberSelf(member, {
+                profileUserId: profile?.usuario?.usu_id,
+                firebaseUid,
+                email: sessionEmail,
+            }),
+        [firebaseUid, profile?.usuario?.usu_id, sessionEmail]
+    );
+
     const setActive = useCallback(
         async (member: BusinessStaffMember, usu_activo: boolean) => {
-            if (member.usu_id === currentUserId && !usu_activo) {
+            if (isSelfMember(member) && !usu_activo) {
                 toast.error(STAFF_LIST_COPY.selfDeactivate);
                 return;
             }
@@ -89,7 +110,7 @@ export function useStaffListFlow() {
             }
         },
         [
-            currentUserId,
+            isSelfMember,
             limitGate.canCreate,
             limitGate.reason,
             refreshCompliance,
@@ -107,5 +128,6 @@ export function useStaffListFlow() {
         limitGate,
         setActive,
         currentUserId,
+        isSelfMember,
     };
 }
