@@ -10,7 +10,13 @@ import { cn } from "@/utils/utils";
 
 /** Misma caja en todos los pasos del flujo (cupones, etc.). */
 export const FLOW_MODAL_PANEL_CLASS =
-    "relative z-10 flex h-[min(88dvh,42rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] text-[var(--lp-color-text)] shadow-[var(--lp-shadow-lg)]";
+    "relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] text-[var(--lp-color-text)] shadow-[var(--lp-shadow-lg)]";
+
+/** Pasos con form/lista: altura fija. */
+export const FLOW_MODAL_PANEL_SIZE_DEFAULT = "h-[min(88dvh,42rem)]";
+
+/** Pasos de elección: altura al contenido (con tope). */
+export const FLOW_MODAL_PANEL_SIZE_CONTENT = "h-auto max-h-[min(88dvh,42rem)]";
 
 export type FlowAccentTone = "brand" | "reward" | "success" | "warning";
 
@@ -75,6 +81,11 @@ interface FlowModalShellProps {
     closeOnEscape?: boolean;
     /** z-index del overlay (default alto para flujos). */
     zClass?: string;
+    /**
+     * `default`: altura fija (forms / listas).
+     * `content`: altura al contenido (pasos de elección).
+     */
+    size?: "default" | "content";
 }
 
 export function FlowModalShell({
@@ -85,6 +96,7 @@ export function FlowModalShell({
     children,
     closeOnEscape = true,
     zClass = "z-[10000]",
+    size = "default",
 }: FlowModalShellProps) {
     const isVisible = isMounted && !isClosing;
     const { containerRef } = useModalA11y({
@@ -108,6 +120,9 @@ export function FlowModalShell({
             )}
             panelClassName={cn(
                 FLOW_MODAL_PANEL_CLASS,
+                size === "content"
+                    ? FLOW_MODAL_PANEL_SIZE_CONTENT
+                    : FLOW_MODAL_PANEL_SIZE_DEFAULT,
                 "transition-all duration-300 ease-out",
                 isVisible
                     ? "opacity-100 scale-100 translate-y-0"
@@ -249,37 +264,41 @@ export function FlowChoiceCard({
             type="button"
             onClick={onClick}
             className={cn(
-                "flex h-full w-full flex-col gap-3 border p-4 text-left transition-colors",
+                "flex w-full flex-col gap-2.5 border p-3.5 text-left transition-colors sm:p-4",
                 "focus-visible:outline-none focus-visible:ring-2",
                 styles.card,
                 styles.ring,
                 PANEL_CONTROL_RADIUS
             )}
         >
-            <div
-                className={cn(
-                    "flex size-10 items-center justify-center border",
-                    styles.icon,
-                    PANEL_CONTROL_RADIUS
-                )}
-            >
-                {icon}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="text-base font-semibold text-[var(--lp-color-text)]">{title}</h3>
-                <p className="text-sm leading-snug text-[var(--lp-color-text-secondary)]">
-                    {description}
-                </p>
+            <div className="flex items-start gap-3">
+                <div
+                    className={cn(
+                        "flex size-10 shrink-0 items-center justify-center border",
+                        styles.icon,
+                        PANEL_CONTROL_RADIUS
+                    )}
+                >
+                    {icon}
+                </div>
+                <div className="min-w-0 space-y-1">
+                    <h3 className="text-base font-semibold leading-snug text-[var(--lp-color-text)]">
+                        {title}
+                    </h3>
+                    <p className="text-sm leading-snug text-[var(--lp-color-text-secondary)]">
+                        {description}
+                    </p>
+                </div>
             </div>
             {hint ? (
-                <p className={cn("border-t pt-3 text-xs font-medium leading-snug", styles.hint)}>
+                <p className={cn("border-t pt-2.5 text-xs font-medium leading-snug", styles.hint)}>
                     {hint}
                 </p>
             ) : null}
             <span
                 className={cn(
                     PANEL_CONTROL_RADIUS,
-                    "mt-auto inline-flex h-9 w-full items-center justify-center gap-2 border px-3 text-sm font-medium transition-colors",
+                    "inline-flex h-9 w-full items-center justify-center gap-2 border px-3 text-sm font-medium transition-colors",
                     styles.cta
                 )}
             >

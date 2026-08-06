@@ -29,6 +29,19 @@
 }
 
 /*
+ * iOS/Android: evita zoom automático al focus si el control tipable
+ * tiene font-size < 16px (p. ej. Tailwind text-sm = 14px).
+ * No bloquea pinch-zoom del viewport.
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/*
  * Foco visible global — DESIGN.md §9.1 (loopin-design-system): un solo
  * indicador de foco, no un anillo por componente. Se corrigió el alcance
  * de esta regla después de escribirla: 12 archivos de esta app (inputs,
@@ -445,39 +458,38 @@ input:-webkit-autofill:active {
 }
 
 @layer utilities {
-  /* Cliente hero: hide expandable blocks when sticky hero is collapsed */
-  [data-hero-collapsed="true"] [data-hero-expand] {
-    max-height: 0 !important;
-    opacity: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-    border-width: 0 !important;
-    transform: translateY(-4px);
-  }
-
+  /*
+   * Hero expand blocks: shrink with --hero-p (0→1) continuously.
+   * No boolean snap — scroll itself drives the animation.
+   * Finish slightly early (p/0.85) so it anticipates before full scroll range.
+   */
   [data-hero-expand] {
-    max-height: 40rem;
-    opacity: 1;
+    --hero-expand-t: min(1, calc(var(--hero-p, 0) / 0.85));
+    max-height: calc((1 - var(--hero-expand-t)) * 40rem);
+    opacity: calc(1 - var(--hero-expand-t));
+    margin-top: calc((1 - var(--hero-expand-t)) * 0px);
     overflow: hidden;
-    transition:
-      max-height 160ms ease,
-      opacity 140ms ease,
-      margin 140ms ease,
-      padding 140ms ease,
-      transform 140ms ease;
+    transform: translateY(calc(var(--hero-expand-t) * -6px));
+    will-change: max-height, opacity, transform;
   }
 
-  /* Visible solo con hero colapsado (p.ej. fav junto a pts) */
+  [data-hero-collapsed="true"] [data-hero-expand] {
+    pointer-events: none !important;
+  }
+
+  /* Fav / compact-only controls: fade in with scroll progress */
   [data-hero-collapse] {
-    display: none !important;
+    max-width: calc(var(--hero-p, 0) * 2.75rem);
+    max-height: calc(var(--hero-p, 0) * 2.75rem);
+    opacity: var(--hero-p, 0);
+    overflow: hidden;
+    pointer-events: none;
+    margin: 0;
+    will-change: max-width, max-height, opacity;
   }
 
   [data-hero-collapsed="true"] [data-hero-collapse] {
-    display: inline-flex !important;
+    pointer-events: auto;
   }
 
   .animate-slide-in-left {

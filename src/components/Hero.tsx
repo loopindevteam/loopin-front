@@ -89,7 +89,6 @@ export default function Hero() {
                 loadedSections={loadedSections}
                 clienteNombre={cliente.cli_nom}
                 nombreCompleto={nombreCompleto}
-                mostrarCopyExplorar={mostrarCopyExplorar}
                 tituloBloqueMarcas={tituloBloqueMarcas}
                 sucursalesSlider={sucursalesSlider}
                 goToPerfil={goToPerfil}

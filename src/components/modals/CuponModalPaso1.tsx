@@ -41,6 +41,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
             onClose={onClose}
             label="Tipo de cupón"
             zClass="z-[9999]"
+            size="content"
         >
             <FlowModalHeader
                 step="PASO 1"
@@ -52,7 +53,7 @@ export const CuponModalStep1: React.FC<CuponModalStep1Props> = ({
             />
 
             <FlowModalBody className="flex flex-col gap-4">
-                <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3">
                     <FlowChoiceCard
                         tone="reward"
                         icon={<Percent className="size-5" aria-hidden />}

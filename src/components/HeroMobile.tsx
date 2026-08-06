@@ -17,7 +17,6 @@ interface HeroMobileProps {
     loadedSections: LoadedSections;
     clienteNombre: string;
     nombreCompleto: string;
-    mostrarCopyExplorar: boolean;
     tituloBloqueMarcas: string;
     sucursalesSlider: Sucursal[];
     goToPerfil: () => void;
@@ -30,7 +29,6 @@ export default function HeroMobile({
     loadedSections,
     clienteNombre,
     nombreCompleto,
-    mostrarCopyExplorar,
     tituloBloqueMarcas,
     sucursalesSlider,
     goToPerfil,
@@ -104,8 +102,8 @@ export default function HeroMobile({
                                         type="button"
                                         onClick={handleGiftClick}
                                         className={panelGlassBtnClass("default")}
-                                        aria-label="Tengo un código"
-                                        title="Tengo un código"
+                                        aria-label="Tengo un código de puntos"
+                                        title="Tengo un código de puntos"
                                     >
                                         <Gift size={16} />
                                     </button>
@@ -133,21 +131,13 @@ export default function HeroMobile({
                     >
                         {loadedSections.brands ? (
                             <>
-                                {mostrarCopyExplorar ? (
-                                    <button
-                                        type="button"
-                                        onClick={goToExplorar}
-                                        className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0`}
-                                    >
-                                        {tituloBloqueMarcas}
-                                    </button>
-                                ) : (
-                                    <span
-                                        className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0 pointer-events-none`}
-                                    >
-                                        {tituloBloqueMarcas}
-                                    </span>
-                                )}
+                                <button
+                                    type="button"
+                                    onClick={goToExplorar}
+                                    className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0`}
+                                >
+                                    {tituloBloqueMarcas}
+                                </button>
                                 <div className="relative w-full overflow-hidden">
                                     <div className="flex animate-marquee whitespace-nowrap">
                                         {sucursalesSlider.map((sucursal, i) => (

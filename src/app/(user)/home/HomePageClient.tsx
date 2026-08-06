@@ -5,9 +5,9 @@ import CardCuponContainer from "@/components/CardCuponContainer";
 import FilterCategory from "@/components/FilterCategory";
 import Hero from "@/components/Hero";
 import MobileLayout from "@/components/layouts/MobileLayout";
-import OffMainContainer from "@/components/OffMainContainer";
 import ProductsContainer from "@/components/ProductsContainer";
 import Section from "@/components/Section";
+import TengoCodigoPuntosSection from "@/components/features/coupons/TengoCodigoPuntosSection";
 import {
     InitialDataProvider,
     type InitialData,
@@ -28,9 +28,7 @@ function HomePageContent() {
                     <CardCuponContainer />
                 </Section>
 
-                <Section title="Ofertas para vos!">
-                    <OffMainContainer />
-                </Section>
+                <TengoCodigoPuntosSection />
 
                 <Section title="Encontrá lo que estas buscando">
                     <FilterCategory />

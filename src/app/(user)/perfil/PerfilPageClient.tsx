@@ -101,7 +101,7 @@ export default function PerfilPageClient() {
                                         className={cn(panelToolbarBtnClass("primary"), "gap-1.5")}
                                     >
                                         <Ticket className="size-4 shrink-0" />
-                                        Tengo un código!
+                                        Tengo un código de puntos!
                                     </button>
                                 </div>
                             </div>

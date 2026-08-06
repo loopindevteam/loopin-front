@@ -12,7 +12,7 @@ import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from "@/lib/ui/panelChrome
 import { cn } from "@/utils/utils";
 
 const PRESETS = [
-    { days: 5, label: "Últimos 5" },
+    { days: 7, label: "Últimos 7" },
     { days: 15, label: "Últimos 15" },
     { days: 30, label: "Últimos 30" },
 ] as const;

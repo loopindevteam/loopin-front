@@ -46,6 +46,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
             onClose={onClose}
             label="Tipo de promoción"
             zClass="z-[9999]"
+            size="content"
         >
             <FlowModalHeader
                 step="PASO 2"
@@ -57,7 +58,7 @@ export const CuponModalStep2PromocionTipo: React.FC<CuponModalStep2PromocionTipo
             />
 
             <FlowModalBody>
-                <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3">
                     <FlowChoiceCard
                         tone="reward"
                         icon={<Gift className="size-5" aria-hidden />}

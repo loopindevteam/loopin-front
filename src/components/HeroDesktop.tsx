@@ -39,24 +39,20 @@ export default function HeroDesktop({
                     <GradientCard>
                         {loadedSections.brands ? (
                             <>
-                                {mostrarCopyExplorar ? (
+                                <div className="mb-4">
                                     <button
                                         type="button"
                                         onClick={goToExplorar}
-                                        className="mb-4 text-left text-base font-semibold text-[var(--lp-color-text)] transition-colors hover:text-[var(--lp-color-action-primary)] sm:text-lg"
+                                        className="mb-1 text-left text-base font-semibold text-[var(--lp-color-text)] transition-colors hover:text-[var(--lp-color-action-primary)] sm:text-lg"
                                     >
                                         {tituloBloqueMarcas}
                                     </button>
-                                ) : (
-                                    <div className="mb-4">
-                                        <h3 className="mb-1 text-base font-semibold text-[var(--lp-color-text)] sm:text-lg">
-                                            {tituloBloqueMarcas}
-                                        </h3>
+                                    {!mostrarCopyExplorar ? (
                                         <p className="text-xs text-[var(--lp-color-text-secondary)] sm:text-sm">
                                             {descripcionBloqueMarcas}
                                         </p>
-                                    </div>
-                                )}
+                                    ) : null}
+                                </div>
 
                                 <MarcaSliderItemDesktop sucursalesSlider={sucursalesSlider} />
                             </>

@@ -176,7 +176,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                     compact
                     {...register('codigo')}
                     error={errors.codigo?.message}
-                    placeholder="ABCD1234 o código escaneado"
+                    placeholder="ABCD1234"
                     icon={<Scan size={16} />}
                 />
 

@@ -7,6 +7,7 @@ import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
+import TengoCodigoPuntosSection from "@/components/features/coupons/TengoCodigoPuntosSection";
 import { Ticket, Gift } from "lucide-react";
 import CuponModal from "@/components/modals/CuponModal";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
@@ -92,6 +93,8 @@ export default function CuponesPageClient() {
                         Canjeados
                     </button>
                 </div>
+
+                <TengoCodigoPuntosSection />
 
                 <Section title="Ofertas disponibles">
                     <OffMainContainer />

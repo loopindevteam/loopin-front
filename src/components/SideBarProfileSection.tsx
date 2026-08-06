@@ -101,8 +101,8 @@ export default function SideBarProfileSection({
                         type="button"
                         onClick={handleOpenCuponModal}
                         className={`shrink-0 ${panelGlassBtnClass("default")}`}
-                        aria-label="Tengo un código"
-                        title="Tengo un código"
+                        aria-label="Tengo un código de puntos"
+                        title="Tengo un código de puntos"
                     >
                         <Gift size={16} />
                     </button>

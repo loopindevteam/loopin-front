@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros } from "@/utils/utils";
-import {
-    formatCredentialIssuedAt,
-    maskCredentialNumber,
-} from "@/lib/credentials/maskCredentialNumber";
+import { formatCredentialIssuedAt } from "@/lib/credentials/maskCredentialNumber";
 import type { Tarjeta } from "@/types/canje";
 import type { ClienteCompleto } from "@/types/clienteCompleto";
 
@@ -16,7 +12,7 @@ interface CredencialRestProps {
     cliente: ClienteCompleto;
 }
 
-/** Mobile-parity credential card: brand fill, masked number, tap → historial. */
+/** Mobile-parity credential card: brand fill, tap → historial. */
 export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps) {
     if (!tarjeta || !cliente) {
         return (
@@ -33,9 +29,6 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
             ? true
             : Number(tarjeta.tar_activa) === 1;
     const pointsLabel = `${formatPuntosEnteros(tarjeta.tar_puntos_disponibles)} pts`;
-    const holderName =
-        [cliente.cli_nom, cliente.cli_ape].filter(Boolean).join(" ").trim() ||
-        "Cliente Loopin";
     const issuedAt = formatCredentialIssuedAt(tarjeta.tar_fecha_emision);
 
     return (
@@ -56,17 +49,13 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                 className="pointer-events-none absolute -top-24 -right-20 size-[220px] rounded-full bg-white/10"
             />
 
-            <div className="relative z-10 flex h-full flex-col justify-between gap-4">
-                <div className="flex items-center justify-between gap-3">
-                    <CommerceLogo
-                        src={tarjeta.suc_url_foto}
-                        name={tarjeta.suc_nom || "Comercio"}
-                        size={48}
-                        shape="rounded"
-                        className="rounded-xl border-white/30"
-                    />
+            <div className="relative z-10 flex h-full flex-col justify-between">
+                <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 truncate text-base font-semibold text-white">
+                        {tarjeta.suc_nom || "Comercio adherido"}
+                    </p>
                     <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                        className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold tracking-wide ${
                             isActive
                                 ? "bg-emerald-500/25 text-emerald-50"
                                 : "bg-white/15 text-white/80"
@@ -76,32 +65,17 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                     </span>
                 </div>
 
-                <div className="min-w-0">
-                    <p className="truncate text-base font-semibold text-white">
-                        {tarjeta.suc_nom || "Comercio adherido"}
-                    </p>
-                    <p className="text-2xl font-bold text-white">{pointsLabel}</p>
-                    {issuedAt ? (
-                        <p className="mt-0.5 text-[11px] text-white/70">Alta {issuedAt}</p>
-                    ) : null}
-                </div>
+                <p className="text-4xl font-bold tracking-tight text-white">
+                    {pointsLabel}
+                </p>
 
-                <div className="flex items-end justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-medium tracking-wide text-white/70">
-                            TITULAR
-                        </p>
-                        <p className="truncate text-xs font-medium text-white">{holderName}</p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                        <p className="text-[10px] font-medium tracking-wide text-white/70">
-                            CREDENCIAL
-                        </p>
-                        <p className="font-mono text-xs font-medium text-white">
-                            {maskCredentialNumber(tarjeta.tar_nro)}
-                        </p>
-                    </div>
-                </div>
+                {issuedAt ? (
+                    <p className="text-right text-[11px] text-white/70">
+                        Alta {issuedAt}
+                    </p>
+                ) : (
+                    <span aria-hidden />
+                )}
             </div>
         </Link>
     );

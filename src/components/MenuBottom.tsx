@@ -19,6 +19,12 @@ export const CLIENTE_TAB_BAR_HEIGHT_PX = 88;
 /** Radius of the top notch around the central home FAB (mobile SVG uses r=42). */
 const NOTCH_RADIUS = 40;
 
+/** FAB diameter (size-16 = 64px). */
+const FAB_SIZE_PX = 64;
+
+/** How far the FAB center sits above the plate top (keeps it seated in the notch). */
+const FAB_OVERHANG_PX = 20;
+
 type TabItem = {
     href: string;
     label: string;
@@ -47,16 +53,15 @@ function isTabActive(pathname: string, item: TabItem): boolean {
 
 /** White bar with a real circular bite at the top center (page shows through). */
 function TabBarPlate({ width, height }: { width: number; height: number }) {
-    if (width <= 0) return null;
-
+    // Fallback so the plate never disappears on first paint / before measure.
+    const w = width > 0 ? width : typeof window !== "undefined" ? window.innerWidth : 390;
     const r = NOTCH_RADIUS;
-    const cx = width / 2;
-    // Top edge → arc dips into the bar → rest of rectangle
+    const cx = w / 2;
     const d = [
         `M0,0`,
         `H${cx - r}`,
         `A${r} ${r} 0 0 1 ${cx + r} 0`,
-        `H${width}`,
+        `H${w}`,
         `V${height}`,
         `H0`,
         `Z`,
@@ -66,18 +71,17 @@ function TabBarPlate({ width, height }: { width: number; height: number }) {
         <svg
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0"
-            width={width}
+            width={w}
             height={height}
-            viewBox={`0 0 ${width} ${height}`}
+            viewBox={`0 0 ${w} ${height}`}
         >
             <path
                 d={d}
                 fill="var(--lp-color-surface, #FFFFFF)"
                 style={{ filter: "drop-shadow(0 -4px 12px rgba(27,24,32,0.08))" }}
             />
-            {/* Hairline along the top edge + notch */}
             <path
-                d={`M0,0 H${cx - r} A${r} ${r} 0 0 1 ${cx + r} 0 H${width}`}
+                d={`M0,0 H${cx - r} A${r} ${r} 0 0 1 ${cx + r} 0 H${w}`}
                 fill="none"
                 stroke="var(--lp-color-border, #E5E1EB)"
                 strokeWidth={1}
@@ -117,7 +121,6 @@ export default function MenuBottom() {
         >
             <TabBarPlate width={barWidth} height={CLIENTE_TAB_BAR_HEIGHT_PX} />
 
-            {/* Safe-area fill under the plate */}
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 bottom-0 bg-[var(--lp-color-surface,#FFFFFF)]"
@@ -133,13 +136,20 @@ export default function MenuBottom() {
                         return (
                             <div
                                 key={item.href}
-                                className="relative z-10 flex flex-1 items-center justify-center"
+                                className="relative z-10 flex flex-1 items-center justify-center self-stretch"
                             >
                                 <Link
                                     href={item.href}
                                     aria-label={item.label}
                                     aria-current={active ? "page" : undefined}
-                                    className="-translate-y-5 flex size-16 items-center justify-center rounded-full bg-[var(--violet)] text-white shadow-[0_3px_12px_rgba(104,71,241,0.35)] transition-transform active:scale-95"
+                                    className="absolute left-1/2 flex items-center justify-center rounded-full bg-[var(--violet)] text-white shadow-[0_3px_12px_rgba(104,71,241,0.35)] transition-opacity active:opacity-90"
+                                    style={{
+                                        width: FAB_SIZE_PX,
+                                        height: FAB_SIZE_PX,
+                                        marginLeft: -(FAB_SIZE_PX / 2),
+                                        // Seat FAB in the notch without CSS transform (avoids iOS compositing drift).
+                                        top: -FAB_OVERHANG_PX,
+                                    }}
                                 >
                                     <Icon
                                         size={30}
@@ -157,7 +167,7 @@ export default function MenuBottom() {
                             href={item.href}
                             aria-label={item.label}
                             aria-current={active ? "page" : undefined}
-                            className="-translate-y-2.5 flex flex-1 flex-col items-center justify-center py-2 transition-opacity active:opacity-70"
+                            className="flex flex-1 flex-col items-center justify-center pb-3 pt-1 transition-opacity active:opacity-70"
                         >
                             <Icon
                                 size={26}

@@ -4,16 +4,13 @@ import { useModalStore } from "@/stores/useModalStore";
 import { useProductoStore } from "@/stores/useProductStore";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { Ticket, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
-const PILL_HEIGHT_CLASS = "h-9 flex items-center justify-center";
-const PUNTOS_BADGE_CLASS = `${PILL_HEIGHT_CLASS} shrink-0 gap-1 rounded-full bg-black/45 px-2.5 text-[10px] sm:text-xs font-bold leading-none text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md`;
-
 const ACTION_CHIP_BASE =
-    "!min-h-9 !h-9 !min-w-0 !flex-1 !border-0 !px-3 !py-0 !text-[11px] whitespace-nowrap text-center font-semibold shadow-sm sm:!text-xs";
+    "!min-h-9 !h-9 !min-w-0 !w-full !border-0 !px-3 !py-0 !text-[11px] whitespace-nowrap text-center font-semibold shadow-sm sm:!text-xs";
 
 /** Umbral “cerca”: ≤ 25% del costo del producto. */
 const CLOSE_RATIO = 0.25;
@@ -71,15 +68,6 @@ export function ProductCanje({
         setProducto(product);
     };
 
-    const buttonLabel = alcanza ? (
-        <>
-            <Ticket size={14} className="shrink-0" />
-            Canjear
-        </>
-    ) : (
-        `-${puntosRestantes} puntos`
-    );
-
     const hasValidImage = !imageError && isValidImageSrc(product.pro_url_foto);
 
     const handleImageError = () => {
@@ -115,28 +103,22 @@ export function ProductCanje({
                 </div>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2.5 pb-2.5 pt-10">
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2.5 pb-2.5 pt-10">
                 <h3 className="line-clamp-2 text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
                     {pro_nom}
                 </h3>
 
-                <div className="flex items-center gap-1.5">
-                    <span className={PUNTOS_BADGE_CLASS}>
-                        <Star size={12} className="shrink-0 fill-current" />
-                        {pro_puntos_canje}
-                    </span>
-
-                    <Button
-                        variant="primary"
-                        fullWidth
-                        size="sm"
-                        rounded="full"
-                        className={`${ACTION_CHIP_BASE} ${ACTION_CHIP_TONE[affordance]}`}
-                        onClick={handlePress}
-                    >
-                        {buttonLabel}
-                    </Button>
-                </div>
+                <Button
+                    variant="primary"
+                    fullWidth
+                    size="sm"
+                    rounded="full"
+                    className={`${ACTION_CHIP_BASE} ${ACTION_CHIP_TONE[affordance]}`}
+                    onClick={handlePress}
+                >
+                    <Star size={12} className="shrink-0 fill-current" />
+                    {pro_puntos_canje} puntos
+                </Button>
             </div>
         </div>
     );

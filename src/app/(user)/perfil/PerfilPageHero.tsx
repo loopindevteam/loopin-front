@@ -57,7 +57,7 @@ export default function PerfilPageHero({
                         onClick={onOpenCuponModal}
                     >
                         <Ticket className="size-4 shrink-0" />
-                        Tengo un código!
+                        Tengo un código de puntos!
                     </Button>
                 </div>
             </HeroLayout>
