@@ -1,23 +1,26 @@
 "use client";
 
-import React from 'react';
-import { RefreshCcw } from 'lucide-react';
-import { formatFullDate } from '@/utils/formatters';
+import React from "react";
+import { RefreshCcw } from "lucide-react";
+import { formatFullDate } from "@/utils/formatters";
+import EncargadoPageHeader from "@/components/layouts/encargado/EncargadoPageHeader";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
 
-import { useDashboardMetrics } from '@/hooks/useDashboardMetrics';
-import { DashboardDateRange } from '@/components/features/dashboard/DashboardDateRange';
-import { DashboardHeroMetrics } from '@/components/features/dashboard/DashboardHeroMetrics';
-import { DashboardSecondaryMetrics } from '@/components/features/dashboard/DashboardSecondaryMetrics';
-import { DashboardTopClientes } from '@/components/features/dashboard/DashboardTopClientes';
-import { DashboardDistribucionVisitas } from '@/components/features/dashboard/DashboardDistribucionVisitas';
+import { useDashboardMetrics } from "@/hooks/useDashboardMetrics";
+import { DashboardDateRange } from "@/components/features/dashboard/DashboardDateRange";
+import { DashboardHeroMetrics } from "@/components/features/dashboard/DashboardHeroMetrics";
+import { DashboardSecondaryMetrics } from "@/components/features/dashboard/DashboardSecondaryMetrics";
+import { DashboardTopClientes } from "@/components/features/dashboard/DashboardTopClientes";
+import { DashboardDistribucionVisitas } from "@/components/features/dashboard/DashboardDistribucionVisitas";
 import {
     DashboardDateRangeSkeleton,
     DashboardHeroSkeleton,
     DashboardTrioSkeleton,
-    DashboardSplitSkeleton
-} from '@/components/features/dashboard/skeletons';
+    DashboardSplitSkeleton,
+} from "@/components/features/dashboard/skeletons";
 
-import type { DashboardInitialBundle } from '@/lib/server/queries/dashboard';
+import type { DashboardInitialBundle } from "@/lib/server/queries/dashboard";
 
 const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
     initialBundle,
@@ -33,22 +36,20 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
         errorDates,
         errorHistorical,
         refetchDates,
-        refetchHistorical
+        refetchHistorical,
     } = useDashboardMetrics(undefined, initialBundle);
 
     return (
-        <div className="flex flex-col gap-3 md:gap-4 w-full min-w-0 flex-1 overflow-y-auto py-4 md:py-6">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 flex-shrink-0">
-                <div>
-                    <h1 className="text-3xl lg:text-3xl font-bold text-[var(--violet)] tracking-tight">
-                        Dashboard
-                    </h1>
-                    <p className="text-sm font-medium text-[var(--gray-600)] mt-1" suppressHydrationWarning>
-                        {`Resumen general - ${formatFullDate(new Date())}`}
-                    </p>
-                </div>
+        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 overflow-y-auto py-4 md:gap-4 md:py-6">
+            <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <EncargadoPageHeader
+                    className="mb-0"
+                    title="Dashboard"
+                    subtitle={`Resumen general · ${formatFullDate(new Date())}`}
+                    suppressHydrationWarning
+                />
 
-                <div className="flex items-center gap-3 w-full md:w-auto mt-2 md:mt-0">
+                <div className="mt-1 flex w-full items-center gap-3 md:mt-0 md:w-auto">
                     {loadingDates ? (
                         <DashboardDateRangeSkeleton />
                     ) : (
@@ -62,18 +63,19 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
             </div>
 
             {(errorDates || errorHistorical) && (
-                <div className="bg-[var(--error-50)] border border-[var(--error-100)] rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 flex-shrink-0">
-                    <p className="text-sm text-[var(--error)] font-medium">
+                <div className="flex shrink-0 flex-col items-start justify-between gap-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 md:flex-row md:items-center">
+                    <p className="text-sm font-medium text-[var(--lp-color-danger)]">
                         Hubo un problema al cargar algunos datos recientes o históricos.
                     </p>
-                    <button type="button"
+                    <button
+                        type="button"
                         onClick={() => {
                             if (errorDates) refetchDates();
                             if (errorHistorical) refetchHistorical();
                         }}
-                        className="bg-[var(--error)] hover:bg-[var(--error-400)] text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 flex-shrink-0"
+                        className={cn(panelToolbarBtnClass("primary"), "gap-1.5")}
                     >
-                        <RefreshCcw size={16} /> Reintentar
+                        <RefreshCcw size={16} aria-hidden /> Reintentar
                     </button>
                 </div>
             )}
@@ -93,7 +95,7 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
             <div className="min-w-0">
                 {loadingHistorical || loadingDates ? (
                     <DashboardTrioSkeleton />
-                ) : (historical && dateMetrics) ? (
+                ) : historical && dateMetrics ? (
                     <DashboardSecondaryMetrics
                         retencionPct={historical.retencion.tasa_retencion}
                         clientesRetenidos={historical.retencion.clientes_recurrentes}
@@ -104,13 +106,13 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
                         frecuenciaDias={historical.frecuencia.frecuencia_compra_dias}
                     />
                 ) : null}
-             </div>
+            </div>
 
             <div className="min-w-0">
                 {loadingDates ? (
                     <DashboardSplitSkeleton />
                 ) : dateMetrics ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 min-w-0">
+                    <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                         <DashboardTopClientes
                             clientes={dateMetrics.topClientes.top_clientes}
                         />

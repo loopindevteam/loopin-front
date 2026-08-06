@@ -7,6 +7,7 @@ interface EncargadoPageHeaderProps {
     subtitle?: string;
     className?: string;
     delay?: number;
+    suppressHydrationWarning?: boolean;
 }
 
 export default function EncargadoPageHeader({
@@ -14,6 +15,7 @@ export default function EncargadoPageHeader({
     subtitle,
     className = '',
     delay,
+    suppressHydrationWarning = false,
 }: EncargadoPageHeaderProps) {
     return (
         <PageRevealItem
@@ -24,7 +26,10 @@ export default function EncargadoPageHeader({
                 {title}
             </h1>
             {subtitle ? (
-                <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                <p
+                    className="mt-1 text-sm text-[var(--lp-color-text-secondary)]"
+                    suppressHydrationWarning={suppressHydrationWarning}
+                >
                     {subtitle}
                 </p>
             ) : null}

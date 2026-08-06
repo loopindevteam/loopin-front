@@ -7,12 +7,11 @@ interface Props {
     distribucion: DistribucionVisitaItem[];
 }
 
-// Fallback por si los CSS vars no están evaluados correctamente, son variables de Tailwind
 const COLORS = [
-    "var(--violet)",       // 1 vez
-    "var(--rose)",         // 2-5 veces
-    "var(--skyblue)",      // 6-10 veces
-    "var(--success-400)",  // mas de 10 veces
+    "var(--lp-color-action-primary)",
+    "var(--lp-color-danger)",
+    "var(--lp-color-info)",
+    "var(--lp-color-success)",
 ];
 
 const VISIT_RANGE_ORDER = ["1 vez", "2-5 veces", "6-10 veces", "mas de 10 veces"] as const;
@@ -31,8 +30,8 @@ export const DashboardDistribucionVisitas: React.FC<Props> = ({ distribucion }) 
 
     return (
         <div className="flex h-full flex-col rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-6 shadow-[var(--lp-shadow-sm)] transition-shadow hover:shadow-[var(--lp-shadow-md)] md:p-8">
-            <h3 className="text-lg font-medium text-[var(--violet)] flex items-center gap-2 mb-6">
-                <PieChart size={20} className="text-[var(--violet)]" />
+            <h3 className="mb-6 flex items-center gap-2 text-lg font-medium text-[var(--lp-color-text)]">
+                <PieChart size={20} className="text-[var(--lp-color-action-primary)]" />
                 Distribución de visitas
             </h3>
 
@@ -43,7 +42,7 @@ export const DashboardDistribucionVisitas: React.FC<Props> = ({ distribucion }) 
             ) : (
                 <div className="flex flex-col w-full flex-1 justify-center gap-8">
                     {/* Barras Horizontales Apiladas (100% stack) */}
-                    <div className="w-full h-10 rounded-full overflow-hidden flex bg-[var(--gray-100)] shadow-inner group">
+                    <div className="group flex h-10 w-full overflow-hidden rounded-[var(--lp-radius-md)] bg-[var(--lp-color-surface-subtle)] shadow-inner">
                         {sorted.map((item, idx) => {
                             if (item.cantidad_clientes === 0) return null;
                             const pct = (item.cantidad_clientes / total) * 100;
@@ -76,11 +75,14 @@ export const DashboardDistribucionVisitas: React.FC<Props> = ({ distribucion }) 
                                     style={{ backgroundColor: COLORS[idx] }} 
                                 />
                                 <div className="flex flex-col">
-                                    <span className="text-xs font-bold text-gray-900 capitalize leading-tight mb-0.5">
+                                    <span className="mb-0.5 text-xs font-semibold capitalize leading-tight text-[var(--lp-color-text)]">
                                         {item.rango_visitas}
                                     </span>
-                                    <span className="text-sm font-black text-black leading-none">
-                                        {item.cantidad_clientes} <span className="font-bold text-[var(--violet)] text-xs">clts</span>
+                                    <span className="text-sm font-semibold leading-none text-[var(--lp-color-text)]">
+                                        {item.cantidad_clientes}{" "}
+                                        <span className="text-xs font-medium text-[var(--lp-color-action-primary)]">
+                                            clts
+                                        </span>
                                     </span>
                                 </div>
                             </div>
