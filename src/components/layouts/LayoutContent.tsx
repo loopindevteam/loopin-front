@@ -14,7 +14,12 @@ const Sidebar = dynamic(() => import("@/components/SideBar"), {
 });
 
 const MenuBottom = dynamic(() => import("@/components/MenuBottom"), {
-    loading: () => <div className="fixed bottom-0 left-0 right-0 h-16 bg-gray-50" aria-hidden />,
+    loading: () => (
+        <div
+            className="fixed inset-x-3 bottom-3 h-14 rounded-full bg-gray-50 md:hidden"
+            aria-hidden
+        />
+    ),
     ssr: false,
 });
 
@@ -27,7 +32,8 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
                 <Sidebar />
 
                 <main
-                    className={`${isExpanded ? "ml-80" : "ml-20"} flex-1 bg-gray-50/50 transition-all duration-300 ${isExpanded ? "w-[calc(100vw-320px)]" : "w-[calc(100vw-80px)]"}`}
+                    data-scroll-root
+                    className={`${isExpanded ? "ml-80" : "ml-20"} flex-1 overflow-y-auto bg-gray-50/50 transition-all duration-300 ${isExpanded ? "w-[calc(100vw-320px)]" : "w-[calc(100vw-80px)]"}`}
                 >
                     <PageReveal className="w-full px-8 py-8">{children}</PageReveal>
                 </main>

@@ -24,6 +24,8 @@ function buildContentSecurityPolicy() {
     'https://www.google-analytics.com',
     'https://apis.google.com',
     'https://www.gstatic.com',
+    // Toolbar / feedback de Vercel Preview & Production
+    'https://vercel.live',
   ];
 
   const connectSrc = [
@@ -37,6 +39,8 @@ function buildContentSecurityPolicy() {
     'https://www.googletagmanager.com',
     'https://firebasestorage.googleapis.com',
     'https://nominatim.openstreetmap.org',
+    'https://vercel.live',
+    'wss://vercel.live',
     ...(apiOrigin ? [apiOrigin] : []),
     ...(isProd
       ? []
@@ -54,6 +58,7 @@ function buildContentSecurityPolicy() {
     'https://firebasestorage.googleapis.com',
     'https://www.google.com',
     'https://www.openstreetmap.org',
+    'https://vercel.live',
     ...(firebaseAuthDomain ? [`https://${firebaseAuthDomain}`] : []),
   ];
 

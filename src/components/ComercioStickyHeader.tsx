@@ -33,16 +33,16 @@ export default function ComercioStickyHeader({
                 <span className="truncate font-semibold text-[var(--lp-color-text)]">
                     {nombre}
                 </span>
-                <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-4 py-1.5">
+                <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-5 py-2">
                     <StarIcon
-                        className="h-5 w-5 text-[var(--commerce-brand,var(--lp-color-action-primary))]"
+                        className="h-6 w-6 text-[var(--commerce-brand,var(--lp-color-action-primary))]"
                         fill="currentColor"
                     />
-                    <span className="text-lg font-bold leading-none text-[var(--lp-color-text)]">
-                        {puntos}
+                    <span className="text-2xl font-bold leading-none tabular-nums text-[var(--lp-color-text)]">
+                        {puntos.toLocaleString("es-AR")}
                     </span>
-                    <span className="text-xs text-[var(--lp-color-text-secondary)]">
-                        puntos
+                    <span className="text-sm font-semibold text-[var(--lp-color-text-secondary)]">
+                        pts
                     </span>
                 </div>
             </div>

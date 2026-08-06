@@ -459,37 +459,73 @@ input:-webkit-autofill:active {
 
 @layer utilities {
   /*
-   * Hero expand blocks: shrink with --hero-p (0→1) continuously.
-   * No boolean snap — scroll itself drives the animation.
-   * Finish slightly early (p/0.85) so it anticipates before full scroll range.
+   * Hero expand height only via collapsed flag (no --hero-p fight = no double jump).
+   * Collapse: ease-out. Expand: ease-in, longer.
    */
   [data-hero-expand] {
-    --hero-expand-t: min(1, calc(var(--hero-p, 0) / 0.85));
-    max-height: calc((1 - var(--hero-expand-t)) * 40rem);
-    opacity: calc(1 - var(--hero-expand-t));
-    margin-top: calc((1 - var(--hero-expand-t)) * 0px);
+    max-height: 40rem;
+    opacity: 1;
     overflow: hidden;
-    transform: translateY(calc(var(--hero-expand-t) * -6px));
-    will-change: max-height, opacity, transform;
+    transform: none;
+    transform-origin: top center;
+    will-change: max-height, opacity;
+    backface-visibility: hidden;
+    transition:
+      max-height 420ms ease-in,
+      margin 420ms ease-in,
+      padding 420ms ease-in,
+      opacity 360ms ease-in;
   }
 
   [data-hero-collapsed="true"] [data-hero-expand] {
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
     pointer-events: none !important;
+    transform: none !important;
+    will-change: auto;
+    transition:
+      max-height 280ms ease-out,
+      margin 280ms ease-out,
+      padding 280ms ease-out,
+      opacity 200ms ease-out;
   }
 
-  /* Fav / compact-only controls: fade in with scroll progress */
+  /* Pause marquee + skip painting imgs while collapsing / collapsed */
+  [data-hero-busy="true"] .animate-marquee,
+  [data-hero-collapsed="true"] .animate-marquee {
+    animation-play-state: paused !important;
+  }
+
+  [data-hero-busy="true"] [data-hero-expand] img,
+  [data-hero-collapsed="true"] [data-hero-expand] img {
+    visibility: hidden;
+  }
+
+  /* Collapse-only controls (e.g. pts chip): show when hero is collapsed */
   [data-hero-collapse] {
-    max-width: calc(var(--hero-p, 0) * 2.75rem);
-    max-height: calc(var(--hero-p, 0) * 2.75rem);
-    opacity: var(--hero-p, 0);
+    opacity: 0;
+    max-width: 0;
     overflow: hidden;
     pointer-events: none;
+    border: none;
     margin: 0;
-    will-change: max-width, max-height, opacity;
+    white-space: nowrap;
+    transform: scale(0.92);
+    transition:
+      opacity 220ms ease-out,
+      transform 220ms ease-out,
+      max-width 220ms ease-out;
   }
 
   [data-hero-collapsed="true"] [data-hero-collapse] {
+    opacity: 1;
+    max-width: 12rem;
     pointer-events: auto;
+    margin: revert;
+    transform: scale(1);
   }
 
   .animate-slide-in-left {

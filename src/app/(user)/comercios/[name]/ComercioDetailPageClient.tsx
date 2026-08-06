@@ -51,16 +51,18 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                         <BackButton />
                         <div className="flex items-center gap-1.5">
                             <span
-                                className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-sm font-semibold text-white"
+                                data-hero-collapse
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/25 px-3 py-1.5 text-sm font-bold text-white"
                                 aria-label={`${puntos} puntos`}
                             >
-                                <Star className="size-3.5 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
-                                {puntos.toLocaleString("es-AR")} pts
+                                <Star className="size-4 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
+                                <span className="tabular-nums">
+                                    {puntos.toLocaleString("es-AR")}
+                                </span>
                             </span>
                             {restauranteIsAdherido ? (
                                 <span
-                                    data-hero-collapse
-                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-red-300"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/25 text-red-300"
                                     aria-label="Adherido"
                                 >
                                     <Heart className="size-4 fill-current" aria-hidden />
@@ -68,10 +70,9 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                             ) : (
                                 <button
                                     type="button"
-                                    data-hero-collapse
                                     onClick={handleAdherirme}
                                     aria-label="Quiero adherirme"
-                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition-colors"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/25 text-white transition-colors"
                                 >
                                     <Heart className="size-4" />
                                 </button>
@@ -101,24 +102,15 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                     </div>
 
                     <div data-hero-expand className="w-full">
-                        {restauranteIsAdherido ? (
-                            <span
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-black/20 px-3 py-2.5 text-sm font-semibold text-white"
-                                aria-label="Adherido"
-                            >
-                                <Heart className="size-4 fill-current text-red-300" aria-hidden />
-                                Adherido
+                        <p className="flex items-center justify-center gap-2.5 text-4xl font-bold tracking-tight text-white drop-shadow-sm">
+                            <Star className="size-8 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
+                            <span className="tabular-nums">
+                                {puntos.toLocaleString("es-AR")}
                             </span>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleAdherirme}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-black/20 px-3 py-2.5 text-sm font-semibold text-white"
-                            >
-                                <Heart className="size-4" />
-                                Quiero adherirme
-                            </button>
-                        )}
+                            <span className="text-lg font-semibold text-white/80">
+                                pts
+                            </span>
+                        </p>
                     </div>
                 </HeroLayout>
             </div>

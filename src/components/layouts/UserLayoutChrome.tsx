@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import LayoutContent from "@/components/layouts/LayoutContent";
+import ScrollToTopOnNavigate from "@/components/ScrollToTopOnNavigate";
 
 const BirthdayGiftModal = dynamic(
     () => import("@/components/modals/BirthdayGiftModal"),
@@ -34,6 +35,7 @@ export default function UserLayoutChrome({
 }) {
     return (
         <>
+            <ScrollToTopOnNavigate />
             <LayoutContent>{children}</LayoutContent>
             <BirthdayGiftModal />
             <CodigoPromocionalModal />
