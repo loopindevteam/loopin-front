@@ -12,9 +12,7 @@ import Input from "@/components/ui/inputs/Input";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import HistorialTarjetaStats from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaStats";
 import HistorialTarjetaTransactionList from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaTransactionList";
-import { SafeImage } from "@/components/ui/SafeImage";
-import { fixedSizePx } from "@/lib/next-image/imageSizes";
-import { getCleanUrl } from "@/data/utils";
+import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros, getTipoTransaccion } from "@/utils/utils";
 
@@ -29,10 +27,8 @@ export default function HistorialTarjetaPageClient({
     const { tarjetas } = useTarjetas();
     const tarjeta = tarjetas.find((t) => t.tar_id === tarjetaId);
     const brandStyle = buildCommerceBrandStyle(tarjeta?.suc_color);
-    const logoUrl = tarjeta?.suc_url_foto
-        ? getCleanUrl(tarjeta.suc_url_foto)
-        : "";
     const commerceName = tarjeta?.suc_nom?.trim() || "Credencial";
+    const logoSrc = tarjeta?.suc_url_foto;
 
     const {
         historial,
@@ -82,23 +78,12 @@ export default function HistorialTarjetaPageClient({
                         <div className="flex flex-col items-start gap-4">
                             <BackButton />
                             <div className="flex items-center gap-3">
-                                <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
-                                    {logoUrl ? (
-                                        <SafeImage
-                                            src={logoUrl}
-                                            alt=""
-                                            className="size-full object-contain p-1"
-                                            width={48}
-                                            height={48}
-                                            sizes={fixedSizePx(48)}
-                                            fallbackText={commerceName}
-                                        />
-                                    ) : (
-                                        <span className="text-sm font-bold text-[var(--commerce-brand)]">
-                                            ◆
-                                        </span>
-                                    )}
-                                </div>
+                                <CommerceLogo
+                                    src={logoSrc}
+                                    name={commerceName}
+                                    size={48}
+                                    shape="circle"
+                                />
                                 <div>
                                     <p className="text-sm text-[var(--lp-color-text-secondary)]">
                                         {commerceName}
@@ -130,23 +115,13 @@ export default function HistorialTarjetaPageClient({
                     </div>
 
                     <div className="flex w-full items-center gap-3">
-                        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
-                            {logoUrl ? (
-                                <SafeImage
-                                    src={logoUrl}
-                                    alt=""
-                                    className="size-full object-contain p-1"
-                                    width={44}
-                                    height={44}
-                                    sizes={fixedSizePx(44)}
-                                    fallbackText={commerceName}
-                                />
-                            ) : (
-                                <span className="text-sm font-bold text-[var(--commerce-brand)]">
-                                    ◆
-                                </span>
-                            )}
-                        </div>
+                        <CommerceLogo
+                            src={logoSrc}
+                            name={commerceName}
+                            size={44}
+                            shape="circle"
+                            className="border-white/40"
+                        />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-[11px] text-white/75">
                                 Credencial

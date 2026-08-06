@@ -61,23 +61,28 @@ export default function Icon({
         <button
             type="button"
             aria-label={ariaLabel ?? name}
-            className={`${sizeClass} cursor-pointer transition-all duration-200 border-0 p-0`}
+            className={`${sizeClass} border-0 p-0 transition-all duration-200 ${
+                onClick ? "cursor-pointer" : "cursor-default pointer-events-none"
+            }`}
             style={{
                 background: backgroundColor,
                 border: "1px solid transparent",
                 boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
             }}
             onMouseEnter={(e) => {
+                if (!onClick) return;
                 e.currentTarget.style.opacity = "0.7";
                 e.currentTarget.style.transform = "scale(1.05)";
                 e.currentTarget.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.15)";
             }}
             onMouseLeave={(e) => {
+                if (!onClick) return;
                 e.currentTarget.style.opacity = "1";
                 e.currentTarget.style.transform = "scale(1)";
                 e.currentTarget.style.boxShadow = "0 2px 4px rgba(0, 0, 0, 0.1)";
             }}
             onClick={onClick}
+            disabled={!onClick}
         >
             <span style={{
                 color: iconColor,

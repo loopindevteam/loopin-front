@@ -2,7 +2,6 @@
 
 import { m } from "framer-motion";
 import { Gift, IdCard } from "lucide-react";
-import TextShadow from "@/components/ui/textShadow";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import { MarcaSliderItem } from "@/components/MarcaSliderItem";
 import type { Sucursal } from "@/types/sucursal";
@@ -138,12 +137,16 @@ export default function HeroMobile({
                                     <button
                                         type="button"
                                         onClick={goToExplorar}
-                                        className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium leading-none text-white transition-colors hover:bg-white/25"
+                                        className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0`}
                                     >
                                         {tituloBloqueMarcas}
                                     </button>
                                 ) : (
-                                    <TextShadow>{tituloBloqueMarcas}</TextShadow>
+                                    <span
+                                        className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0 pointer-events-none`}
+                                    >
+                                        {tituloBloqueMarcas}
+                                    </span>
                                 )}
                                 <div className="relative w-full overflow-hidden">
                                     <div className="flex animate-marquee whitespace-nowrap">

@@ -7,8 +7,7 @@ import {
     ChevronRight,
     MapPin,
 } from "lucide-react";
-import { SafeImage } from "@/components/ui/SafeImage";
-import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
+import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import {
     SIDEBAR_PUBLICATION_CHIP,
     type CommercePublicationState,
@@ -52,9 +51,8 @@ export default function SideBarEncargadoHeader({
     managerName,
     managerRoleLabel = "Encargado",
     restaurant,
-    restaurantInitial,
     planName,
-    publicationState = "unknown",
+    publicationState,
     showConfigure = true,
     onConfigure,
     onLogout,
@@ -68,18 +66,13 @@ export default function SideBarEncargadoHeader({
             {isExpanded ? (
                 <>
                     <div className="mb-4 flex items-center gap-3">
-                        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-2xl shadow-md backdrop-blur-sm">
-                            {restaurant.logo && (
-                                <SafeImage
-                                    src={restaurant.logo}
-                                    alt={restaurant.name}
-                                    width={64}
-                                    height={64}
-                                    sizes={IMAGE_SIZES.sidebarAvatar}
-                                    fallbackText={restaurantInitial}
-                                />
-                            )}
-                        </div>
+                        <CommerceLogo
+                            src={restaurant.logo}
+                            name={restaurant.name}
+                            size={48}
+                            shape="circle"
+                            className="shadow-md"
+                        />
                         <div className="min-w-0 flex-1">
                             <p className="text-sm text-white/80">Panel de</p>
                             <h2 className="truncate text-xl font-bold text-white">
@@ -143,17 +136,14 @@ export default function SideBarEncargadoHeader({
                 </>
             ) : (
                 <div className="flex flex-col items-center space-y-3">
-                    <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-lg shadow-md backdrop-blur-sm">
-                        {restaurant.logo && (
-                            <SafeImage
-                                src={restaurant.logo}
-                                alt={restaurant.name}
-                                width={64}
-                                height={64}
-                                sizes={IMAGE_SIZES.sidebarAvatar}
-                                fallbackText={restaurantInitial}
-                            />
-                        )}
+                    <div className="relative">
+                        <CommerceLogo
+                            src={restaurant.logo}
+                            name={restaurant.name}
+                            size={40}
+                            shape="circle"
+                            className="shadow-md"
+                        />
                         {publicationState === "not_published" ||
                         publicationState === "rejected" ? (
                             <span

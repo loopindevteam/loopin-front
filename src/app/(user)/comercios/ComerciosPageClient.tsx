@@ -3,8 +3,6 @@ import CardRest from "@/components/CardRest";
 import HeroRest from "@/components/HeroRest";
 import DesktopLayout from "@/components/layouts/LayoutContent";
 import MobileLayout from "@/components/layouts/MobileLayout";
-import ModalConfirmation from "@/components/modals/ModalConfirmation";
-import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
 import Section from "@/components/Section";
 import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
@@ -119,10 +117,6 @@ export default function ComerciosPageClient() {
                     )}
                 </Section>
             </MobileLayout>
-
-            <ModalConfirmation>
-                {(handleClose) => <ModalConfirmationBody handleClose={handleClose} />}
-            </ModalConfirmation>
         </>
     );
 }

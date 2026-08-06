@@ -1,10 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Store } from "lucide-react";
-import { SafeImage } from "@/components/ui/SafeImage";
-import { fixedSizePx } from "@/lib/next-image/imageSizes";
-import { getCleanUrl } from "@/data/utils";
+import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros } from "@/utils/utils";
 import {
@@ -30,7 +27,6 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
     }
 
     const brandStyle = buildCommerceBrandStyle(tarjeta.suc_color);
-    const logoUrl = tarjeta.suc_url_foto ? getCleanUrl(tarjeta.suc_url_foto) : "";
     // /tarjetas/1 no siempre devolvía tar_activa: si falta, tratar como activa.
     const isActive =
         tarjeta.tar_activa === undefined || tarjeta.tar_activa === null
@@ -62,20 +58,13 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
 
             <div className="relative z-10 flex h-full flex-col justify-between gap-4">
                 <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
-                        {logoUrl ? (
-                            <SafeImage
-                                src={logoUrl}
-                                alt=""
-                                width={48}
-                                height={48}
-                                className="size-full object-contain"
-                                sizes={fixedSizePx(48)}
-                            />
-                        ) : (
-                            <Store className="size-5 text-[var(--lp-color-action-primary)]" aria-hidden />
-                        )}
-                    </div>
+                    <CommerceLogo
+                        src={tarjeta.suc_url_foto}
+                        name={tarjeta.suc_nom || "Comercio"}
+                        size={48}
+                        shape="rounded"
+                        className="rounded-xl border-white/30"
+                    />
                     <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
                             isActive

@@ -13,12 +13,10 @@ export default function ModalConfirmation({ children }: ModalConfirmationProps) 
     const modalType = useModalStore((state) => state.modalType);
     const closeModal = useModalStore((state) => state.closeModal);
 
-    // Solo estos dos tipos son responsabilidad de este modal - un check amplio
-    // como `modalType !== null` hace que este shell (y su scrim propio, por
-    // encima incluso del overlay de BirthdayGiftModal) se abra vacío cada vez
-    // que CUALQUIER otro modal está abierto (cumpleaños, cupón, etc.),
-    // apilando dos overlays a la vez.
-    const isOpen = modalType === "confirmDelete" || modalType === "addRest";
+    // Solo `addRest` es responsabilidad de este modal. Un check amplio como
+    // `modalType !== null` hace que este shell (y su scrim propio) se abra
+    // vacío encima de otros modales (cumpleaños, cupón, etc.).
+    const isOpen = modalType === "addRest";
 
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, closeModal);
 

@@ -2,7 +2,6 @@
 import { create } from "zustand";
 
 type ModalType =
-  | "confirmDelete"
   | "addRest"
   | "cupon"
   | "codigoPromocional"

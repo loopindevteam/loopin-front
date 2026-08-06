@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Gift, LogOut, Menu, Settings, ShoppingBag, X } from 'lucide-react';
-import { SafeImage } from '@/components/ui/SafeImage';
-import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
+import { CommerceLogo } from '@/components/ui/CommerceLogo';
 import MenuItem from '@/components/MenItem';
 import { GlassmorphismButton } from '@/components/ui/buttons/ButtonGlass';
 import { useEncargadoNavContext } from '@/components/layouts/encargado/EncargadoNavProvider';
@@ -24,7 +23,6 @@ export default function EncargadoMobileNav() {
         managerName,
         managerRoleLabel,
         restaurant,
-        restaurantInitial,
         planName,
         publicationState,
         navigate,
@@ -136,22 +134,13 @@ export default function EncargadoMobileNav() {
                         className="flex min-w-0 flex-1 items-center justify-center gap-2 border-0 bg-transparent p-0 text-left"
                         aria-label="Abrir menú de navegación"
                     >
-                        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white shadow-sm">
-                            {restaurant.logo ? (
-                                <SafeImage
-                                    src={restaurant.logo}
-                                    alt={restaurant.name}
-                                    width={32}
-                                    height={32}
-                                    sizes={IMAGE_SIZES.sidebarAvatar}
-                                    fallbackText={restaurantInitial}
-                                />
-                            ) : (
-                                <span className="flex h-full w-full items-center justify-center text-sm font-bold text-[var(--violet)]">
-                                    {restaurantInitial}
-                                </span>
-                            )}
-                        </div>
+                        <CommerceLogo
+                            src={restaurant.logo}
+                            name={restaurant.name}
+                            size={32}
+                            shape="circle"
+                            className="shadow-sm"
+                        />
                         <div className="min-w-0 text-center">
                             <p className="truncate text-sm font-semibold text-white">
                                 {restaurant.name}

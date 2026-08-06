@@ -5,10 +5,9 @@ import Icon from "./ui/Icon";
 import { Sucursal } from "@/types/sucursal";
 import { useModalStore } from "@/stores/useModalStore";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
-import { createRestaurantUrl, getCleanUrl } from "@/data/utils";
-import { SafeImage } from "./ui/SafeImage";
+import { createRestaurantUrl } from "@/data/utils";
+import { CommerceLogo } from "./ui/CommerceLogo";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
-import { getImageSiglas, isValidImageUrl } from "@/utils/imageUrl";
 
 interface CardRestProps {
     restaurant: Sucursal;
@@ -17,18 +16,16 @@ interface CardRestProps {
 
 function CardRestInner({ restaurant, selected }: CardRestProps) {
     const { suc_id, suc_nom, suc_url_foto, neg_id } = restaurant;
-    const typeModal = !selected ? "addRest" : "confirmDelete";
     const openModal = useModalStore((state) => state.openModal);
     const setIdRestaurantSelected = useRestaurantStore(
         (state) => state.setIdRestaurantSelected
     );
-    const logoUrl = getCleanUrl(suc_url_foto);
-    const hasLogo = isValidImageUrl(logoUrl);
 
-    const handleIconClick = () => {
-        if (typeModal === "confirmDelete") return;
+    /** Solo adhesión: no hay endpoint de cliente para darse de baja. */
+    const handleAdherirme = () => {
+        if (selected) return;
         setIdRestaurantSelected(suc_id, neg_id);
-        openModal(typeModal);
+        openModal("addRest");
     };
 
     return (
@@ -37,23 +34,14 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
                 href={createRestaurantUrl(suc_nom)}
                 className="flex min-w-0 flex-1 items-center gap-3 md:gap-4"
             >
-                <div className="flex h-[4.25rem] w-[5.25rem] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--lp-color-border)] bg-white p-1.5 shadow-sm sm:h-[4.5rem] sm:w-24 sm:p-2 md:h-20 md:w-[120px] md:p-2">
-                    {hasLogo ? (
-                        <SafeImage
-                            src={logoUrl}
-                            alt={suc_nom}
-                            className="size-full object-contain"
-                            width={120}
-                            height={80}
-                            sizes={IMAGE_SIZES.restaurantLogo}
-                            fallbackText={suc_nom}
-                        />
-                    ) : (
-                        <span className="text-base font-bold tracking-wide text-[var(--lp-color-action-primary)] md:text-lg">
-                            {getImageSiglas(suc_nom, "◆", 2)}
-                        </span>
-                    )}
-                </div>
+                <CommerceLogo
+                    src={suc_url_foto}
+                    name={suc_nom}
+                    shape="rounded"
+                    size={{ width: 96, height: 72 }}
+                    className="shadow-sm"
+                    sizes={IMAGE_SIZES.restaurantLogo}
+                />
                 <div className="flex min-w-0 flex-1 flex-col items-start justify-center text-[var(--black)]">
                     <h4 className="line-clamp-2 w-full break-words text-base font-semibold leading-snug md:text-lg">
                         {suc_nom}
@@ -70,7 +58,8 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
                             ? "var(--success-100)"
                             : "var(--lp-color-action-primary)"
                     }
-                    onClick={handleIconClick}
+                    ariaLabel={selected ? "Adherido" : "Quiero adherirme"}
+                    onClick={selected ? undefined : handleAdherirme}
                 />
             </div>
         </div>

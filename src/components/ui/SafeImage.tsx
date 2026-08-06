@@ -36,7 +36,7 @@ export const SafeImage = ({
     const mostrarFallback = !urlEsValida || imageError;
 
     if (mostrarFallback) {
-        const initials = getImageSiglas(fallbackText || alt, '◆', 2);
+        const initials = getImageSiglas(fallbackText || alt, '?', 2);
         return (
             <div
                 className="flex shrink-0 items-center justify-center rounded-lg bg-[var(--lp-color-action-secondary)]"

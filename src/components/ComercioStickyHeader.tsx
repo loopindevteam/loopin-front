@@ -2,9 +2,7 @@
 
 import { StarIcon } from "lucide-react";
 import { useUserSidebar } from "@/context/UserSideBarContext";
-import { SafeImage } from "@/components/ui/SafeImage";
-import { getCleanUrl } from "@/data/utils";
-import { fixedSizePx } from "@/lib/next-image/imageSizes";
+import { CommerceLogo } from "@/components/ui/CommerceLogo";
 
 interface ComercioStickyHeaderProps {
     logoUrl: string;
@@ -31,14 +29,7 @@ export default function ComercioStickyHeader({
             }`}
         >
             <div className="flex items-center gap-3 border-b border-[var(--lp-color-border)] bg-[var(--lp-color-surface)]/90 px-8 py-3 shadow-sm backdrop-blur-sm">
-                <SafeImage
-                    src={getCleanUrl(logoUrl)}
-                    alt={`Logo de ${nombre}`}
-                    className="h-10 w-10 shrink-0 rounded-full border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] object-contain"
-                    width={40}
-                    height={40}
-                    sizes={fixedSizePx(40)}
-                />
+                <CommerceLogo src={logoUrl} name={nombre} size={40} shape="circle" />
                 <span className="truncate font-semibold text-[var(--lp-color-text)]">
                     {nombre}
                 </span>

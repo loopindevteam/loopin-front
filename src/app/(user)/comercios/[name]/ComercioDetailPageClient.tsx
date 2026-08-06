@@ -8,9 +8,7 @@ import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import ComercioStickyHeader from "@/components/ComercioStickyHeader";
 import { OsmMapEmbed, buildGoogleMapsSearchUrl } from "@/components/OsmMapEmbed";
-import { SafeImage } from "@/components/ui/SafeImage";
-import { fixedSizePx } from "@/lib/next-image/imageSizes";
-import { getCleanUrl } from "@/data/utils";
+import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import { Heart, MapPin, Star } from "lucide-react";
 import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { useTarjetas } from "@/hooks/useTarjetas";
@@ -20,7 +18,6 @@ import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { useModalStore } from "@/stores/useModalStore";
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
-import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
 
 interface ComercioDetailPageClientProps {
     sucursal: Sucursal;
@@ -38,11 +35,12 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
     const brandStyle = buildCommerceBrandStyle(sucursal.suc_color);
     const mapsSearchHref = buildGoogleMapsSearchUrl(sucursal.suc_dir);
     const puntos = tarjetaActual?.tar_puntos_disponibles ?? 0;
-    const logoUrl = getCleanUrl(sucursal.suc_url_foto);
 
-    const handleToggleAdherido = () => {
+    /** Solo adhesión: no hay endpoint de cliente para darse de baja. */
+    const handleAdherirme = () => {
+        if (restauranteIsAdherido) return;
         setIdRestaurantSelected(sucursal.suc_id, sucursal.neg_id);
-        openModal(restauranteIsAdherido ? "confirmDelete" : "addRest");
+        openModal("addRest");
     };
 
     return (
@@ -59,43 +57,36 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                                 <Star className="size-3.5 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
                                 {puntos.toLocaleString("es-AR")} pts
                             </span>
-                            <button
-                                type="button"
-                                data-hero-collapse
-                                onClick={handleToggleAdherido}
-                                aria-label={
-                                    restauranteIsAdherido
-                                        ? "Quitar favorito"
-                                        : "Quiero adherirme"
-                                }
-                                className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition-colors ${
-                                    restauranteIsAdherido ? "text-red-200" : ""
-                                }`}
-                            >
-                                <Heart
-                                    className={`size-4 ${
-                                        restauranteIsAdherido ? "fill-current text-red-300" : ""
-                                    }`}
-                                />
-                            </button>
+                            {restauranteIsAdherido ? (
+                                <span
+                                    data-hero-collapse
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-red-300"
+                                    aria-label="Adherido"
+                                >
+                                    <Heart className="size-4 fill-current" aria-hidden />
+                                </span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    data-hero-collapse
+                                    onClick={handleAdherirme}
+                                    aria-label="Quiero adherirme"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition-colors"
+                                >
+                                    <Heart className="size-4" />
+                                </button>
+                            )}
                         </div>
                     </div>
 
                     <div className="flex w-full items-center gap-3">
-                        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
-                            {logoUrl ? (
-                                <SafeImage
-                                    src={logoUrl}
-                                    alt=""
-                                    className="size-full object-contain p-1"
-                                    width={44}
-                                    height={44}
-                                    sizes={fixedSizePx(44)}
-                                />
-                            ) : (
-                                <span className="text-sm font-bold text-[var(--commerce-brand)]">◆</span>
-                            )}
-                        </div>
+                        <CommerceLogo
+                            src={sucursal.suc_url_foto}
+                            name={sucursal.suc_nom}
+                            size={44}
+                            shape="circle"
+                            className="border-white/40"
+                        />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-[11px] text-white/75">
                                 {sucursal.rub_nom ?? "Comercio"}
@@ -110,18 +101,24 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                     </div>
 
                     <div data-hero-expand className="w-full">
-                        <button
-                            type="button"
-                            onClick={handleToggleAdherido}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-white ${
-                                restauranteIsAdherido ? "bg-red-500/80" : "bg-black/20"
-                            }`}
-                        >
-                            <Heart
-                                className={`size-4 ${restauranteIsAdherido ? "fill-current" : ""}`}
-                            />
-                            {restauranteIsAdherido ? "Quitar favorito" : "Quiero adherirme"}
-                        </button>
+                        {restauranteIsAdherido ? (
+                            <span
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-black/20 px-3 py-2.5 text-sm font-semibold text-white"
+                                aria-label="Adherido"
+                            >
+                                <Heart className="size-4 fill-current text-red-300" aria-hidden />
+                                Adherido
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleAdherirme}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-black/20 px-3 py-2.5 text-sm font-semibold text-white"
+                            >
+                                <Heart className="size-4" />
+                                Quiero adherirme
+                            </button>
+                        )}
                     </div>
                 </HeroLayout>
             </div>
@@ -135,29 +132,23 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
             <MobileLayout className="md:pt-20">
                 <div className="mb-1 hidden items-center justify-between gap-3 md:flex">
                     <BackButton />
-                    <button
-                        type="button"
-                        onClick={handleToggleAdherido}
-                        aria-label={
-                            restauranteIsAdherido
-                                ? "Quitar favorito"
-                                : "Quiero adherirme"
-                        }
-                        className={`rounded-lg border p-2 transition-colors ${
-                            restauranteIsAdherido
-                                ? "border-red-200 bg-red-50"
-                                : "border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] hover:bg-[var(--lp-color-surface-subtle)]"
-                        }`}
-                    >
-                        <Heart
-                            size={20}
-                            className={
-                                restauranteIsAdherido
-                                    ? "fill-current text-red-500"
-                                    : "text-[var(--lp-color-text-secondary)]"
-                            }
-                        />
-                    </button>
+                    {restauranteIsAdherido ? (
+                        <span
+                            className="rounded-lg border border-red-200 bg-red-50 p-2"
+                            aria-label="Adherido"
+                        >
+                            <Heart size={20} className="fill-current text-red-500" aria-hidden />
+                        </span>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={handleAdherirme}
+                            aria-label="Quiero adherirme"
+                            className="rounded-lg border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-2 transition-colors hover:bg-[var(--lp-color-surface-subtle)]"
+                        >
+                            <Heart size={20} className="text-[var(--lp-color-text-secondary)]" />
+                        </button>
+                    )}
                 </div>
 
                 <Section title="Ubicación">
@@ -194,9 +185,6 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
 
             <ModalConfirmation>
                 {(handleClose) => {
-                    if (modalType === "confirmDelete") {
-                        return <ModalConfirmationBody handleClose={handleClose} />;
-                    }
                     if (modalType === "addRest") {
                         return <ModalAgregarRestBody handleClose={handleClose} />;
                     }

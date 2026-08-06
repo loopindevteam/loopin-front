@@ -4,7 +4,6 @@ import HeroRest from "@/components/HeroRest";
 import MobileLayout from "@/components/layouts/MobileLayout";
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
-import ModalConfirmationBody from "@/components/modals/templates/BodyEliminarRestaurante";
 import Section from "@/components/Section";
 import Button from "@/components/ui/buttons/Button";
 import { useModalStore } from "@/stores/useModalStore";
@@ -256,9 +255,6 @@ export default function ExplorarPageClient() {
 
             <ModalConfirmation>
                 {(handleClose) => {
-                    if (modalType === "confirmDelete") {
-                        return <ModalConfirmationBody handleClose={handleClose} />;
-                    }
                     if (modalType === "addRest") {
                         return <ModalAgregarRestBody handleClose={handleClose} />;
                     }
