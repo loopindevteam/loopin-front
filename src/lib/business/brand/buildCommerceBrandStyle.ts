@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
     LOOPIN_BRAND_COLOR,
+    isNeutralBrandColor,
     resolveBrandColor,
 } from "./resolveBrandColor";
 
@@ -43,10 +44,21 @@ function mixToward(
 /**
  * CSS vars for commerce-themed surfaces without replacing Loopin chrome.
  * Hero uses `--commerce-gradient`; accents use `--commerce-brand`.
+ *
+ * Sin color de comercio → tokens actuales (`--lp-gradient-brand`), no el violeta flat viejo.
  */
 export function buildCommerceBrandStyle(
     sucColor?: string | null
 ): CSSProperties {
+    if (isNeutralBrandColor(sucColor)) {
+        return {
+            ["--commerce-brand" as string]: "var(--lp-color-action-primary)",
+            ["--commerce-brand-soft" as string]:
+                "var(--lp-color-action-secondary)",
+            ["--commerce-gradient" as string]: "var(--lp-gradient-brand)",
+        };
+    }
+
     const brand = resolveBrandColor(sucColor);
     const deep = mixToward(brand, { r: 0, g: 0, b: 0 }, 0.28);
     const soft = mixToward(brand, { r: 255, g: 255, b: 255 }, 0.82);

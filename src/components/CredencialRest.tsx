@@ -73,7 +73,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                                 sizes={fixedSizePx(48)}
                             />
                         ) : (
-                            <Store className="size-5 text-[var(--violet)]" aria-hidden />
+                            <Store className="size-5 text-[var(--lp-color-action-primary)]" aria-hidden />
                         )}
                     </div>
                     <span

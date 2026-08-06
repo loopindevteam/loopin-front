@@ -34,8 +34,8 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
             >
                 <SafeImage
                     src={suc_url_foto}
-                    alt="pizza"
-                    className="h-[4.25rem] w-[5.25rem] sm:h-[4.5rem] sm:w-24 md:h-20 md:w-[120px] object-contain shrink-0 bg-white rounded-lg p-1.5 sm:p-2 md:p-2 shadow-sm border border-gray-100"
+                    alt={suc_nom}
+                    className="h-[4.25rem] w-[5.25rem] shrink-0 rounded-lg border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] object-contain p-1.5 shadow-sm sm:h-[4.5rem] sm:w-24 sm:p-2 md:h-20 md:w-[120px] md:p-2"
                     width={120}
                     height={80}
                     sizes={IMAGE_SIZES.restaurantLogo}

@@ -9,6 +9,7 @@ interface SafeImageProps {
     width: number;
     height: number;
     className?: string;
+    /** Texto fuente para iniciales (máx. 2). No se muestra el string completo. */
     fallbackText?: string;
     fallbackColor?: string;
     priority?: boolean;
@@ -22,7 +23,7 @@ export const SafeImage = ({
     height,
     className = '',
     fallbackText,
-    fallbackColor = 'var(--violet)',
+    fallbackColor = 'var(--lp-color-action-secondary)',
     priority = false,
     sizes,
 }: SafeImageProps) => {
@@ -33,6 +34,7 @@ export const SafeImage = ({
     const mostrarFallback = !urlEsValida || imageError;
 
     if (mostrarFallback) {
+        const initials = getImageSiglas(fallbackText || alt, '◆', 2);
         return (
             <div
                 className={`flex items-center justify-center rounded-md ${className}`}
@@ -43,9 +45,11 @@ export const SafeImage = ({
                     minWidth: `${width}px`,
                     minHeight: `${height}px`,
                 }}
+                role="img"
+                aria-label={alt || fallbackText || 'Imagen'}
             >
-                <span className="font-bold text-white text-lg tracking-wider">
-                    {fallbackText || getImageSiglas(alt)}
+                <span className="text-sm font-bold tracking-wide text-[var(--lp-color-action-primary)] md:text-base">
+                    {initials}
                 </span>
             </div>
         );

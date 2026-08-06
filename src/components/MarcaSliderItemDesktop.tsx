@@ -7,7 +7,7 @@ import Image from "next/image";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useState } from "react";
 import { getImageSiglas, isValidImageUrl } from "@/utils/imageUrl";
-import { resolveBrandColor } from "@/lib/business/brand";
+import { isNeutralBrandColor, resolveBrandColor } from "@/lib/business/brand";
 import { PANEL_CONTROL_RADIUS } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 
@@ -56,7 +56,10 @@ export const MarcaSliderItemDesktop = ({ sucursalesSlider }: MarcaSliderItemDesk
 const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
     const [imageError, setImageError] = useState(false);
     const hasValidImage = isValidImageUrl(sucursal.suc_url_foto) && !imageError;
-    const backgroundColor = resolveBrandColor(sucursal.suc_color);
+    const useDefaultFallback = isNeutralBrandColor(sucursal.suc_color);
+    const backgroundColor = useDefaultFallback
+        ? undefined
+        : resolveBrandColor(sucursal.suc_color);
 
     return (
         <div className="w-28 flex-shrink-0 sm:w-32">
@@ -87,12 +90,25 @@ const MarcaSliderDesktopItem = ({ sucursal }: { sucursal: Sucursal }) => {
                         <div
                             className={cn(
                                 "flex h-full w-full items-center justify-center",
-                                PANEL_CONTROL_RADIUS
+                                PANEL_CONTROL_RADIUS,
+                                useDefaultFallback &&
+                                    "bg-[var(--lp-color-action-secondary)]"
                             )}
-                            style={{ backgroundColor }}
+                            style={
+                                backgroundColor
+                                    ? { backgroundColor }
+                                    : undefined
+                            }
                         >
-                            <span className="text-sm font-semibold tracking-wide text-white sm:text-base">
-                                {getImageSiglas(sucursal.suc_nom, "S/N")}
+                            <span
+                                className={cn(
+                                    "text-sm font-semibold tracking-wide sm:text-base",
+                                    useDefaultFallback
+                                        ? "text-[var(--lp-color-action-primary)]"
+                                        : "text-white"
+                                )}
+                            >
+                                {getImageSiglas(sucursal.suc_nom, "◆", 2)}
                             </span>
                         </div>
                     )}

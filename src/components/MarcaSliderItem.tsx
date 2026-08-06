@@ -4,7 +4,7 @@ import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 import Link from 'next/link';
 import { useState } from 'react';
 import { getImageSiglas, isValidImageUrl } from '@/utils/imageUrl';
-import { resolveBrandColor } from '@/lib/business/brand';
+import { isNeutralBrandColor, resolveBrandColor } from '@/lib/business/brand';
 
 interface MarcaSliderItemProps {
     marca: Sucursal;
@@ -15,8 +15,10 @@ export const MarcaSliderItem = ({ marca, className = '' }: MarcaSliderItemProps)
     const [imageError, setImageError] = useState(false);
 
     const hasValidImage = isValidImageUrl(marca.suc_url_foto) && !imageError;
-
-    const backgroundColor = resolveBrandColor(marca.suc_color);
+    const useDefaultFallback = isNeutralBrandColor(marca.suc_color);
+    const backgroundColor = useDefaultFallback
+        ? undefined
+        : resolveBrandColor(marca.suc_color);
 
     return (
         <Link
@@ -38,11 +40,25 @@ export const MarcaSliderItem = ({ marca, className = '' }: MarcaSliderItemProps)
                     </div>
                 ) : (
                     <div
-                        className="flex h-full w-full items-center justify-center rounded-md"
-                        style={{ backgroundColor }}
+                        className={`flex h-full w-full items-center justify-center rounded-md ${
+                            useDefaultFallback
+                                ? 'bg-[var(--lp-color-action-secondary)]'
+                                : ''
+                        }`}
+                        style={
+                            backgroundColor
+                                ? { backgroundColor }
+                                : undefined
+                        }
                     >
-                        <span className="text-sm font-bold tracking-wider text-white sm:text-base">
-                            {getImageSiglas(marca.suc_nom, 'S/N')}
+                        <span
+                            className={`text-sm font-bold tracking-wider sm:text-base ${
+                                useDefaultFallback
+                                    ? 'text-[var(--lp-color-action-primary)]'
+                                    : 'text-white'
+                            }`}
+                        >
+                            {getImageSiglas(marca.suc_nom, '◆', 2)}
                         </span>
                     </div>
                 )}
