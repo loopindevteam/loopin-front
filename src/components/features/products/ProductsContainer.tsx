@@ -1,12 +1,47 @@
+import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
 import Product from "./Product";
 import Button from "@/components/ui/buttons/Button";
 import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerSkeleton";
-import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
+import { useProductFilters } from "@/hooks/useProductFilters";
 
 interface ProductsContainerProps {
     sucursalId?: number;
     negocioId?: number;
+}
+
+function ProductsEmptyState({
+    icon: Icon,
+    title,
+    description,
+    action,
+}: {
+    icon: LucideIcon;
+    title: string;
+    description?: string;
+    action?: ReactNode;
+}) {
+    return (
+        <div className="col-span-full flex flex-col items-center justify-center px-4 py-14 text-center">
+            <div className="mb-4 rounded-full bg-[var(--lp-color-surface-subtle)] p-4">
+                <Icon
+                    className="size-8 text-[var(--lp-color-text-secondary)]"
+                    aria-hidden
+                />
+            </div>
+            <h3 className="text-base font-semibold text-[var(--lp-color-text)]">
+                {title}
+            </h3>
+            {description ? (
+                <p className="mt-1 max-w-xs text-sm text-[var(--lp-color-text-secondary)]">
+                    {description}
+                </p>
+            ) : null}
+            {action ? <div className="mt-4">{action}</div> : null}
+        </div>
+    );
 }
 
 export default function ProductsContainer({ sucursalId, negocioId }: ProductsContainerProps) {
@@ -29,6 +64,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
         handleLoadMore,
         handleShowLess,
     } = useProductsCatalog({ sucursalId, negocioId });
+    const { clearFilters } = useProductFilters();
 
     if (loading) {
         return <ProductsContainerSkeleton />;
@@ -36,55 +72,57 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
 
     if (error) {
         return (
-            <div className="col-span-full flex flex-col items-center justify-center py-12">
-                <AlertCircle size={48} className="mx-auto text-[var(--rose)] mb-4" />
-                <p className="text-center text-[var(--rose)] font-medium text-lg mb-2">
+            <div className="col-span-full flex flex-col items-center justify-center px-4 py-14 text-center">
+                <div className="mb-4 rounded-full bg-[var(--rose)]/10 p-4">
+                    <AlertCircle className="size-8 text-[var(--rose)]" aria-hidden />
+                </div>
+                <h3 className="text-base font-semibold text-[var(--rose)]">
                     Error al cargar productos
+                </h3>
+                <p className="mt-1 max-w-xs text-sm text-[var(--lp-color-text-secondary)]">
+                    {error}
                 </p>
-                <p className="text-center text-gray-500">{error}</p>
             </div>
         );
     }
 
     if (totalProducts === 0) {
-        if (searchTerm || selectedCategoryId || pointsSortOrder !== 'none') {
+        if (searchTerm || selectedCategoryId || pointsSortOrder !== "none") {
             return (
-                <div className="col-span-full flex flex-col items-center justify-center py-12">
-                    <SearchX size={48} className="mx-auto text-[var(--rose)] mb-4" />
-                    <p className="text-center text-[var(--rose)] font-medium text-lg">
-                        No se encontraron productos con los filtros aplicados
-                    </p>
-                    <div className="text-center text-gray-500 mt-2 space-y-1">
-                        {searchTerm && <p>Búsqueda: &quot;{searchTerm}&quot;</p>}
-                        {pointsSortOrder !== 'none' && (
-                            <p>Ordenado por puntos: {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}</p>
-                        )}
-                    </div>
-                    <p className="text-center text-gray-500">
-                        Probá con otros términos o quita algunos filtros
-                    </p>
-                </div>
+                <ProductsEmptyState
+                    icon={SearchX}
+                    title="Sin resultados"
+                    description="Probá otra búsqueda o limpiá los filtros"
+                    action={
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            rounded="md"
+                            onClick={clearFilters}
+                        >
+                            Limpiar filtros
+                        </Button>
+                    }
+                />
             );
         }
 
         if (restaurantSelected) {
             return (
-                <div className="col-span-full flex flex-col items-center justify-center py-12">
-                    <UtensilsCrossed size={48} className="mx-auto text-[var(--rose)] mb-4" />
-                    <p className="text-center text-[var(--rose)] font-medium text-lg">
-                        No hay productos disponibles en este restaurante
-                    </p>
-                </div>
+                <ProductsEmptyState
+                    icon={UtensilsCrossed}
+                    title="Sin productos en este comercio"
+                    description="Este lugar todavía no tiene productos cargados"
+                />
             );
         }
 
         return (
-            <div className="col-span-full flex flex-col items-center justify-center py-12">
-                <PackageOpen size={48} className="mx-auto text-gray-400 mb-4" />
-                <p className="text-center text-gray-500 font-medium text-lg">
-                    No hay productos disponibles
-                </p>
-            </div>
+            <ProductsEmptyState
+                icon={PackageOpen}
+                title="No hay productos disponibles"
+                description="Volvé más tarde o explorá otro comercio"
+            />
         );
     }
 

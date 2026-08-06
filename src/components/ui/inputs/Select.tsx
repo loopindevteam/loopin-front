@@ -162,7 +162,9 @@ export function Select({
                     selectWrapper: "relative w-full",
                     iconContainer: "absolute inset-y-0 left-0 z-10 flex items-center pl-2.5 pointer-events-none text-[var(--lp-color-text-secondary)]",
                     arrowContainer: "absolute inset-y-0 right-0 z-10 flex items-center pr-2 pointer-events-none text-[var(--lp-color-text-secondary)]",
-                    select: `w-full appearance-none rounded-md border bg-[var(--lp-color-surface)] text-sm font-light text-[var(--lp-color-text)] transition-all duration-200 focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/25 ${icon ? "pl-8" : "pl-2.5"} pr-8 py-2 ${error
+                    // h-9 + py-0: alineado con TOOLBAR_CONTROL_SELECT_CLASS.
+                    // py-2 + h-9 clippea descendentes (p. ej. "categoría").
+                    select: `h-9 w-full appearance-none rounded-md border bg-[var(--lp-color-surface)] py-0 text-sm font-light leading-normal text-[var(--lp-color-text)] transition-all duration-200 focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/25 ${icon ? "pl-8" : "pl-2.5"} pr-8 ${error
                         ? "border-[var(--rose)] focus:ring-[var(--rose)] focus:border-[var(--rose)]"
                         : "border-[var(--lp-color-border)] hover:border-[var(--lp-color-border-strong)]"
                         } ${props.disabled ? "cursor-not-allowed bg-[var(--gray-100)] opacity-50" : ""}`,
