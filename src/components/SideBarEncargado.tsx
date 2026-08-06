@@ -13,6 +13,7 @@ const ManagerSidebar = () => {
         menuItems,
         activeItem,
         managerName,
+        managerRoleLabel,
         restaurant,
         restaurantInitial,
         planName,
@@ -49,6 +50,7 @@ const ManagerSidebar = () => {
                 isExpanded={isExpanded}
                 toggleSidebar={toggleSidebar}
                 managerName={managerName}
+                managerRoleLabel={managerRoleLabel}
                 restaurant={restaurant}
                 restaurantInitial={restaurantInitial}
                 planName={planName}

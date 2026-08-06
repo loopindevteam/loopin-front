@@ -85,8 +85,8 @@ function BackToHomeButton({
  * El form (`children`) se monta una sola vez.
  *
  * Breakpoints:
- * - &lt; md: sheet mobile (logo strip + panel blanco)
- * - md+: split tablet/desktop (panel brand + form)
+ * - &lt; sm (640px): sheet mobile (logo strip + panel blanco)
+ * - sm+: split tablet/desktop (panel brand + form)
  */
 export function AuthShell({
     meta,
@@ -103,9 +103,9 @@ export function AuthShell({
     const subtitle = meta.mobileSubtitle || meta.desktopSubtitle;
 
     return (
-        <div className="flex min-h-screen flex-col bg-[var(--lp-color-canvas)] md:h-screen md:flex-row md:overflow-hidden md:bg-[var(--lp-color-surface-raised)]">
-            {/* Phone: franja del logo */}
-            <div className="relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:h-52 md:hidden">
+        <div className="auth-shell flex min-h-screen flex-col bg-[var(--lp-color-canvas)] sm:h-screen sm:flex-row sm:overflow-hidden sm:bg-[var(--lp-color-surface-raised)]">
+            {/* Phone only: franja del logo */}
+            <div className="auth-shell__logo relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:hidden">
                 <Image
                     src="/logos/logo-violet.svg"
                     alt="Logo Loopin"
@@ -119,7 +119,7 @@ export function AuthShell({
 
             {/* Tablet + desktop: panel de marca */}
             <div
-                className="relative hidden w-[40%] shrink-0 flex-col justify-between overflow-hidden p-10 md:flex lg:w-[46%] lg:p-16 xl:p-20"
+                className="auth-shell__brand relative hidden w-[38%] shrink-0 flex-col justify-between overflow-hidden p-8 sm:flex md:w-[40%] md:p-10 lg:w-[46%] lg:p-16 xl:p-20"
                 style={{ background: "var(--lp-gradient-brand)" }}
             >
                 <BrandGlow />
@@ -143,28 +143,28 @@ export function AuthShell({
             </div>
 
             {/* Contenido del form — un solo mount */}
-            <div className="relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-6 pb-6 pt-9 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:px-8 md:mt-0 md:items-center md:justify-center md:overflow-y-auto md:rounded-none md:px-8 md:py-12 md:shadow-none lg:px-10 lg:py-16 xl:px-16">
-                <div className="mx-auto flex w-full max-w-md flex-1 flex-col md:max-w-lg md:flex-none">
+            <div className="auth-shell__panel relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-6 pb-6 pt-9 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:mt-0 sm:items-center sm:justify-center sm:overflow-y-auto sm:rounded-none sm:px-8 sm:py-10 sm:shadow-none md:px-8 md:py-12 lg:px-10 lg:py-16 xl:px-16">
+                <div className="auth-shell__content mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-lg sm:flex-none">
                     {title ? (
-                        <h1 className="mb-2 text-left text-2xl font-semibold text-[var(--violet)] md:mb-3 md:text-center lg:text-2xl xl:text-3xl">
+                        <h1 className="mb-2 text-left text-2xl font-semibold text-[var(--violet)] sm:mb-3 sm:text-center lg:text-2xl xl:text-3xl">
                             {title}
                         </h1>
                     ) : null}
 
                     {subtitle ? (
-                        <p className="mb-8 text-left text-sm text-[var(--gray-600)] md:mb-10 md:text-center md:text-base">
+                        <p className="mb-8 text-left text-sm text-[var(--gray-600)] sm:mb-10 sm:text-center sm:text-base">
                             {subtitle}
                         </p>
                     ) : title ? (
-                        <div className="mb-8 md:mb-10" />
+                        <div className="mb-8 sm:mb-10" />
                     ) : null}
 
                     <div className="w-full text-base">{children}</div>
 
-                    <div className="mt-auto flex w-full justify-center pt-6 md:mt-8 md:pt-0">
+                    <div className="mt-auto flex w-full justify-center pt-6 sm:mt-8 sm:pt-0">
                         <BackToHomeButton
                             onClick={handleBack}
-                            className="text-xs md:text-sm"
+                            className="text-xs sm:text-sm"
                         />
                     </div>
                 </div>

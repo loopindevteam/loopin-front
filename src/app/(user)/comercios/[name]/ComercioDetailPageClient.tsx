@@ -51,15 +51,34 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                 <HeroLayout background="var(--commerce-gradient)">
                     <div className="flex w-full items-center justify-between gap-2">
                         <BackButton />
-                        <button
-                            type="button"
-                            onClick={handleToggleAdherido}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-sm font-semibold text-white"
-                            aria-label={`${puntos} puntos`}
-                        >
-                            <Star className="size-3.5 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
-                            {puntos.toLocaleString("es-AR")} pts
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                            <span
+                                className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-sm font-semibold text-white"
+                                aria-label={`${puntos} puntos`}
+                            >
+                                <Star className="size-3.5 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
+                                {puntos.toLocaleString("es-AR")} pts
+                            </span>
+                            <button
+                                type="button"
+                                data-hero-collapse
+                                onClick={handleToggleAdherido}
+                                aria-label={
+                                    restauranteIsAdherido
+                                        ? "Quitar favorito"
+                                        : "Quiero adherirme"
+                                }
+                                className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition-colors ${
+                                    restauranteIsAdherido ? "text-red-200" : ""
+                                }`}
+                            >
+                                <Heart
+                                    className={`size-4 ${
+                                        restauranteIsAdherido ? "fill-current text-red-300" : ""
+                                    }`}
+                                />
+                            </button>
+                        </div>
                     </div>
 
                     <div className="flex w-full items-center gap-3">

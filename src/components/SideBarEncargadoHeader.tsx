@@ -36,6 +36,7 @@ interface SideBarEncargadoHeaderProps {
     isExpanded: boolean;
     toggleSidebar: () => void;
     managerName: string;
+    managerRoleLabel?: string;
     restaurant: RestaurantInfo;
     restaurantInitial: string;
     planName: string;
@@ -49,6 +50,7 @@ export default function SideBarEncargadoHeader({
     isExpanded,
     toggleSidebar,
     managerName,
+    managerRoleLabel = "Encargado",
     restaurant,
     restaurantInitial,
     planName,
@@ -111,7 +113,7 @@ export default function SideBarEncargadoHeader({
                                 <span className="truncate">{restaurant.address}</span>
                             </div>
                             <div className="text-xs text-white/60">
-                                Encargado:{" "}
+                                {managerRoleLabel}:{" "}
                                 <span className="font-medium text-white">
                                     {managerName}
                                 </span>

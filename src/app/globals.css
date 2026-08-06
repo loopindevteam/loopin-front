@@ -471,6 +471,15 @@ input:-webkit-autofill:active {
       transform 140ms ease;
   }
 
+  /* Visible solo con hero colapsado (p.ej. fav junto a pts) */
+  [data-hero-collapse] {
+    display: none !important;
+  }
+
+  [data-hero-collapsed="true"] [data-hero-collapse] {
+    display: inline-flex !important;
+  }
+
   .animate-slide-in-left {
     animation: slideInLeft 0.3s ease-out forwards;
   }

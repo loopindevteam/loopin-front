@@ -15,7 +15,10 @@ export const useComercioData = () => {
     const clientInitial = useInitialData();
     const queryClient = useQueryClient();
 
-    const enabled = isAuthenticated && userRole === "encargado" && !!token;
+    const enabled =
+        isAuthenticated &&
+        (userRole === "encargado" || userRole === "operativo") &&
+        !!token;
 
     const {
         data: comercioData = null,

@@ -8,16 +8,16 @@ interface PerfilStaticCardProps {
 
 export default function PerfilStaticCard({ label, value, icon: Icon }: PerfilStaticCardProps) {
     return (
-        <div className="flex items-center justify-between bg-[var(--gray-100)] p-3 md:p-4 rounded-[var(--lp-radius-lg)] cursor-not-allowed gap-2">
+        <div className="flex cursor-not-allowed items-center justify-between gap-2 rounded-[var(--lp-radius-lg)] bg-[var(--gray-100)] p-3 md:p-4">
             <PerfilRowIcon icon={Icon} tone="readonly" />
-            <div className="flex flex-col items-center justify-start w-full min-w-0 ml-2 md:ml-6">
-                <h2 className="text-start w-full text-xs md:text-sm font-medium text-[var(--gray-400)]">
+            <div className="ml-2 flex w-full min-w-0 flex-col items-center justify-start md:ml-6">
+                <h2 className="w-full text-start text-xs font-medium text-[var(--lp-color-text-secondary)] md:text-sm">
                     {label}
                 </h2>
-                <p className="text-start w-full text-sm md:text-base font-medium text-[var(--gray-300)] transition-colors duration-300 break-words">
+                <p className="w-full break-words text-start text-sm font-medium text-[var(--lp-color-text)] transition-colors duration-300 md:text-base">
                     {value}
                 </p>
             </div>
         </div>
-    )
+    );
 }

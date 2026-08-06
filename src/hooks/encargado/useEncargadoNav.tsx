@@ -17,6 +17,7 @@ import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities'
 import { useSidebarCounts } from '@/hooks/business/useSidebarCounts';
 import { useUserProfile } from '@/hooks/userProfile';
 import { useComercioData } from '@/hooks/useComercioEncargado';
+import { useBusinessContext } from '@/hooks/business/useBusiness';
 import { usePlanEcosystem } from '@/components/business/plan';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { useAccountStatusStrip } from '@/hooks/business/useAccountStatusStrip';
@@ -30,14 +31,33 @@ export function useEncargadoNav() {
     const { logout } = useAuth();
     const { requestLeave } = useUnsavedEditLeave();
 
-    const { nombreCompleto, isLoading: profileLoading } = useUserProfile();
+    const { nombreCompleto, username, isLoading: profileLoading } = useUserProfile();
     const { comercioData, loading: comercioDataLoading } = useComercioData();
     const { commerceState } = useAccountStatusStrip();
+    const { canManageStaff, canManageBilling, canManageBusiness, role } =
+        useEncargadoCapabilities();
+    const { data: businessContext, isLoading: businessLoading } =
+        useBusinessContext(true);
+
+    const staffDisplayName = [
+        businessContext?.encargado?.es_nom,
+        businessContext?.encargado?.es_ape,
+    ]
+        .map((part) => part?.trim())
+        .filter(Boolean)
+        .join(' ');
 
     const managerName =
-        profileLoading && !nombreCompleto.trim()
+        (profileLoading || businessLoading) &&
+        !staffDisplayName &&
+        !nombreCompleto.trim()
             ? 'Cargando...'
-            : nombreCompleto.trim() || 'Usuario';
+            : staffDisplayName ||
+              nombreCompleto.trim() ||
+              username.trim() ||
+              'Usuario';
+
+    const managerRoleLabel = role === 'operativo' ? 'Usuario' : 'Encargado';
 
     const restaurantName =
         comercioDataLoading && !comercioData
@@ -63,7 +83,6 @@ export function useEncargadoNav() {
 
     const { context } = usePlanEcosystem();
     const ventaLimitGate = usePlanLimitGate('compras_mes_max');
-    const { canManageStaff, canManageBilling, canManageBusiness } = useEncargadoCapabilities();
     const planName = context?.planName ?? 'Plan';
     const activeItem = getEncargadoActiveItemFromPath(pathname);
 
@@ -182,6 +201,7 @@ export function useEncargadoNav() {
         menuItems,
         activeItem,
         managerName,
+        managerRoleLabel,
         restaurant,
         restaurantInitial,
         planName,

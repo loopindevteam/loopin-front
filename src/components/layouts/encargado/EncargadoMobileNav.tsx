@@ -22,6 +22,7 @@ export default function EncargadoMobileNav() {
         menuItems,
         activeItem,
         managerName,
+        managerRoleLabel,
         restaurant,
         restaurantInitial,
         planName,
@@ -194,7 +195,7 @@ export default function EncargadoMobileNav() {
                         <div className="mb-4 rounded-xl border border-white/10 bg-white/10 p-3 text-sm text-white/80">
                             <p className="truncate">{restaurant.address}</p>
                             <p className="mt-1 text-xs text-white/60">
-                                Encargado:{' '}
+                                {managerRoleLabel}:{' '}
                                 <span className="font-medium text-white">{managerName}</span>
                             </p>
                         </div>
