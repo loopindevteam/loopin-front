@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "dev:turbo": "next dev --turbopack",
-    "build": "next build",
+    "build": "pnpm --filter @joapozzo/design-tokens build && pnpm --filter @joapozzo/ui-client build && next build",
+    "build:packages": "pnpm --filter @joapozzo/design-tokens build && pnpm --filter @joapozzo/ui-client build",
     "start": "next start",
     "lint": "eslint src --max-warnings 118",
     "test": "jest",
