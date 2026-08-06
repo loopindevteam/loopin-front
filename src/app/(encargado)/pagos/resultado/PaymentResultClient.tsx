@@ -6,10 +6,9 @@ import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShel
 import EncargadoPageHeader from '@/components/layouts/encargado/EncargadoPageHeader';
 import {
     SubscriptionStatusPanel,
-    ComplianceRefreshButton,
     usePlanEcosystem,
 } from '@/components/business/plan';
-import { SUBSCRIPTION_STATUS_DESCRIPTIONS } from '@/lib/business/plan/subscriptionCopy';
+import { SUBSCRIPTION_STATUS_LABELS } from '@/lib/business/plan/subscriptionCopy';
 
 export default function PaymentResultClient() {
     const { context, subscriptionStatus, displayPlanName, refreshCompliance } =
@@ -25,27 +24,23 @@ export default function PaymentResultClient() {
         void refreshCompliance();
     }, [subscriptionStatus, refreshCompliance]);
 
-    const statusCopy =
-        SUBSCRIPTION_STATUS_DESCRIPTIONS[subscriptionStatus] ??
-        SUBSCRIPTION_STATUS_DESCRIPTIONS.pending_checkout;
+    const statusLabel =
+        SUBSCRIPTION_STATUS_LABELS[subscriptionStatus] ??
+        SUBSCRIPTION_STATUS_LABELS.pending_checkout;
 
     return (
         <EncargadoPageShell scroll="viewport">
             <EncargadoPageHeader
                 title="Resultado del pago"
-                subtitle="Consultamos el estado con Mercado Pago"
+                subtitle={statusLabel}
             />
 
             <EncargadoPageBody className="max-w-2xl space-y-4 pb-4">
-                <p className="text-sm text-gray-600">{statusCopy}</p>
-
                 <SubscriptionStatusPanel
                     showCancel
                     showNavigation
                     operatingPlanName={displayPlanName ?? context?.planName}
                 />
-
-                <ComplianceRefreshButton />
             </EncargadoPageBody>
         </EncargadoPageShell>
     );

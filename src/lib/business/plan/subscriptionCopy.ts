@@ -24,7 +24,7 @@ export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
 export const SUBSCRIPTION_STATUS_DESCRIPTIONS: Record<SubscriptionStatus, string> = {
     none: 'Todavía no iniciaste una suscripción paga.',
     pending_checkout:
-        'Hay un checkout pendiente en Mercado Pago. Completá el pago; puede tardar unos minutos en reflejarse. El plan con el que operás hoy es el de la card marcada como actual.',
+        'Completá el pago en Mercado Pago. Puede tardar unos minutos en reflejarse. Mientras tanto seguís operando con el plan marcado como actual.',
     active: 'Tu suscripción de Mercado Pago está activa y coincide con el acceso al plan pago.',
     grace_period:
         'Tenés acceso temporal mientras se procesa el pago. Si tarda, actualizá el estado.',

@@ -79,7 +79,7 @@ export function getEncargadoActiveItemFromPath(path: string): string {
     if (path.startsWith('/res/canjes')) return 'canjes';
     if (path.startsWith('/res/productos')) return 'productos';
     if (path.startsWith('/res/clientes')) return 'clientes';
-    if (path.startsWith('/res/plan')) return 'plan';
+    if (path.startsWith('/res/plan') || path.startsWith('/pagos')) return 'plan';
     if (path.startsWith('/res/equipo')) return 'equipo';
     if (path.startsWith('/res/config')) return 'config';
     if (path.startsWith('/res/reportes')) return 'reportes';

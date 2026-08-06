@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import FilterCategory from "@/components/FilterCategory";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
-import GradientCard from "@/components/GradientCard";
 import ProductsContainer from "@/components/ProductsContainer";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
@@ -122,53 +121,51 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
             />
 
             <MobileLayout className="md:pt-20">
-                <Section title="Ubicación">
-                    <div className="hidden md:block">
-                        <GradientCard>
-                            <div className="flex items-center justify-between gap-3">
-                                <BackButton />
-                                <button
-                                    type="button"
-                                    onClick={handleToggleAdherido}
-                                    aria-label={
-                                        restauranteIsAdherido
-                                            ? "Quitar favorito"
-                                            : "Quiero adherirme"
-                                    }
-                                    className={`rounded-lg border border-white/60 p-2 transition-colors hover:bg-white ${
-                                        restauranteIsAdherido
-                                            ? "border-red-200 bg-red-100"
-                                            : "bg-white/70"
-                                    }`}
-                                >
-                                    <Heart
-                                        size={20}
-                                        className={
-                                            restauranteIsAdherido
-                                                ? "fill-current text-red-500"
-                                                : "text-[var(--lp-color-text-secondary)]"
-                                        }
-                                    />
-                                </button>
-                            </div>
-                        </GradientCard>
-                    </div>
-
-                    <OsmMapEmbed
-                        address={sucursal.suc_dir}
-                        title={sucursal.suc_nom}
-                        className="mt-0 h-56 w-full overflow-hidden rounded-xl shadow-md md:mt-1 md:aspect-square md:h-auto md:max-w-md"
-                    />
-
-                    <a
-                        href={mapsSearchHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 flex items-center gap-2 text-[var(--lp-color-text-secondary)] transition-colors hover:text-[var(--lp-color-action-primary)] hover:underline"
+                <div className="mb-1 hidden items-center justify-between gap-3 md:flex">
+                    <BackButton />
+                    <button
+                        type="button"
+                        onClick={handleToggleAdherido}
+                        aria-label={
+                            restauranteIsAdherido
+                                ? "Quitar favorito"
+                                : "Quiero adherirme"
+                        }
+                        className={`rounded-lg border p-2 transition-colors ${
+                            restauranteIsAdherido
+                                ? "border-red-200 bg-red-50"
+                                : "border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] hover:bg-[var(--lp-color-surface-subtle)]"
+                        }`}
                     >
-                        <MapPin size={16} />
-                        <p className="text-sm">{sucursal.suc_dir}</p>
-                    </a>
+                        <Heart
+                            size={20}
+                            className={
+                                restauranteIsAdherido
+                                    ? "fill-current text-red-500"
+                                    : "text-[var(--lp-color-text-secondary)]"
+                            }
+                        />
+                    </button>
+                </div>
+
+                <Section title="Ubicación">
+                    <div className="w-full max-w-md space-y-2">
+                        <OsmMapEmbed
+                            address={sucursal.suc_dir}
+                            title={sucursal.suc_nom}
+                            className="h-56 w-full overflow-hidden rounded-xl shadow-md md:h-64"
+                        />
+
+                        <a
+                            href={mapsSearchHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 text-[var(--lp-color-text-secondary)] transition-colors hover:text-[var(--lp-color-action-primary)] hover:underline"
+                        >
+                            <MapPin size={16} className="shrink-0" />
+                            <p className="text-sm">{sucursal.suc_dir}</p>
+                        </a>
+                    </div>
                 </Section>
 
                 <Section title="Productos">

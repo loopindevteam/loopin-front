@@ -3,7 +3,6 @@
 import type {
     CanjearCodigoClienteRequest,
     CanjearCodigoPromocionRequest,
-    CanjearCodigoPuntosRequest,
     CanjeResponse,
     ValidarCodigoClienteResponse,
     ValidarCodigoPromocionResponse,
@@ -88,25 +87,6 @@ export async function canjearCodigoPromocionAction(
         return {
             success: true,
             mensaje: 'Código promocional canjeado exitosamente',
-            data: response,
-        };
-    });
-}
-
-export async function canjearCodigoPuntosAction(
-    data: CanjearCodigoPuntosRequest
-): Promise<ActionResult<CanjeResponse>> {
-    const session = await requireRole('encargado');
-    return toActionResult(async () => {
-        const response = await serverFetch<unknown>('/codigos_puntos/canjear', {
-            method: 'POST',
-            token: session.token,
-            body: JSON.stringify(data),
-        });
-        revalidateCanjeTags();
-        return {
-            success: true,
-            mensaje: 'Código de puntos canjeado exitosamente',
             data: response,
         };
     });

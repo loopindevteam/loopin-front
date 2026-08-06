@@ -1,9 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { Loader2, RefreshCw } from 'lucide-react';
+import {
+    AlertCircle,
+    CheckCircle2,
+    Clock,
+    Loader2,
+    PauseCircle,
+    RefreshCw,
+    XCircle,
+} from 'lucide-react';
 import Button from '@/components/ui/buttons/Button';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import {
@@ -42,21 +50,46 @@ function formatDate(value: string | null | undefined): string | null {
     });
 }
 
-function statusTone(status: SubscriptionStatus): string {
+function statusTone(status: SubscriptionStatus): {
+    iconWrap: string;
+    icon: ReactNode;
+} {
     switch (status) {
         case 'active':
-            return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+            return {
+                iconWrap: 'bg-emerald-100 text-emerald-700',
+                icon: <CheckCircle2 className="h-6 w-6" aria-hidden />,
+            };
         case 'pending_checkout':
         case 'grace_period':
-            return 'bg-amber-50 text-amber-800 border-amber-200';
+            return {
+                iconWrap: 'bg-amber-100 text-amber-700',
+                icon: <Clock className="h-6 w-6" aria-hidden />,
+            };
         case 'payment_failed':
         case 'error':
-            return 'bg-red-50 text-red-700 border-red-200';
+            return {
+                iconWrap: 'bg-red-100 text-red-700',
+                icon: <AlertCircle className="h-6 w-6" aria-hidden />,
+            };
         case 'cancelled':
         case 'expired':
-            return 'bg-gray-50 text-gray-700 border-gray-200';
+            return {
+                iconWrap:
+                    'bg-[var(--lp-color-surface-elevated)] text-[var(--lp-color-text-secondary)]',
+                icon: <XCircle className="h-6 w-6" aria-hidden />,
+            };
+        case 'paused':
+            return {
+                iconWrap:
+                    'bg-[var(--lp-color-surface-elevated)] text-[var(--lp-color-text-secondary)]',
+                icon: <PauseCircle className="h-6 w-6" aria-hidden />,
+            };
         default:
-            return 'bg-[var(--violet-50)] text-[var(--violet)] border-[var(--violet-200)]';
+            return {
+                iconWrap: 'bg-[var(--violet-50)] text-[var(--violet)]',
+                icon: <Clock className="h-6 w-6" aria-hidden />,
+            };
     }
 }
 
@@ -83,6 +116,33 @@ function actionErrorMessage(error: unknown, fallback: string): string {
     return error instanceof Error ? error.message : fallback;
 }
 
+function DetailItem({
+    label,
+    value,
+    emphasize = false,
+}: {
+    label: string;
+    value: ReactNode;
+    emphasize?: boolean;
+}) {
+    return (
+        <div>
+            <dt className="text-xs font-medium text-[var(--lp-color-text-secondary)]">
+                {label}
+            </dt>
+            <dd
+                className={
+                    emphasize
+                        ? 'mt-0.5 text-sm font-semibold text-[var(--lp-color-text)]'
+                        : 'mt-0.5 text-sm text-[var(--lp-color-text)]'
+                }
+            >
+                {value}
+            </dd>
+        </div>
+    );
+}
+
 function SubscriptionDetails({
     subscription,
     operatingPlanName,
@@ -94,48 +154,38 @@ function SubscriptionDetails({
     const periodEnd = formatDate(subscription.current_period_end);
 
     return (
-        <dl className="grid gap-2 text-sm text-gray-600 sm:grid-cols-2">
+        <dl className="grid gap-3 sm:grid-cols-2">
             {operatingPlanName ? (
-                <div>
-                    <dt className="font-medium text-gray-500">
-                        {SUBSCRIPTION_DETAILS.operatingPlan}
-                    </dt>
-                    <dd className="font-semibold text-gray-900">{operatingPlanName}</dd>
-                </div>
+                <DetailItem
+                    label={SUBSCRIPTION_DETAILS.operatingPlan}
+                    value={operatingPlanName}
+                    emphasize
+                />
             ) : null}
             {subscription.plan ? (
-                <div>
-                    <dt className="font-medium text-gray-500">
-                        {SUBSCRIPTION_DETAILS.subscriptionPlan}
-                    </dt>
-                    <dd>{subscription.plan}</dd>
-                </div>
+                <DetailItem
+                    label={SUBSCRIPTION_DETAILS.subscriptionPlan}
+                    value={subscription.plan}
+                    emphasize
+                />
             ) : null}
             {subscription.amount != null && subscription.currency ? (
-                <div>
-                    <dt className="font-medium text-gray-500">
-                        {SUBSCRIPTION_DETAILS.amount}
-                    </dt>
-                    <dd>
-                        {subscription.amount} {subscription.currency}
-                    </dd>
-                </div>
+                <DetailItem
+                    label={SUBSCRIPTION_DETAILS.amount}
+                    value={`${subscription.amount} ${subscription.currency}`}
+                />
             ) : null}
             {nextPayment ? (
-                <div>
-                    <dt className="font-medium text-gray-500">
-                        {SUBSCRIPTION_DETAILS.nextPayment}
-                    </dt>
-                    <dd>{nextPayment}</dd>
-                </div>
+                <DetailItem
+                    label={SUBSCRIPTION_DETAILS.nextPayment}
+                    value={nextPayment}
+                />
             ) : null}
             {periodEnd ? (
-                <div>
-                    <dt className="font-medium text-gray-500">
-                        {SUBSCRIPTION_DETAILS.periodEnd}
-                    </dt>
-                    <dd>{periodEnd}</dd>
-                </div>
+                <DetailItem
+                    label={SUBSCRIPTION_DETAILS.periodEnd}
+                    value={periodEnd}
+                />
             ) : null}
         </dl>
     );
@@ -159,7 +209,7 @@ export default function SubscriptionStatusPanel({
     if (subscriptionQuery.isLoading) {
         return (
             <div
-                className={`rounded-xl border border-gray-200 bg-white p-6 flex items-center gap-3 text-gray-500 ${className}`}
+                className={`flex items-center gap-3 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] p-6 text-[var(--lp-color-text-secondary)] ${className}`}
             >
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Cargando suscripción…
@@ -175,6 +225,7 @@ export default function SubscriptionStatusPanel({
     const canResumeCheckout = status === 'pending_checkout' && resumeUrl != null;
     const canCancel = showCancel && ACTIVE_LIKE_STATUSES.has(status);
     const canSync = SYNCABLE_STATUSES.has(status);
+    const tone = statusTone(status);
 
     const handleSync = async () => {
         try {
@@ -200,24 +251,29 @@ export default function SubscriptionStatusPanel({
     return (
         <>
             <section
-                className={`rounded-xl border border-gray-200 bg-white p-6 space-y-4 ${className}`}
+                className={`space-y-5 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-raised)] p-5 shadow-[var(--lp-shadow-sm)] sm:p-6 ${className}`}
             >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            {SUBSCRIPTION_DETAILS.panelTitle}
-                        </p>
-                        <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(status)}`}
+                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-3">
+                        <div
+                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${tone.iconWrap}`}
                         >
-                            {SUBSCRIPTION_STATUS_LABELS[status]}
-                        </span>
-                        <p className="text-sm text-gray-600">
-                            {SUBSCRIPTION_STATUS_DESCRIPTIONS[status]}
-                        </p>
+                            {tone.icon}
+                        </div>
+                        <div className="min-w-0 space-y-1.5">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                                {SUBSCRIPTION_DETAILS.panelTitle}
+                            </p>
+                            <h2 className="text-lg font-bold text-[var(--lp-color-text)]">
+                                {SUBSCRIPTION_STATUS_LABELS[status]}
+                            </h2>
+                            <p className="max-w-xl text-sm text-[var(--lp-color-text-secondary)]">
+                                {SUBSCRIPTION_STATUS_DESCRIPTIONS[status]}
+                            </p>
+                        </div>
                     </div>
                     {subscriptionQuery.isFetching && !subscriptionQuery.isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-[var(--violet)]" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--violet)]" />
                     ) : null}
                 </div>
 
@@ -226,57 +282,61 @@ export default function SubscriptionStatusPanel({
                     operatingPlanName={operatingPlanName}
                 />
 
-                <div className="flex flex-wrap gap-2">
-                    {canResumeCheckout ? (
-                        <Button
-                            type="button"
-                            variant="primary"
-                            onClick={() => window.location.assign(resumeUrl!)}
-                        >
-                            {SUBSCRIPTION_ACTIONS.resumeCheckout}
-                        </Button>
-                    ) : null}
+                <div className="flex flex-col gap-3 border-t border-[var(--lp-color-border)] pt-4">
+                    <div className="flex flex-wrap gap-2">
+                        {canResumeCheckout ? (
+                            <Button
+                                type="button"
+                                variant="primary"
+                                onClick={() => window.location.assign(resumeUrl!)}
+                            >
+                                {SUBSCRIPTION_ACTIONS.resumeCheckout}
+                            </Button>
+                        ) : null}
 
-                    {canSync ? (
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            disabled={syncMutation.isPending}
-                            onClick={() => void handleSync()}
-                        >
-                            <RefreshCw
-                                className={`mr-2 h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`}
-                            />
-                            {syncMutation.isPending
-                                ? SUBSCRIPTION_ACTIONS.syncing
-                                : SUBSCRIPTION_ACTIONS.sync}
-                        </Button>
-                    ) : null}
+                        {canSync ? (
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={syncMutation.isPending}
+                                onClick={() => void handleSync()}
+                            >
+                                <RefreshCw
+                                    className={`mr-2 h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`}
+                                />
+                                {syncMutation.isPending
+                                    ? SUBSCRIPTION_ACTIONS.syncing
+                                    : SUBSCRIPTION_ACTIONS.sync}
+                            </Button>
+                        ) : null}
 
-                    {canCancel ? (
-                        <Button
-                            type="button"
-                            variant="danger"
-                            disabled={cancelMutation.isPending}
-                            onClick={() => setCancelOpen(true)}
-                        >
-                            {SUBSCRIPTION_ACTIONS.cancel}
-                        </Button>
-                    ) : null}
+                        {canCancel ? (
+                            <Button
+                                type="button"
+                                variant="danger"
+                                disabled={cancelMutation.isPending}
+                                onClick={() => setCancelOpen(true)}
+                            >
+                                {SUBSCRIPTION_ACTIONS.cancel}
+                            </Button>
+                        ) : null}
+                    </div>
 
                     {showNavigation ? (
-                        <>
-                            <Link href="/res/plan">
-                                <Button type="button" variant="secondary">
-                                    {SUBSCRIPTION_ACTIONS.goToPlans}
-                                </Button>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            <Link
+                                href="/res/plan"
+                                className="font-medium text-[var(--violet)] hover:underline"
+                            >
+                                {SUBSCRIPTION_ACTIONS.goToPlans}
                             </Link>
-                            <Link href="/res/dashboard">
-                                <Button type="button" variant="secondary">
-                                    {SUBSCRIPTION_ACTIONS.goToDashboard}
-                                </Button>
+                            <Link
+                                href="/res/dashboard"
+                                className="text-[var(--lp-color-text-secondary)] hover:text-[var(--violet)] hover:underline"
+                            >
+                                {SUBSCRIPTION_ACTIONS.goToDashboard}
                             </Link>
-                        </>
+                        </div>
                     ) : null}
                 </div>
             </section>

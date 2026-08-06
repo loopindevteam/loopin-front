@@ -26,7 +26,7 @@ export default function SubscribeCheckoutModal({
     onConfirm,
 }: SubscribeCheckoutModalProps) {
     const isOpen = plan != null;
-    const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(
+    const { isMounted, isClosing, handleClose } = useAnimatedModal(
         isOpen,
         onClose
     );
@@ -69,22 +69,27 @@ export default function SubscribeCheckoutModal({
             handleClose={handleClose}
             size="md"
             label="Suscribirse a un plan"
+            closeOnEscape={!isSubmitting}
         >
-            <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--violet)] text-white">
-                        <CreditCard className="h-5 w-5" />
+            <form
+                onSubmit={(event) => void handleSubmit(event)}
+                className="flex flex-col gap-5"
+            >
+                <div className="text-center">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--violet)]">
+                        <CreditCard
+                            className="h-6 w-6 text-[var(--white)]"
+                            aria-hidden
+                        />
                     </div>
-                    <div>
-                        <h2 className="text-lg font-semibold text-[var(--violet)]">
-                            {SUBSCRIPTION_CHECKOUT.title}
-                        </h2>
-                        {plan ? (
-                            <p className="text-sm text-gray-600">
-                                {plan.pla_nombre} · {formatPlanPrice(plan)}
-                            </p>
-                        ) : null}
-                    </div>
+                    <h2 className="text-lg font-bold text-[var(--lp-color-text)]">
+                        {SUBSCRIPTION_CHECKOUT.title}
+                    </h2>
+                    {plan ? (
+                        <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
+                            {plan.pla_nombre} · {formatPlanPrice(plan)}
+                        </p>
+                    ) : null}
                 </div>
 
                 <FormInput
@@ -100,16 +105,24 @@ export default function SubscribeCheckoutModal({
                     required
                 />
 
-                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
                     <Button
                         type="button"
                         variant="secondary"
                         onClick={handleClose}
                         disabled={isSubmitting}
+                        fullWidth
+                        className="sm:w-auto sm:min-w-[7rem]"
                     >
                         Cancelar
                     </Button>
-                    <Button type="submit" variant="primary" disabled={isSubmitting}>
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        disabled={isSubmitting}
+                        fullWidth
+                        className="sm:w-auto sm:min-w-[7rem]"
+                    >
                         {isSubmitting
                             ? SUBSCRIPTION_CHECKOUT.submitting
                             : SUBSCRIPTION_CHECKOUT.submit}

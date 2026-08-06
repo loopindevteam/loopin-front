@@ -163,10 +163,10 @@ export default function Button({
     `.trim();
 
     const content = loading ? (
-        <div className="flex items-center justify-center gap-2">
+        <>
             <ButtonSpinner light={variant !== "outline" && variant !== "ghost"} />
             <span>{loadingLabel}</span>
-        </div>
+        </>
     ) : (
         <>
             {Icon && iconPosition === "left" && <Icon size={iconSize} />}

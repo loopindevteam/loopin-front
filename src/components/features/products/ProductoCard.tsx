@@ -25,13 +25,13 @@ function ProductoCardInner({
     return (
         <button
             type="button"
-            className={`relative w-full h-full min-h-0 text-left cursor-pointer transition-shadow duration-200 ${
+            className={`relative w-full text-left cursor-pointer transition-shadow duration-200 ${
                 isSelected ? 'rounded-xl shadow-lg' : 'hover:shadow-md'
             } ${className}`}
             onClick={handleClick}
         >
             <div
-                className={`relative bg-[var(--lp-color-surface)] rounded-[var(--lp-radius-lg)] border-2 p-3 sm:p-4 h-full min-h-0 flex flex-col overflow-hidden ${
+                className={`relative flex flex-col overflow-hidden rounded-[var(--lp-radius-lg)] border-2 bg-[var(--lp-color-surface)] p-3 sm:p-4 ${
                     isSelected
                         ? 'border-[var(--rose)] ring-2 ring-[var(--rose)] ring-offset-0'
                         : 'border-[var(--lp-color-border)] hover:border-[var(--rose)]'

@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     canjearCodigoClienteAction,
     canjearCodigoPromocionAction,
-    canjearCodigoPuntosAction,
 } from '@/actions/encargado/canjes';
+import { canjearCodigoPuntosAction } from '@/actions/cliente/cupones';
 import { unwrapActionResult } from '@/types/api/action-result';
 import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 import {

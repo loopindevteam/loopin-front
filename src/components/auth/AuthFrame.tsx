@@ -99,7 +99,7 @@ export function AuthShell({
     const subtitle = meta.mobileSubtitle || meta.desktopSubtitle;
 
     return (
-        <div className="min-h-screen bg-[var(--lp-color-canvas)] lg:flex lg:h-screen lg:overflow-hidden lg:bg-[var(--lp-color-surface-raised)]">
+        <div className="flex min-h-screen flex-col bg-[var(--lp-color-canvas)] lg:h-screen lg:flex-row lg:overflow-hidden lg:bg-[var(--lp-color-surface-raised)]">
             {/* Mobile: franja del logo */}
             <div className="relative flex h-48 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:h-56 lg:hidden">
                 <Image
@@ -157,7 +157,7 @@ export function AuthShell({
 
                     <div className="w-full text-base">{children}</div>
 
-                    <div className="mt-6 flex w-full justify-center lg:mt-8">
+                    <div className="mt-auto flex w-full justify-center pt-6 lg:mt-8 lg:pt-0">
                         <BackToHomeButton
                             onClick={handleBack}
                             className="text-xs lg:text-sm"
