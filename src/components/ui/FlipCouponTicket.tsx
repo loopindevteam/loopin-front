@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowLeft, Calendar, Gift, Info, Star, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Gift, Info, Package, Star, Tag } from "lucide-react";
 
-export type FlipCouponVariant = "promo" | "birthday";
+export type FlipCouponVariant = "promo" | "birthday" | "puntos";
 
 export type FlipCouponTicketProps = {
     variant: FlipCouponVariant;
@@ -26,6 +26,9 @@ export const PROMO_GRADIENT =
 export const BIRTHDAY_GRADIENT =
     "linear-gradient(135deg, var(--lp-brand-600, #6847F1) 0%, var(--lp-brand-800, #5534D4) 58%, var(--lp-coral-800, #A32945) 140%)";
 
+/** Cupón por puntos — misma silueta que promo; color brand Loopin. */
+export const PUNTOS_GRADIENT = BIRTHDAY_GRADIENT;
+
 const VARIANT_STYLE: Record<
     FlipCouponVariant,
     { background: string; badge: string; badgeIcon: ReactNode }
@@ -39,6 +42,11 @@ const VARIANT_STYLE: Record<
         background: BIRTHDAY_GRADIENT,
         badge: "CUMPLEAÑOS",
         badgeIcon: <Gift size={12} aria-hidden className="shrink-0" />,
+    },
+    puntos: {
+        background: PUNTOS_GRADIENT,
+        badge: "CUPÓN",
+        badgeIcon: <Package size={12} aria-hidden className="shrink-0" />,
     },
 };
 

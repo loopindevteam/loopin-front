@@ -8,6 +8,11 @@ interface HeroLayoutProps {
     className?: string;
     /** Disable collapse (rare). Default true — cliente standard. */
     collapseOnScroll?: boolean;
+    /**
+     * Fondo del hero. Default: gradient Loopin.
+     * En páginas de comercio/credencial pasar `var(--commerce-gradient)`.
+     */
+    background?: string;
 }
 
 /**
@@ -20,6 +25,7 @@ export default function HeroLayout({
     children,
     className = "",
     collapseOnScroll = true,
+    background = "var(--lp-gradient-brand, var(--violet))",
 }: HeroLayoutProps) {
     const { progress, expanded } = useScrollCollapse(140);
     const p = collapseOnScroll ? progress : 0;
@@ -57,7 +63,7 @@ export default function HeroLayout({
                 data-hero-collapsed={collapseOnScroll && !expanded ? "true" : undefined}
                 className={`fixed top-0 right-0 left-0 z-40 flex w-full flex-col items-center justify-center rounded-b-4xl px-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] md:static md:z-auto md:mb-5 ${className}`}
                 style={{
-                    background: "var(--lp-gradient-brand, var(--violet))",
+                    background,
                     paddingTop: `calc(env(safe-area-inset-top, 0px) + ${paddingTop}rem)`,
                     paddingBottom: `${paddingBottom}rem`,
                     gap: `${Math.max(0.35, gap)}rem`,

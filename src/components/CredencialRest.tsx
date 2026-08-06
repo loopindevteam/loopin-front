@@ -5,7 +5,7 @@ import { Store } from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { fixedSizePx } from "@/lib/next-image/imageSizes";
 import { getCleanUrl } from "@/data/utils";
-import { resolveBrandColor } from "@/lib/business/brand";
+import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros } from "@/utils/utils";
 import {
     formatCredentialIssuedAt,
@@ -29,7 +29,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
         );
     }
 
-    const brandColor = resolveBrandColor(tarjeta.suc_color);
+    const brandStyle = buildCommerceBrandStyle(tarjeta.suc_color);
     const logoUrl = tarjeta.suc_url_foto ? getCleanUrl(tarjeta.suc_url_foto) : "";
     // /tarjetas/1 no siempre devolvía tar_activa: si falta, tratar como activa.
     const isActive =
@@ -49,7 +49,8 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                 isActive ? "" : "opacity-60"
             }`}
             style={{
-                backgroundColor: brandColor,
+                ...brandStyle,
+                background: "var(--commerce-gradient)",
                 aspectRatio: "1.62",
             }}
             aria-label={`Credencial de ${tarjeta.suc_nom}, ${pointsLabel}`}

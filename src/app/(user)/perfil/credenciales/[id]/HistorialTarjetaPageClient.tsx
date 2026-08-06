@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
 import BackButton from "@/components/ui/buttons/BackButton";
 import GradientCard from "@/components/GradientCard";
@@ -13,7 +12,7 @@ import Input from "@/components/ui/inputs/Input";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import HistorialTarjetaStats from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaStats";
 import HistorialTarjetaTransactionList from "@/app/(user)/perfil/credenciales/[id]/HistorialTarjetaTransactionList";
-import { resolveBrandColor } from "@/lib/business/brand";
+import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { formatPuntosEnteros, getTipoTransaccion } from "@/utils/utils";
 
 interface HistorialTarjetaPageClientProps {
@@ -26,7 +25,7 @@ export default function HistorialTarjetaPageClient({
     const [searchTerm, setSearchTerm] = useState("");
     const { tarjetas } = useTarjetas();
     const tarjeta = tarjetas.find((t) => t.tar_id === tarjetaId);
-    const brandColor = resolveBrandColor(tarjeta?.suc_color);
+    const brandStyle = buildCommerceBrandStyle(tarjeta?.suc_color);
 
     const {
         historial,
@@ -66,13 +65,7 @@ export default function HistorialTarjetaPageClient({
     );
 
     return (
-        <div
-            style={
-                {
-                    ["--commerce-brand" as string]: brandColor,
-                } as CSSProperties
-            }
-        >
+        <div style={brandStyle}>
             <div className="mb-6 hidden md:block">
                 <GradientCard>
                     <div className="flex items-center justify-between">
@@ -90,13 +83,16 @@ export default function HistorialTarjetaPageClient({
                                 </p>
                             </div>
                         </div>
-                        <CreditCard size={24} className="text-[var(--lp-color-action-primary)]" />
+                        <CreditCard
+                            size={24}
+                            className="text-[var(--commerce-brand,var(--lp-color-action-primary))]"
+                        />
                     </div>
                 </GradientCard>
             </div>
 
             <div className="md:hidden">
-                <HeroLayout>
+                <HeroLayout background="var(--commerce-gradient)">
                     <div className="flex w-full items-center justify-between">
                         <BackButton />
                         <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold text-white">

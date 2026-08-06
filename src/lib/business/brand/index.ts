@@ -4,3 +4,4 @@ export {
     parseBrandHex,
     resolveBrandColor,
 } from './resolveBrandColor';
+export { buildCommerceBrandStyle } from './buildCommerceBrandStyle';

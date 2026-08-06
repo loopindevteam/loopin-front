@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Input from '../ui/inputs/Input';
-import { CreditCard, Scan, Ticket, RefreshCw } from 'lucide-react';
+import { Scan, Ticket, RefreshCw } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
@@ -19,13 +19,11 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
+import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
+import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
 
 const codigoSchema = z.object({
-    dni: z
-        .string()
-        .min(7, 'El DNI debe tener al menos 7 dígitos')
-        .max(8, 'El DNI no puede exceder 8 dígitos')
-        .regex(/^\d+$/, 'El DNI solo puede contener números'),
     codigo: z
         .string()
         .min(1, 'El código es requerido')
@@ -55,6 +53,14 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 }) => {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const { canManageBusiness } = useEncargadoCapabilities();
+    const clienteSearch = useClienteCompraSearch();
+    const {
+        canContinue,
+        dniForAlta,
+        reset: resetClienteSearch,
+        selected,
+    } = clienteSearch;
 
     const {
         register,
@@ -65,20 +71,34 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         clearErrors,
     } = useForm<FormData>({
         resolver: zodResolver(codigoSchema),
-        defaultValues: { dni: '', codigo: '', nroTicket: '' },
+        defaultValues: { codigo: '', nroTicket: '' },
     });
 
     const resetForm = useCallback(() => {
         reset();
+        resetClienteSearch();
         setSubmitError(null);
-    }, [reset]);
+    }, [reset, resetClienteSearch]);
 
     useResetOnOpenSession(isOpen, resetForm);
 
     const handleFormSubmit = async (data: FormData) => {
+        if (!selected || !canContinue) {
+            setSubmitError('Seleccioná un cliente válido para continuar.');
+            return;
+        }
+        if (!dniForAlta) {
+            setSubmitError('Buscá al cliente por DNI para validar el canje.');
+            return;
+        }
+
         try {
             setSubmitError(null);
-            await onSubmit(data);
+            await onSubmit({
+                codigo: data.codigo,
+                dni: dniForAlta,
+                nroTicket: data.nroTicket,
+            });
         } catch (err: unknown) {
             let errorMessage = 'Error al validar el código';
             if (err && typeof err === 'object') {
@@ -88,8 +108,8 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                     typeof err.response === 'object' &&
                     'data' in err.response
                 ) {
-                    const data = (err.response as { data?: { detail?: string } }).data;
-                    if (data?.detail) errorMessage = data.detail;
+                    const responseData = (err.response as { data?: { detail?: string } }).data;
+                    if (responseData?.detail) errorMessage = responseData.detail;
                 } else if ('detail' in err && typeof err.detail === 'string') {
                     errorMessage = err.detail;
                 } else if ('message' in err && typeof err.message === 'string') {
@@ -128,7 +148,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
             <FlowModalHeader
                 step="PASO 1"
                 title="Verificar datos de canje"
-                subtitle="Ingresá DNI, código y ticket"
+                subtitle="Buscá al cliente, ingresá código y ticket"
                 icon={<Scan className="size-4" strokeWidth={2} aria-hidden />}
                 accent="brand"
                 onClose={handleCloseModal}
@@ -143,16 +163,11 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                     </div>
                 ) : null}
 
-                <Input
-                    label="DNI del cliente *"
-                    variant="desktop"
-                    compact
-                    {...register('dni')}
-                    error={errors.dni?.message}
-                    placeholder="12345678"
-                    icon={<CreditCard size={16} />}
-                    allowOnlyNumbers
-                    maxLength={8}
+                <ClienteCompraSearchField
+                    search={clienteSearch}
+                    disabled={busy}
+                    canReactivate={canManageBusiness}
+                    allowedModes={['dni']}
                 />
 
                 <Input
@@ -206,7 +221,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                 <button
                     type="button"
                     onClick={handleSubmit(handleFormSubmit)}
-                    disabled={busy}
+                    disabled={busy || !canContinue || !dniForAlta}
                     className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
                 >
                     {busy ? (

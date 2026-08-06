@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import FilterCategory from "@/components/FilterCategory";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
@@ -16,7 +15,7 @@ import { Heart, MapPin, Star } from "lucide-react";
 import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import type { Sucursal } from "@/types/sucursal";
-import { resolveBrandColor } from "@/lib/business/brand";
+import { buildCommerceBrandStyle } from "@/lib/business/brand";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { useModalStore } from "@/stores/useModalStore";
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
@@ -36,7 +35,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
 
     const tarjetaActual = getTarjetaBySucursal(sucursal.suc_id, sucursal.neg_id);
     const restauranteIsAdherido = isAdherida(sucursal.suc_id, sucursal.neg_id);
-    const brandColor = resolveBrandColor(sucursal.suc_color);
+    const brandStyle = buildCommerceBrandStyle(sucursal.suc_color);
     const mapsSearchHref = buildGoogleMapsSearchUrl(sucursal.suc_dir);
     const puntos = tarjetaActual?.tar_puntos_disponibles ?? 0;
     const logoUrl = getCleanUrl(sucursal.suc_url_foto);
@@ -47,15 +46,9 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
     };
 
     return (
-        <div
-            style={
-                {
-                    ["--commerce-brand" as string]: brandColor,
-                } as CSSProperties
-            }
-        >
+        <div style={brandStyle}>
             <div className="md:hidden">
-                <HeroLayout>
+                <HeroLayout background="var(--commerce-gradient)">
                     <div className="flex w-full items-center justify-between gap-2">
                         <BackButton />
                         <button

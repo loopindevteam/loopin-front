@@ -42,12 +42,15 @@ interface ClienteCompraSearchFieldProps {
     search: UseClienteCompraSearchReturn;
     disabled?: boolean;
     canReactivate: boolean;
+    /** Defaults to DNI / Nº cliente / Nombre. Canje puede limitar a DNI. */
+    allowedModes?: ClienteCompraSearchMode[];
 }
 
 export function ClienteCompraSearchField({
     search,
     disabled = false,
     canReactivate,
+    allowedModes,
 }: ClienteCompraSearchFieldProps) {
     const {
         mode,
@@ -66,6 +69,10 @@ export function ClienteCompraSearchField({
         reactivateSelected,
     } = search;
 
+    const modes = allowedModes?.length
+        ? MODES.filter((item) => allowedModes.includes(item.id))
+        : MODES;
+
     const showList =
         !selected &&
         results.length > 0 &&
@@ -83,29 +90,31 @@ export function ClienteCompraSearchField({
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-                {MODES.map((item) => {
-                    const active = mode === item.id;
-                    return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => setMode(item.id)}
-                            className={cn(
-                                'inline-flex h-9 items-center gap-1.5 border px-3 text-sm font-medium transition-colors disabled:opacity-50',
-                                PANEL_CONTROL_RADIUS,
-                                active
-                                    ? 'border-[var(--lp-color-action-primary)] bg-[var(--lp-color-action-secondary)] text-[var(--lp-color-action-on-secondary)]'
-                                    : 'border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text-secondary)] hover:bg-[var(--lp-color-surface-subtle)]'
-                            )}
-                        >
-                            {item.icon}
-                            {item.label}
-                        </button>
-                    );
-                })}
-            </div>
+            {modes.length > 1 ? (
+                <div className="flex flex-wrap gap-2">
+                    {modes.map((item) => {
+                        const active = mode === item.id;
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                disabled={disabled}
+                                onClick={() => setMode(item.id)}
+                                className={cn(
+                                    'inline-flex h-9 items-center gap-1.5 border px-3 text-sm font-medium transition-colors disabled:opacity-50',
+                                    PANEL_CONTROL_RADIUS,
+                                    active
+                                        ? 'border-[var(--lp-color-action-primary)] bg-[var(--lp-color-action-secondary)] text-[var(--lp-color-action-on-secondary)]'
+                                        : 'border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text-secondary)] hover:bg-[var(--lp-color-surface-subtle)]'
+                                )}
+                            >
+                                {item.icon}
+                                {item.label}
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : null}
 
             {selected ? (
                 <div className="space-y-2">
