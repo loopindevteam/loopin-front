@@ -57,9 +57,13 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
             return await tarjetaService.getTarjetas(activas);
         },
         enabled,
+        // No bloquear refetch con SSR stale: forzar datos frescos al montar.
         initialData: initialData && activas
             ? { tarjetas: initialData, mensaje: '' }
             : undefined,
+        initialDataUpdatedAt: 0,
+        refetchOnMount: 'always',
+        staleTime: 0,
     });
 
     const tarjetas = useMemo(() => response?.tarjetas || [], [response?.tarjetas]);

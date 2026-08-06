@@ -80,7 +80,7 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
     if (!open && !mounted) return null;
 
     const clienteLabel = ventaData
-        ? `${ventaData.cliente.cli_nom} ${ventaData.cliente.cli_ape} · ···${ventaData.cliente.dni_ultimos_3}`
+        ? `${ventaData.cliente.cli_nom} ${ventaData.cliente.cli_ape}`.trim()
         : '';
 
     return (
@@ -106,19 +106,15 @@ export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
                     <>
                         <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3">
                             <DetailRow icon={User} label="Cliente" value={clienteLabel} />
-                            {ventaData.usu_cli_dni ? (
-                                <DetailRow
-                                    icon={CreditCard}
-                                    label="DNI"
-                                    value={`·······${ventaData.usu_cli_dni.slice(-3)}`}
-                                />
-                            ) : (
-                                <DetailRow
-                                    icon={CreditCard}
-                                    label="Nº cliente"
-                                    value={String(ventaData.cliente.cli_id)}
-                                />
-                            )}
+                            <DetailRow
+                                icon={CreditCard}
+                                label="DNI"
+                                value={
+                                    ventaData.usu_cli_dni
+                                        ? `·······${ventaData.usu_cli_dni.slice(-3)}`
+                                        : `···${ventaData.cliente.dni_ultimos_3}`
+                                }
+                            />
                             <DetailRow
                                 icon={Receipt}
                                 label="Nº Ticket"

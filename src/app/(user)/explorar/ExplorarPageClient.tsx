@@ -12,17 +12,21 @@ import { Sucursal } from "@/types/sucursal";
 import { useSucursales, useSucursalesCliente } from "@/hooks/useSucursales";
 import { CATALOG_LIMITE } from "@/hooks/useProductos";
 import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import DesktopLayout from "@/components/layouts/LayoutContent";
 import { ChevronDown, ChevronUp, Store } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
+import { cn } from "@/utils/utils";
 
 const PAGE_SIZE = CATALOG_LIMITE;
+
+type ScopeFilter = "all" | "mine";
 
 function filterAndSortSucursales(
     sucursales: Sucursal[],
     searchTerm: string,
-    nameOrder: 'none' | 'asc' | 'desc',
+    nameOrder: "none" | "asc" | "desc",
     categoria: number | null
 ): Sucursal[] {
     let resultado = [...sucursales];
@@ -37,11 +41,11 @@ function filterAndSortSucursales(
         resultado = resultado.filter((sucursal) => sucursal.rub_id === categoria);
     }
 
-    if (nameOrder !== 'none') {
+    if (nameOrder !== "none") {
         resultado.sort((a, b) => {
             const nameA = a.suc_nom.toLowerCase();
             const nameB = b.suc_nom.toLowerCase();
-            if (nameOrder === 'asc') return nameA.localeCompare(nameB);
+            if (nameOrder === "asc") return nameA.localeCompare(nameB);
             return nameB.localeCompare(nameA);
         });
     }
@@ -53,21 +57,43 @@ export default function ExplorarPageClient() {
     const {
         sucursales: todasLasSucursales,
         loading: loadingTodas,
-        error: errorTodas
+        error: errorTodas,
     } = useSucursales();
 
     const {
         loading: loadingCliente,
         error: errorCliente,
-        isAdherida
+        isAdherida,
     } = useSucursalesCliente();
 
     const { searchTerm, nameOrder, categoria } = useUserSearchParams();
     const modalType = useModalStore((s) => s.modalType);
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const pathname = usePathname();
 
+    const [scope, setScope] = useState<ScopeFilter>(
+        searchParams.get("mine") === "1" ? "mine" : "all"
+    );
     const [visibleCountBase, setVisibleCountBase] = useState(PAGE_SIZE);
 
-    const filterResetKey = `${searchTerm}|${nameOrder}|${categoria ?? ''}|${PAGE_SIZE}`;
+    useEffect(() => {
+        setScope(searchParams.get("mine") === "1" ? "mine" : "all");
+    }, [searchParams]);
+
+    const setScopeFilter = useCallback(
+        (next: ScopeFilter) => {
+            setScope(next);
+            const params = new URLSearchParams(searchParams.toString());
+            if (next === "mine") params.set("mine", "1");
+            else params.delete("mine");
+            const qs = params.toString();
+            router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+        },
+        [pathname, router, searchParams]
+    );
+
+    const filterResetKey = `${searchTerm}|${nameOrder}|${categoria ?? ""}|${scope}|${PAGE_SIZE}`;
     const [storedFilterResetKey, setStoredFilterResetKey] = useState(filterResetKey);
 
     if (filterResetKey !== storedFilterResetKey) {
@@ -75,10 +101,15 @@ export default function ExplorarPageClient() {
         setVisibleCountBase(PAGE_SIZE);
     }
 
-    const sucursalesFiltradas = useMemo(
+    const baseFiltradas = useMemo(
         () => filterAndSortSucursales(todasLasSucursales, searchTerm, nameOrder, categoria),
         [todasLasSucursales, searchTerm, nameOrder, categoria]
     );
+
+    const sucursalesFiltradas = useMemo(() => {
+        if (scope !== "mine") return baseFiltradas;
+        return baseFiltradas.filter((s) => isAdherida(s.suc_id, s.neg_id));
+    }, [baseFiltradas, scope, isAdherida]);
 
     const totalSucursales = sucursalesFiltradas.length;
     const visibleCount =
@@ -108,8 +139,8 @@ export default function ExplorarPageClient() {
     if (loading) {
         return (
             <DesktopLayout>
-                <div className="flex items-center justify-center min-h-[50vh]">
-                    <p className="text-gray-500 text-lg">Cargando...</p>
+                <div className="flex min-h-[50vh] items-center justify-center">
+                    <p className="text-lg text-gray-500">Cargando...</p>
                 </div>
             </DesktopLayout>
         );
@@ -118,8 +149,8 @@ export default function ExplorarPageClient() {
     if (error) {
         return (
             <DesktopLayout>
-                <div className="flex items-center justify-center min-h-[50vh]">
-                    <p className="text-red-500 text-lg">Error: {error}</p>
+                <div className="flex min-h-[50vh] items-center justify-center">
+                    <p className="text-lg text-red-500">Error: {error}</p>
                 </div>
             </DesktopLayout>
         );
@@ -129,8 +160,35 @@ export default function ExplorarPageClient() {
         <>
             <HeroRest title="Comercios disponibles" hasItems={todasLasSucursales.length > 0} />
             <MobileLayout>
+                <div className="mb-3 flex w-full gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setScopeFilter("all")}
+                        className={cn(
+                            "min-h-9 flex-1 rounded-[var(--lp-radius-md)] px-3 text-sm font-semibold transition-colors",
+                            scope === "all"
+                                ? "bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]"
+                                : "border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]"
+                        )}
+                    >
+                        Todas
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setScopeFilter("mine")}
+                        className={cn(
+                            "min-h-9 flex-1 rounded-[var(--lp-radius-md)] px-3 text-sm font-semibold transition-colors",
+                            scope === "mine"
+                                ? "bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]"
+                                : "border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]"
+                        )}
+                    >
+                        Mis comercios
+                    </button>
+                </div>
+
                 <Section>
-                    <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3 w-full">
+                    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2">
                         {totalSucursales > 0 ? (
                             visibleSucursales.map((sucursal) => (
                                 <CardRest
@@ -144,9 +202,11 @@ export default function ExplorarPageClient() {
                                 className="col-span-full"
                                 icon={Store}
                                 message={
-                                    searchTerm
-                                        ? `No se encontraron comercios que coincidan con "${searchTerm}"`
-                                        : categoria !== null
+                                    scope === "mine"
+                                        ? "Todavía no te adheriste a ningún comercio."
+                                        : searchTerm
+                                          ? `No se encontraron comercios que coincidan con "${searchTerm}"`
+                                          : categoria !== null
                                             ? "No se encontraron comercios para el filtro seleccionado"
                                             : "No hay comercios disponibles en este momento. Intenta más tarde."
                                 }

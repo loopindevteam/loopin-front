@@ -10,8 +10,14 @@ import toast from "react-hot-toast";
 import ModalShell from "@/components/modals/ModalShell";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
+import { SIN_TERMINOS } from "@/components/modals/product-form/constants";
 
 const CLOSE_ANIMATION_MS = 300;
+
+function hasMeaningfulTerms(tyc: string | null | undefined): boolean {
+    const trimmed = tyc?.trim() ?? "";
+    return trimmed.length > 0 && trimmed !== SIN_TERMINOS;
+}
 
 export default function CodigoPromocionalModal() {
     const codigoPromocional = useCodigoPromocionalStore(
@@ -177,7 +183,7 @@ export default function CodigoPromocionalModal() {
                     </div>
                 </div>
 
-                {codigoPromocional.cod_prom_tyc ? (
+                {hasMeaningfulTerms(codigoPromocional.cod_prom_tyc) ? (
                     <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] px-3 py-2 text-xs text-[var(--lp-color-danger)]">
                         <p className="font-semibold uppercase tracking-wide">
                             Términos y condiciones

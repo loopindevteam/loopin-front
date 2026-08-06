@@ -21,7 +21,12 @@ export default function CredencialesPageClient() {
         [tarjetas]
     );
     const activasCount = useMemo(
-        () => tarjetas.filter((t) => Boolean(t.tar_activa)).length,
+        () =>
+            tarjetas.filter((t) => {
+                // Listado /tarjetas/1: si el campo no viene, asumir activa.
+                if (t.tar_activa === undefined || t.tar_activa === null) return true;
+                return Number(t.tar_activa) === 1;
+            }).length,
         [tarjetas]
     );
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Home, User, Compass, Ticket, CreditCard, Store } from "lucide-react";
 import { useUserSidebar } from "@/context/UserSideBarContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,6 +16,8 @@ import type { SideBarNavItem } from "@/components/sideBarTypes";
 export default function Sidebar() {
     const { logout } = useAuth();
     const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const search = searchParams.toString();
     const router = useRouter();
 
     const { nombreCompleto } = useUserProfile();
@@ -77,7 +79,7 @@ export default function Sidebar() {
             description: "Tarjetas de fidelidad"
         },
         {
-            href: "/comercios",
+            href: "/explorar?mine=1",
             icon: <Store size={22} />,
             label: "Comercios",
             description: "Tus comercios adheridos",
@@ -110,6 +112,7 @@ export default function Sidebar() {
         handleLogout,
         navItems,
         pathname,
+        search,
     };
 
     return (

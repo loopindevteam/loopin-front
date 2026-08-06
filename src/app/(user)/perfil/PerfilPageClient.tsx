@@ -125,7 +125,7 @@ export default function PerfilPageClient() {
                             compact
                             text="Tus comercios"
                             icon={Store}
-                            url="/comercios"
+                            url="/explorar?mine=1"
                         />
                         <PerfilItemCard
                             compact
@@ -178,7 +178,7 @@ export default function PerfilPageClient() {
                                 compact
                                 text="Tus comercios"
                                 icon={Store}
-                                url="/comercios"
+                                url="/explorar?mine=1"
                             />
                             <PerfilItemCard
                                 compact

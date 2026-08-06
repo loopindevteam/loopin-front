@@ -11,6 +11,12 @@ import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import ModalShell from "@/components/modals/ModalShell";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
+import { SIN_TERMINOS } from "@/components/modals/product-form/constants";
+
+function hasMeaningfulTerms(tyc: string | null | undefined): boolean {
+    const trimmed = tyc?.trim() ?? "";
+    return trimmed.length > 0 && trimmed !== SIN_TERMINOS;
+}
 
 export default function ConfirmacionCuponModal() {
     const clearSeleccionados = useCodigosStore((state) => state.clearSeleccionados);
@@ -48,6 +54,8 @@ export default function ConfirmacionCuponModal() {
         closeConfirmacionModal();
         openModal("cupon");
     };
+
+    const showTerms = hasMeaningfulTerms(producto?.pro_tyc);
 
     return (
         <ModalShell
@@ -115,7 +123,7 @@ export default function ConfirmacionCuponModal() {
                     de tu cuenta.
                 </p>
 
-                {producto?.pro_tyc ? (
+                {showTerms ? (
                     <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] p-3">
                         <div className="flex items-start gap-2">
                             <AlertTriangle
@@ -127,7 +135,7 @@ export default function ConfirmacionCuponModal() {
                                     Términos y condiciones
                                 </p>
                                 <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--lp-color-text-secondary)]">
-                                    {producto.pro_tyc}
+                                    {producto?.pro_tyc}
                                 </p>
                             </div>
                         </div>

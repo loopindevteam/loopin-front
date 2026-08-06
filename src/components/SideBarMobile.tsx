@@ -18,6 +18,7 @@ interface SideBarMobileProps {
     handleLogout: () => void;
     navItems: SideBarNavItem[];
     pathname: string;
+    search: string;
 }
 
 export default function SideBarMobile({
@@ -30,6 +31,7 @@ export default function SideBarMobile({
     handleLogout,
     navItems,
     pathname,
+    search,
 }: SideBarMobileProps) {
     const { avatarSrc } = useAvatarPreference();
 
@@ -106,6 +108,7 @@ export default function SideBarMobile({
                 <SideBarNav
                     navItems={navItems}
                     pathname={pathname}
+                    search={search}
                     isExpanded
                     activeLayoutId="activeIndicatorMobile"
                     onLinkClick={toggleSidebar}

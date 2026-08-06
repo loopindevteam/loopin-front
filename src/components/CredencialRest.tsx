@@ -31,7 +31,11 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
 
     const brandColor = resolveBrandColor(tarjeta.suc_color);
     const logoUrl = tarjeta.suc_url_foto ? getCleanUrl(tarjeta.suc_url_foto) : "";
-    const isActive = Boolean(tarjeta.tar_activa);
+    // /tarjetas/1 no siempre devolvía tar_activa: si falta, tratar como activa.
+    const isActive =
+        tarjeta.tar_activa === undefined || tarjeta.tar_activa === null
+            ? true
+            : Number(tarjeta.tar_activa) === 1;
     const pointsLabel = `${formatPuntosEnteros(tarjeta.tar_puntos_disponibles)} pts`;
     const holderName =
         [cliente.cli_nom, cliente.cli_ape].filter(Boolean).join(" ").trim() ||

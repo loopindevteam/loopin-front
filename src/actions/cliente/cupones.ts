@@ -27,6 +27,7 @@ export async function generarCodigoClienteAction(
         safeUpdateTags(
             CACHE_TAGS.cuponesCliente,
             CACHE_TAGS.tarjetas,
+            CACHE_TAGS.productos,
             CACHE_TAGS.dashboard
         );
         return result;

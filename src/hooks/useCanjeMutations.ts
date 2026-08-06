@@ -75,6 +75,8 @@ export const useCanjeMutations = ({
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['canjes-puntos'] });
+            queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
+            void queryClient.refetchQueries({ queryKey: ['tarjetas'] });
             void invalidateSidebarCounts(queryClient);
         },
     });

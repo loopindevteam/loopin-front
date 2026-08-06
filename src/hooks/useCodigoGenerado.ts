@@ -3,11 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CuponService } from "@/services/cupon.service";
 import { CodigoCliente, GenerarCodigoResponse } from "@/types/codigos";
 import { Product } from "@/types/product";
+import type { Tarjeta } from "@/types/canje";
 import { STALE_CATALOG } from "@/lib/react-query/queryConfig";
 import { logger } from "@/utils/logger";
 import { useInitialData } from "@/lib/client/InitialDataContext";
 import { generarCodigoClienteAction } from "@/actions/cliente/cupones";
 import { unwrapActionResult } from "@/types/api/action-result";
+
+type TarjetasQueryData = { tarjetas: Tarjeta[]; mensaje?: string };
 
 // Instancia única del servicio
 const cuponService = new CuponService();
@@ -102,18 +105,44 @@ export const useCodigoGenerado = (
         },
         onSuccess: (data, productoUsado) => {
             setCodigoResponse(data);
-            // Recargar códigos después de generar uno nuevo
-            queryClient.invalidateQueries({ queryKey: ['codigos', 'activos'] });
-            // Invalidar tarjetas para actualizar puntos después del canje
-            queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
 
-            // Marcar que se hizo un canje para la animación de descuento
-            if (productoUsado) {
+            // Optimistic: descontar puntos ya en cache para feedback inmediato
+            if (productoUsado?.pro_puntos_canje) {
+                const puntos = Number(productoUsado.pro_puntos_canje) || 0;
+                queryClient.setQueriesData<TarjetasQueryData>(
+                    { queryKey: ['tarjetas'] },
+                    (old) => {
+                        if (!old?.tarjetas) return old;
+                        return {
+                            ...old,
+                            tarjetas: old.tarjetas.map((t) =>
+                                t.suc_id === productoUsado.suc_id &&
+                                t.neg_id === productoUsado.neg_id
+                                    ? {
+                                          ...t,
+                                          tar_puntos_disponibles: Math.max(
+                                              0,
+                                              (t.tar_puntos_disponibles || 0) - puntos
+                                          ),
+                                      }
+                                    : t
+                            ),
+                        };
+                    }
+                );
+
                 queryClient.setQueryData(['ultimo_canje_puntos'], {
-                    puntos_descontados: productoUsado.pro_puntos_canje,
-                    timestamp: Date.now()
+                    puntos_descontados: puntos,
+                    timestamp: Date.now(),
                 });
             }
+
+            // Revalidar catálogo cliente: códigos, tarjetas, productos (stock)
+            void queryClient.invalidateQueries({ queryKey: ['codigos'] });
+            void queryClient.invalidateQueries({ queryKey: ['productos'] });
+            // Refetch inmediato de puntos (credenciales / hero / counter)
+            void queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
+            void queryClient.refetchQueries({ queryKey: ['tarjetas'] });
         },
         onError: (error) => {
             logger.error('Error al generar código', error, { category: 'api' });

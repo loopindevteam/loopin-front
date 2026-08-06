@@ -15,6 +15,7 @@ interface SideBarDesktopProps {
     handleLogout: () => void;
     navItems: SideBarNavItem[];
     pathname: string;
+    search: string;
 }
 
 export default function SideBarDesktop({
@@ -27,6 +28,7 @@ export default function SideBarDesktop({
     handleLogout,
     navItems,
     pathname,
+    search,
 }: SideBarDesktopProps) {
     return (
         <aside
@@ -51,6 +53,7 @@ export default function SideBarDesktop({
             <SideBarNav
                 navItems={navItems}
                 pathname={pathname}
+                search={search}
                 isExpanded={isExpanded}
                 activeLayoutId="activeIndicator"
             />
