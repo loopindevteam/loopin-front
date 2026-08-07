@@ -5,6 +5,8 @@ import toast from 'react-hot-toast';
 import { useCategorias } from '@/hooks/useCategoria';
 import { useTiposProducto } from '@/hooks/useTiposProducto';
 import { useOpenSession } from '@/hooks/useOpenSession';
+import { useHardPlanLimitGate } from '@/hooks/business/useHardPlanLimitGate';
+import { PRO_TIPO_PRODUCTO_REGALO } from '@/types/product';
 import { PRODUCT_FORM_DEFAULT_VALUES, PRODUCTO_FISICO_ID, SIN_TERMINOS } from './constants';
 import {
     buildCreatePayload,
@@ -59,6 +61,15 @@ export const useProductFormModal = ({
     const watchTipoProducto = watch('pro_tip_id');
     const esFisico = isProductoFisico(watchTipoProducto ?? PRODUCTO_FISICO_ID);
     const shouldShowEstadoSelect = isEditing && producto?.pro_activo === 0;
+
+    const cumpleanosLimitGate = useHardPlanLimitGate('productos_cumpleanios_max');
+    const isCumpleanosSelected = watchTipoProducto === PRO_TIPO_PRODUCTO_REGALO;
+    /** Editar el mismo producto cumpleaños existente no cuenta como uno nuevo. */
+    const originalWasCumpleanos = isEditing && producto?.pro_tip_id === PRO_TIPO_PRODUCTO_REGALO;
+    const cumpleanosLimitBlockedReason =
+        isCumpleanosSelected && cumpleanosLimitGate.isBlocked && !originalWasCumpleanos
+            ? `${cumpleanosLimitGate.reason} Ya tenés un producto de cumpleaños activo; renovalo desde Códigos en vez de crear otro.`
+            : null;
     const openSession = useOpenSession(isOpen);
     const resetKey = `${openSession}:${isEditing ? producto?.pro_id ?? 0 : 'new'}`;
     const prevResetKeyRef = React.useRef(resetKey);
@@ -146,6 +157,10 @@ export const useProductFormModal = ({
             const finalTerms = getFinalTerms(hasCustomTerms, data.pro_tyc);
 
             if (!isEditing) {
+                if (cumpleanosLimitBlockedReason) {
+                    toast.error(cumpleanosLimitBlockedReason);
+                    return;
+                }
                 if (!data.foto || data.foto.length === 0) {
                     const msg = 'La imagen es obligatoria para crear un producto';
                     setError('foto', { type: 'manual', message: msg });
@@ -209,5 +224,6 @@ export const useProductFormModal = ({
         prepareSubmitIntent,
         onFormSubmit,
         tiposProductoOptions: toTipoProductoOptions(tiposProducto),
+        cumpleanosLimitBlockedReason,
     };
 };

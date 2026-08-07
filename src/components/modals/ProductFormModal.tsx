@@ -43,6 +43,7 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
         prepareSubmitIntent,
         onFormSubmit,
         tiposProductoOptions,
+        cumpleanosLimitBlockedReason,
     } = useProductFormModal({
         isOpen,
         isEditing,
@@ -117,6 +118,7 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             setHasCustomTerms={setHasCustomTerms}
                             tiposProductoOptions={tiposProductoOptions}
                             loadingTipos={loadingTipos}
+                            cumpleanosLimitBlockedReason={cumpleanosLimitBlockedReason}
                         />
 
                         <ProductConfigSection
@@ -139,6 +141,7 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         producto={producto}
                         isDirty={isDirty}
                         isPublishing={isPublishing}
+                        submitBlockedReason={cumpleanosLimitBlockedReason}
                         onClose={handleClose}
                         onPublish={onPublish}
                         onPrepareSubmitIntent={prepareSubmitIntent}

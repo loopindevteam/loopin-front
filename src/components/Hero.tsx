@@ -65,7 +65,6 @@ export default function Hero() {
         dispatchLoadedSections({ brands: true });
     }, [sucursalesSlider.length]);
 
-    const goToCredencials = () => router.push("/perfil/credenciales");
     const goToPerfil = () => router.push("/perfil");
     const goToExplorar = () => router.push("/explorar");
 
@@ -92,7 +91,6 @@ export default function Hero() {
                 tituloBloqueMarcas={tituloBloqueMarcas}
                 sucursalesSlider={sucursalesSlider}
                 goToPerfil={goToPerfil}
-                goToCredencials={goToCredencials}
                 handleGiftClick={handleGiftClick}
                 goToExplorar={goToExplorar}
             />

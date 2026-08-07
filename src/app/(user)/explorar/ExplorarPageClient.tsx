@@ -26,7 +26,8 @@ function filterAndSortSucursales(
     sucursales: Sucursal[],
     searchTerm: string,
     nameOrder: "none" | "asc" | "desc",
-    categoria: number | null
+    categoria: number | null,
+    isAdherida?: (sucId: number, negId: number) => boolean
 ): Sucursal[] {
     let resultado = [...sucursales];
 
@@ -40,14 +41,20 @@ function filterAndSortSucursales(
         resultado = resultado.filter((sucursal) => sucursal.rub_id === categoria);
     }
 
-    if (nameOrder !== "none") {
-        resultado.sort((a, b) => {
-            const nameA = a.suc_nom.toLowerCase();
-            const nameB = b.suc_nom.toLowerCase();
-            if (nameOrder === "asc") return nameA.localeCompare(nameB);
-            return nameB.localeCompare(nameA);
-        });
-    }
+    resultado.sort((a, b) => {
+        if (isAdherida) {
+            const aMine = isAdherida(a.suc_id, a.neg_id) ? 0 : 1;
+            const bMine = isAdherida(b.suc_id, b.neg_id) ? 0 : 1;
+            if (aMine !== bMine) return aMine - bMine;
+        }
+
+        if (nameOrder === "none") return 0;
+
+        const nameA = a.suc_nom.toLowerCase();
+        const nameB = b.suc_nom.toLowerCase();
+        if (nameOrder === "asc") return nameA.localeCompare(nameB);
+        return nameB.localeCompare(nameA);
+    });
 
     return resultado;
 }
@@ -101,8 +108,15 @@ export default function ExplorarPageClient() {
     }
 
     const baseFiltradas = useMemo(
-        () => filterAndSortSucursales(todasLasSucursales, searchTerm, nameOrder, categoria),
-        [todasLasSucursales, searchTerm, nameOrder, categoria]
+        () =>
+            filterAndSortSucursales(
+                todasLasSucursales,
+                searchTerm,
+                nameOrder,
+                categoria,
+                scope === "all" ? isAdherida : undefined
+            ),
+        [todasLasSucursales, searchTerm, nameOrder, categoria, scope, isAdherida]
     );
 
     const sucursalesFiltradas = useMemo(() => {

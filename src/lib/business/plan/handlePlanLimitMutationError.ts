@@ -11,10 +11,10 @@ export type PlanLimitMutationContext =
     | 'venta'
     | 'cupon_promocion'
     | 'cupon_puntos'
-    | 'cupon_cumpleanos'
     | 'staff'
     | 'producto_publicar'
-    | 'producto';
+    | 'producto'
+    | 'producto_cumpleanos';
 
 export type PlanUpgradeRequiredKind = 'feature' | 'limit';
 
@@ -28,10 +28,10 @@ const CONTEXT_LIMIT_CODE: Partial<Record<PlanLimitMutationContext, PlanLimitCode
     venta: 'compras_mes_max',
     cupon_promocion: 'cupones_promocion_activos_max',
     cupon_puntos: 'cupones_puntos_activos_max',
-    cupon_cumpleanos: 'cupones_cumpleanios_activos_max',
     staff: 'usuarios_staff_max',
     producto_publicar: 'productos_publicados_max',
     producto: 'productos_publicados_max',
+    producto_cumpleanos: 'productos_cumpleanios_max',
 };
 
 function isPlanLimitDomainCode(code: ApiDomainError['code']): boolean {

@@ -10,15 +10,17 @@ export default function TengoCodigoPuntosSection() {
     const openModal = useModalStore((state) => state.openModal);
 
     return (
-        <Section>
-            <button
-                type="button"
-                onClick={() => openModal("cupon-puntos")}
-                className={cn(panelToolbarBtnClass("primary"), "w-full min-h-11 gap-1.5")}
-            >
-                <Ticket className="size-4 shrink-0" />
-                Tengo un código de puntos!
-            </button>
-        </Section>
+        <div className="md:hidden">
+            <Section>
+                <button
+                    type="button"
+                    onClick={() => openModal("cupon-puntos")}
+                    className={cn(panelToolbarBtnClass("primary"), "w-full min-h-11 gap-1.5")}
+                >
+                    <Ticket className="size-4 shrink-0" />
+                    Tengo un código de puntos!
+                </button>
+            </Section>
+        </div>
     );
 }

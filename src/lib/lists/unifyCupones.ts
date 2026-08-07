@@ -5,6 +5,7 @@ import type {
     EstadoCupon,
     TipoCuponView,
 } from '@/types/codigos';
+import { isProductoTipoCumpleanos, type Product } from '@/types/product';
 
 export function unifyCupones(
     cuponesPromocionales: CodigoPromocional[],
@@ -57,4 +58,25 @@ export function cuponCategoryId(
 ): number | undefined {
     if (!cupon.producto_nombre) return undefined;
     return productCatByName[cupon.producto_nombre];
+}
+
+/**
+ * `CodigoPromocional` (listado de encargado) no trae `pro_tip_id`, así que no hay forma
+ * directa de saber si una fila es del producto de cumpleaños. Se cruza por nombre de
+ * producto contra el catálogo completo (a lo sumo un producto cumpleaños por sucursal).
+ */
+export function buildCumpleanosProductoNombres(productos: Product[]): Set<string> {
+    return new Set(
+        productos.filter(isProductoTipoCumpleanos).map((producto) => producto.pro_nom)
+    );
+}
+
+/** Prioriza el flag `esCumpleanos` de `CuponView` si algún día se puebla desde el backend. */
+export function isCuponCumpleanos(
+    cupon: CuponView,
+    cumpleanosProductoNombres: ReadonlySet<string>
+): boolean {
+    if (cupon.esCumpleanos) return true;
+    if (cupon.tipo !== 'promocional' || !cupon.producto_nombre) return false;
+    return cumpleanosProductoNombres.has(cupon.producto_nombre);
 }

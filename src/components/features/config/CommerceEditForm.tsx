@@ -21,6 +21,8 @@ import UnsavedChangesDialog from '@/components/modals/UnsavedChangesDialog';
 import { useUnsavedEditGuard } from '@/hooks/useUnsavedEditGuard';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { LocationPicker } from '@/components/maps/LocationPicker';
+import { OsmMapEmbed } from '@/components/OsmMapEmbed';
 
 const BADGE_TONE: Record<CommercePublicationState, StatusBadgeTone> = {
     under_review: 'info',
@@ -131,17 +133,69 @@ export default function CommerceEditForm() {
                         {...register('suc_nom')}
                     />
 
-                    <Input
-                        type="text"
-                        label="Dirección"
-                        variant="desktop"
-                        compact
-                        icon={<MapPin size={16} />}
-                        disabled={!isEditing}
-                        readOnly={!isEditing}
-                        error={errors.suc_dir?.message}
-                        {...register('suc_dir')}
-                    />
+                    {isEditing ? (
+                        <Controller
+                            control={control}
+                            name="suc_dir"
+                            render={({ field }) => (
+                                <LocationPicker
+                                    addressLabel="Dirección / ubicación en mapa"
+                                    disabled={!isEditing}
+                                    error={
+                                        errors.suc_dir?.message ||
+                                        errors.suc_lat?.message ||
+                                        errors.suc_lng?.message
+                                    }
+                                    value={{
+                                        suc_dir: field.value,
+                                        suc_lat: form.watch('suc_lat') ?? null,
+                                        suc_lng: form.watch('suc_lng') ?? null,
+                                    }}
+                                    onChange={(next) => {
+                                        field.onChange(next.suc_dir);
+                                        form.setValue('suc_lat', next.suc_lat, {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        });
+                                        form.setValue('suc_lng', next.suc_lng, {
+                                            shouldDirty: true,
+                                            shouldValidate: true,
+                                        });
+                                    }}
+                                />
+                            )}
+                        />
+                    ) : (
+                        <>
+                            <Input
+                                type="text"
+                                label="Dirección"
+                                variant="desktop"
+                                compact
+                                icon={<MapPin size={16} />}
+                                value={displayData.suc_dir ?? '—'}
+                                disabled
+                                readOnly
+                            />
+                            {typeof displayData.suc_lat === 'number' &&
+                            typeof displayData.suc_lng === 'number' ? (
+                                <div
+                                    className={cn(
+                                        'relative h-40 overflow-hidden border border-[var(--lp-color-border)]',
+                                        PANEL_CONTROL_RADIUS
+                                    )}
+                                >
+                                    <OsmMapEmbed
+                                        address={displayData.suc_dir}
+                                        title={displayData.suc_nom}
+                                        lat={displayData.suc_lat}
+                                        lng={displayData.suc_lng}
+                                        className="absolute inset-0 h-full w-full"
+                                    />
+                                </div>
+                            ) : null}
+                        </>
+                    )}
 
                     <Input
                         type="text"

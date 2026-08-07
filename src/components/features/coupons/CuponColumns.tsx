@@ -3,6 +3,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Coins, Tag, UtensilsCrossed } from 'lucide-react';
 import { CuponView, EstadoCupon } from '@/types/codigos';
 import { CuponActions } from '@/components/features/coupons/CuponActions';
+import { isCuponCumpleanos } from '@/lib/lists/unifyCupones';
 const formatDate = (dateString: string): string => {
     try {
         const date = new Date(dateString);
@@ -31,7 +32,9 @@ const getDaysRemaining = (expirationDate: string): number => {
 export const createCuponColumns = (
     onEdit: (cupon: CuponView) => void,
     _onDelete: (cupon: CuponView) => void,
-    canManage = true
+    canManage = true,
+    onRecargar?: (cupon: CuponView) => void,
+    cumpleanosProductoNombres: ReadonlySet<string> = new Set()
 ): ColumnDef<CuponView>[] => [
         {
             accessorKey: 'codigo_publico',
@@ -261,7 +264,9 @@ export const createCuponColumns = (
                 <CuponActions
                     cupon={row.original}
                     onEdit={onEdit}
+                    onRecargar={onRecargar}
                     canManage={canManage}
+                    isCumpleanos={isCuponCumpleanos(row.original, cumpleanosProductoNombres)}
                 // onDelete={onDelete}
                 />
             ),

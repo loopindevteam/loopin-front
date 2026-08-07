@@ -125,8 +125,25 @@ export function useEncargadoBusinessSubmit() {
             return;
         }
 
+        const hasCoords =
+            typeof formData.sucursal.suc_lat === 'number' &&
+            typeof formData.sucursal.suc_lng === 'number';
+
         const request: BusinessGenerationRequest = {
-            ...formData,
+            negocio: formData.negocio,
+            sucursal: {
+                suc_nom: formData.sucursal.suc_nom,
+                suc_dir: formData.sucursal.suc_dir,
+                suc_cel: formData.sucursal.suc_cel,
+                rub_id: formData.sucursal.rub_id,
+                loc_id: formData.sucursal.loc_id,
+                ...(hasCoords
+                    ? {
+                          suc_lat: formData.sucursal.suc_lat!,
+                          suc_lng: formData.sucursal.suc_lng!,
+                      }
+                    : {}),
+            },
             encargado: {
                 es_nom: profile.es_nom,
                 es_ape: profile.es_ape,

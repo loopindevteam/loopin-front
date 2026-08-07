@@ -2,6 +2,7 @@
 
 import { Loader2, UserMinus, UserPlus, Users } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import PanelFeedback from '@/components/ui/PanelFeedback';
 import { useStaffListFlow } from '@/hooks/staff/useStaffListFlow';
 import {
     STAFF_LIST_COPY,
@@ -158,39 +159,26 @@ export default function StaffListPanel() {
 
     if (isError) {
         return (
-            <PageRevealItem
-                className={cn(
-                    'space-y-2 border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 text-sm text-[var(--lp-color-danger)]',
-                    PANEL_CONTROL_RADIUS
-                )}
-            >
-                <p>No se pudo cargar el equipo.</p>
-                <button
-                    type="button"
-                    className={panelToolbarBtnClass('quiet')}
-                    onClick={() => void refetch()}
-                >
-                    Reintentar
-                </button>
+            <PageRevealItem>
+                <PanelFeedback
+                    variant="error"
+                    title="No se pudo cargar el equipo"
+                    description="Revisá tu conexión e intentá de nuevo."
+                    action={{ label: 'Reintentar', onClick: () => void refetch() }}
+                />
             </PageRevealItem>
         );
     }
 
     if (members.length === 0) {
         return (
-            <PageRevealItem
-                className={cn(
-                    'border border-dashed border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-8 text-center',
-                    PANEL_CONTROL_RADIUS
-                )}
-            >
-                <Users className="mx-auto mb-3 size-10 text-[var(--lp-color-text-secondary)]" />
-                <h3 className="text-lg font-semibold text-[var(--lp-color-text)]">
-                    {STAFF_LIST_COPY.emptyTitle}
-                </h3>
-                <p className="mt-2 text-sm text-[var(--lp-color-text-secondary)]">
-                    {STAFF_LIST_COPY.emptyBody}
-                </p>
+            <PageRevealItem>
+                <PanelFeedback
+                    variant="empty"
+                    icon={Users}
+                    title={STAFF_LIST_COPY.emptyTitle}
+                    description={STAFF_LIST_COPY.emptyBody}
+                />
             </PageRevealItem>
         );
     }

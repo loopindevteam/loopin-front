@@ -20,7 +20,7 @@ export const billingLimitCodeSchema = z.enum([
     'compras_mes_max',
     'usuarios_staff_max',
     'cupones_promocion_activos_max',
-    'cupones_cumpleanios_activos_max',
+    'productos_cumpleanios_max',
     'cupones_puntos_activos_max',
 ]);
 
@@ -31,7 +31,7 @@ export const billingPlanLimitsSchema = z.object({
     compras_mes_max: billingLimitValueSchema.optional(),
     usuarios_staff_max: billingLimitValueSchema.optional(),
     cupones_promocion_activos_max: billingLimitValueSchema.optional(),
-    cupones_cumpleanios_activos_max: billingLimitValueSchema.optional(),
+    productos_cumpleanios_max: billingLimitValueSchema.optional(),
     cupones_puntos_activos_max: billingLimitValueSchema.optional(),
 }).strict();
 

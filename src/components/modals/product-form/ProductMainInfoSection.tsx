@@ -17,6 +17,7 @@ interface ProductMainInfoSectionProps {
     setHasCustomTerms: React.Dispatch<React.SetStateAction<boolean>>;
     tiposProductoOptions: SelectOption[];
     loadingTipos: boolean;
+    cumpleanosLimitBlockedReason?: string | null;
 }
 
 export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
@@ -29,6 +30,7 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
     setHasCustomTerms,
     tiposProductoOptions,
     loadingTipos,
+    cumpleanosLimitBlockedReason = null,
 }) => {
     const termsTextareaId = useId();
 
@@ -57,6 +59,15 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
                 error={errors.pro_tip_id?.message}
                 disabled={loadingTipos}
             />
+
+            {cumpleanosLimitBlockedReason ? (
+                <p
+                    role="alert"
+                    className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] p-3 text-sm text-[var(--lp-color-warning)]"
+                >
+                    {cumpleanosLimitBlockedReason}
+                </p>
+            ) : null}
 
             {esFisico && (
                 <>

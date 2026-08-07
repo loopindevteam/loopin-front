@@ -113,7 +113,7 @@ export default function BirthdayGiftModalContent({
                             >
                                 {cuponesCumpleanos.map((cupon, index) => (
                                     <div
-                                        key={cupon.cod_prom_publico}
+                                        key={`${cupon.cod_prom_publico}-${cupon.suc_nom}-${cupon.pro_nom}-${index}`}
                                         className={promoSlideClass}
                                     >
                                         <BirthdayCuponCard cupon={cupon} index={index} />

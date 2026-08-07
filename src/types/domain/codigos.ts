@@ -94,9 +94,6 @@ export interface ValidacionCodigo {
 // Tipos unificados para manejo
 export type TipoCupon = 'promocion' | 'puntos';
 
-/** Subtipo al crear cupón promoción: cumpleaños solo productos regalo (`pro_tip_id === 3`); descuento excluye regalo */
-export type PromocionSubtipo = 'cumpleanos' | 'descuento';
-
 export interface CuponUnificado {
     id: number;
     tipo: TipoCupon;
@@ -336,7 +333,103 @@ export interface CreateCuponPuntosRequest {
 }
 
 export interface CreateCuponPuntosResponse {
-    success: boolean;
-    message: string;
-    data?: unknown;
+    mensaje: string;
+    codigo_cupon: string;
 }
+
+/**
+ * Producto tipo `3` (cumpleaños) y su cupón único por sucursal.
+ * `GET /codigos_promocion/cumple/encargado` — 404 si falta producto o cupón,
+ * 409 si hay más de uno por datos históricos.
+ */
+export interface CumpleEncargadoConfig {
+    cod_prom_id: number;
+    pro_id: number;
+    cod_prom_publico: string;
+    /** Usos restantes. */
+    cod_prom_uso_max: number;
+    /** Cantidad inicial configurada en la última alta o renovación. */
+    cod_prom_cant_def: number;
+    cod_prom_fecha_emision: string;
+    cod_prom_fecha_expiracion: string;
+    est_cod_id: number;
+    cod_prom_nom: string | null;
+    cod_prom_desc: string | null;
+    cod_prom_tyc: string | null;
+    pro_nom: string;
+    pro_url_foto: string;
+    pro_tyc: string;
+    pro_activo: boolean;
+    /** 9=publicado, 10=en revisión, 11=rechazado, 12=borrador */
+    pro_est: number;
+}
+
+export interface GetCumpleEncargadoResponse {
+    mensaje: string;
+    data: CumpleEncargadoConfig;
+}
+
+/**
+ * `PUT /codigos_promocion/cumple/renovar` — exclusivo de encargado.
+ * Omitir nombre/descripción/términos conserva su valor; enviar `null` los limpia.
+ * No enviar IDs ni expiración: la expiración queda fija en 01/01 del año siguiente.
+ */
+export interface RenovarCumpleRequest {
+    cod_prom_publico: string;
+    cod_prom_uso_max: number;
+    cod_prom_nom?: string | null;
+    cod_prom_desc?: string | null;
+    cod_prom_tyc?: string | null;
+}
+
+export interface RenovarCumpleData {
+    cod_prom_id: number;
+    pro_id: number;
+    cod_prom_publico: string;
+    cod_prom_uso_max: number;
+    cod_prom_fecha_expiracion: string;
+    /** Siempre 1 (activo) tras renovar. */
+    est_cod_id: number;
+}
+
+export interface RenovarCumpleResponse {
+    mensaje: string;
+    data: RenovarCumpleData;
+}
+
+/** Body compartido por `PATCH /codigos_promocion/{id}/recargar` y `PATCH /codigos_puntos/{id}/recargar`. */
+export interface RecargarCuponRequest {
+    usos_a_agregar: number;
+    /** Omitir conserva la fecha actual; si se envía debe ser futura y no `null`. */
+    fecha_expiracion?: string;
+}
+
+export interface RecargarCuponPromocionData {
+    cod_prom_id: number;
+    usos_agregados: number;
+    cod_prom_uso_max: number;
+    cod_prom_cant_def: number;
+    cod_prom_fecha_expiracion?: string | null;
+    est_cod_id: number;
+}
+
+export interface RecargarCuponPromocionResponse {
+    mensaje: string;
+    data: RecargarCuponPromocionData;
+}
+
+export interface RecargarCuponPuntosData {
+    cod_pun_id: number;
+    usos_agregados: number;
+    cod_pun_uso_max: number;
+    cod_pun_cant_def: number;
+    cod_pun_fecha_expiracion?: string | null;
+    est_cod_id: number;
+}
+
+export interface RecargarCuponPuntosResponse {
+    mensaje: string;
+    data: RecargarCuponPuntosData;
+}
+
+export type RecargarCuponResponse = RecargarCuponPromocionResponse | RecargarCuponPuntosResponse;

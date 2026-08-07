@@ -27,6 +27,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useEncargadoRegisterDraft } from '@/context/EncargadoRegisterContext';
 import { clearEncargadoRegisterIntent } from '@/lib/auth/registerIntent';
 import { clearEncargadoSetupStatusCache } from '@/lib/auth/encargadoSetup';
+import { LocationPicker } from '@/components/maps/LocationPicker';
 
 export function EncargadoRegisterStep3Container() {
     const { goToLogin } = useEncargadoRegisterNavigation();
@@ -292,13 +293,23 @@ export function EncargadoRegisterStep3Container() {
                         control={form.control}
                         name="sucursal.suc_dir"
                         render={({ field }) => (
-                            <FormInput
-                                {...field}
-                                type="text"
-                                placeholder="Dirección 123"
-                                icon={<MapPin size={18} />}
-                                label="Dirección"
+                            <LocationPicker
+                                addressLabel="Dirección / ubicación en mapa"
+                                value={{
+                                    suc_dir: field.value,
+                                    suc_lat: form.watch('sucursal.suc_lat') ?? null,
+                                    suc_lng: form.watch('sucursal.suc_lng') ?? null,
+                                }}
                                 error={form.errors.sucursal?.suc_dir?.message}
+                                onChange={(next) => {
+                                    field.onChange(next.suc_dir);
+                                    form.setValue('sucursal.suc_lat', next.suc_lat, {
+                                        shouldValidate: true,
+                                    });
+                                    form.setValue('sucursal.suc_lng', next.suc_lng, {
+                                        shouldValidate: true,
+                                    });
+                                }}
                             />
                         )}
                     />

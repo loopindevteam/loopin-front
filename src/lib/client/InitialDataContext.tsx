@@ -17,6 +17,7 @@ import type {
 } from '@/types/codigos';
 import type { CategoriaProducto, Rubros } from '@/types/CategoriaProducto';
 import type { ClienteApiResponse } from '@/types/clienteCompleto';
+import type { HomeFeedResponse } from '@/types/domain/home-feed';
 import type { ProductoApiResponse } from '@/types/product';
 import type { ComercioEncargadoResponse, Sucursal } from '@/types/sucursal';
 import type { ComprasHistorialResponse } from '@/types/venta';
@@ -34,6 +35,7 @@ export interface InitialData {
     productosGeneral?: ProductoApiResponse;
     productosSucursal?: ProductoApiResponse;
     productosEncargado?: ProductoApiResponse;
+    homeFeed?: HomeFeedResponse | null;
     codigosPromocionalesSucursal?: CodigoPromocional[];
     sucursal?: Sucursal;
     /** Encargado */

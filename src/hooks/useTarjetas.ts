@@ -97,6 +97,7 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
         unwrapActionResult(await createTarjetaAction(suc_id, neg_id));
         queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
         queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
+        queryClient.invalidateQueries({ queryKey: ['cliente', 'home-feed'] });
         void invalidateSidebarCounts(queryClient);
     }, [queryClient]);
 

@@ -18,6 +18,26 @@ interface CanjeSuccessResponse {
 
 const CLOSE_ANIMATION_MS = 300;
 
+/** Códigos legacy: alfanumérico sin guion. */
+const LEGACY_CODE_PATTERN = /^[A-Z0-9]{3,40}$/;
+/** Códigos nuevos: prefijo de sucursal + guion + nombre (`AAAA-NOMBRE`). */
+const PREFIXED_CODE_PATTERN = /^[A-Z0-9]{4}-[A-Z0-9]{3,40}$/;
+
+function normalizePointsCode(code: string) {
+    return code.trim().toUpperCase();
+}
+
+function validatePointsCode(code: string): { ok: true; code: string } | { ok: false; error: string } {
+    const normalized = normalizePointsCode(code);
+    if (!normalized) {
+        return { ok: false, error: "Por favor ingresa el código del cupón" };
+    }
+    if (!LEGACY_CODE_PATTERN.test(normalized) && !PREFIXED_CODE_PATTERN.test(normalized)) {
+        return { ok: false, error: "Ingresá el código completo tal como figura en tu ticket" };
+    }
+    return { ok: true, code: normalized };
+}
+
 const CuponPuntosModal = () => {
     const [codigo, setCodigo] = useState("");
     const [showSuccess, setShowSuccess] = useState(false);
@@ -75,14 +95,15 @@ const CuponPuntosModal = () => {
     const handleSubmit = async (e?: React.FormEvent | React.KeyboardEvent) => {
         e?.preventDefault();
 
-        if (!codigo.trim()) {
-            setErrorMessage("Por favor ingresa el código del cupón");
+        const validation = validatePointsCode(codigo);
+        if (!validation.ok) {
+            setErrorMessage(validation.error);
             return;
         }
 
         try {
             const response = (await canjearCodigoPuntos({
-                cod_pun_publico: codigo.trim(),
+                cod_pun_publico: validation.code,
             })) as CanjeResponse;
 
             setSuccessData((response.data as CanjeSuccessResponse | undefined) ?? null);
@@ -132,7 +153,8 @@ const CuponPuntosModal = () => {
                     <div className="w-full space-y-3 sm:space-y-4">
                         <Input
                             label="Código"
-                            placeholder="Ej: ABC123XYZ"
+                            placeholder="Ej: PUNTOS123 o A1B2-PUNTOS100"
+                            helpText="Ingresá el código completo tal como figura en tu ticket."
                             value={codigo}
                             onChange={(e) => setCodigo(e.target.value.toUpperCase())}
                             error={errorMessage && !codigo.trim() ? "Campo requerido" : ""}

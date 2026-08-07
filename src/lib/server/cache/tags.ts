@@ -13,7 +13,10 @@ export const CACHE_TAGS = {
     sucursales: 'sucursales',
     sucursalesCliente: 'sucursales-cliente',
     tarjetas: 'tarjetas',
+    /** `GET /cliente/home/feed` — invalidate after coupon generate / tarjeta create. */
+    homeFeed: 'home-feed',
     rubros: 'rubros',
+
     historialTarjeta: (id: number) => `historial-tarjeta-${id}`,
     perfil: (userId: string) => `perfil-${userId}`,
     businessContext: 'business-context',

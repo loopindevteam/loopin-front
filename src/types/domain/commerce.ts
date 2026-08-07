@@ -5,6 +5,8 @@ export const sucursalUpdateRequestSchema = z
         suc_nom: z.string().trim().min(1).optional(),
         suc_dir: z.string().trim().min(1).optional(),
         suc_cel: z.string().trim().optional(),
+        suc_lat: z.number().finite().optional(),
+        suc_lng: z.number().finite().optional(),
         rub_id: z.number().int().positive().optional(),
         loc_id: z.number().int().positive().optional(),
         suc_relacion_puntos: z.coerce.number().positive().optional(),
@@ -16,7 +18,26 @@ export const sucursalUpdateRequestSchema = z
             .optional(),
         actualizacion_masiva_productos: z.boolean().optional(),
     })
-    .strict();
+    .strict()
+    .superRefine((data, ctx) => {
+        const touchedLocation =
+            data.suc_dir !== undefined ||
+            data.suc_lat !== undefined ||
+            data.suc_lng !== undefined;
+        if (!touchedLocation) return;
+
+        if (
+            data.suc_dir === undefined ||
+            data.suc_lat === undefined ||
+            data.suc_lng === undefined
+        ) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message:
+                    'Si modificás la ubicación, enviá dirección, latitud y longitud juntas.',
+            });
+        }
+    });
 
 export const sucursalUpdateResponseSchema = z.object({
     mensaje: z.string(),

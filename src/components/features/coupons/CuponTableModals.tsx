@@ -3,20 +3,19 @@
 import React from 'react';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import { CuponModalStep1 } from '@/components/modals/CuponModalPaso1';
-import { CuponModalStep2PromocionTipo } from '@/components/modals/CuponModalStep2PromocionTipo';
 import { CuponModalStep2Productos } from '@/components/modals/CuponModalStep2Productos';
 import { CuponModalStep3Promocion, CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData, CuponModalStep2Puntos } from '@/components/modals/CuponModalPaso2Puntos';
 import { UpdateEstadoCuponModal } from '@/components/modals/UpdateEstadoCuponModal';
+import { RecargarCuponModal, type RecargarCuponPayload } from '@/components/modals/RecargarCuponModal';
 import { PlanUpgradeRequiredDialog } from '@/components/business/plan';
 import type { PlanUpgradeRequiredPrompt } from '@/lib/business/plan';
-import { CuponView, PromocionSubtipo, TipoCupon } from '@/types/codigos';
+import { CuponView, TipoCupon } from '@/types/codigos';
 import { Product } from '@/types/product';
 
 export type CuponModalState =
     | 'none'
     | 'step1'
-    | 'step2-promo-tipo'
     | 'step2-productos'
     | 'step3-promocion'
     | 'step2-puntos';
@@ -26,11 +25,12 @@ export type CuponTableAsyncUi = {
     updateEstadoOpen: boolean;
     updatingEstado: boolean;
     deleteDialogOpen: boolean;
+    recargarOpen: boolean;
+    recargando: boolean;
 };
 
 interface CuponTableModalsProps {
     currentModal: CuponModalState;
-    promocionSubtipo: PromocionSubtipo | null;
     selectedProducto: Product | null;
     productosParaPromocion: Product[];
     loadingProductos: boolean;
@@ -39,12 +39,11 @@ interface CuponTableModalsProps {
     promocionProductosEmptyHint?: string;
     asyncUi: CuponTableAsyncUi;
     cuponToUpdateEstado: CuponView | null;
+    cuponToRecargar: CuponView | null;
     selectedCupon: CuponView | null;
     onCloseAllModals: () => void;
     onSelectTipoCupon: (tipo: TipoCupon) => void;
-    onBackFromPromoTipoToStep1: () => void;
-    onSelectPromocionSubtipo: (subtipo: PromocionSubtipo) => void;
-    onBackFromProductosToPromoTipo: () => void;
+    onBackFromProductosToStep1: () => void;
     onSelectProducto: (producto: Product) => void;
     onBackToStep2: () => void;
     onSubmitPromocion: (data: CreateCuponPromocionFormData) => Promise<void>;
@@ -52,6 +51,8 @@ interface CuponTableModalsProps {
     onSubmitPuntos: (data: CreateCuponPuntosFormData) => Promise<void>;
     onCloseUpdateEstadoModal: () => void;
     onConfirmUpdateEstado: (nuevoEstado: number) => Promise<void>;
+    onCloseRecargarModal: () => void;
+    onConfirmRecargar: (data: RecargarCuponPayload) => Promise<void>;
     onCloseDeleteDialog: () => void;
     onConfirmDelete: () => Promise<void>;
     planUpgradePrompt: PlanUpgradeRequiredPrompt | null;
@@ -60,7 +61,6 @@ interface CuponTableModalsProps {
 
 export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     currentModal,
-    promocionSubtipo,
     selectedProducto,
     productosParaPromocion,
     loadingProductos,
@@ -69,12 +69,11 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     promocionProductosEmptyHint,
     asyncUi,
     cuponToUpdateEstado,
+    cuponToRecargar,
     selectedCupon,
     onCloseAllModals,
     onSelectTipoCupon,
-    onBackFromPromoTipoToStep1,
-    onSelectPromocionSubtipo,
-    onBackFromProductosToPromoTipo,
+    onBackFromProductosToStep1,
     onSelectProducto,
     onBackToStep2,
     onSubmitPromocion,
@@ -82,6 +81,8 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     onSubmitPuntos,
     onCloseUpdateEstadoModal,
     onConfirmUpdateEstado,
+    onCloseRecargarModal,
+    onConfirmRecargar,
     onCloseDeleteDialog,
     onConfirmDelete,
     planUpgradePrompt,
@@ -95,21 +96,14 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onSelectTipo={onSelectTipoCupon}
             />
 
-            <CuponModalStep2PromocionTipo
-                isOpen={currentModal === 'step2-promo-tipo'}
-                onClose={onCloseAllModals}
-                onBack={onBackFromPromoTipoToStep1}
-                onSelectSubtipo={onSelectPromocionSubtipo}
-            />
-
             <CuponModalStep2Productos
                 isOpen={currentModal === 'step2-productos'}
                 onClose={onCloseAllModals}
-                onBack={onBackFromProductosToPromoTipo}
+                onBack={onBackFromProductosToStep1}
                 onNext={onSelectProducto}
                 productos={productosParaPromocion}
                 isLoading={loadingProductos || productosTableLoading}
-                stepBadge="PASO 3"
+                stepBadge="PASO 2"
                 stepSubtitle={promocionProductosStepSubtitle}
                 emptyListHint={promocionProductosEmptyHint}
             />
@@ -120,9 +114,8 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onBack={onBackToStep2}
                 onSubmit={onSubmitPromocion}
                 productoSeleccionado={selectedProducto}
-                promocionSubtipo={promocionSubtipo}
                 isLoading={asyncUi.creating}
-                stepBadge="PASO 4"
+                stepBadge="PASO 3"
             />
 
             <CuponModalStep2Puntos
@@ -139,6 +132,14 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onConfirm={onConfirmUpdateEstado}
                 cupon={cuponToUpdateEstado}
                 isLoading={asyncUi.updatingEstado}
+            />
+
+            <RecargarCuponModal
+                isOpen={asyncUi.recargarOpen}
+                onClose={onCloseRecargarModal}
+                onConfirm={onConfirmRecargar}
+                cupon={cuponToRecargar}
+                isLoading={asyncUi.recargando}
             />
 
             <ConfirmDialog

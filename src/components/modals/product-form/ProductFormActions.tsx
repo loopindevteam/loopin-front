@@ -22,6 +22,8 @@ interface ProductFormActionsProps {
     producto?: ProductoForEdit;
     isDirty?: boolean;
     isPublishing?: boolean;
+    /** Motivo por el que crear está bloqueado (p. ej. límite de plan para tipo cumpleaños). */
+    submitBlockedReason?: string | null;
     onClose: () => void;
     onPublish?: () => void;
     onPrepareSubmitIntent?: (intent: ProductSubmitIntent) => void;
@@ -34,6 +36,7 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
     producto,
     isDirty = false,
     isPublishing = false,
+    submitBlockedReason = null,
     onClose,
     onPublish,
     onPrepareSubmitIntent,
@@ -41,6 +44,7 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
     const { mounted, closing } = transition;
     const isEditing = mode === 'edit';
     const isBusy = busy.submitting || busy.loading || isPublishing;
+    const isCreateBlocked = !isEditing && Boolean(submitBlockedReason);
     const publication = producto ? resolveProductPublicationState(producto) : null;
     const canPublishFromModal = Boolean(
         isEditing && publication?.canPublish && onPublish && !isDirty
@@ -84,7 +88,8 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
                 <>
                     <button
                         type="submit"
-                        disabled={isBusy}
+                        disabled={isBusy || isCreateBlocked}
+                        title={isCreateBlocked ? submitBlockedReason ?? undefined : undefined}
                         className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5 sm:min-w-[10rem]')}
                         onClick={() => onPrepareSubmitIntent?.('publish')}
                     >
@@ -93,7 +98,8 @@ export const ProductFormActions: React.FC<ProductFormActionsProps> = ({
                     </button>
                     <button
                         type="submit"
-                        disabled={isBusy}
+                        disabled={isBusy || isCreateBlocked}
+                        title={isCreateBlocked ? submitBlockedReason ?? undefined : undefined}
                         className={cn(panelToolbarBtnClass('primary'), 'w-full gap-1.5 sm:w-auto sm:min-w-[10rem]')}
                         onClick={() => onPrepareSubmitIntent?.('draft')}
                     >

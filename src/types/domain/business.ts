@@ -22,7 +22,18 @@ export const businessGenerationRequestSchema = z.object({
         suc_cel: z.string().trim().min(1),
         rub_id: z.number().int().positive(),
         loc_id: z.number().int().positive(),
-    }).strict(),
+        suc_lat: z.number().finite().optional(),
+        suc_lng: z.number().finite().optional(),
+    }).strict().superRefine((data, ctx) => {
+        const hasLat = data.suc_lat !== undefined;
+        const hasLng = data.suc_lng !== undefined;
+        if (hasLat !== hasLng) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Latitud y longitud deben enviarse juntas.',
+            });
+        }
+    }),
     encargado: z.object({
         es_nom: z.string().trim().min(1),
         es_ape: z.string().trim().min(1),
@@ -38,6 +49,9 @@ export const businessGenerationResponseSchema = z.object({
     sucursal: z.object({
         suc_id: z.number().int().positive(),
         suc_nom: z.string(),
+        suc_codigo_publico: z.string().optional(),
+        suc_lat: z.number().finite().nullable().optional(),
+        suc_lng: z.number().finite().nullable().optional(),
     }).strict(),
     encargado: z.object({
         es_nom: z.string(),

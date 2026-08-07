@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import { Gift, IdCard } from "lucide-react";
+import { Gift } from "lucide-react";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import { MarcaSliderItem } from "@/components/MarcaSliderItem";
 import type { Sucursal } from "@/types/sucursal";
@@ -20,7 +20,6 @@ interface HeroMobileProps {
     tituloBloqueMarcas: string;
     sucursalesSlider: Sucursal[];
     goToPerfil: () => void;
-    goToCredencials: () => void;
     goToExplorar: () => void;
     handleGiftClick: () => void;
 }
@@ -32,7 +31,6 @@ export default function HeroMobile({
     tituloBloqueMarcas,
     sucursalesSlider,
     goToPerfil,
-    goToCredencials,
     goToExplorar,
     handleGiftClick,
 }: HeroMobileProps) {
@@ -88,37 +86,20 @@ export default function HeroMobile({
                         </div>
                         <span className="flex items-center justify-center gap-2">
                             {loadedSections.userData ? (
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={goToCredencials}
-                                        className={panelGlassBtnClass("default")}
-                                        aria-label="Credenciales"
-                                        title="Credenciales"
-                                    >
-                                        <IdCard size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleGiftClick}
-                                        className={panelGlassBtnClass("default")}
-                                        aria-label="Tengo un código de puntos"
-                                        title="Tengo un código de puntos"
-                                    >
-                                        <Gift size={16} />
-                                    </button>
-                                </>
+                                <button
+                                    type="button"
+                                    onClick={handleGiftClick}
+                                    className={panelGlassBtnClass("default")}
+                                    aria-label="Regalo de cumpleaños"
+                                    title="Regalo de cumpleaños"
+                                >
+                                    <Gift size={16} />
+                                </button>
                             ) : (
-                                <>
-                                    <SkeletonBox
-                                        className="h-9 w-9"
-                                        rounded="rounded-[var(--lp-radius-md)]"
-                                    />
-                                    <SkeletonBox
-                                        className="h-9 w-9"
-                                        rounded="rounded-[var(--lp-radius-md)]"
-                                    />
-                                </>
+                                <SkeletonBox
+                                    className="h-9 w-9"
+                                    rounded="rounded-[var(--lp-radius-md)]"
+                                />
                             )}
                         </span>
                     </div>

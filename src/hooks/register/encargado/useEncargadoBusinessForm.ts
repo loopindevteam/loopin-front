@@ -16,6 +16,8 @@ export function useEncargadoBusinessForm() {
                 suc_cel: '',
                 rub_id: 0,
                 loc_id: 0,
+                suc_lat: null,
+                suc_lng: null,
             },
         },
         mode: 'onChange',

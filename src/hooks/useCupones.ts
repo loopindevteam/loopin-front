@@ -9,6 +9,9 @@ import {
     CuponView,
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
+    CreateCuponPuntosResponse,
+    RecargarCuponRequest,
+    RecargarCuponResponse,
 } from '@/types/codigos';
 import { liveStaleTime } from '@/lib/react-query/queryConfig';
 import {
@@ -90,7 +93,9 @@ export interface UseCuponesReturn {
     setSearch: (search: string) => void;
     setCategoria: (categoria: number | null) => void;
     createCuponPromocion: (data: CreateCuponPromocionRequest) => Promise<void>;
-    createCuponPuntos: (data: CreateCuponPuntosRequest) => Promise<void>;
+    createCuponPuntos: (
+        data: CreateCuponPuntosRequest
+    ) => Promise<CreateCuponPuntosResponse>;
     updateCupon: (
         id: string,
         tipo: "promocional" | "puntos",
@@ -103,6 +108,11 @@ export interface UseCuponesReturn {
         nuevoEstado: number,
         tipo: "promocional" | "puntos"
     ) => Promise<void>;
+    recargarCupon: (
+        codId: number,
+        tipo: "promocional" | "puntos",
+        data: RecargarCuponRequest
+    ) => Promise<RecargarCuponResponse>;
 
     refreshPromocionales: () => Promise<void>;
     refreshPuntos: () => Promise<void>;
@@ -113,6 +123,7 @@ export interface UseCuponesReturn {
     isUpdating: boolean;
     isDeleting: boolean;
     isUpdatingEstado: boolean;
+    isRecargando: boolean;
     isRefreshing: boolean;
 
     // Servicio para uso externo

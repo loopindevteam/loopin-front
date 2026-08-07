@@ -19,13 +19,17 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { useSucEncargadoStore } from '@/stores/useSucEncargado';
 
 const puntosSchema = z.object({
     cod_pun_publico: z
         .string()
-        .min(3, 'El código debe tener al menos 3 caracteres')
-        .max(20, 'El código no puede exceder 20 caracteres')
-        .regex(/^[A-Z0-9]+$/, 'Solo se permiten letras mayúsculas y números'),
+        .min(3, 'El nombre debe tener al menos 3 caracteres')
+        .max(40, 'El nombre no puede exceder 40 caracteres')
+        .regex(
+            /^[A-Z0-9]+$/,
+            'Solo se permiten letras mayúsculas y números (sin guion)'
+        ),
     cod_pun_fecha_expiracion: z
         .string()
         .min(1, 'La fecha de expiración es requerida')
@@ -72,6 +76,8 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
     const openSession = useOpenSession(isOpen);
     const [isClosing] = useAdjustOnOpen(isOpen);
+    const suc = useSucEncargadoStore((s) => s.suc);
+    const codigoPublicoPrefix = suc?.suc_codigo_publico?.trim() || null;
 
     const defaultExpiry = (() => {
         const tomorrow = new Date();
@@ -115,15 +121,17 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
     const generateCode = () => {
         const pointsPart = 'PUNTOS';
         const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const code = `${pointsPart}${randomPart}`.slice(0, 15);
-        setValue('cod_pun_publico', code);
+        const code = `${pointsPart}${randomPart}`.slice(0, 40);
+        setValue('cod_pun_publico', code, { shouldValidate: true });
     };
 
     const handleFormSubmit = async (data: FormData) => {
         try {
             const submitData: CreateCuponPuntosFormData = {
                 cod_pun_publico: data.cod_pun_publico,
-                cod_pun_fecha_expiracion: new Date(data.cod_pun_fecha_expiracion).toISOString(),
+                cod_pun_fecha_expiracion: new Date(
+                    data.cod_pun_fecha_expiracion
+                ).toISOString(),
                 cod_pun_uso_max: data.cod_pun_uso_max,
                 cod_pun_cant: data.cod_pun_cant,
             };
@@ -132,12 +140,17 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
             reset();
             onClose();
         } catch (error) {
-            logger.error('Error al crear cupón de puntos', error, { category: 'api' });
+            logger.error('Error al crear cupón de puntos', error, {
+                category: 'api',
+            });
         }
     };
 
     const effectiveIsClosing = isClosing || hookIsClosing;
     const busy = isSubmitting || isLoading;
+    const previewCode = codigoPublicoPrefix
+        ? `${codigoPublicoPrefix}-${codigoValue.trim() || 'NOMBRE'}`
+        : codigoValue.trim() || 'TUCODIGO';
 
     if (!isOpen && !isMounted) return null;
 
@@ -169,11 +182,12 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                     isSubmitting={busy}
                     onGenerateCode={generateCode}
                     onSubmit={handleSubmit(handleFormSubmit)}
+                    codigoPublicoPrefix={codigoPublicoPrefix}
                 />
                 <CuponModalPaso2PuntosPreview
                     isMounted={isMounted}
                     effectiveIsClosing={effectiveIsClosing}
-                    codigoValue={codigoValue}
+                    codigoValue={previewCode}
                     puntosValue={puntosValue}
                     fechaValue={fechaValue}
                     usosValue={usosValue}
@@ -202,7 +216,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
                     <button
                         type="button"
                         onClick={handleSubmit(handleFormSubmit)}
-                        disabled={busy}
+                        disabled={busy || !codigoPublicoPrefix}
                         className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
                     >
                         {busy ? (

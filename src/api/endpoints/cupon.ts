@@ -1,6 +1,6 @@
 import { ApiClient } from '@/api/client';
 import { getErrorMessage } from '@/types/api-error';
-import { GenerarCodigoResponse, GenerarCodigoRequest, CodigoCliente, ApiResponsePromocional, ApiResponsePuntos, CodigoPromocional, CodigoPuntos, CreateCuponPromocionResponse, CreateCuponPromocionRequest, UpdateEstadoRequest, UpdateEstadoResponse, CreateCuponPuntosRequest, CreateCuponPuntosResponse, ApiResponseCumpleanos, CuponCumpleanos } from '@/types/codigos';
+import { GenerarCodigoResponse, GenerarCodigoRequest, CodigoCliente, ApiResponsePromocional, ApiResponsePuntos, CodigoPromocional, CodigoPuntos, CreateCuponPromocionResponse, CreateCuponPromocionRequest, UpdateEstadoRequest, UpdateEstadoResponse, CreateCuponPuntosRequest, CreateCuponPuntosResponse, ApiResponseCumpleanos, CuponCumpleanos, GetCumpleEncargadoResponse, RenovarCumpleRequest, RenovarCumpleResponse } from '@/types/codigos';
 
 export class CuponService {
     private api: ApiClient;
@@ -76,6 +76,26 @@ export class CuponService {
     async getCuponesCumpleanosArray(): Promise<CuponCumpleanos[]> {
         const response = await this.getCuponesCumpleanos();
         return response.cupones_cumpleanos ?? response.cupones_cumpleaños ?? [];
+    }
+
+    /**
+     * Producto tipo `3` (cumpleaños) y su cupón único de la sucursal, para encargado u operativo.
+     * Puede devolver 404 (sin producto/cupón todavía) o 409 (datos históricos duplicados).
+     */
+    async getCumpleEncargado(): Promise<GetCumpleEncargadoResponse> {
+        return this.api.get<GetCumpleEncargadoResponse>('/codigos_promocion/cumple/encargado');
+    }
+
+    /** Renueva código, usos y vigencia del cupón de cumpleaños. Exclusivo de encargado. */
+    async renovarCumple(data: RenovarCumpleRequest): Promise<RenovarCumpleResponse> {
+        try {
+            return await this.api.put<RenovarCumpleResponse>(
+                '/codigos_promocion/cumple/renovar',
+                data
+            );
+        } catch (error: unknown) {
+            throw new Error(getErrorMessage(error, 'Error al renovar el cupón de cumpleaños'));
+        }
     }
 
     // Métodos específicos por estado - PROMOCIONALES
@@ -183,12 +203,7 @@ export class CuponService {
      */
     async createCodigoPuntos(data: CreateCuponPuntosRequest): Promise<CreateCuponPuntosResponse> {
         try {
-            const response = await this.api.post('/codigos_puntos', data);
-            return {
-                success: true,
-                message: 'Cupón de puntos creado exitosamente',
-                data: response
-            };
+            return await this.api.post<CreateCuponPuntosResponse>('/codigos_puntos', data);
         } catch (error: unknown) {
             throw new Error(getErrorMessage(error, 'Error al crear el cupón de puntos'));
         }

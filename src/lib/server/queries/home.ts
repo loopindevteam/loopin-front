@@ -2,10 +2,10 @@ import type { CodigoCliente } from '@/types/codigos';
 import type { Tarjeta } from '@/types/canje';
 import type { Sucursal } from '@/types/sucursal';
 import type { Rubros } from '@/types/CategoriaProducto';
-import type { ProductoApiResponse } from '@/types/product';
+import type { HomeFeedResponse } from '@/types/domain/home-feed';
 import { getRubros } from './categorias';
 import { getCodigosActivosCliente } from './cupones-cliente';
-import { getProductosCatalogoGeneral } from './productos-cliente';
+import { getHomeFeed } from './home-feed';
 import { getSucursalesCliente, getSucursalesPublicas } from './sucursales';
 import { getTarjetasActivas } from './tarjetas';
 
@@ -14,7 +14,8 @@ export interface HomePageData {
     sucursalesCliente: Sucursal[];
     tarjetas: Tarjeta[];
     codigosActivos: CodigoCliente[];
-    productos: ProductoApiResponse;
+    /** Null when the feed request failed — client shows retry, never fake empty sections. */
+    homeFeed: HomeFeedResponse | null;
     rubros: Rubros[];
 }
 
@@ -24,14 +25,17 @@ export async function getHomePageData(token: string): Promise<HomePageData> {
         sucursalesCliente,
         tarjetas,
         codigosActivos,
-        productos,
+        homeFeedResult,
         rubros,
     ] = await Promise.all([
         getSucursalesPublicas(token),
         getSucursalesCliente(token),
         getTarjetasActivas(token),
         getCodigosActivosCliente(token),
-        getProductosCatalogoGeneral(token),
+        getHomeFeed(token).then(
+            (feed) => ({ ok: true as const, feed }),
+            () => ({ ok: false as const, feed: null })
+        ),
         getRubros(token),
     ]);
 
@@ -40,7 +44,7 @@ export async function getHomePageData(token: string): Promise<HomePageData> {
         sucursalesCliente,
         tarjetas,
         codigosActivos,
-        productos,
+        homeFeed: homeFeedResult.ok ? homeFeedResult.feed : null,
         rubros,
     };
 }

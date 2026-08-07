@@ -4,6 +4,8 @@ import type { BillingPlan } from '@/types/domain/billing';
 import type { SubscriptionStatus } from '@/types/domain/billing';
 import type { PlanContext } from '@/lib/business/plan';
 import { sortPlans } from '@/lib/business/plan';
+import PanelFeedback from '@/components/ui/PanelFeedback';
+import { CreditCard } from 'lucide-react';
 import PlanCard from './PlanCard';
 
 interface PlanPricingGridProps {
@@ -51,26 +53,23 @@ export default function PlanPricingGrid({
 
     if (isError) {
         return (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-                <p className="text-red-700 mb-4">No pudimos cargar los planes.</p>
-                {onRetry ? (
-                    <button
-                        type="button"
-                        onClick={onRetry}
-                        className="text-sm font-medium text-[var(--lp-color-action-primary)] underline"
-                    >
-                        Reintentar
-                    </button>
-                ) : null}
-            </div>
+            <PanelFeedback
+                variant="error"
+                title="No pudimos cargar los planes"
+                description="Revisá tu conexión e intentá de nuevo."
+                action={onRetry ? { label: 'Reintentar', onClick: onRetry } : undefined}
+            />
         );
     }
 
     if (plans.length === 0) {
         return (
-            <div className="rounded-lg border border-gray-200 bg-white p-8 text-center text-gray-500">
-                No hay planes disponibles en este momento.
-            </div>
+            <PanelFeedback
+                variant="empty"
+                icon={CreditCard}
+                title="No hay planes disponibles"
+                description="En este momento no hay planes para mostrar."
+            />
         );
     }
 

@@ -21,6 +21,7 @@ export async function createTarjetaAction(
         safeUpdateTags(
             CACHE_TAGS.tarjetas,
             CACHE_TAGS.sucursalesCliente,
+            CACHE_TAGS.homeFeed,
             CACHE_TAGS.dashboard
         );
         return result;

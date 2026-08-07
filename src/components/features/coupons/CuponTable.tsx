@@ -8,13 +8,15 @@ import { Product } from '@/types/product';
 import { createCuponColumns } from './CuponColumns';
 import { CuponTableToolbar } from './CuponTableToolbar';
 import { CuponTableModals } from './CuponTableModals';
+import { CumpleanosConfigPanel } from './CumpleanosConfigPanel';
 import { useCuponTableFlow } from './useCuponTableFlow';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { resolveCuponPlanLimitCode } from '@/lib/business/plan';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
 import { getEstadoLabel } from './cuponTableConstants';
-import { useProductos } from '@/hooks/useProductos';
+import { useProductosSucursalQuery } from '@/hooks/useProductosSucursalQuery';
+import { buildCumpleanosProductoNombres } from '@/lib/lists/unifyCupones';
 import { AlertCircle } from 'lucide-react';
 
 interface CuponTableProps extends UseCuponesConfig {
@@ -51,14 +53,21 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         createCuponPromocion,
         createCuponPuntos,
         updateEstadoCupon,
+        recargarCupon,
         isCreating,
         isUpdatingEstado,
+        isRecargando,
     } = useCupones(cuponesConfig as UseCuponesConfig);
 
-    const { tableConfig: productosTable } = useProductos({ mode: 'sucursal' });
+    const { tableConfig: productosTable, allProductos } = useProductosSucursalQuery();
     const { canManageBusiness } = useEncargadoCapabilities();
     const cuponLimitCode = resolveCuponPlanLimitCode(tipoVista);
     const cuponLimitGate = usePlanLimitGate(cuponLimitCode);
+
+    const cumpleanosProductoNombres = React.useMemo(
+        () => buildCumpleanosProductoNombres(allProductos ?? []),
+        [allProductos]
+    );
 
     const flow = useCuponTableFlow({
         tipoVista,
@@ -72,12 +81,20 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         createCuponPromocion,
         createCuponPuntos,
         updateEstadoCupon,
+        recargarCupon,
         productosTableData: productosTable.data,
     });
 
     const columns = React.useMemo(
-        () => createCuponColumns(flow.handleEdit, flow.handleDelete, canManageBusiness),
-        [flow.handleEdit, flow.handleDelete, canManageBusiness]
+        () =>
+            createCuponColumns(
+                flow.handleEdit,
+                flow.handleDelete,
+                canManageBusiness,
+                canManageBusiness ? flow.handleOpenRecargar : undefined,
+                cumpleanosProductoNombres
+            ),
+        [flow.handleEdit, flow.handleDelete, flow.handleOpenRecargar, canManageBusiness, cumpleanosProductoNombres]
     );
 
     const estadoActual = flow.getEstadoActual();
@@ -88,6 +105,9 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 <PlanLimitBanner limitGate={cuponLimitGate} />
                 <PlanInlineLimitAlerts />
             </div>
+
+            <CumpleanosConfigPanel className="mb-4" />
+
             <CuponTableToolbar
                 tipoVista={tipoVista}
                 setTipoVista={setTipoVista}
@@ -138,7 +158,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 
             <CuponTableModals
                 currentModal={flow.currentModal}
-                promocionSubtipo={flow.promocionSubtipo}
                 selectedProducto={flow.selectedProducto}
                 productosParaPromocion={flow.productosParaPromocion}
                 loadingProductos={loadingProductos}
@@ -150,14 +169,15 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                     updateEstadoOpen: flow.isUpdateEstadoModalOpen,
                     updatingEstado: isUpdatingEstado,
                     deleteDialogOpen: flow.isDeleteDialogOpen,
+                    recargarOpen: flow.isRecargarModalOpen,
+                    recargando: isRecargando,
                 }}
                 cuponToUpdateEstado={flow.cuponToUpdateEstado}
+                cuponToRecargar={flow.cuponToRecargar}
                 selectedCupon={flow.selectedCupon}
                 onCloseAllModals={flow.handleCloseAllModals}
                 onSelectTipoCupon={flow.handleSelectTipoCupon}
-                onBackFromPromoTipoToStep1={flow.handleBackFromPromoTipoToStep1}
-                onSelectPromocionSubtipo={flow.handleSelectPromocionSubtipo}
-                onBackFromProductosToPromoTipo={flow.handleBackFromProductosToPromoTipo}
+                onBackFromProductosToStep1={flow.handleBackFromProductosToStep1}
                 onSelectProducto={flow.handleSelectProducto}
                 onBackToStep2={flow.handleBackToStep2}
                 onSubmitPromocion={flow.handleSubmitPromocion}
@@ -165,6 +185,8 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSubmitPuntos={flow.handleSubmitPuntos}
                 onCloseUpdateEstadoModal={flow.handleCloseUpdateEstadoModal}
                 onConfirmUpdateEstado={flow.handleConfirmUpdateEstado}
+                onCloseRecargarModal={flow.handleCloseRecargarModal}
+                onConfirmRecargar={flow.handleConfirmRecargar}
                 onCloseDeleteDialog={flow.handleCloseDeleteDialog}
                 onConfirmDelete={flow.handleConfirmDelete}
                 planUpgradePrompt={flow.planUpgradePrompt}

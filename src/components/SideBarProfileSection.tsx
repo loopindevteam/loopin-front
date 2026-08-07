@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Gift, IdCard, LogOut, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Gift, Ticket, LogOut, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useAvatarPreference } from "@/hooks/useAvatarPreference";
 import { panelGlassBtnClass } from "@/lib/ui/panelChrome";
 
@@ -10,8 +10,8 @@ interface SideBarProfileSectionProps {
     nombreCompleto: string;
     goToPerfil: () => void;
     toggleSidebar: () => void;
+    handleOpenBirthdayModal: () => void;
     handleOpenCuponModal: () => void;
-    goToCredencials: () => void;
     handleLogout: () => void;
     collapseIcon?: "chevron-left" | "x";
 }
@@ -21,8 +21,8 @@ export default function SideBarProfileSection({
     nombreCompleto,
     goToPerfil,
     toggleSidebar,
+    handleOpenBirthdayModal,
     handleOpenCuponModal,
-    goToCredencials,
     handleLogout,
     collapseIcon = "chevron-left",
 }: SideBarProfileSectionProps) {
@@ -46,6 +46,26 @@ export default function SideBarProfileSection({
                         sizes="36px"
                         className="h-full w-full object-cover"
                     />
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleOpenBirthdayModal}
+                    className={panelGlassBtnClass("default")}
+                    aria-label="Regalo de cumpleaños"
+                    title="Regalo de cumpleaños"
+                >
+                    <Gift size={16} />
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleOpenCuponModal}
+                    className={panelGlassBtnClass("default")}
+                    aria-label="Tengo un código de puntos"
+                    title="Tengo un código de puntos"
+                >
+                    <Ticket size={16} />
                 </button>
 
                 <button
@@ -99,20 +119,21 @@ export default function SideBarProfileSection({
                 <div className="flex w-full gap-2">
                     <button
                         type="button"
-                        onClick={handleOpenCuponModal}
+                        onClick={handleOpenBirthdayModal}
                         className={`shrink-0 ${panelGlassBtnClass("default")}`}
-                        aria-label="Tengo un código de puntos"
-                        title="Tengo un código de puntos"
+                        aria-label="Regalo de cumpleaños"
+                        title="Regalo de cumpleaños"
                     >
                         <Gift size={16} />
                     </button>
                     <button
                         type="button"
-                        onClick={goToCredencials}
+                        onClick={handleOpenCuponModal}
                         className={`min-w-0 flex-1 ${panelGlassBtnClass("default")}`}
+                        aria-label="Tengo un código de puntos"
                     >
-                        <IdCard size={16} />
-                        Credenciales
+                        <Ticket size={16} />
+                        Tengo un código
                     </button>
                 </div>
 

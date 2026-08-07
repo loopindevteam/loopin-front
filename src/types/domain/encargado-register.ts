@@ -25,8 +25,20 @@ export const encargadoBusinessFormSchema = z
                 suc_cel: z.string().trim().min(1),
                 rub_id: z.number().int().positive(),
                 loc_id: z.number().int().positive(),
+                suc_lat: z.number().finite().nullable().optional(),
+                suc_lng: z.number().finite().nullable().optional(),
             })
-            .strict(),
+            .strict()
+            .superRefine((data, ctx) => {
+                const hasLat = typeof data.suc_lat === 'number';
+                const hasLng = typeof data.suc_lng === 'number';
+                if (hasLat !== hasLng) {
+                    ctx.addIssue({
+                        code: z.ZodIssueCode.custom,
+                        message: 'Latitud y longitud deben ir juntas.',
+                    });
+                }
+            }),
     })
     .strict();
 

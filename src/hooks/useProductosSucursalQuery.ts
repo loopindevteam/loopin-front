@@ -42,6 +42,8 @@ export interface UseProductosSucursalQueryConfig {
 
 export interface UseProductosSucursalQueryReturn {
     tableConfig: TableConfig<Product>;
+    /** Lista completa de la sucursal sin paginar (p. ej. para cruzar por `pro_tip_id`). */
+    allProductos: Product[];
     setLimite: (limite: number) => void;
     goNext: (siguienteCursor: number) => void;
     goPrev: () => void;
@@ -426,6 +428,7 @@ export const useProductosSucursalQuery = (
 
     return {
         tableConfig,
+        allProductos: serverData,
         setLimite,
         goNext,
         goPrev,

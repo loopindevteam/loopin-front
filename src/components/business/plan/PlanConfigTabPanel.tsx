@@ -9,7 +9,7 @@ import {
     getPlanLimitLabel,
     sortPlans,
 } from '@/lib/business/plan';
-import type { BillingPlan } from '@/types/domain/billing';
+import PanelFeedback from '@/components/ui/PanelFeedback';
 import PlanCard from './PlanCard';
 import SubscriptionStatusPanel from './SubscriptionStatusPanel';
 import PlanLimitUsagePanel from './PlanLimitUsagePanel';
@@ -92,16 +92,12 @@ export function PlanBillingSummary() {
 
     if (isError || !context) {
         return (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-                <p className="text-red-700 mb-4">No pudimos cargar tu plan.</p>
-                <button
-                    type="button"
-                    onClick={() => void refetch()}
-                    className="text-sm font-medium text-[var(--lp-color-action-primary)] underline"
-                >
-                    Reintentar
-                </button>
-            </div>
+            <PanelFeedback
+                variant="error"
+                title="No pudimos cargar tu plan"
+                description="Revisá tu conexión e intentá de nuevo."
+                action={{ label: 'Reintentar', onClick: () => void refetch() }}
+            />
         );
     }
 

@@ -28,6 +28,7 @@ export async function generarCodigoClienteAction(
             CACHE_TAGS.cuponesCliente,
             CACHE_TAGS.tarjetas,
             CACHE_TAGS.productos,
+            CACHE_TAGS.homeFeed,
             CACHE_TAGS.dashboard
         );
         return result;

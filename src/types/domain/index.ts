@@ -4,6 +4,7 @@ export * from './codigos';
 export * from './CategoriaProducto';
 export * from './dashboard';
 export * from './dashboardMetrics';
+export * from './home-feed';
 export * from './location';
 export * from './menu';
 export * from './product';

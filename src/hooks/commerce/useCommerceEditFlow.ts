@@ -118,6 +118,31 @@ export function useCommerceEditFlow() {
 
     const resolveSaveError = (error: unknown): string => {
         if (error instanceof ApiDomainError) {
+            const code =
+                error.detail &&
+                typeof error.detail === 'object' &&
+                typeof (error.detail as { code?: unknown }).code === 'string'
+                    ? (error.detail as { code: string }).code
+                    : null;
+
+            if (code === 'LOCATION_FIELDS_REQUIRED') {
+                return 'Si modificás la ubicación, enviá dirección, latitud y longitud juntas.';
+            }
+            if (code === 'COORDINATES_CANNOT_BE_CLEARED') {
+                return 'No se pueden borrar las coordenadas una vez cargadas. Actualizá el pin con una nueva ubicación.';
+            }
+            if (code === 'COORDINATES_PAIR_REQUIRED') {
+                return 'Latitud y longitud deben enviarse juntas.';
+            }
+            if (code === 'INVALID_ADDRESS') {
+                return 'La dirección del pin no es válida.';
+            }
+            if (code === 'INVALID_LATITUDE') {
+                return 'La latitud no es válida.';
+            }
+            if (code === 'INVALID_LONGITUDE') {
+                return 'La longitud no es válida.';
+            }
             if (
                 error.status === 400 &&
                 /solicitud|revisi[oó]n/i.test(error.message)

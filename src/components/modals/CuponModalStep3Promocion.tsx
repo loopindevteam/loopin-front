@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { ArrowLeft, Percent } from 'lucide-react';
 import { Product } from '@/types/product';
-import { PromocionSubtipo } from '@/types/codigos';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
@@ -86,11 +85,6 @@ function defaultExpiryLocalPlusDays(days: number): string {
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
-function defaultExpiryDec31SameYearLocal(): string {
-    const y = new Date().getFullYear();
-    return `${y}-12-31T23:59`;
-}
-
 export interface CreateCuponPromocionFormData {
     pro_id: number;
     cod_prom_nom: string;
@@ -106,8 +100,6 @@ export interface CuponModalStep3PromocionProps {
     onBack: () => void;
     onSubmit: (data: CreateCuponPromocionFormData) => Promise<void>;
     productoSeleccionado: Product | null;
-    /** Define vigencia por defecto (cumpleaños → 31/12; descuento → +30 días) */
-    promocionSubtipo?: PromocionSubtipo | null;
     isLoading?: boolean;
     stepBadge?: string;
 }
@@ -118,7 +110,6 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     onBack,
     onSubmit,
     productoSeleccionado,
-    promocionSubtipo = null,
     isLoading = false,
     stepBadge = 'PASO 3'
 }) => {
@@ -165,7 +156,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     const fechaValue = watch('cod_prom_fecha_expiracion');
     const usosValue = watch('cod_prom_uso_max');
 
-    const resetKey = `${openSession}:${productoSeleccionado?.pro_id ?? 0}:${promocionSubtipo ?? ''}`;
+    const resetKey = `${openSession}:${productoSeleccionado?.pro_id ?? 0}`;
     const prevResetKeyRef = useRef(resetKey);
     if (resetKey !== prevResetKeyRef.current) {
         prevResetKeyRef.current = resetKey;
@@ -178,11 +169,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
                 productoSeleccionado.pro_tyc !== 'Sin términos y condiciones'
             ),
         });
-        const expiryDefault =
-            promocionSubtipo === 'cumpleanos'
-                ? defaultExpiryDec31SameYearLocal()
-                : defaultExpiryLocalPlusDays(30);
-        setValue('cod_prom_fecha_expiracion', expiryDefault);
+        setValue('cod_prom_fecha_expiracion', defaultExpiryLocalPlusDays(30));
         setValue('cod_prom_uso_max', 100);
 
         const productHasTerms = productoSeleccionado?.pro_tyc &&

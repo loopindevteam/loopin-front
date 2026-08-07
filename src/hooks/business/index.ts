@@ -6,4 +6,5 @@ export * from './usePublication';
 export * from './billingPolling';
 export * from './useCachedQueryPaginationTotal';
 export * from './usePlanLimitGate';
+export * from './useHardPlanLimitGate';
 export * from './useAccountStatusStrip';

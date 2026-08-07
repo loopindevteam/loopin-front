@@ -3,10 +3,17 @@
 import type {
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
+    CreateCuponPuntosResponse,
+    RecargarCuponPromocionResponse,
+    RecargarCuponPuntosResponse,
+    RecargarCuponRequest,
     UpdateEstadoRequest,
     UpdateEstadoResponse,
+    GetCumpleEncargadoResponse,
+    RenovarCumpleRequest,
+    RenovarCumpleResponse,
 } from '@/types/codigos';
-import { requireRole } from '@/lib/server/auth/requireAuth';
+import { requireAnyRole, requireRole } from '@/lib/server/auth/requireAuth';
 import { serverFetch } from '@/lib/server/api/serverFetch';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
 import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
@@ -33,10 +40,10 @@ export async function createCuponPromocionAction(
 
 export async function createCuponPuntosAction(
     data: CreateCuponPuntosRequest
-): Promise<ActionResult<unknown>> {
+): Promise<ActionResult<CreateCuponPuntosResponse>> {
     const session = await requireRole('encargado');
     return toActionResult(async () => {
-        const result = await serverFetch('/codigos_puntos', {
+        const result = await serverFetch<CreateCuponPuntosResponse>('/codigos_puntos', {
             method: 'POST',
             token: session.token,
             body: JSON.stringify(data),
@@ -71,6 +78,83 @@ export async function updateEstadoPuntosAction(
     return toActionResult(async () => {
         const result = await serverFetch<UpdateEstadoResponse>(
             '/codigos_puntos/update_estado',
+            {
+                method: 'PUT',
+                token: session.token,
+                body: JSON.stringify(data),
+            }
+        );
+        revalidateCuponTags();
+        return result;
+    });
+}
+
+/** No admite cupones de cumpleaños; el backend responde 409 (deben renovarse desde su endpoint). */
+export async function recargarCuponPromocionAction(
+    codPromId: number,
+    data: RecargarCuponRequest
+): Promise<ActionResult<RecargarCuponPromocionResponse>> {
+    const session = await requireRole('encargado');
+    return toActionResult(async () => {
+        const result = await serverFetch<RecargarCuponPromocionResponse>(
+            `/codigos_promocion/${codPromId}/recargar`,
+            {
+                method: 'PATCH',
+                token: session.token,
+                body: JSON.stringify(data),
+            }
+        );
+        revalidateCuponTags();
+        return result;
+    });
+}
+
+export async function recargarCuponPuntosAction(
+    codPunId: number,
+    data: RecargarCuponRequest
+): Promise<ActionResult<RecargarCuponPuntosResponse>> {
+    const session = await requireRole('encargado');
+    return toActionResult(async () => {
+        const result = await serverFetch<RecargarCuponPuntosResponse>(
+            `/codigos_puntos/${codPunId}/recargar`,
+            {
+                method: 'PATCH',
+                token: session.token,
+                body: JSON.stringify(data),
+            }
+        );
+        revalidateCuponTags();
+        return result;
+    });
+}
+
+/**
+ * Producto tipo `3` (cumpleaños) y su cupón único de la sucursal, derivados del token.
+ * Admite encargado u operativo. El backend responde 404 si falta producto/cupón y
+ * 409 si hay más de uno por datos históricos.
+ */
+export async function getCumpleEncargadoAction(): Promise<
+    ActionResult<GetCumpleEncargadoResponse>
+> {
+    const session = await requireAnyRole(['encargado', 'operativo']);
+    return toActionResult(async () => {
+        return serverFetch<GetCumpleEncargadoResponse>('/codigos_promocion/cumple/encargado', {
+            token: session.token,
+        });
+    });
+}
+
+/**
+ * Renueva código, usos y vigencia del cupón de cumpleaños. Exclusivo de encargado:
+ * activa el cupón de inmediato pero no publica ni modifica el producto.
+ */
+export async function renovarCumpleAction(
+    data: RenovarCumpleRequest
+): Promise<ActionResult<RenovarCumpleResponse>> {
+    const session = await requireRole('encargado');
+    return toActionResult(async () => {
+        const result = await serverFetch<RenovarCumpleResponse>(
+            '/codigos_promocion/cumple/renovar',
             {
                 method: 'PUT',
                 token: session.token,

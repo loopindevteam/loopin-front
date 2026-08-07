@@ -3,10 +3,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
     CuponView,
-    PromocionSubtipo,
     TipoCupon,
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
+    CreateCuponPuntosResponse,
+    RecargarCuponRequest,
+    RecargarCuponResponse,
 } from '@/types/codigos';
 import { Product, isProductoTipoCumpleanos } from '@/types/product';
 import { useToast } from '@/hooks/useToast';
@@ -18,8 +20,10 @@ import {
     resolvePlanUpgradeRequiredPrompt,
     type PlanUpgradeRequiredPrompt,
 } from '@/lib/business/plan';
+import { usePlanEcosystem } from '@/components/business/plan';
 import { CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData } from '@/components/modals/CuponModalPaso2Puntos';
+import type { RecargarCuponPayload } from '@/components/modals/RecargarCuponModal';
 import { ESTADO_OPTIONS, parseEstadoCuponEncargado } from './cuponTableConstants';
 import { CuponModalState } from './CuponTableModals';
 
@@ -33,8 +37,15 @@ export interface UseCuponTableFlowParams {
     refreshPromocionales: () => Promise<void>;
     refreshPuntos: () => Promise<void>;
     createCuponPromocion: (data: CreateCuponPromocionRequest) => Promise<void>;
-    createCuponPuntos: (data: CreateCuponPuntosRequest) => Promise<void>;
+    createCuponPuntos: (
+        data: CreateCuponPuntosRequest
+    ) => Promise<CreateCuponPuntosResponse>;
     updateEstadoCupon: (codId: number, nuevoEstado: number, tipo: CuponView['tipo']) => Promise<void>;
+    recargarCupon: (
+        codId: number,
+        tipo: CuponView['tipo'],
+        data: RecargarCuponRequest
+    ) => Promise<RecargarCuponResponse>;
     productosTableData: Product[];
 }
 
@@ -50,76 +61,55 @@ export function useCuponTableFlow({
     createCuponPromocion,
     createCuponPuntos,
     updateEstadoCupon,
+    recargarCupon,
     productosTableData,
 }: UseCuponTableFlowParams) {
     const { showToast } = useToast();
+    const { refreshCompliance } = usePlanEcosystem();
 
     const [currentModal, setCurrentModal] = useState<CuponModalState>('none');
-    const [promocionSubtipo, setPromocionSubtipo] = useState<PromocionSubtipo | null>(null);
     const [selectedProducto, setSelectedProducto] = useState<Product | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [selectedCupon, setSelectedCupon] = useState<CuponView | null>(null);
     const [isUpdateEstadoModalOpen, setIsUpdateEstadoModalOpen] = useState(false);
     const [cuponToUpdateEstado, setCuponToUpdateEstado] = useState<CuponView | null>(null);
+    const [isRecargarModalOpen, setIsRecargarModalOpen] = useState(false);
+    const [cuponToRecargar, setCuponToRecargar] = useState<CuponView | null>(null);
     const [planUpgradePrompt, setPlanUpgradePrompt] =
         useState<PlanUpgradeRequiredPrompt | null>(null);
 
-    /** Cumpleaños: solo `pro_tip_id === 3`. Descuento: todos menos tipo 3. */
-    const productosParaPromocion = useMemo(() => {
-        if (!promocionSubtipo) return productosTableData;
-        if (promocionSubtipo === 'cumpleanos') {
-            return productosTableData.filter(isProductoTipoCumpleanos);
-        }
-        return productosTableData.filter((p) => !isProductoTipoCumpleanos(p));
-    }, [productosTableData, promocionSubtipo]);
+    /** El producto tipo `3` (cumpleaños) tiene su propio flujo de configuración; se excluye siempre. */
+    const productosParaPromocion = useMemo(
+        () => productosTableData.filter((p) => !isProductoTipoCumpleanos(p)),
+        [productosTableData]
+    );
 
     const promocionProductosStepSubtitle =
-        promocionSubtipo === 'cumpleanos'
-            ? 'Solo productos tipo regalo (cumpleaños). Elegí uno para el cupón.'
-            : promocionSubtipo === 'descuento'
-              ? 'Productos con descuento (se excluyen los solo regalo). Elegí uno.'
-              : undefined;
+        'Productos con descuento (se excluyen los solo regalo). Elegí uno.';
 
     const promocionProductosEmptyHint =
-        promocionSubtipo === 'cumpleanos'
-            ? 'No hay productos regalo en esta sucursal. Creá uno con tipo cumpleaños o revisá el catálogo.'
-            : promocionSubtipo === 'descuento'
-              ? 'No hay productos disponibles para descuento en esta sucursal.'
-              : undefined;
+        'No hay productos disponibles para descuento en esta sucursal.';
 
     const handleNuevoCupon = () => {
         setCurrentModal('step1');
-        setPromocionSubtipo(null);
         setSelectedProducto(null);
     };
 
     const handleSelectTipoCupon = (tipo: TipoCupon) => {
         if (tipo === 'promocion') {
-            setCurrentModal('step2-promo-tipo');
+            setCurrentModal('step2-productos');
         } else {
             setCurrentModal('step2-puntos');
         }
     };
 
-    const handleSelectPromocionSubtipo = (subtipo: PromocionSubtipo) => {
-        setPromocionSubtipo(subtipo);
-        setCurrentModal('step2-productos');
-    };
-
-    const handleBackFromPromoTipoToStep1 = () => {
-        setCurrentModal('step1');
-        setPromocionSubtipo(null);
-        setSelectedProducto(null);
-    };
-
     const handleBackToStep1 = () => {
         setCurrentModal('step1');
-        setPromocionSubtipo(null);
         setSelectedProducto(null);
     };
 
-    const handleBackFromProductosToPromoTipo = () => {
-        setCurrentModal('step2-promo-tipo');
+    const handleBackFromProductosToStep1 = () => {
+        setCurrentModal('step1');
         setSelectedProducto(null);
     };
 
@@ -134,7 +124,7 @@ export function useCuponTableFlow({
 
     const openPlanUpgradeIfNeeded = (
         error: unknown,
-        context: 'cupon_promocion' | 'cupon_puntos' | 'cupon_cumpleanos'
+        context: 'cupon_promocion' | 'cupon_puntos'
     ): boolean => {
         const prompt = resolvePlanUpgradeRequiredPrompt(error, context);
         if (!prompt) return false;
@@ -153,7 +143,7 @@ export function useCuponTableFlow({
      */
     const resolveAndToastCuponError = (
         error: unknown,
-        limitContext: 'cupon_promocion' | 'cupon_puntos' | 'cupon_cumpleanos',
+        limitContext: 'cupon_promocion' | 'cupon_puntos',
         fallbackMessage: string
     ): void => {
         if (openPlanUpgradeIfNeeded(error, limitContext)) return;
@@ -162,8 +152,7 @@ export function useCuponTableFlow({
     };
 
     const handleSubmitPromocion = async (data: CreateCuponPromocionFormData) => {
-        const limitContext =
-            promocionSubtipo === 'cumpleanos' ? 'cupon_cumpleanos' : 'cupon_promocion';
+        const limitContext = 'cupon_promocion' as const;
         try {
             const requestData: CreateCuponPromocionRequest = {
                 pro_id: data.pro_id,
@@ -178,7 +167,6 @@ export function useCuponTableFlow({
             await createCuponPromocion(requestData);
 
             setCurrentModal('none');
-            setPromocionSubtipo(null);
             setSelectedProducto(null);
 
             showToast('Cupón promocional creado exitosamente', 'success', 400);
@@ -202,12 +190,14 @@ export function useCuponTableFlow({
                 cod_pun_cant: data.cod_pun_cant,
             };
 
-            await createCuponPuntos(requestData);
+            const result = await createCuponPuntos(requestData);
+            const codigoCompleto =
+                result?.codigo_cupon?.trim() || data.cod_pun_publico;
 
             setCurrentModal('none');
 
             showToast(
-                `Cupón de puntos "${data.cod_pun_publico}" creado exitosamente`,
+                `Cupón de puntos "${codigoCompleto}" creado exitosamente`,
                 'success',
                 400
             );
@@ -224,7 +214,6 @@ export function useCuponTableFlow({
 
     const handleCloseAllModals = () => {
         setCurrentModal('none');
-        setPromocionSubtipo(null);
         setSelectedProducto(null);
         setPlanUpgradePrompt(null);
     };
@@ -273,6 +262,58 @@ export function useCuponTableFlow({
     const handleCloseUpdateEstadoModal = () => {
         setIsUpdateEstadoModalOpen(false);
         setCuponToUpdateEstado(null);
+    };
+
+    const handleOpenRecargar = useCallback((cupon: CuponView) => {
+        setCuponToRecargar(cupon);
+        setIsRecargarModalOpen(true);
+    }, []);
+
+    const handleCloseRecargarModal = () => {
+        setIsRecargarModalOpen(false);
+        setCuponToRecargar(null);
+    };
+
+    const handleConfirmRecargar = async (data: RecargarCuponPayload) => {
+        if (!cuponToRecargar) return;
+
+        if (!cuponToRecargar.cod_id) {
+            showToast('No se puede recargar: falta el ID del cupón', 'error', 200);
+            return;
+        }
+
+        try {
+            await recargarCupon(Number(cuponToRecargar.cod_id), cuponToRecargar.tipo, data);
+
+            setIsRecargarModalOpen(false);
+            setCuponToRecargar(null);
+
+            showToast(
+                `Se agregaron ${data.usos_a_agregar} usos al cupón "${cuponToRecargar.codigo_publico}"`,
+                'success',
+                400
+            );
+
+            // La recarga puede reactivar un cupón vencido/agotado y afectar los límites del plan;
+            // best-effort, no debe romper el flujo si falla (mismo patrón que otras mutations de plan).
+            try {
+                await refreshCompliance();
+            } catch (complianceError) {
+                logger.error('Error refreshing compliance after recarga', complianceError, {
+                    category: 'api',
+                });
+            }
+        } catch (recargaError: unknown) {
+            logger.error('Error recargando cupón', recargaError, { category: 'api' });
+            const limitContext =
+                cuponToRecargar.tipo === 'puntos' ? 'cupon_puntos' : 'cupon_promocion';
+            resolveAndToastCuponError(
+                recargaError,
+                limitContext,
+                'Error al recargar el cupón'
+            );
+            throw recargaError;
+        }
     };
 
     const handleEdit = useCallback((cupon: CuponView) => {
@@ -347,22 +388,21 @@ export function useCuponTableFlow({
 
     return {
         currentModal,
-        promocionSubtipo,
         selectedProducto,
         isDeleteDialogOpen,
         selectedCupon,
         isUpdateEstadoModalOpen,
         cuponToUpdateEstado,
+        isRecargarModalOpen,
+        cuponToRecargar,
         planUpgradePrompt,
         productosParaPromocion,
         promocionProductosStepSubtitle,
         promocionProductosEmptyHint,
         handleNuevoCupon,
         handleSelectTipoCupon,
-        handleSelectPromocionSubtipo,
-        handleBackFromPromoTipoToStep1,
         handleBackToStep1,
-        handleBackFromProductosToPromoTipo,
+        handleBackFromProductosToStep1,
         handleBackToStep2,
         handleSelectProducto,
         handleSubmitPromocion,
@@ -371,6 +411,9 @@ export function useCuponTableFlow({
         handleClosePlanUpgradeDialog,
         handleConfirmUpdateEstado,
         handleCloseUpdateEstadoModal,
+        handleOpenRecargar,
+        handleCloseRecargarModal,
+        handleConfirmRecargar,
         handleEdit,
         handleDelete,
         handleConfirmDelete,

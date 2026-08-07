@@ -9,6 +9,9 @@ type OsmMapEmbedProps = {
     address: string;
     title: string;
     className?: string;
+    /** Si vienen ambos, se usan directo y no se geocodifica la dirección. */
+    lat?: number | null;
+    lng?: number | null;
 };
 
 function buildOsmEmbedUrl({ lat, lon }: Coords): string {
@@ -30,19 +33,47 @@ function buildGoogleMapsSearchUrl(address: string): string {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
+function buildGoogleMapsCoordsUrl({ lat, lon }: Coords): string {
+    return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+}
+
 /**
  * Mapa embebido gratis (OpenStreetMap + Nominatim). Sin API key ni facturación.
+ * Preferí `lat`/`lng` cuando existan; si ambos son null/undefined no se debe
+ * usar este componente para “inventar” un pin.
  */
-export function OsmMapEmbed({ address, title, className = "" }: OsmMapEmbedProps) {
-    const [coords, setCoords] = useState<Coords | null>(null);
+export function OsmMapEmbed({
+    address,
+    title,
+    className = "",
+    lat,
+    lng,
+}: OsmMapEmbedProps) {
+    const hasProvidedCoords =
+        typeof lat === "number" &&
+        Number.isFinite(lat) &&
+        typeof lng === "number" &&
+        Number.isFinite(lng);
+
+    const [coords, setCoords] = useState<Coords | null>(
+        hasProvidedCoords ? { lat: lat!, lon: lng! } : null
+    );
     const [failed, setFailed] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!hasProvidedCoords);
 
     useEffect(() => {
+        if (hasProvidedCoords) {
+            setCoords({ lat: lat!, lon: lng! });
+            setFailed(false);
+            setLoading(false);
+            return;
+        }
+
         const query = address.trim();
         if (!query) {
             setFailed(true);
             setLoading(false);
+            setCoords(null);
             return;
         }
 
@@ -94,9 +125,11 @@ export function OsmMapEmbed({ address, title, className = "" }: OsmMapEmbedProps
             cancelled = true;
             controller.abort();
         };
-    }, [address]);
+    }, [address, hasProvidedCoords, lat, lng]);
 
-    const fallbackHref = buildGoogleMapsSearchUrl(address);
+    const fallbackHref = hasProvidedCoords
+        ? buildGoogleMapsCoordsUrl({ lat: lat!, lon: lng! })
+        : buildGoogleMapsSearchUrl(address);
 
     if (loading) {
         return (

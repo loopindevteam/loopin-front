@@ -5,7 +5,7 @@ export const PLAN_LIMIT_LABELS: Record<PlanLimitCode, string> = {
     compras_mes_max: 'Ventas por mes',
     usuarios_staff_max: 'Usuarios del equipo',
     cupones_promocion_activos_max: 'Cupones promocionales',
-    cupones_cumpleanios_activos_max: 'Cupones de cumpleaños',
+    productos_cumpleanios_max: 'Producto de cumpleaños',
     cupones_puntos_activos_max: 'Cupones de puntos',
 };
 

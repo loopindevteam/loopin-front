@@ -40,12 +40,12 @@ export default function Sidebar() {
 
     const openModal = useModalStore((state) => state.openModal);
 
-    const goToCredencials = () => {
-        router.push('/perfil/credenciales');
+    const handleOpenBirthdayModal = () => {
+        openModal("birthday-gift");
     };
 
     const handleOpenCuponModal = () => {
-        openModal("birthday-gift");
+        openModal("cupon-puntos");
     };
 
     const goToPerfil = () => router.push('/perfil');
@@ -107,8 +107,8 @@ export default function Sidebar() {
         toggleSidebar,
         nombreCompleto,
         goToPerfil,
+        handleOpenBirthdayModal,
         handleOpenCuponModal,
-        goToCredencials,
         handleLogout,
         navItems,
         pathname,

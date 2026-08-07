@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     createCuponPromocionAction,
     createCuponPuntosAction,
+    recargarCuponPromocionAction,
+    recargarCuponPuntosAction,
     updateEstadoPromocionalAction,
     updateEstadoPuntosAction,
 } from '@/actions/encargado/cupones';
@@ -11,6 +13,9 @@ import { unwrapActionResult } from '@/types/api/action-result';
 import type {
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
+    CreateCuponPuntosResponse,
+    RecargarCuponRequest,
+    RecargarCuponResponse,
     UpdateEstadoRequest,
 } from '@/types/codigos';
 
@@ -24,7 +29,9 @@ export interface UseCuponMutationsConfig {
 
 export interface UseCuponMutationsReturn {
     createCuponPromocion: (data: CreateCuponPromocionRequest) => Promise<void>;
-    createCuponPuntos: (data: CreateCuponPuntosRequest) => Promise<void>;
+    createCuponPuntos: (
+        data: CreateCuponPuntosRequest
+    ) => Promise<CreateCuponPuntosResponse>;
     updateCupon: (
         id: string,
         tipo: "promocional" | "puntos",
@@ -36,11 +43,17 @@ export interface UseCuponMutationsReturn {
         nuevoEstado: number,
         tipo: "promocional" | "puntos"
     ) => Promise<void>;
+    recargarCupon: (
+        codId: number,
+        tipo: "promocional" | "puntos",
+        data: RecargarCuponRequest
+    ) => Promise<RecargarCuponResponse>;
 
     isCreating: boolean;
     isUpdating: boolean;
     isDeleting: boolean;
     isUpdatingEstado: boolean;
+    isRecargando: boolean;
 }
 
 /** Mutations CRUD de cupones (crear/actualizar-estado; update/delete son stubs — endpoints sin implementar). */
@@ -120,9 +133,12 @@ export const useCuponMutations = ({
         await createPromocionMutation.mutateAsync(data);
     }, [createPromocionMutation]);
 
-    const createCuponPuntos = useCallback(async (data: CreateCuponPuntosRequest) => {
-        await createPuntosMutation.mutateAsync(data);
-    }, [createPuntosMutation]);
+    const createCuponPuntos = useCallback(
+        async (data: CreateCuponPuntosRequest) => {
+            return createPuntosMutation.mutateAsync(data);
+        },
+        [createPuntosMutation]
+    );
 
     const updateCupon = useCallback(async (id: string, tipo: 'promocional' | 'puntos', data: CuponUpdatePayload) => {
         await updateMutation.mutateAsync({ id, tipo, data });
@@ -136,15 +152,49 @@ export const useCuponMutations = ({
         await updateEstadoMutation.mutateAsync({ codId, nuevoEstado, tipo });
     }, [updateEstadoMutation]);
 
+    const recargarMutation = useMutation({
+        mutationFn: async ({
+            codId,
+            tipo,
+            data,
+        }: {
+            codId: number;
+            tipo: 'promocional' | 'puntos';
+            data: RecargarCuponRequest;
+        }) => {
+            if (tipo === 'promocional') {
+                return unwrapActionResult(await recargarCuponPromocionAction(codId, data));
+            }
+            return unwrapActionResult(await recargarCuponPuntosAction(codId, data));
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['cupones-promocionales', estadoPromocionalState]
+            });
+            queryClient.invalidateQueries({
+                queryKey: ['cupones-puntos', estadoPuntosState]
+            });
+        },
+    });
+
+    const recargarCupon = useCallback(
+        async (codId: number, tipo: 'promocional' | 'puntos', data: RecargarCuponRequest) => {
+            return recargarMutation.mutateAsync({ codId, tipo, data });
+        },
+        [recargarMutation]
+    );
+
     return {
         createCuponPromocion,
         createCuponPuntos,
         updateCupon,
         deleteCupon,
         updateEstadoCupon,
+        recargarCupon,
         isCreating: createPromocionMutation.isPending || createPuntosMutation.isPending,
         isUpdating: updateMutation.isPending,
         isDeleting: deleteMutation.isPending,
         isUpdatingEstado: updateEstadoMutation.isPending,
+        isRecargando: recargarMutation.isPending,
     };
 };

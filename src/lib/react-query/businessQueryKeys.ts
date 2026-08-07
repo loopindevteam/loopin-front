@@ -27,5 +27,9 @@ export const businessQueryKeys = {
             ['publication', 'request', id] as const,
         product: (id: number) => ['publication', 'product', id] as const,
     },
+    cupones: {
+        root: ['cupones'] as const,
+        cumpleanosConfig: () => ['cupones', 'cumpleanos-config'] as const,
+    },
 } as const;
 

@@ -7,6 +7,6 @@ export const PLAN_LIMIT_ICONS: Record<PlanLimitCode, LucideIcon> = {
     compras_mes_max: ShoppingCart,
     usuarios_staff_max: Users,
     cupones_promocion_activos_max: Target,
-    cupones_cumpleanios_activos_max: Cake,
+    productos_cumpleanios_max: Cake,
     cupones_puntos_activos_max: Coins,
 };

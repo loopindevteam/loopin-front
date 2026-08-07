@@ -13,8 +13,8 @@ interface SideBarMobileProps {
     toggleSidebar: () => void;
     nombreCompleto: string;
     goToPerfil: () => void;
+    handleOpenBirthdayModal: () => void;
     handleOpenCuponModal: () => void;
-    goToCredencials: () => void;
     handleLogout: () => void;
     navItems: SideBarNavItem[];
     pathname: string;
@@ -26,8 +26,8 @@ export default function SideBarMobile({
     toggleSidebar,
     nombreCompleto,
     goToPerfil,
+    handleOpenBirthdayModal,
     handleOpenCuponModal,
-    goToCredencials,
     handleLogout,
     navItems,
     pathname,
@@ -98,8 +98,8 @@ export default function SideBarMobile({
                         nombreCompleto={nombreCompleto}
                         goToPerfil={goToPerfil}
                         toggleSidebar={toggleSidebar}
+                        handleOpenBirthdayModal={handleOpenBirthdayModal}
                         handleOpenCuponModal={handleOpenCuponModal}
-                        goToCredencials={goToCredencials}
                         handleLogout={handleLogout}
                         collapseIcon="x"
                     />

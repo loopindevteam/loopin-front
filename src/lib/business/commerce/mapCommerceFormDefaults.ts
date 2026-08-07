@@ -30,5 +30,13 @@ export function mapCommerceFormDefaults(
             parsedColor && !isNeutralBrandColor(parsedColor)
                 ? parsedColor
                 : LOOPIN_BRAND_COLOR,
+        suc_lat:
+            typeof data?.suc_lat === 'number' && Number.isFinite(data.suc_lat)
+                ? data.suc_lat
+                : null,
+        suc_lng:
+            typeof data?.suc_lng === 'number' && Number.isFinite(data.suc_lng)
+                ? data.suc_lng
+                : null,
     };
 }

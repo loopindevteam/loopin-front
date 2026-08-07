@@ -1,7 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { PlanUpgradeStrip } from "@/components/business/plan";
+import {
+    PlanUpgradeStrip,
+    QrCartelDownloadChip,
+} from "@/components/business/plan";
 import AccountStatusStripContainer from "@/components/business/status/AccountStatusStripContainer";
 import EncargadoLayout from "@/components/layouts/EncargadoLayout";
 import EncargadoMobileNav from "@/components/layouts/encargado/EncargadoMobileNav";
@@ -31,7 +34,9 @@ export default function EncargadoLayoutShell({
                 <div className="flex flex-col gap-2">
                     <AccountStatusStripContainer />
                     <PlanUpgradeStrip />
-                </div>                <EncargadoMobileNav />
+                    <QrCartelDownloadChip />
+                </div>
+                <EncargadoMobileNav />
                 <ManagerSidebar />
                 <EncargadoLayout>{children}</EncargadoLayout>
             </EncargadoNavProvider>

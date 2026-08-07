@@ -23,6 +23,8 @@ interface CuponModalPaso2PuntosFormProps {
     isSubmitting: boolean;
     onGenerateCode: () => void;
     onSubmit: ReturnType<UseFormHandleSubmit<FormData>>;
+    /** Prefijo inmutable de la sucursal (ej. A1B2). */
+    codigoPublicoPrefix: string | null;
 }
 
 export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps> = ({
@@ -34,6 +36,7 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
     isSubmitting,
     onGenerateCode,
     onSubmit,
+    codigoPublicoPrefix,
 }) => (
     <div
         className={`shrink-0 transition-opacity duration-300 ${
@@ -43,21 +46,36 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
         <form onSubmit={onSubmit} className="w-full space-y-3">
             <div>
                 <label className="mb-1 block text-sm font-medium text-[var(--lp-color-text)]">
-                    Código del cupón *
+                    Nombre del cupón *
                 </label>
                 <div className="flex items-stretch gap-2">
+                    {codigoPublicoPrefix ? (
+                        <span
+                            className={cn(
+                                "inline-flex h-9 shrink-0 items-center border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-muted)] px-3 text-sm font-semibold tracking-wide text-[var(--lp-color-text-secondary)]",
+                                PANEL_CONTROL_RADIUS
+                            )}
+                            aria-label={`Prefijo de sucursal ${codigoPublicoPrefix}`}
+                        >
+                            {codigoPublicoPrefix}-
+                        </span>
+                    ) : null}
                     <div className="min-w-0 flex-1">
                         <Input
                             variant="desktop"
                             compact
                             {...register("cod_pun_publico")}
-                            placeholder="PUNTOS2024"
+                            placeholder="PUNTOS100"
                             error={errors.cod_pun_publico?.message}
                             className="uppercase"
-                            maxLength={20}
+                            maxLength={40}
                             onChange={(e) => {
-                                const value = e.target.value.toUpperCase();
-                                setValue("cod_pun_publico", value);
+                                const value = e.target.value
+                                    .toUpperCase()
+                                    .replace(/[^A-Z0-9]/g, "");
+                                setValue("cod_pun_publico", value, {
+                                    shouldValidate: true,
+                                });
                             }}
                         />
                     </div>
@@ -65,8 +83,8 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                         type="button"
                         onClick={onGenerateCode}
                         disabled={isSubmitting}
-                        aria-label="Generar código aleatorio"
-                        title="Generar código"
+                        aria-label="Generar nombre aleatorio"
+                        title="Generar nombre"
                         className={cn(
                             "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 border border-[var(--lp-color-success-border)] bg-[var(--lp-color-success-surface)] px-3 text-sm font-semibold text-[var(--lp-color-success)] transition-colors",
                             "hover:bg-[var(--lp-green-100)] disabled:pointer-events-none disabled:opacity-50",
@@ -78,8 +96,15 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                     </button>
                 </div>
                 <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
-                    Solo mayúsculas y números · máx. 20
+                    Solo mayúsculas y números · 3 a 40 caracteres · el prefijo de
+                    sucursal se agrega solo
                 </p>
+                {!codigoPublicoPrefix ? (
+                    <p className="mt-1 text-[11px] text-[var(--lp-color-warning)]">
+                        No se pudo cargar el prefijo de la sucursal. Refrescá la
+                        página o revisá los datos del comercio.
+                    </p>
+                ) : null}
             </div>
 
             <div className="grid grid-cols-2 gap-3">

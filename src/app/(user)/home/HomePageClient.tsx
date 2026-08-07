@@ -2,12 +2,11 @@
 
 import { useMemo } from "react";
 import CardCuponContainer from "@/components/CardCuponContainer";
-import FilterCategory from "@/components/FilterCategory";
 import Hero from "@/components/Hero";
 import MobileLayout from "@/components/layouts/MobileLayout";
-import ProductsContainer from "@/components/ProductsContainer";
 import Section from "@/components/Section";
 import TengoCodigoPuntosSection from "@/components/features/coupons/TengoCodigoPuntosSection";
+import HomeFeedSections from "@/components/features/home/HomeFeedSections";
 import {
     InitialDataProvider,
     type InitialData,
@@ -30,13 +29,7 @@ function HomePageContent() {
 
                 <TengoCodigoPuntosSection />
 
-                <Section title="Encontrá lo que estas buscando">
-                    <FilterCategory />
-                </Section>
-
-                <Section>
-                    <ProductsContainer />
-                </Section>
+                <HomeFeedSections />
             </MobileLayout>
         </>
     );
@@ -49,7 +42,7 @@ export default function HomePageClient({ initialData }: HomePageClientProps) {
             sucursalesCliente: initialData.sucursalesCliente,
             tarjetas: initialData.tarjetas,
             codigosActivos: initialData.codigosActivos,
-            productosGeneral: initialData.productos,
+            homeFeed: initialData.homeFeed,
             rubros: initialData.rubros,
         }),
         [initialData]

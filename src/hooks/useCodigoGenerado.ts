@@ -137,9 +137,10 @@ export const useCodigoGenerado = (
                 });
             }
 
-            // Revalidar catálogo cliente: códigos, tarjetas, productos (stock)
+            // Revalidar catálogo cliente: códigos, tarjetas, productos (stock) y home feed
             void queryClient.invalidateQueries({ queryKey: ['codigos'] });
             void queryClient.invalidateQueries({ queryKey: ['productos'] });
+            void queryClient.invalidateQueries({ queryKey: ['cliente', 'home-feed'] });
             // Refetch inmediato de puntos (credenciales / hero / counter)
             void queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
             void queryClient.refetchQueries({ queryKey: ['tarjetas'] });
