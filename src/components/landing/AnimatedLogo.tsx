@@ -12,9 +12,15 @@ import gsap from "gsap";
 interface AnimatedLogoProps {
     className?: string;
     onAnimationComplete?: () => void;
+    /** Si es false, muestra el logo final sin reproducir la intro GSAP. */
+    animate?: boolean;
 }
 
-const AnimatedLogo: React.FC<AnimatedLogoProps> = ({ className, onAnimationComplete }) => {
+const AnimatedLogo: React.FC<AnimatedLogoProps> = ({
+    className,
+    onAnimationComplete,
+    animate = true,
+}) => {
     const containerRef = useRef<SVGSVGElement>(null);
     const infinityRef = useRef<SVGPathElement>(null);
     const lettersRef = useRef<SVGGElement>(null);
@@ -23,6 +29,11 @@ const AnimatedLogo: React.FC<AnimatedLogoProps> = ({ className, onAnimationCompl
     // but here we are just manipulating DOM.
 
     React.useLayoutEffect(() => {
+        if (!animate) {
+            onAnimationComplete?.();
+            return;
+        }
+
         const ctx = gsap.context(() => {
             // 1. Setup Phase
             const infinity = infinityRef.current;
@@ -122,7 +133,7 @@ const AnimatedLogo: React.FC<AnimatedLogoProps> = ({ className, onAnimationCompl
         }, containerRef);
 
         return () => ctx.revert();
-    }, [onAnimationComplete]);
+    }, [animate, onAnimationComplete]);
 
     return (
         <svg

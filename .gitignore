@@ -59,3 +59,7 @@ next-env.d.ts
 # docs
 /docs
 .agents/
+
+# Heavy landing videos — use YouTube embed; keep folder via .gitkeep
+/public/videos/**
+!/public/videos/.gitkeep

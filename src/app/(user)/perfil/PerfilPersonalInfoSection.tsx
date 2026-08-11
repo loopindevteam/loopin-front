@@ -37,7 +37,7 @@ export default function PerfilPersonalInfoSection({
 
     if (fields.length === 0) {
         return (
-            <p className="text-sm text-[var(--gray-400)] text-center py-6">
+            <p className="text-sm text-[var(--lp-color-text-secondary)] text-center py-6">
                 No hay datos personales cargados todavía.
             </p>
         );
@@ -46,7 +46,7 @@ export default function PerfilPersonalInfoSection({
     return (
         <div className="space-y-3 md:space-y-4">
             {showTitle && (
-                <h3 className="text-base md:text-lg font-semibold text-gray-800 mb-1">
+                <h3 className="text-base md:text-lg font-semibold text-[var(--lp-color-text)] mb-1">
                     Información personal
                 </h3>
             )}

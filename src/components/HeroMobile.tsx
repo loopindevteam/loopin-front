@@ -61,7 +61,7 @@ export default function HeroMobile({
                                         transition={{ duration: 0.4 }}
                                     />
                                     <div className="flex flex-col items-start justify-center">
-                                        <p className="text-xs text-[var(--violet-100)]">
+                                        <p className="text-xs text-[var(--lp-color-on-brand)]/80">
                                             ¡Bienvenido
                                         </p>
                                         <m.h1

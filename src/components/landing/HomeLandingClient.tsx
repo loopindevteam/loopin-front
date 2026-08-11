@@ -17,6 +17,7 @@ import Modal from "@/components/landing/Modal";
 import { useModal } from "@/components/landing/hooks/useModal";
 import WhatsAppFloat from "@/components/landing/ButtonWhp";
 import SmoothScrollProvider from "@/components/landing/SmootScrollProvider";
+import CustomCursor from "@/components/landing/CustomCursor";
 import { useEffect } from "react";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 import type { BillingPlan } from "@/types/domain/billing";
@@ -61,6 +62,7 @@ export default function HomeLandingClient({
 
                 <Modal isOpen={isOpen} closeModal={closeModal} />
                 <WhatsAppFloat />
+                <CustomCursor />
             </MainLayout>
         </SmoothScrollProvider>
     );

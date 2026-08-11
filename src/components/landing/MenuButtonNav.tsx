@@ -1,5 +1,4 @@
 import Button from "@/components/ui/buttons/Button";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { m, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/utils/navbar.utils";
@@ -10,6 +9,7 @@ interface MenuButtonNavProps {
     navLinks: NavLink[];
     scrollToSection: (sectionId: string) => void;
     sendMessage: () => void;
+    onGoToStep1: () => void;
     activeSectionId?: string;
 }
 
@@ -21,6 +21,7 @@ export default function MenuButtonNav({
     navLinks,
     scrollToSection,
     sendMessage,
+    onGoToStep1,
     activeSectionId,
 }: MenuButtonNavProps) {
     return (
@@ -66,7 +67,7 @@ export default function MenuButtonNav({
                                 variant="cta"
                                 rounded="full"
                                 size="sm"
-                                onClick={() => scrollToSection("sumar-comercio")}
+                                onClick={onGoToStep1}
                                 className={`${mobileBtnClass} hover:!scale-100`}
                             >
                                 Sumar mi comercio
@@ -83,18 +84,17 @@ export default function MenuButtonNav({
                                 Contactanos
                             </Button>
 
-                            <Link href="/login">
-                                <Button
-                                    variant="ghost"
-                                    rounded="full"
-                                    size="sm"
-                                    icon={ArrowRight}
-                                    iconPosition="right"
-                                    className={`${mobileBtnClass} !text-[var(--violet)]`}
-                                >
-                                    Comenzar
-                                </Button>
-                            </Link>
+                            <Button
+                                variant="ghost"
+                                rounded="full"
+                                size="sm"
+                                icon={ArrowRight}
+                                iconPosition="right"
+                                onClick={onGoToStep1}
+                                className={`${mobileBtnClass} !text-[var(--violet)]`}
+                            >
+                                Comenzar
+                            </Button>
                         </div>
                     </div>
                 </m.div>

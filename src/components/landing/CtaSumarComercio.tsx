@@ -11,6 +11,12 @@ import LandingPlansSkeleton from "./LandingPlansSkeleton";
 import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 import type { BillingPlan } from "@/types/domain/billing";
 import { LANDING_PLANS_FALLBACK } from "@/lib/landing/plansFallback";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+} from "./hooks/scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,38 +44,37 @@ const CtaSumarComercio = ({
     const titleRef = useRef<HTMLHeadingElement>(null);
     const textRef = useRef<HTMLParagraphElement>(null);
     const pointsRef = useRef<HTMLUListElement>(null);
+    const plansRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const ctx = gsap.context(() => {
             if (!contentRef.current) return;
 
-            const targets = [
+            const steps = [
                 titleRef.current,
                 textRef.current,
                 pointsRef.current,
+                plansRef.current,
                 buttonRef.current,
             ].filter(Boolean);
 
-            if (targets.length === 0) return;
+            if (steps.length === 0) return;
 
-            gsap.set(targets, { opacity: 0, y: 28 });
+            gsap.set(steps, { opacity: 0, y: 28 });
 
             const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: contentRef.current,
-                    start: "top 80%",
-                    once: true,
-                    toggleActions: "play none none none",
-                },
+                scrollTrigger: onceInViewTrigger(contentRef.current),
             });
 
-            tl.to(targets, {
+            tl.to(steps, {
                 opacity: 1,
                 y: 0,
-                duration: 0.7,
-                stagger: 0.12,
-                ease: "power2.out",
+                duration: SCROLL_REVEAL.duration,
+                stagger: SCROLL_REVEAL.stagger,
+                ease: SCROLL_REVEAL_EASE,
             });
         }, contentRef);
 
@@ -148,7 +153,7 @@ const CtaSumarComercio = ({
                     ))}
                 </ul>
 
-                <div className="w-full pt-2">
+                <div ref={plansRef} className="w-full pt-2">
                     <Suspense fallback={<LandingPlansSkeleton />}>
                         <LandingPricingRow
                             plans={safePlans}

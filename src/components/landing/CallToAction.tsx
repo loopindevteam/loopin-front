@@ -3,16 +3,22 @@
 import { useRef, useEffect } from "react";
 import Section from "./Section";
 import useWhp from "./hooks/useWhp";
-import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionBackground from "@/components/landing/CallToActionBackground";
 import CallToActionContent from "@/components/landing/CallToActionContent";
+import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+} from "./hooks/scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const CallToAction = () => {
-    const router = useRouter();
+    const { goToStep1 } = useEncargadoRegisterNavigation();
     const { sendMessage } = useWhp();
 
     const sectionRef = useRef<HTMLDivElement>(null);
@@ -23,164 +29,126 @@ const CallToAction = () => {
     const imageMobileRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const ctx = gsap.context(() => {
             const mm = gsap.matchMedia();
 
-            if (imageDesktopRef.current) {
-                gsap.set(imageDesktopRef.current, {
-                    opacity: 0,
-                    scale: 0.95,
-                });
-            }
-
             mm.add("(min-width: 1024px)", () => {
-                if (titleRef.current) {
-                    gsap.set(titleRef.current, {
-                        y: 28,
-                        opacity: 0,
-                    });
+                const image = imageDesktopRef.current;
+                const title = titleRef.current;
+                const text = textRef.current;
+                const buttons = buttonsRef.current;
+                if (!title || !text || !buttons) return;
+
+                gsap.set([title, text, buttons], { opacity: 0, y: 28 });
+                if (image) gsap.set(image, { opacity: 0, scale: 0.95 });
+
+                const tl = gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(sectionRef.current),
+                });
+
+                if (image) {
+                    tl.to(
+                        image,
+                        {
+                            opacity: 1,
+                            scale: 1,
+                            duration: SCROLL_REVEAL.durationLong,
+                            ease: "power3.out",
+                        },
+                        0
+                    );
                 }
 
-                if (textRef.current) {
-                    gsap.set(textRef.current, {
-                        y: 28,
-                        opacity: 0,
-                    });
-                }
-
-                if (buttonsRef.current) {
-                    gsap.set(buttonsRef.current, {
-                        y: 28,
-                        opacity: 0,
-                    });
-                }
+                tl.to(
+                    title,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.duration,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.28
+                );
+                tl.to(
+                    text,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.duration,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.48
+                );
+                tl.to(
+                    buttons,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.68
+                );
             });
 
             mm.add("(max-width: 1023px)", () => {
-                if (titleRef.current) {
-                    gsap.set(titleRef.current, {
-                        y: -30,
-                        opacity: 0,
-                    });
-                }
+                const title = titleRef.current;
+                const text = textRef.current;
+                const buttons = buttonsRef.current;
+                const image = imageMobileRef.current;
+                if (!title || !text || !buttons) return;
 
-                if (textRef.current) {
-                    gsap.set(textRef.current, {
-                        y: -30,
-                        opacity: 0,
-                    });
-                }
+                gsap.set([title, text, buttons], { opacity: 0, y: 24 });
+                if (image) gsap.set(image, { opacity: 0, y: 40, scale: 0.96 });
 
-                if (buttonsRef.current) {
-                    gsap.set(buttonsRef.current, {
-                        y: -30,
-                        opacity: 0,
-                    });
-                }
-            });
-
-            if (imageMobileRef.current) {
-                gsap.set(imageMobileRef.current, {
-                    y: 50,
-                    opacity: 0,
-                    scale: 0.95,
+                const tl = gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(sectionRef.current),
                 });
-            }
 
-            const mainTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 85%",
-                    once: true,
-                    toggleActions: "play none none none",
-                },
-            });
-
-            if (imageDesktopRef.current) {
-                mainTimeline.to(imageDesktopRef.current, {
+                tl.to(title, {
                     opacity: 1,
-                    scale: 1,
-                    duration: 1.2,
-                    ease: "power3.out",
-                }, 0);
-            }
-
-            mm.add("(min-width: 1024px)", () => {
-                if (titleRef.current) {
-                    mainTimeline.to(titleRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.9,
-                        ease: "power3.out",
-                    }, 0.3);
-                }
-
-                if (textRef.current) {
-                    mainTimeline.to(textRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.9,
-                        ease: "power3.out",
-                    }, 0.45);
-                }
-
-                if (buttonsRef.current) {
-                    mainTimeline.to(buttonsRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.9,
-                        ease: "power3.out",
-                    }, 0.6);
-                }
-            });
-
-            mm.add("(max-width: 1023px)", () => {
-                if (titleRef.current) {
-                    mainTimeline.to(titleRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.8,
-                        ease: "power2.out",
-                    }, 0.1);
-                }
-
-                if (textRef.current) {
-                    mainTimeline.to(textRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.8,
-                        ease: "power2.out",
-                    }, 0.3);
-                }
-
-                if (buttonsRef.current) {
-                    mainTimeline.to(buttonsRef.current, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.8,
-                        ease: "power2.out",
-                    }, 0.5);
-                }
-            });
-
-            if (imageMobileRef.current) {
-                mainTimeline.to(imageMobileRef.current, {
                     y: 0,
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0);
+                tl.to(text, {
                     opacity: 1,
-                    scale: 1,
-                    duration: 1.2,
-                    ease: "power3.out",
-                }, 0.7);
+                    y: 0,
+                    duration: SCROLL_REVEAL.durationShort,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.25);
+                tl.to(buttons, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.durationShort,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.45);
 
-                gsap.to(imageMobileRef.current, {
-                    y: -10,
-                    duration: 2.5,
-                    repeat: -1,
-                    yoyo: true,
-                    ease: "sine.inOut",
-                    delay: 2,
-                });
-            }
+                if (image) {
+                    tl.to(
+                        image,
+                        {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            duration: SCROLL_REVEAL.durationLong,
+                            ease: "power3.out",
+                        },
+                        0.65
+                    );
+
+                    gsap.to(image, {
+                        y: -10,
+                        duration: 2.5,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                        delay: 2.2,
+                    });
+                }
+            });
         }, sectionRef);
 
         return () => ctx.revert();
@@ -188,10 +156,6 @@ const CallToAction = () => {
 
     const modalOpen = () => {
         sendMessage();
-    };
-
-    const empezarAhora = () => {
-        router.push("/register");
     };
 
     return (
@@ -209,7 +173,7 @@ const CallToAction = () => {
                 buttonsRef={buttonsRef}
                 imageDesktopRef={imageDesktopRef}
                 imageMobileRef={imageMobileRef}
-                onEmpezarAhora={empezarAhora}
+                onEmpezarAhora={goToStep1}
                 onAgendarDemo={modalOpen}
             />
         </Section>

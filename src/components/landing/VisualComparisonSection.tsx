@@ -6,8 +6,8 @@ import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FileWarning, XCircle, CheckCircle2, XCircle as XCircleIcon, LucideIcon } from "lucide-react";
+import { onceInViewTrigger, prefersReducedMotion, SCROLL_REVEAL } from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 interface FeatureCard {
@@ -42,65 +42,56 @@ const VisualComparisonSection = () => {
     const featuresRef = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const ctx = gsap.context(() => {
-            // Establecer estados iniciales
             gsap.set(titleRef.current, { opacity: 0, y: 30 });
             gsap.set([leftCardRef.current, rightCardRef.current], { opacity: 0, y: 40 });
             gsap.set([leftImgRef.current, rightImgRef.current], { opacity: 0, y: 120, scale: 1 });
             gsap.set(featuresRef.current.filter(Boolean), { opacity: 0, y: 20 });
 
-            // Timeline principal con animación única al entrar en viewport
             const mainTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 85%",
-                    once: true, // Se ejecuta solo una vez
-                    toggleActions: "play none none none" // Play al entrar, no reverse
-                }
+                scrollTrigger: onceInViewTrigger(sectionRef.current),
             });
 
-            // 1. Title entrance
             mainTimeline.to(titleRef.current, {
                 y: 0,
                 opacity: 1,
-                duration: 0.8,
+                duration: SCROLL_REVEAL.duration,
                 ease: "power3.out"
             }, 0);
 
-            // 2. Cards entrance
             mainTimeline.to([leftCardRef.current, rightCardRef.current], {
                 y: 0,
                 opacity: 1,
-                duration: 0.8,
-                stagger: 0.2,
+                duration: SCROLL_REVEAL.duration,
+                stagger: SCROLL_REVEAL.stagger,
                 ease: "power2.out"
-            }, 0.3);
+            }, 0.35);
 
-            // 3. Images popup animation
             mainTimeline.to(leftImgRef.current, {
                 y: 0,
                 opacity: 1,
                 scale: 1,
-                duration: 1.2,
+                duration: SCROLL_REVEAL.durationLong,
                 ease: "power3.out"
-            }, 0.6);
+            }, 0.7);
 
             mainTimeline.to(rightImgRef.current, {
                 y: 0,
                 opacity: 1,
                 scale: 1,
-                duration: 1.2,
+                duration: SCROLL_REVEAL.durationLong,
                 ease: "power3.out"
-            }, 0.8);
+            }, 0.95);
 
-            // 4. Features Stagger
             mainTimeline.to(featuresRef.current.filter(Boolean), {
                 y: 0,
                 opacity: 1,
-                duration: 0.6,
-                stagger: 0.15,
+                duration: SCROLL_REVEAL.durationShort,
+                stagger: SCROLL_REVEAL.staggerTight,
                 ease: "power2.out"
-            }, 1.2);
+            }, 1.35);
 
         }, sectionRef);
 

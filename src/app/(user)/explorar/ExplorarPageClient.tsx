@@ -172,7 +172,7 @@ export default function ExplorarPageClient() {
     return (
         <>
             <HeroRest title="Comercios disponibles" hasItems={todasLasSucursales.length > 0} />
-            <MobileLayout>
+            <MobileLayout className="!pt-2">
                 <div className="mb-3 flex w-full gap-2">
                     <button
                         type="button"

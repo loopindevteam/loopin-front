@@ -1375,6 +1375,33 @@ html:not(.landing-client-active) .landing-static-shell + * {
   display: none;
 }
 
+/* Custom GSAP cursor (desktop / fine pointer only) */
+.loopin-custom-cursor {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+@media (min-width: 768px) {
+  .loopin-custom-cursor.is-active {
+    display: block;
+  }
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
 /* RD-5: utilidades compartidas (antes styled-jsx) */
 .scrollbar-hide {
   -ms-overflow-style: none;

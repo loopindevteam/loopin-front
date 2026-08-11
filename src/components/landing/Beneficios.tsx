@@ -4,8 +4,13 @@ import React, { useRef, useEffect } from "react";
 import { Repeat, BarChart3, TrendingUp } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    scrollRevealStart,
+    SCROLL_REVEAL,
+} from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 // --- Reusable VisualSquare Component ---
@@ -147,47 +152,38 @@ const Beneficios = () => {
     const benefitRowRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const ctx = gsap.context(() => {
-            // Establecer estados iniciales del header
             gsap.set([headerTitleRef.current, headerParagraphRef.current], {
                 opacity: 0,
                 y: 20
             });
 
-            // Timeline para el header
             const headerTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 85%",
-                    once: true,
-                    toggleActions: "play none none none"
-                }
+                scrollTrigger: onceInViewTrigger(sectionRef.current),
             });
 
-            // Animación del título del header
             headerTimeline.to(headerTitleRef.current, {
                 y: 0,
                 opacity: 1,
-                duration: 0.7,
+                duration: SCROLL_REVEAL.duration,
                 ease: "power2.out"
             }, 0);
 
-            // Animación del párrafo del header
             headerTimeline.to(headerParagraphRef.current, {
                 y: 0,
                 opacity: 1,
-                duration: 0.6,
+                duration: SCROLL_REVEAL.durationShort,
                 ease: "power2.out"
-            }, 0.2);
+            }, 0.28);
 
-            // Cada fila tiene su propio ScrollTrigger para aparecer con scroll
             benefitRowRefs.current.forEach((rowRef, index) => {
                 if (!rowRef) return;
 
                 const visualCell = rowRef.querySelector('.benefit-visual') as HTMLElement;
                 const textCell = rowRef.querySelector('.benefit-text') as HTMLElement;
 
-                // Estado inicial de cada fila
                 if (visualCell) {
                     gsap.set(visualCell, {
                         x: index % 2 === 0 ? -50 : 50,
@@ -203,35 +199,32 @@ const Beneficios = () => {
                     });
                 }
 
-                // Timeline individual para cada fila que se activa con scroll
                 const rowTimeline = gsap.timeline({
                     scrollTrigger: {
                         trigger: rowRef,
-                        start: "top 80%", // Se activa cuando la fila está al 80% del viewport
+                        start: scrollRevealStart(),
                         once: true,
                         toggleActions: "play none none none"
                     }
                 });
 
-                // Animación de la celda visual
                 if (visualCell) {
                     rowTimeline.to(visualCell, {
                         x: 0,
                         opacity: 1,
                         scale: 1,
-                        duration: 0.7,
+                        duration: SCROLL_REVEAL.duration,
                         ease: "power2.out"
                     }, 0);
                 }
 
-                // Animación de la celda de texto (ligeramente después)
                 if (textCell) {
                     rowTimeline.to(textCell, {
                         x: 0,
                         opacity: 1,
-                        duration: 0.6,
+                        duration: SCROLL_REVEAL.durationShort,
                         ease: "power2.out"
-                    }, 0.1); // Pequeño delay para efecto cascada
+                    }, 0.18);
                 }
             });
 

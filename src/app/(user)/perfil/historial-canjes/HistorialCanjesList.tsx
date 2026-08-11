@@ -1,9 +1,8 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { History, Ticket } from "lucide-react";
+import { History } from "lucide-react";
 import { formatDateTime } from "@/utils/utils";
-import { PROMO_GRADIENT } from "@/components/ui/FlipCouponTicket";
+import { CouponTicketCard } from "@joapozzo/ui-client";
 
 interface CanjeItem {
     pro_nom?: string;
@@ -17,20 +16,6 @@ interface HistorialCanjesListProps {
     loading: boolean;
     error: string | null;
 }
-
-/** Side notches like FlipCouponTicket — real mask hole, not painted circles. */
-const NOTCH_MASK =
-    "radial-gradient(circle 0.75rem at 0% 50%, transparent 96%, #000 100%), " +
-    "radial-gradient(circle 0.75rem at 100% 50%, transparent 96%, #000 100%)";
-
-const notchMaskStyle: CSSProperties = {
-    maskImage: NOTCH_MASK,
-    WebkitMaskImage: NOTCH_MASK,
-    maskComposite: "intersect",
-    WebkitMaskComposite: "source-in",
-    maskRepeat: "no-repeat",
-    maskSize: "100% 100%",
-};
 
 export default function HistorialCanjesList({
     canjes,
@@ -81,37 +66,14 @@ export default function HistorialCanjesList({
             {canjes.map((canje) => {
                 const dateLabel = formatDateTime(canje.can_fecha_canje, "es-AR");
                 return (
-                    <div
+                    <CouponTicketCard
                         key={`${canje.can_nro_ticket ?? "canje"}-${canje.can_fecha_canje}`}
-                        className="relative flex flex-col gap-2 rounded-2xl p-3.5 text-white shadow-md"
-                        style={{
-                            background: PROMO_GRADIENT,
-                            ...notchMaskStyle,
-                        }}
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wide text-white/90">
-                                <Ticket size={12} aria-hidden className="shrink-0" />
-                                CANJEADO
-                            </span>
-                            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
-                                Completado
-                            </span>
-                        </div>
-
-                        <h4 className="line-clamp-2 text-base font-bold leading-snug">
-                            {canje.pro_nom || "Producto canjeado"}
-                        </h4>
-
-                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
-                            <span>Canjeado el {dateLabel}</span>
-                            {canje.can_nro_ticket ? (
-                                <span className="font-mono text-white/90">
-                                    Ticket {canje.can_nro_ticket}
-                                </span>
-                            ) : null}
-                        </div>
-                    </div>
+                        variant="points"
+                        status="redeemed"
+                        productName={canje.pro_nom || "Producto canjeado"}
+                        code={canje.can_nro_ticket || "—"}
+                        appliedLabel={`Canjeado el ${dateLabel}`}
+                    />
                 );
             })}
         </div>

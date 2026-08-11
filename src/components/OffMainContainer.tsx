@@ -78,7 +78,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
                 <EmptyState icon={Ticket} message="No hay ofertas por ahora" />
                 <Link
                     href="/promociones"
-                    className="group inline-flex items-center gap-1 border-b border-[var(--violet-100)] text-sm font-semibold text-[var(--violet-200)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)]"
+                    className="group inline-flex items-center gap-1 border-b border-[var(--lp-color-link)]/40 text-sm font-semibold text-[var(--lp-color-link)] transition-colors hover:border-[var(--lp-color-link-hover)] hover:text-[var(--lp-color-link-hover)]"
                 >
                     Ver todas las promociones
                     <svg

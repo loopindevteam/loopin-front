@@ -5,7 +5,6 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./provider";
-import InitialLoadingScreen from "@/components/ui/InitialLoadingScreen";
 
 // Configuración del viewport básica
 export const viewport: Viewport = {
@@ -115,7 +114,6 @@ export default function RootLayout({
         <GoogleAnalytics gaId="G-8E1LVW7W6M" />
         <Providers>
             <AuthProvider>
-            <InitialLoadingScreen />
             <Toaster
               position="top-right"
               containerStyle={{ zIndex: 100000 }}

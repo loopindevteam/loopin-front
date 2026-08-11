@@ -5,7 +5,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Users, Star, Gift, ArrowRight, Settings, type LucideIcon } from "lucide-react";
 import Button from "@/components/ui/buttons/Button";
-import useWhp from "./hooks/useWhp";
+import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+    scrollRevealStart,
+} from "./hooks/scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,7 +33,6 @@ const STEPS: Step[] = [
         description:
             "Creá tu programa de puntos y recompensas a tu medida, sin conocimientos técnicos.",
         icon: Settings,
-        featured: true,
     },
     {
         step: "01",
@@ -57,12 +63,8 @@ const STEPS: Step[] = [
 const TRACK_CLASS =
     "pointer-events-none absolute left-1/2 top-3 bottom-3 z-0 w-px -translate-x-1/2 md:left-[6%] md:right-[6%] md:top-6 md:bottom-auto md:h-px md:w-auto md:translate-x-0";
 
-function prefersReducedMotion(): boolean {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 const About = () => {
-    const { sendMessage } = useWhp();
+    const { goToStep1 } = useEncargadoRegisterNavigation();
     const sectionRef = useRef<HTMLElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const introRef = useRef<HTMLParagraphElement>(null);
@@ -198,82 +200,112 @@ const About = () => {
                 }, "+=0.3");
             };
 
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 80%",
-                    once: true,
-                    toggleActions: "play none none none",
-                },
-                onComplete: startSpotlightLoop,
+            // Header: solo cuando el título está bien entrado al viewport
+            const headerTl = gsap.timeline({
+                scrollTrigger: onceInViewTrigger(titleRef.current),
             });
-
-            // Entrance rápido
-            tl.to(titleRef.current, {
+            headerTl.to(titleRef.current, {
                 opacity: 1,
                 y: 0,
                 filter: "blur(0px)",
-                duration: 0.4,
-                ease: "power2.out",
+                duration: SCROLL_REVEAL.duration,
+                ease: SCROLL_REVEAL_EASE,
             }, 0);
-
-            tl.to(introRef.current, {
+            headerTl.to(introRef.current, {
                 opacity: 1,
                 y: 0,
-                duration: 0.3,
-                ease: "power2.out",
-            }, 0.08);
+                duration: SCROLL_REVEAL.durationShort,
+                ease: SCROLL_REVEAL_EASE,
+            }, 0.2);
 
-            tl.to(lineBaseRef.current, {
-                opacity: 1,
-                duration: 0.2,
-                ease: "power2.out",
-            }, 0.15);
+            // Track + cada paso con su propio trigger (no anima off-screen)
+            let revealedSteps = 0;
+            const maybeStartLoop = () => {
+                revealedSteps += 1;
+                if (revealedSteps >= steps.length) startSpotlightLoop();
+            };
 
-            tl.to(lineFillRef.current, {
-                [axisProp]: firstFraction,
-                duration: 0.55,
-                ease: "power2.inOut",
-            }, 0.18);
+            if (lineBaseRef.current) {
+                gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(
+                        lineBaseRef.current,
+                        scrollRevealStart()
+                    ),
+                }).to(lineBaseRef.current, {
+                    opacity: 1,
+                    duration: SCROLL_REVEAL.durationShort,
+                    ease: SCROLL_REVEAL_EASE,
+                });
+            }
 
-            tl.to(steps, {
+            steps.forEach((step, i) => {
+                const node = nodes[i];
+                const content = contents[i];
+                const fraction = entranceFractions[i] ?? firstFraction;
+
+                const stepTl = gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(step),
+                    onComplete: maybeStartLoop,
+                });
+
+                if (i === 0 && lineFillRef.current) {
+                    stepTl.to(lineFillRef.current, {
+                        [axisProp]: fraction,
+                        duration: SCROLL_REVEAL.duration,
+                        ease: "power2.inOut",
+                    }, 0);
+                } else if (lineFillRef.current) {
+                    stepTl.to(lineFillRef.current, {
+                        [axisProp]: fraction,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: "power2.inOut",
+                    }, 0);
+                }
+
+                stepTl.to(step, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.05);
+
+                if (node) {
+                    stepTl.to(node, {
+                        scale: 1,
+                        opacity: 1,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: "back.out(1.4)",
+                    }, 0.12);
+                }
+
+                if (content) {
+                    stepTl.to(content, {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: SCROLL_REVEAL_EASE,
+                    }, 0.22);
+                }
+            });
+
+            const closingTl = gsap.timeline({
+                scrollTrigger: onceInViewTrigger(
+                    closingTextRef.current ?? ctaRef.current
+                ),
+            });
+            closingTl.to(closingTextRef.current, {
                 opacity: 1,
                 y: 0,
-                duration: 0.35,
-                ease: "power2.out",
-                stagger: 0.08,
+                duration: SCROLL_REVEAL.duration,
+                ease: SCROLL_REVEAL_EASE,
+            }, 0);
+            closingTl.to(ctaRef.current, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: SCROLL_REVEAL.durationShort,
+                ease: SCROLL_REVEAL_EASE,
             }, 0.22);
-
-            tl.to(nodes, {
-                scale: 1,
-                opacity: 1,
-                duration: 0.35,
-                ease: "back.out(1.5)",
-                stagger: 0.08,
-            }, 0.24);
-
-            tl.to(contents, {
-                opacity: 1,
-                y: 0,
-                duration: 0.3,
-                ease: "power2.out",
-                stagger: 0.08,
-            }, 0.28);
-
-            tl.to(closingTextRef.current, {
-                opacity: 1,
-                y: 0,
-                duration: 0.3,
-                ease: "power2.out",
-            }, 0.55);
-
-            tl.to(ctaRef.current, {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                duration: 0.28,
-                ease: "power2.out",
-            }, 0.62);
         }, sectionRef);
 
         return () => ctx.revert();
@@ -416,7 +448,7 @@ const About = () => {
                         icon={ArrowRight}
                         iconPosition="right"
                         className="shadow-xl shadow-[var(--violet)]/25"
-                        onClick={() => sendMessage()}
+                        onClick={goToStep1}
                     >
                         Empezar ahora
                     </Button>

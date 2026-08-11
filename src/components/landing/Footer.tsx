@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
 import { FaTiktok } from "react-icons/fa";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { onceInViewTrigger, prefersReducedMotion, SCROLL_REVEAL } from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 const SOCIAL_LINKS = [
@@ -28,11 +28,12 @@ const Footer = () => {
     const iconRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const validRefs = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
         
         if (validRefs.length > 0) {
             const ctx = gsap.context(() => {
-                // Establecer estado inicial
                 gsap.set(validRefs, {
                     opacity: 0,
                     y: 20,
@@ -40,24 +41,17 @@ const Footer = () => {
                     filter: "blur(6px)",
                 });
 
-                // Timeline con animación única al entrar en viewport
                 const mainTimeline = gsap.timeline({
-                    scrollTrigger: {
-                        trigger: validRefs[0],
-                        start: "top 85%",
-                        once: true, // Se ejecuta solo una vez
-                        toggleActions: "play none none none" // Play al entrar, no reverse
-                    }
+                    scrollTrigger: onceInViewTrigger(validRefs[0]),
                 });
 
-                // Animación hacia estado visible
                 mainTimeline.to(validRefs, {
                     opacity: 1,
                     y: 0,
                     scale: 1,
                     filter: "blur(0px)",
-                    duration: 1,
-                    stagger: 0.12,
+                    duration: SCROLL_REVEAL.durationLong,
+                    stagger: SCROLL_REVEAL.staggerTight,
                     ease: "power3.out"
                 }, 0);
             });

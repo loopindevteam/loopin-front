@@ -5,12 +5,12 @@ import { m, AnimatePresence } from "framer-motion";
 import { useNavigation } from "../landing/hooks/useNavigation";
 import AnimatedLogo from "./AnimatedLogo";
 import Button from "@/components/ui/buttons/Button";
-import Link from "next/link";
 import useWhp from "./hooks/useWhp";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAnimatedLogo } from "@/hooks/useAnimatedLogo";
 import { navLinks } from "@/utils/navbar.utils";
 import MenuButtonNav from "./MenuButtonNav";
+import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 
 const NAV_CONTAINER_VARIANTS = {
     hidden: {},
@@ -46,16 +46,17 @@ const Navbar = () => {
         activeSectionId,
     } = useNavigation();
     const { sendMessage } = useWhp();
+    const { goToStep1 } = useEncargadoRegisterNavigation();
 
-    const { shouldAnimate, showNav, handleAnimationComplete } = useAnimatedLogo({
-        animationDelay: 2600,
+    const { showNav, handleAnimationComplete } = useAnimatedLogo({
+        animationDelay: 0,
     });
 
     return (
         <m.nav
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut", delay: 2.4 }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: 0 }}
             className={`fixed top-0 w-full z-[100] transition-all duration-500 ease-in-out px-4 sm:px-6 lg:px-8 ${isScrolled || isMenuOpen ? "bg-[var(--white)] border-b border-[var(--violet-50)] shadow-sm" : "bg-transparent"}`}
         >
             <div className="max-w-7xl mx-auto h-20  z-[1000]">
@@ -69,7 +70,7 @@ const Navbar = () => {
                             aria-label="Ir al inicio"
                         >
                             <AnimatedLogo
-                                key={shouldAnimate ? 'animate' : 'static'}
+                                animate={false}
                                 className="relative w-24 sm:w-28 md:w-32 h-auto"
                                 onAnimationComplete={handleAnimationComplete}
                             />
@@ -136,18 +137,17 @@ const Navbar = () => {
                                 Contactanos
                             </Button>
 
-                            <Link href="/login">
-                                <Button
-                                    variant="cta"
-                                    rounded="full"
-                                    size="sm"
-                                    icon={ArrowRight}
-                                    iconPosition="right"
-                                    className="px-6 py-2 font-semibold duration-300 transform"
-                                >
-                                    Comenzar
-                                </Button>
-                            </Link>
+                            <Button
+                                variant="cta"
+                                rounded="full"
+                                size="sm"
+                                icon={ArrowRight}
+                                iconPosition="right"
+                                onClick={goToStep1}
+                                className="px-6 py-2 font-semibold duration-300 transform"
+                            >
+                                Comenzar
+                            </Button>
                         </m.div>
 
                         {/* Mobile Menu Button */}
@@ -207,6 +207,7 @@ const Navbar = () => {
                 navLinks={navLinks}
                 scrollToSection={scrollToSection}
                 sendMessage={sendMessage}
+                onGoToStep1={goToStep1}
                 activeSectionId={activeSectionId}
             />
         </m.nav>

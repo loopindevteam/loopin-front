@@ -44,20 +44,22 @@ export default function HomeLandingShell() {
                     id="inicio"
                     className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-24"
                 >
-                    <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--black)] sm:text-5xl md:text-6xl">
-                        Activá el poder de la{' '}
-                        <span className="block text-[var(--violet)]">
-                            fidelización inteligente
-                        </span>
+                    <h1 className="text-[2.35rem] font-bold leading-[1.1] tracking-tight text-pretty text-[var(--black)] sm:text-5xl md:text-6xl">
+                        Activá el poder de{' '}
+                        <span className="whitespace-nowrap">
+                            la{' '}
+                            <span className="text-[var(--violet)]">fidelización</span>
+                        </span>{' '}
+                        <span className="text-[var(--violet)]">inteligente</span>{' '}
                         y hacé que tus clientes vuelvan solos
                     </h1>
-                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[var(--gray-600)]">
+                    <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-[var(--gray-600)]">
                         Convierte cada compra en una próxima visita. Más clientes fieles, más ventas
                         para tu negocio.
                     </p>
                     <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                         <Link
-                            href="/register"
+                            href="/register/encargado/step1"
                             className="rounded-full bg-[var(--lp-brand-100)] px-6 py-2.5 text-sm font-semibold text-[var(--lp-brand-950)]"
                         >
                             Empezar ahora
@@ -106,7 +108,7 @@ export default function HomeLandingShell() {
                         <Link href="/login" className="text-[var(--violet)] hover:underline">
                             Comercios
                         </Link>
-                        <Link href="/register" className="text-[var(--violet)] hover:underline">
+                        <Link href="/register/encargado/step1" className="text-[var(--violet)] hover:underline">
                             Registrarse
                         </Link>
                     </div>

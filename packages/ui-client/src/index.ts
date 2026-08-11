@@ -41,3 +41,15 @@ export {
   ProfileHeaderSkeleton,
   RepeatSkeleton,
 } from "./Skeleton";
+export { CouponTicketCard } from "./CouponTicketCard";
+export type {
+  CouponTicketCardProps,
+  CouponTicketVariant,
+  CouponTicketStatus,
+  CouponTicketIcons,
+} from "./CouponTicketCard";
+export {
+  COUPON_TICKET_COMPACT_WIDTH,
+  COUPON_TICKET_COMPACT_HEIGHT,
+  COUPON_TICKET_OFFER_WIDTH,
+} from "./CouponTicketCard";

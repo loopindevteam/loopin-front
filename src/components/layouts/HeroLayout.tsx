@@ -9,7 +9,8 @@ interface HeroLayoutProps {
     /** Disable collapse (rare). Default true — cliente standard. */
     collapseOnScroll?: boolean;
     /**
-     * Fondo del hero. Default: gradient Loopin.
+     * Fondo del hero. Default: violeta sólido de marca (`--lp-brand-500`,
+     * mismo valor que usa mobile como fallback en `resolveBrandColor`).
      * En páginas de comercio/credencial pasar `var(--commerce-gradient)`.
      */
     background?: string;
@@ -29,7 +30,7 @@ export default function HeroLayout({
     children,
     className = "",
     collapseOnScroll = true,
-    background = "var(--lp-gradient-brand, var(--violet))",
+    background = "var(--lp-brand-500)",
 }: HeroLayoutProps) {
     const shellRef = useRef<HTMLElement>(null);
     const expandLockUntilRef = useRef(0);

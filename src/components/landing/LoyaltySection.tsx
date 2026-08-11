@@ -5,8 +5,13 @@ import Image from "next/image";
 import { fixedSizePx, IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+} from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 // Logos data for the slider
@@ -28,78 +33,55 @@ const LoyaltySection = () => {
     // const finalRef = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
-        // Only apply floating logos animation on desktop (md and up)
         const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
-        if (isDesktop && logosRef.current) {
-            // Ensure logos are hidden initially to prevent flash before animation
-            gsap.set(logosRef.current, { opacity: 0, scale: 0.5 });
-        }
+        if (prefersReducedMotion()) return;
 
         const ctx = gsap.context(() => {
-            // Establecer estados iniciales
             if (titleRef.current) {
-                gsap.set(titleRef.current, {
-                    opacity: 0.3, // Visible pero tenue para que siempre se vea
-                    y: 20 // Menos movimiento para que sea más sutil
-                });
+                gsap.set(titleRef.current, { opacity: 0, y: 24 });
             }
             if (bridgeRef.current) {
-                gsap.set(bridgeRef.current, {
-                    opacity: 0.3, // Visible pero tenue
-                    y: 15 // Menos movimiento
-                });
+                gsap.set(bridgeRef.current, { opacity: 0, y: 18 });
             }
             if (!isDesktop && sliderRef.current) {
-                gsap.set(sliderRef.current, {
-                    opacity: 0.3, // Visible pero tenue
-                    y: 15 // Menos movimiento
+                gsap.set(sliderRef.current, { opacity: 0, y: 18 });
+            }
+            if (isDesktop) {
+                gsap.set(logosRef.current.filter(Boolean), {
+                    opacity: 0,
+                    scale: 0.5,
                 });
             }
 
-            // Main Timeline con animación única al entrar en viewport
             const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 85%",
-                    once: true, // Se ejecuta solo una vez
-                    toggleActions: "play none none none" // Play al entrar, no reverse
-                }
+                scrollTrigger: onceInViewTrigger(sectionRef.current),
             });
 
-            // 1. Title Entrance
+            // 1. Title
             if (titleRef.current) {
                 tl.to(titleRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.8,
-                    ease: "power2.out"
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
                 }, 0);
             }
 
-            // 2. Logos: Gentle Float & Entrance (Desktop only)
+            // 2. Logos (desktop) or slider (mobile)
             if (isDesktop) {
-                const logosTimeline = gsap.timeline({
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: "top 85%",
-                        once: true, // Se ejecuta solo una vez
-                        toggleActions: "play none none none" // Play al entrar, no reverse
-                    }
-                });
-
                 logosRef.current.forEach((logo, i) => {
                     if (!logo) return;
-
-                    // Entrance animation en timeline
-                    logosTimeline.to(logo, {
-                        opacity: 1,
-                        scale: 1,
-                        duration: 0.8,
-                        ease: "back.out(1.5)"
-                    }, 0.3 + i * 0.1);
-
-                    // Start floating animation (separate, no vinculado al scroll)
+                    tl.to(
+                        logo,
+                        {
+                            opacity: 1,
+                            scale: 1,
+                            duration: SCROLL_REVEAL.duration,
+                            ease: "back.out(1.5)",
+                        },
+                        0.35 + i * SCROLL_REVEAL.staggerTight
+                    );
                     gsap.to(logo, {
                         y: "random(-36, 36)",
                         x: "random(-22, 22)",
@@ -108,31 +90,27 @@ const LoyaltySection = () => {
                         repeat: -1,
                         yoyo: true,
                         ease: "sine.inOut",
-                        delay: 1 + i * 0.1
+                        delay: 1.6 + i * 0.12,
                     });
                 });
-            }
-
-            // 3. Mobile Slider Entrance Animation
-            if (!isDesktop && sliderRef.current) {
+            } else if (sliderRef.current) {
                 tl.to(sliderRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.7,
-                    ease: "power2.out"
-                }, 0.3);
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.4);
             }
 
-            // 4. Bridge Phrase
+            // 3. Bridge
             if (bridgeRef.current) {
                 tl.to(bridgeRef.current, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.7,
-                    ease: "power2.out"
-                }, 0.5);
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                }, isDesktop ? 1.2 : 0.7);
             }
-
         }, sectionRef);
 
         return () => ctx.revert();
@@ -145,7 +123,7 @@ const LoyaltySection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-transparent pt-16 md:pt-24 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
+        <section ref={sectionRef} className="w-full bg-transparent pt-12 md:pt-16 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
 
             {/* --- Main Block: Authority --- */}
             <div className="relative w-full max-w-7xl mx-auto h-auto md:flex-1 flex flex-col justify-center items-center px-4 py-8 md:py-0">

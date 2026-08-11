@@ -2,12 +2,23 @@
 
 import { memo } from "react";
 import { m } from "framer-motion";
-import { FlipCouponTicket } from "@/components/ui/FlipCouponTicket";
+import { Copy, Eye, EyeOff, Gift } from "lucide-react";
+import toast from "react-hot-toast";
+import { CouponTicketCard } from "@joapozzo/ui-client";
 import type { CuponCumpleanos } from "@/types/codigos";
 
 interface BirthdayCuponCardProps {
     cupon: CuponCumpleanos;
     index: number;
+}
+
+async function handleCopy(code: string) {
+    try {
+        await navigator.clipboard.writeText(code);
+        toast.success("Código copiado");
+    } catch {
+        toast.error("No se pudo copiar el código");
+    }
 }
 
 function BirthdayCuponCardInner({ cupon, index }: BirthdayCuponCardProps) {
@@ -24,14 +35,22 @@ function BirthdayCuponCardInner({ cupon, index }: BirthdayCuponCardProps) {
                 delay: index * 0.08,
             }}
         >
-            <FlipCouponTicket
+            <CouponTicketCard
                 variant="birthday"
-                title={cupon.cod_prom_nom}
+                productName={cupon.cod_prom_nom}
                 code={cupon.cod_prom_publico}
                 branchName={cupon.suc_nom}
-                expiresLabel={expiresLabel}
+                expiresAt={expiresLabel}
                 usesLabel={String(cupon.cod_prom_uso_max)}
                 terms={terms}
+                badgeLabel="REGALO DE CUMPLEAÑOS"
+                icons={{
+                    badge: <Gift size={14} color="#FFFFFF" />,
+                    eyeOpen: <Eye size={16} color="#FFFFFF" />,
+                    eyeClosed: <EyeOff size={16} color="#FFFFFF" />,
+                    copy: <Copy size={16} color="#FFFFFF" />,
+                }}
+                onCopyPress={(code) => void handleCopy(code)}
             />
         </m.div>
     );

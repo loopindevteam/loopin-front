@@ -73,16 +73,16 @@ export default function MenuBottom() {
                                 active && isHome
                                     ? "text-white"
                                     : active
-                                      ? "text-[var(--violet)]"
+                                      ? "text-[var(--lp-color-action-primary)]"
                                       : "text-[var(--lp-color-text-muted,#726B7A)]"
                             }`}
                         >
                             <span
                                 className={`inline-flex size-9 items-center justify-center rounded-full ${
                                     active && isHome
-                                        ? "bg-[var(--violet)] shadow-[0_2px_10px_rgba(104,71,241,0.35)]"
+                                        ? "bg-[var(--lp-color-action-primary)] shadow-[0_2px_10px_rgba(104,71,241,0.35)]"
                                         : active
-                                          ? "bg-[var(--violet)]/10"
+                                          ? "bg-[var(--lp-color-action-primary)]/10"
                                           : ""
                                 }`}
                             >
