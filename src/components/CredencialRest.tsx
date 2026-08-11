@@ -34,7 +34,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
     return (
         <Link
             href={`/perfil/credenciales/${tarjeta.tar_id}`}
-            className={`relative block w-full max-w-none overflow-hidden rounded-2xl p-4 shadow-[0_5px_16px_rgba(17,13,40,0.22)] transition-transform active:scale-[0.99] sm:max-w-[280px] sm:rounded-xl sm:p-3.5 md:max-w-[260px] ${
+            className={`relative block w-full overflow-hidden rounded-2xl p-4 shadow-[0_5px_16px_rgba(17,13,40,0.22)] transition-transform active:scale-[0.99] sm:rounded-xl sm:p-3.5 ${
                 isActive ? "" : "opacity-60"
             }`}
             style={{

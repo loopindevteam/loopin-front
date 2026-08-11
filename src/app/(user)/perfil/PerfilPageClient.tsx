@@ -15,7 +15,7 @@ import { useLocations } from "@/hooks/useLocations";
 import { useMemo } from "react";
 import PerfilPageHero from "@/app/(user)/perfil/PerfilPageHero";
 import ProfileCompletionCard from "@/app/(user)/perfil/ProfileCompletionCard";
-import LegalSupportCard from "@/app/(user)/perfil/LegalSupportCard";
+// import LegalSupportCard from "@/app/(user)/perfil/LegalSupportCard";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 
@@ -173,9 +173,9 @@ export default function PerfilPageClient() {
                     </div>
                 </GradientCard>
 
-                <GradientCard>
+                {/* <GradientCard>
                     <LegalSupportCard />
-                </GradientCard>
+                </GradientCard> */}
             </div>
 
             {/* Mobile — sin cambios de layout */}
@@ -231,9 +231,9 @@ export default function PerfilPageClient() {
                         </div>
                     </Section>
 
-                    <Section>
+                    {/* <Section>
                         <LegalSupportCard />
-                    </Section>
+                    </Section> */}
                 </MobileLayout>
             </div>
         </>
