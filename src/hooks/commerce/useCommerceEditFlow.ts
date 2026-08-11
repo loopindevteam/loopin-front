@@ -29,10 +29,6 @@ export function useCommerceEditFlow() {
     const { comercioData, loading, refetchComercio } = useComercioData();
     const { canManageBusiness } = useEncargadoCapabilities();
     const [isEditing, setIsEditing] = useState(false);
-    const [showRelacionModal, setShowRelacionModal] = useState(false);
-    const [pendingValues, setPendingValues] = useState<CommerceFormValues | null>(
-        null
-    );
     const locationHydratedRef = useRef(false);
 
     const displayData = comercioData as EncargadoSucursalDisplay | null;
@@ -97,17 +93,9 @@ export function useCommerceEditFlow() {
     );
 
     const updateMutation = useMutation({
-        mutationFn: async (input: {
-            values: CommerceFormValues;
-            actualizacion_masiva_productos?: boolean;
-        }) =>
+        mutationFn: async (input: { values: CommerceFormValues }) =>
             unwrapActionResult(
-                await updateSucursalAction(
-                    mapCommerceFormValues(input.values, {
-                        actualizacion_masiva_productos:
-                            input.actualizacion_masiva_productos,
-                    })
-                )
+                await updateSucursalAction(mapCommerceFormValues(input.values))
             ),
         retry: false,
     });
@@ -156,24 +144,19 @@ export function useCommerceEditFlow() {
     };
 
     const submitUpdate = useCallback(
-        async (
-            values: CommerceFormValues,
-            actualizacion_masiva_productos?: boolean
-        ) => {
-            await updateMutation.mutateAsync({ values, actualizacion_masiva_productos });
+        async (values: CommerceFormValues) => {
+            await updateMutation.mutateAsync({ values });
             toast.success(COMMERCE_PAGE.saveSuccess);
             setIsEditing(false);
-            setShowRelacionModal(false);
-            setPendingValues(null);
-            refreshComercioCache();
+            await refreshComercioCache();
             await Promise.all([
-                queryClient.invalidateQueries({
+                queryClient.refetchQueries({
                     queryKey: businessQueryKeys.publication.requests(),
                 }),
-                queryClient.invalidateQueries({
+                queryClient.refetchQueries({
                     queryKey: businessQueryKeys.business.compliance(),
                 }),
-                queryClient.invalidateQueries({
+                queryClient.refetchQueries({
                     queryKey: ['sucursal-encargado'],
                 }),
             ]);
@@ -183,18 +166,6 @@ export function useCommerceEditFlow() {
     );
 
     const handleSave = form.handleSubmit(async (values) => {
-        const originalRelacion = Number(displayData?.suc_relacion_puntos);
-        const relacionChanged =
-            Number.isFinite(originalRelacion) &&
-            originalRelacion > 0 &&
-            values.suc_relacion_puntos !== originalRelacion;
-
-        if (relacionChanged) {
-            setPendingValues(values);
-            setShowRelacionModal(true);
-            return;
-        }
-
         try {
             await submitUpdate(values);
         } catch (error) {
@@ -202,47 +173,21 @@ export function useCommerceEditFlow() {
         }
     });
 
-    const confirmRelacionUpdate = useCallback(
-        async (actualizacion_masiva_productos: boolean) => {
-            if (!pendingValues) return;
-            try {
-                await submitUpdate(pendingValues, actualizacion_masiva_productos);
-            } catch (error) {
-                toast.error(resolveSaveError(error));
-            }
-        },
-        [pendingValues, submitUpdate]
-    );
-
     const cancelEdit = useCallback(() => {
         form.reset(mapCommerceFormDefaults(displayData));
         setIsEditing(false);
-        setShowRelacionModal(false);
-        setPendingValues(null);
     }, [displayData, form]);
 
     const saveForUnsavedGuard = useCallback(async () => {
         let saved = false;
         await form.handleSubmit(async (values) => {
-            const originalRelacion = Number(displayData?.suc_relacion_puntos);
-            const relacionChanged =
-                Number.isFinite(originalRelacion) &&
-                originalRelacion > 0 &&
-                values.suc_relacion_puntos !== originalRelacion;
-
-            if (relacionChanged) {
-                setPendingValues(values);
-                setShowRelacionModal(true);
-                throw new Error('RELACION_CONFIRM_REQUIRED');
-            }
-
             await submitUpdate(values);
             saved = true;
         })();
         if (!saved) {
             throw new Error('VALIDATION_FAILED');
         }
-    }, [displayData?.suc_relacion_puntos, form, submitUpdate]);
+    }, [form, submitUpdate]);
 
     const lookupsLoading =
         rubros.isLoading || localidades.isLoading || provincias.isLoading;
@@ -257,11 +202,8 @@ export function useCommerceEditFlow() {
         rubroOptions,
         location,
         lookupsLoading,
-        showRelacionModal,
-        setShowRelacionModal,
         handleSave,
         saveForUnsavedGuard,
-        confirmRelacionUpdate,
         cancelEdit,
         isSaving: updateMutation.isPending,
     };

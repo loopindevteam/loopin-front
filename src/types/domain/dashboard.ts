@@ -78,7 +78,10 @@ export interface CanjePromocionReciente {
     can_prom_fecha_canje: string;
     can_prom_nro_ticket: string;
     cod_prom_publico: string;
-    pro_nom: string;
+    /** Snapshot promocional al canjear; preferir sobre pro_nom legacy. */
+    cod_prom_nom?: string;
+    /** @deprecated Prefer `cod_prom_nom`. */
+    pro_nom?: string;
 }
 
 export interface CanjePuntosReciente {

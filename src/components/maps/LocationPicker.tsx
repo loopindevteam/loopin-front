@@ -5,6 +5,11 @@ import { MapPin, Search, X } from 'lucide-react';
 import Input from '@/components/ui/inputs/Input';
 import { OsmMapEmbed } from '@/components/OsmMapEmbed';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import {
+    formatShortAddressFromNominatim,
+    shortenDisplayName,
+    type NominatimAddress,
+} from '@/utils/formatShortAddress';
 import { cn } from '@/utils/utils';
 
 export type LocationPickerValue = {
@@ -26,6 +31,7 @@ type NominatimSearchHit = {
     lat: string;
     lon: string;
     display_name: string;
+    address?: NominatimAddress;
 };
 
 /**
@@ -39,7 +45,9 @@ export function LocationPicker({
     addressLabel = 'Dirección en mapa',
     error,
 }: LocationPickerProps) {
-    const [query, setQuery] = useState(value.suc_dir || '');
+    const [query, setQuery] = useState(
+        () => shortenDisplayName(value.suc_dir) || value.suc_dir || ''
+    );
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState<string | null>(null);
 
@@ -62,6 +70,7 @@ export function LocationPicker({
             const url = new URL('https://nominatim.openstreetmap.org/search');
             url.searchParams.set('format', 'json');
             url.searchParams.set('limit', '1');
+            url.searchParams.set('addressdetails', '1');
             url.searchParams.set('q', q);
 
             const response = await fetch(url.toString(), {
@@ -85,7 +94,8 @@ export function LocationPicker({
                 return;
             }
 
-            const label = hit.display_name?.trim() || q;
+            const fallback = hit.display_name?.trim() || q;
+            const label = formatShortAddressFromNominatim(hit.address, fallback);
             setQuery(label);
             onChange({
                 suc_dir: label,

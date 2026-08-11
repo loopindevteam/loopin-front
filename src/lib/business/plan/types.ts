@@ -3,6 +3,7 @@ export type PlanSource = 'subscription' | 'free_plan';
 export type LimitUsageStatus =
     | 'ok'
     | 'warning'
+    | 'at_limit'
     | 'exceeded'
     | 'unlimited'
     | 'not_included'

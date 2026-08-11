@@ -43,7 +43,8 @@ export interface ProductoFormData {
     pro_nom: string;
     pro_puntos_canje: number;
     pro_cantidad_disp: number;
-    pro_tip_id: number;
+    /** Solo en alta; el update no debe enviarlo. */
+    pro_tip_id?: number;
     cat_tip_id: number;
     pro_activo: boolean;
     pro_tyc: string;

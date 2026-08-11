@@ -1,6 +1,7 @@
 import { auth } from '@/auth/firebase';
 import { logger } from '@/utils/logger';
 import { ApiHttpError, isApiHttpError, type ApiErrorBody } from '@/types/api-error';
+import { API_FETCH_TIMEOUT_MS, apiFetchSignal } from '@/lib/api/fetchTimeout';
 import { clearServerSession } from '@/lib/auth/syncServerSession';
 
 const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL || '';
@@ -139,15 +140,17 @@ export class ApiClient {
         const url = `${this.baseURL}${endpoint}`;
 
         const token = await this.getAuthToken();
+        const { signal, headers, ...rest } = options;
 
         const config: RequestInit = {
+            ...rest,
+            signal: apiFetchSignal(API_FETCH_TIMEOUT_MS, signal),
             headers: {
                 'Content-Type': 'application/json',
                 // Incluir token si existe
                 ...(token && { 'Authorization': `Bearer ${token}` }),
-                ...options.headers,
+                ...headers,
             },
-            ...options,
         };
 
         try {
@@ -192,14 +195,16 @@ export class ApiClient {
 
         // Obtener token automáticamente
         const token = await this.getAuthToken();
+        const { signal, headers, ...rest } = options;
 
         const config: RequestInit = {
+            ...rest,
+            signal: apiFetchSignal(API_FETCH_TIMEOUT_MS, signal),
             headers: {
                 // NO incluir Content-Type para FormData, el browser lo maneja automáticamente
                 ...(token && { 'Authorization': `Bearer ${token}` }),
-                ...options.headers,
+                ...headers,
             },
-            ...options,
         };
 
         try {

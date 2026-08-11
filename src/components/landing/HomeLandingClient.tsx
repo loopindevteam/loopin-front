@@ -18,12 +18,17 @@ import WhatsAppFloat from "@/components/landing/ButtonWhp";
 import SmoothScrollProvider from "@/components/landing/SmootScrollProvider";
 import { useEffect } from "react";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
+import type { BillingPlan } from "@/types/domain/billing";
 
 /**
  * Capa interactiva de la landing (GSAP + Lenis + ScrollTrigger).
  * Se monta sobre el shell RSC y lo oculta al hidratar.
  */
-export default function HomeLandingClient() {
+export default function HomeLandingClient({
+    plans,
+}: {
+    plans: BillingPlan[];
+}) {
     const { isOpen, closeModal } = useModal();
     const isHydrated = useIsHydrated();
 
@@ -47,7 +52,7 @@ export default function HomeLandingClient() {
                 <VisualComparisonSection />
                 <About />
                 <Beneficios />
-                <CtaSumarComercio />
+                <CtaSumarComercio plans={plans} />
                 <AboutUs />
                 <CallToAction />
                 <Footer />

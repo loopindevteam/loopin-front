@@ -42,7 +42,7 @@ export function resolvePlanLimitGate(
         };
     }
 
-    if (limit.status === 'exceeded') {
+    if (limit.status === 'exceeded' || limit.status === 'at_limit') {
         return {
             canProceed: false,
             reason: `Alcanzaste el límite de ${label.toLowerCase()} de tu plan.`,

@@ -21,19 +21,31 @@ describe('resolvePlanLimitGate', () => {
         const gate = resolvePlanLimitGate({
             code: 'compras_mes_max',
             label: 'Ventas por mes',
-            usage: 100,
+            usage: 101,
             max: 100,
             status: 'exceeded',
         });
         expect(gate.canProceed).toBe(false);
     });
 
+    it('blocks when at limit', () => {
+        const gate = resolvePlanLimitGate({
+            code: 'productos_cumpleanios_max',
+            label: 'Producto de cumpleaños',
+            usage: 1,
+            max: 1,
+            status: 'at_limit',
+        });
+        expect(gate.canProceed).toBe(false);
+        expect(gate.reason).toContain('Alcanzaste el límite');
+    });
+
     it('warns but allows when near limit', () => {
         const gate = resolvePlanLimitGate({
             code: 'usuarios_staff_max',
             label: 'Usuarios del equipo',
-            usage: 2,
-            max: 2,
+            usage: 8,
+            max: 10,
             status: 'warning',
         });
         expect(gate.canProceed).toBe(true);

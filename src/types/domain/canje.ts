@@ -89,7 +89,10 @@ export interface HistorialCanjePromocion {
     can_prom_nro_ticket: string;
     usu_dni: string;
     cod_prom_publico: string;
-    pro_nom: string;
+    cod_prom_nom: string;
+    cod_prom_desc?: string | null;
+    cod_prom_tyc?: string | null;
+    cod_prom_fecha_expiracion?: string | null;
     es_nom: string;
     es_ape: string;
 }
@@ -167,9 +170,10 @@ export interface ValidarCodigoPromocionResponse {
         cod_prom_publico: string;
         cod_prom_fecha_emision: string;
         cod_prom_uso_max: number;
-        pro_nom: string;
+        cod_prom_nom: string;
+        cod_prom_desc?: string | null;
         est_cod_nom: string;
-        cod_prom_tyc: string;
+        cod_prom_tyc: string | null;
     };
     cliente: {
         cli_nom: string;

@@ -1,7 +1,9 @@
 import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
+import { X } from 'lucide-react';
 import { Compra } from '@/types/venta';
 import { formatDate, maskDNI, formatPuntos } from '@/utils/utils';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 
 interface CreateCompraColumnsOptions {
     onAnular?: (idCompra: number) => void;
@@ -9,7 +11,7 @@ interface CreateCompraColumnsOptions {
 
 export const createCompraColumns = (options?: CreateCompraColumnsOptions): ColumnDef<Compra>[] => {
     const { onAnular } = options || {};
-    
+
     return [
     {
         accessorKey: 'com_nro_ticket',
@@ -18,9 +20,9 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         cell: ({ row }) => {
             const ticket = row.getValue('com_nro_ticket') as string;
             return (
-                <div className="font-mono text-sm">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        🎫 {ticket}
+                <div className="font-mono text-sm text-gray-500">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 font-mono text-sm text-gray-500">
+                        {ticket}
                     </span>
                 </div>
             );
@@ -33,8 +35,8 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         cell: ({ row }) => {
             const monto = row.getValue('com_monto') as number;
             return (
-                <div className="text-left">
-                    <span className="text-lg font-medium text-[var(--violet)]">
+                <div className="text-right tabular-nums">
+                    <span className="text-sm font-medium text-gray-900">
                         ${monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                     </span>
                 </div>
@@ -48,11 +50,8 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         cell: ({ row }) => {
             const puntos = row.getValue('com_puntos_otorgados') as number | null | undefined;
             return (
-                <div className="text-start">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-[var(--violet-50)] text-[var(--violet)]">
-                        <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
-                        </svg>
+                <div className="text-start tabular-nums">
+                    <span className="text-sm text-gray-700">
                         +{formatPuntos(puntos)}
                     </span>
                 </div>
@@ -65,18 +64,17 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         size: 180,
         cell: ({ row }) => {
             const fecha = row.getValue('com_fecha_compra') as string;
-            const fechaObj = new Date(fecha);
 
             return (
-                <div className="text-sm">
-                    <div className="text-[var(--black)] font-medium">
+                <div>
+                    <div className="text-sm text-gray-900">
                         {formatDate(fecha)}
                     </div>
-                    <div className="text-xs text-[var(--gray-400)]">
-                        {fechaObj.toLocaleTimeString('es-AR', {
+                    <div className="text-xs text-gray-500">
+                        {new Date(fecha).toLocaleTimeString('es-AR', {
                             hour: '2-digit',
                             minute: '2-digit',
-                            second: '2-digit'
+                            second: '2-digit',
                         })}
                     </div>
                 </div>
@@ -89,11 +87,7 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
         cell: ({ row }) => {
             const dni = row.getValue('usu_cli_dni') as string | number;
             return (
-                <div className="text-start">
-                    <span className="text-xs font-mono px-2 py-1 text-[var(--gray-400)]">
-                        {maskDNI(dni)}
-                    </span>
-                </div>
+                <span className="text-gray-700">{maskDNI(dni)}</span>
             );
         },
     },
@@ -106,29 +100,13 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
             const isAnulada = estado === 7;
             const isConfirmada = estado === 8;
 
-            return (
-                <div className="text-start">
-                    {isAnulada ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                            </svg>
-                            ANULADA
-                        </span>
-                    ) : isConfirmada ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                            </svg>
-                            CONFIRMADA
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                            {estado}
-                        </span>
-                    )}
-                </div>
-            );
+            if (isAnulada) {
+                return <StatusBadge tone="danger">Anulada</StatusBadge>;
+            }
+            if (isConfirmada) {
+                return <StatusBadge tone="success">Confirmada</StatusBadge>;
+            }
+            return <StatusBadge tone="neutral">{estado}</StatusBadge>;
         },
     },
     {
@@ -149,25 +127,22 @@ export const createCompraColumns = (options?: CreateCompraColumnsOptions): Colum
 
             if (isAnulada) {
                 return (
-                    <div className="text-start">
-                        <span className="text-xs text-gray-400 italic">No disponible</span>
-                    </div>
+                    <span className="text-xs text-gray-400">No disponible</span>
                 );
             }
 
             if (isConfirmada && onAnular) {
                 return (
-                    <div className="text-start">
-                        <button type="button"
-                            onClick={handleAnularClick}
-                            className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 transition-colors"
-                        >
-                            <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            Anular
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={handleAnularClick}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50"
+                        title="Anular venta"
+                        aria-label="Anular venta"
+                    >
+                        <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        Anular
+                    </button>
                 );
             }
 

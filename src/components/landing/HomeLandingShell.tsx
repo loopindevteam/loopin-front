@@ -24,7 +24,8 @@ export default function HomeLandingShell() {
                         </a>
                         <Link
                             href="/login"
-                            className="rounded-full bg-[var(--violet)] px-4 py-2 text-sm font-semibold text-white"
+                            className="rounded-full px-4 py-2 text-sm font-semibold text-white"
+                            style={{ background: "var(--lp-gradient-brand)" }}
                         >
                             Ingresar
                         </Link>
@@ -51,13 +52,14 @@ export default function HomeLandingShell() {
                     <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                         <Link
                             href="/register"
-                            className="rounded-full border border-[var(--violet)] px-6 py-2.5 text-sm font-semibold text-[var(--violet)]"
+                            className="rounded-full bg-[var(--lp-brand-100)] px-6 py-2.5 text-sm font-semibold text-[var(--lp-brand-950)]"
                         >
                             Empezar ahora
                         </Link>
                         <Link
                             href="/login"
-                            className="rounded-full bg-[var(--violet)] px-6 py-2.5 text-sm font-semibold text-white"
+                            className="rounded-full px-6 py-2.5 text-sm font-semibold text-white"
+                            style={{ background: "var(--lp-gradient-brand)" }}
                         >
                             Ingresar
                         </Link>

@@ -16,7 +16,8 @@ import { resolveCuponPlanLimitCode } from '@/lib/business/plan';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
 import { getEstadoLabel } from './cuponTableConstants';
 import { useProductosSucursalQuery } from '@/hooks/useProductosSucursalQuery';
-import { buildCumpleanosProductoNombres } from '@/lib/lists/unifyCupones';
+import { buildCumpleanosCodigosPublicos } from '@/lib/lists/unifyCupones';
+import { useCumpleanosConfig } from '@/hooks/encargado/useCumpleanosConfig';
 import { AlertCircle } from 'lucide-react';
 
 interface CuponTableProps extends UseCuponesConfig {
@@ -63,10 +64,11 @@ export const CuponTable: React.FC<CuponTableProps> = ({
     const { canManageBusiness } = useEncargadoCapabilities();
     const cuponLimitCode = resolveCuponPlanLimitCode(tipoVista);
     const cuponLimitGate = usePlanLimitGate(cuponLimitCode);
+    const { data: cumpleConfig } = useCumpleanosConfig();
 
-    const cumpleanosProductoNombres = React.useMemo(
-        () => buildCumpleanosProductoNombres(allProductos ?? []),
-        [allProductos]
+    const cumpleanosCodigosPublicos = React.useMemo(
+        () => buildCumpleanosCodigosPublicos(cumpleConfig ?? null),
+        [cumpleConfig]
     );
 
     const flow = useCuponTableFlow({
@@ -92,9 +94,9 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 flow.handleDelete,
                 canManageBusiness,
                 canManageBusiness ? flow.handleOpenRecargar : undefined,
-                cumpleanosProductoNombres
+                cumpleanosCodigosPublicos
             ),
-        [flow.handleEdit, flow.handleDelete, flow.handleOpenRecargar, canManageBusiness, cumpleanosProductoNombres]
+        [flow.handleEdit, flow.handleDelete, flow.handleOpenRecargar, canManageBusiness, cumpleanosCodigosPublicos]
     );
 
     const estadoActual = flow.getEstadoActual();
@@ -106,7 +108,11 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 <PlanInlineLimitAlerts />
             </div>
 
-            <CumpleanosConfigPanel className="mb-4" />
+            <CumpleanosConfigPanel
+                className="mb-4"
+                productos={allProductos ?? []}
+                loadingProductos={productosTable.loading || loadingProductos}
+            />
 
             <CuponTableToolbar
                 tipoVista={tipoVista}

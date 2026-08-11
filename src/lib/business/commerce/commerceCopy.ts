@@ -28,12 +28,6 @@ export const COMMERCE_PAGE = {
     brandColorLabel: 'Color de marca',
     brandColorHint:
         'Se usa en la página del comercio y en las credenciales de tus clientes. Blanco o negro se reemplazan por el color Loopin.',
-} as const;
-
-export const RELACION_PUNTOS_MODAL = {
-    title: 'Actualizar relación de puntos',
-    body: 'Cambiaste la relación de puntos del comercio. ¿Querés recalcular los puntos de todos los productos activos con el nuevo valor?',
-    confirmMass: 'Sí, actualizar productos',
-    confirmPartial: 'No, solo guardar comercio',
-    cancel: 'Cancelar',
+    relacionPuntosHint:
+        'Afecta solo a ventas nuevas. Los puntos de canje de productos existentes no se recalculan; editalos producto a producto.',
 } as const;

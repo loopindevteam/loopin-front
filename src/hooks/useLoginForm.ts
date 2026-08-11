@@ -59,8 +59,13 @@ export function useLoginForm(): UseLoginFormReturn {
 
         try {
             await login(formData.email, formData.password, returnPath);
+            setFormData({ email: "", password: "" });
+            setShowPassword(false);
             toast.success("Sesión iniciada correctamente", { id: toastId });
         } catch (error) {
+            setFormData((prev) => ({ ...prev, password: "" }));
+            setShowPassword(false);
+
             const authError = error as { message?: string; code?: string };
             const isInvalidCredential =
                 authError.code === 'auth/invalid-credential' ||

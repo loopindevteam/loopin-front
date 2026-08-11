@@ -186,15 +186,14 @@ export interface CodigoPromocional {
     cod_prom_publico: string;
     /** Texto del beneficio (ej. "20%", "3x2") para mostrar en cards */
     cod_prom_desc?: string | null;
-    cod_prom_nom?: string | null;
+    /** Título promocional canónico (listados / validación / historial). */
+    cod_prom_nom: string;
     cod_prom_fecha_emision: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
-    pro_nom: string;
     est_cod_nom: string;
     pro_url_foto: string;
     suc_nom: string;
-    pro_tyc: string;
     cod_prom_tyc: string | null;
     /** Present on `GET /codigos_promocion/publicos`; use with suc_id as composite key. */
     neg_id?: number;
@@ -216,11 +215,11 @@ export interface CuponCumpleanos {
     cod_prom_fecha_emision: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
-    pro_nom: string;
+    cod_prom_nom: string;
+    cod_prom_desc?: string | null;
     pro_url_foto: string;
     suc_nom: string;
-    pro_tyc: string;
-    cod_prom_tyc: string;
+    cod_prom_tyc: string | null;
 }
 
 export interface ApiResponseCumpleanos {
@@ -371,14 +370,15 @@ export interface GetCumpleEncargadoResponse {
 
 /**
  * `PUT /codigos_promocion/cumple/renovar` — exclusivo de encargado.
- * Omitir nombre/descripción/términos conserva su valor; enviar `null` los limpia.
+ * Omitir nombre/descripción/términos conserva su valor.
+ * Nombre y descripción vacíos/null producen 422; solo `cod_prom_tyc: null` limpia TyC.
  * No enviar IDs ni expiración: la expiración queda fija en 01/01 del año siguiente.
  */
 export interface RenovarCumpleRequest {
     cod_prom_publico: string;
     cod_prom_uso_max: number;
-    cod_prom_nom?: string | null;
-    cod_prom_desc?: string | null;
+    cod_prom_nom?: string;
+    cod_prom_desc?: string;
     cod_prom_tyc?: string | null;
 }
 

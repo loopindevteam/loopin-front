@@ -28,7 +28,7 @@ describe('CanjeService', () => {
             const mockResponse = {
                 codigo_promocional: {
                     cod_prom_publico: 'PROMO123',
-                    pro_nom: 'Descuento 50%'
+                    cod_prom_nom: 'Descuento 50%'
                 },
                 mensaje: 'Código válido'
             };

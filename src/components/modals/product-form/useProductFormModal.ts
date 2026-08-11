@@ -5,16 +5,14 @@ import toast from 'react-hot-toast';
 import { useCategorias } from '@/hooks/useCategoria';
 import { useTiposProducto } from '@/hooks/useTiposProducto';
 import { useOpenSession } from '@/hooks/useOpenSession';
-import { useHardPlanLimitGate } from '@/hooks/business/useHardPlanLimitGate';
-import { PRO_TIPO_PRODUCTO_REGALO } from '@/types/product';
 import { PRODUCT_FORM_DEFAULT_VALUES, PRODUCTO_FISICO_ID, SIN_TERMINOS } from './constants';
 import {
     buildCreatePayload,
     buildUpdatePayload,
     getFinalTerms,
     isProductoFisico,
-    toTipoProductoOptions,
 } from './helpers';
+import { fileListFromFile } from './cropImageToFile';
 import { ProductFormValues, productoSchema } from './schema';
 import {
     ProductoForEdit,
@@ -23,6 +21,9 @@ import {
 } from './types';
 import { logger } from '@/utils/logger';
 import { resolveProductMutationErrorMessage } from '@/lib/business/publication';
+
+const ACCEPTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg']);
+const MAX_IMAGE_BYTES = 5_000_000;
 
 type UseProductFormModalParams = Pick<ProductoFormModalProps, 'onSubmit'> & {
     isOpen: boolean;
@@ -40,9 +41,14 @@ export const useProductFormModal = ({
 }: UseProductFormModalParams) => {
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [hasCustomTerms, setHasCustomTerms] = React.useState<boolean>(false);
+    const [cropOpen, setCropOpen] = React.useState(false);
+    const [cropSourceUrl, setCropSourceUrl] = React.useState<string | null>(null);
+    const [cropFileName, setCropFileName] = React.useState('producto.jpg');
+    const cropSourceOwnedRef = React.useRef(false);
+    const cropSourceUrlRef = React.useRef<string | null>(null);
     const submitIntentRef = React.useRef<ProductSubmitIntent>('draft');
     const { categorias } = useCategorias();
-    const { tiposProducto, isLoading: loadingTipos } = useTiposProducto();
+    const { tiposProducto } = useTiposProducto();
 
     const {
         register,
@@ -51,6 +57,7 @@ export const useProductFormModal = ({
         reset,
         setValue,
         setError,
+        clearErrors,
         watch,
     } = useForm<ProductFormValues>({
         resolver: zodResolver(productoSchema),
@@ -59,28 +66,101 @@ export const useProductFormModal = ({
 
     const watchedFile = watch('foto');
     const watchTipoProducto = watch('pro_tip_id');
-    const esFisico = isProductoFisico(watchTipoProducto ?? PRODUCTO_FISICO_ID);
+    const watchNombre = watch('pro_nom');
+    const watchPuntos = watch('pro_puntos_canje');
+    // Alta: siempre canje. Edición: respetar tipo existente (p. ej. cumpleaños ya creado).
+    const esFisico = isEditing
+        ? isProductoFisico(watchTipoProducto ?? PRODUCTO_FISICO_ID)
+        : true;
     const shouldShowEstadoSelect = isEditing && producto?.pro_activo === 0;
 
-    const cumpleanosLimitGate = useHardPlanLimitGate('productos_cumpleanios_max');
-    const isCumpleanosSelected = watchTipoProducto === PRO_TIPO_PRODUCTO_REGALO;
-    /** Editar el mismo producto cumpleaños existente no cuenta como uno nuevo. */
-    const originalWasCumpleanos = isEditing && producto?.pro_tip_id === PRO_TIPO_PRODUCTO_REGALO;
-    const cumpleanosLimitBlockedReason =
-        isCumpleanosSelected && cumpleanosLimitGate.isBlocked && !originalWasCumpleanos
-            ? `${cumpleanosLimitGate.reason} Ya tenés un producto de cumpleaños activo; renovalo desde Códigos en vez de crear otro.`
-            : null;
     const openSession = useOpenSession(isOpen);
     const resetKey = `${openSession}:${isEditing ? producto?.pro_id ?? 0 : 'new'}`;
     const prevResetKeyRef = React.useRef(resetKey);
+
+    const revokeOwnedCropSource = React.useCallback(() => {
+        if (cropSourceOwnedRef.current && cropSourceUrlRef.current?.startsWith('blob:')) {
+            URL.revokeObjectURL(cropSourceUrlRef.current);
+        }
+        cropSourceOwnedRef.current = false;
+        cropSourceUrlRef.current = null;
+        setCropSourceUrl(null);
+    }, []);
 
     const prepareSubmitIntent = React.useCallback((intent: ProductSubmitIntent) => {
         submitIntentRef.current = intent;
     }, []);
 
+    const applyCroppedFile = React.useCallback(
+        (file: File) => {
+            setValue('foto', fileListFromFile(file), {
+                shouldDirty: true,
+                shouldValidate: true,
+            });
+            clearErrors('foto');
+            revokeOwnedCropSource();
+            setCropOpen(false);
+        },
+        [clearErrors, revokeOwnedCropSource, setValue]
+    );
+
+    const openCropWithSrc = React.useCallback(
+        (src: string, fileName: string, owned: boolean) => {
+            revokeOwnedCropSource();
+            cropSourceOwnedRef.current = owned;
+            cropSourceUrlRef.current = src;
+            setCropSourceUrl(src);
+            setCropFileName(fileName);
+            setCropOpen(true);
+        },
+        [revokeOwnedCropSource]
+    );
+
+    const handlePickPhoto = React.useCallback(
+        (fileList: FileList | null) => {
+            const file = fileList?.[0];
+            if (!file) return;
+
+            if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
+                const msg = 'Solo se permiten archivos PNG y JPG';
+                setError('foto', { type: 'manual', message: msg });
+                toast.error(msg);
+                return;
+            }
+            if (file.size > MAX_IMAGE_BYTES) {
+                const msg = 'El archivo debe ser menor a 5MB';
+                setError('foto', { type: 'manual', message: msg });
+                toast.error(msg);
+                return;
+            }
+
+            clearErrors('foto');
+            const objectUrl = URL.createObjectURL(file);
+            openCropWithSrc(objectUrl, file.name || 'producto.jpg', true);
+        },
+        [clearErrors, openCropWithSrc, setError]
+    );
+
+    const handleAdjustCrop = React.useCallback(() => {
+        if (!previewImage) return;
+        openCropWithSrc(previewImage, 'producto.jpg', false);
+    }, [openCropWithSrc, previewImage]);
+
+    const handleCloseCrop = React.useCallback(() => {
+        setCropOpen(false);
+        revokeOwnedCropSource();
+    }, [revokeOwnedCropSource]);
+
     if (resetKey !== prevResetKeyRef.current) {
         prevResetKeyRef.current = resetKey;
         submitIntentRef.current = 'draft';
+        setCropOpen(false);
+        if (cropSourceOwnedRef.current && cropSourceUrlRef.current?.startsWith('blob:')) {
+            URL.revokeObjectURL(cropSourceUrlRef.current);
+        }
+        cropSourceOwnedRef.current = false;
+        cropSourceUrlRef.current = null;
+        setCropSourceUrl(null);
 
         if (isEditing && producto) {
             setValue('pro_nom', producto.pro_nom);
@@ -105,6 +185,7 @@ export const useProductFormModal = ({
             setValue('pro_tyc', hasExistingCustomTerms ? producto.pro_tyc : '');
 
             setValue('pro_activo', producto.pro_activo);
+            setValue('foto', undefined);
 
             if (producto.pro_url_foto) {
                 setPreviewImage(producto.pro_url_foto);
@@ -137,16 +218,28 @@ export const useProductFormModal = ({
         }
     }, [watchedFile]);
 
+    React.useEffect(() => {
+        return () => {
+            if (cropSourceOwnedRef.current && cropSourceUrlRef.current?.startsWith('blob:')) {
+                URL.revokeObjectURL(cropSourceUrlRef.current);
+            }
+        };
+    }, []);
+
     const onFormSubmit = async (data: ProductFormValues) => {
         try {
             const intent = submitIntentRef.current;
 
-            if (!data.pro_nom || !data.pro_tip_id) {
+            if (!data.pro_nom) {
                 throw new Error('Faltan campos obligatorios');
             }
 
+            const tipForValidation = isEditing
+                ? data.pro_tip_id
+                : PRODUCTO_FISICO_ID;
+
             if (
-                isProductoFisico(data.pro_tip_id) &&
+                isProductoFisico(tipForValidation) &&
                 (!data.pro_puntos_canje ||
                     data.pro_cantidad_disp === undefined ||
                     data.pro_cantidad_disp < 0)
@@ -157,10 +250,6 @@ export const useProductFormModal = ({
             const finalTerms = getFinalTerms(hasCustomTerms, data.pro_tyc);
 
             if (!isEditing) {
-                if (cumpleanosLimitBlockedReason) {
-                    toast.error(cumpleanosLimitBlockedReason);
-                    return;
-                }
                 if (!data.foto || data.foto.length === 0) {
                     const msg = 'La imagen es obligatoria para crear un producto';
                     setError('foto', { type: 'manual', message: msg });
@@ -215,15 +304,23 @@ export const useProductFormModal = ({
         errors,
         isSubmitting,
         isDirty,
-        loadingTipos,
         esFisico,
         shouldShowEstadoSelect,
         previewImage,
+        previewName: watchNombre ?? '',
+        previewPoints: Number(watchPuntos) || 0,
         hasCustomTerms,
         setHasCustomTerms,
         prepareSubmitIntent,
         onFormSubmit,
-        tiposProductoOptions: toTipoProductoOptions(tiposProducto),
-        cumpleanosLimitBlockedReason,
+        crop: {
+            isOpen: cropOpen,
+            imageSrc: cropSourceUrl,
+            fileName: cropFileName,
+            onClose: handleCloseCrop,
+            onConfirm: applyCroppedFile,
+            onPickPhoto: handlePickPhoto,
+            onAdjust: handleAdjustCrop,
+        },
     };
 };

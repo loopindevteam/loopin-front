@@ -12,7 +12,7 @@ interface BirthdayCuponCardProps {
 
 function BirthdayCuponCardInner({ cupon, index }: BirthdayCuponCardProps) {
     const expiresLabel = new Date(cupon.cod_prom_fecha_expiracion).toLocaleDateString("es-AR");
-    const terms = cupon.cod_prom_tyc || cupon.pro_tyc || null;
+    const terms = cupon.cod_prom_tyc || null;
 
     return (
         <m.div
@@ -26,7 +26,7 @@ function BirthdayCuponCardInner({ cupon, index }: BirthdayCuponCardProps) {
         >
             <FlipCouponTicket
                 variant="birthday"
-                title={cupon.pro_nom}
+                title={cupon.cod_prom_nom}
                 code={cupon.cod_prom_publico}
                 branchName={cupon.suc_nom}
                 expiresLabel={expiresLabel}

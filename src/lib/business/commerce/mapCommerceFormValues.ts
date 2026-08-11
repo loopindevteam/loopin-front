@@ -2,8 +2,7 @@ import type { CommerceFormValues } from './commerceFormSchema';
 import type { SucursalUpdateRequest } from '@/types/domain/commerce';
 
 export function mapCommerceFormValues(
-    values: CommerceFormValues,
-    options?: { actualizacion_masiva_productos?: boolean }
+    values: CommerceFormValues
 ): SucursalUpdateRequest {
     const hasCoords =
         typeof values.suc_lat === 'number' &&
@@ -26,9 +25,6 @@ export function mapCommerceFormValues(
                   suc_lat: values.suc_lat!,
                   suc_lng: values.suc_lng!,
               }
-            : {}),
-        ...(options?.actualizacion_masiva_productos !== undefined
-            ? { actualizacion_masiva_productos: options.actualizacion_masiva_productos }
             : {}),
     };
 }

@@ -9,6 +9,7 @@ import {
     getSucursalesPublicas,
 } from '@/lib/server/queries/sucursales';
 import { getTarjetasActivas } from '@/lib/server/queries/tarjetas';
+import { getCodigosActivosCliente } from '@/lib/server/queries/cupones-cliente';
 import { InitialDataProvider } from '@/lib/client/InitialDataContext';
 import { UserSearchParamsProvider } from '@/lib/client/UserSearchParamsContext';
 import ComercioDetailPageClient from './ComercioDetailPageClient';
@@ -36,12 +37,13 @@ export default async function ComercioDetailPage({ params, searchParams }: PageP
         listDefaults: { limite: 50 },
         loader: async ({ session }) => {
             const token = session!.token;
-            const [sucursales, sucursalesCliente, tarjetas, rubros] =
+            const [sucursales, sucursalesCliente, tarjetas, rubros, codigosActivos] =
                 await Promise.all([
                     getSucursalesPublicas(token),
                     getSucursalesCliente(token),
                     getTarjetasActivas(token),
                     getRubros(token),
+                    getCodigosActivosCliente(token),
                 ]);
 
             const sucursal =
@@ -65,6 +67,7 @@ export default async function ComercioDetailPage({ params, searchParams }: PageP
                 rubros,
                 sucursal,
                 productosSucursal,
+                codigosActivos,
             };
         },
     });
@@ -82,6 +85,7 @@ export default async function ComercioDetailPage({ params, searchParams }: PageP
                 rubros: data.rubros,
                 productosSucursal: data.productosSucursal,
                 sucursal: data.sucursal,
+                codigosActivos: data.codigosActivos,
             }}
         >
             <UserSearchParamsProvider

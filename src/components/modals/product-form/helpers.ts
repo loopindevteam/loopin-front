@@ -21,13 +21,14 @@ export const isProductoFisico = (proTipId: number): boolean => proTipId === PROD
 
 export const buildCreatePayload = (data: ProductFormValues, finalTerms: string): globalThis.FormData => {
     const formData = new FormData();
-    const esFisico = isProductoFisico(data.pro_tip_id);
+    // Alta del modal de productos: siempre tipo canje (físico). Cumpleaños se gestiona en Códigos.
+    const tipId = PRODUCTO_FISICO_ID;
 
     formData.append('pro_nom', data.pro_nom);
-    formData.append('pro_tip_id', data.pro_tip_id.toString());
+    formData.append('pro_tip_id', tipId.toString());
     formData.append('pro_tyc', finalTerms);
-    formData.append('pro_puntos_canje', esFisico ? (data.pro_puntos_canje ?? 0).toString() : '0');
-    formData.append('pro_cantidad_disp', esFisico ? (data.pro_cantidad_disp ?? 0).toString() : '0');
+    formData.append('pro_puntos_canje', (data.pro_puntos_canje ?? 0).toString());
+    formData.append('pro_cantidad_disp', (data.pro_cantidad_disp ?? 0).toString());
     formData.append('foto', data.foto[0]);
 
     return formData;
@@ -45,7 +46,6 @@ export const buildUpdatePayload = (
     return {
         data: {
             pro_nom: data.pro_nom,
-            pro_tip_id: data.pro_tip_id,
             cat_tip_id: catTipId,
             pro_tyc: finalTerms,
             pro_activo: currentActivo === 1 ? 1 : data.pro_activo,

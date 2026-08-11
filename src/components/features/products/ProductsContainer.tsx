@@ -10,6 +10,8 @@ import { useProductFilters } from "@/hooks/useProductFilters";
 interface ProductsContainerProps {
     sucursalId?: number;
     negocioId?: number;
+    /** When listing a single commerce, hide the branch badge (redundant). Default: hide if scoped. */
+    showCommerceBadge?: boolean;
 }
 
 function ProductsEmptyState({
@@ -44,7 +46,11 @@ function ProductsEmptyState({
     );
 }
 
-export default function ProductsContainer({ sucursalId, negocioId }: ProductsContainerProps) {
+export default function ProductsContainer({
+    sucursalId,
+    negocioId,
+    showCommerceBadge = !(sucursalId != null && negocioId != null),
+}: ProductsContainerProps) {
     const {
         loading,
         error,
@@ -135,6 +141,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                         product={product}
                         puntos={puntosDisponibles}
                         hasRestaurantSelected={hasRestaurantSelected}
+                        showCommerceBadge={showCommerceBadge}
                     />
                 ))}
             </div>
@@ -146,6 +153,7 @@ export default function ProductsContainer({ sucursalId, negocioId }: ProductsCon
                         product={product}
                         puntos={puntosDisponibles}
                         hasRestaurantSelected={hasRestaurantSelected}
+                        showCommerceBadge={showCommerceBadge}
                     />
                 ))}
             </div>

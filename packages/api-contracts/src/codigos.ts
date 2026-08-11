@@ -5,10 +5,10 @@ export const cuponCumpleanosSchema = z.object({
   cod_prom_fecha_emision: z.string(),
   cod_prom_fecha_expiracion: z.string(),
   cod_prom_uso_max: z.number(),
-  pro_nom: z.string(),
+  cod_prom_nom: z.string(),
+  cod_prom_desc: z.string().nullable().optional(),
   pro_url_foto: z.string(),
   suc_nom: z.string(),
-  pro_tyc: z.string().nullable().optional(),
   cod_prom_tyc: z.string().nullable().optional(),
 }).passthrough();
 

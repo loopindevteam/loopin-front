@@ -17,12 +17,12 @@ function PromoCuponCardInner({ codigoPromocional }: PromoCuponCardProps) {
     const expiresLabel = new Date(codigoPromocional.cod_prom_fecha_expiracion).toLocaleDateString(
         "es-AR"
     );
-    const terms = codigoPromocional.cod_prom_tyc || codigoPromocional.pro_tyc;
+    const terms = codigoPromocional.cod_prom_tyc;
 
     return (
         <FlipCouponTicket
             variant="promo"
-            title={codigoPromocional.pro_nom}
+            title={codigoPromocional.cod_prom_nom}
             code={codigoPromocional.cod_prom_publico}
             branchName={codigoPromocional.suc_nom}
             expiresLabel={expiresLabel}

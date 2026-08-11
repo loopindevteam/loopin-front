@@ -91,10 +91,11 @@ export const createCanjeColumns = (
                     );
                 }
 
+                const img = row.original.producto_img?.trim();
                 return (
                     <div className="flex items-center">
-                        <ProductImage src={row.original.producto_img} alt={producto} size={32} />
-                        <div className="ml-3">
+                        {img ? <ProductImage src={img} alt={producto} size={32} /> : null}
+                        <div className={img ? 'ml-3' : undefined}>
                             <div className="font-medium text-gray-900">{producto}</div>
                         </div>
                     </div>

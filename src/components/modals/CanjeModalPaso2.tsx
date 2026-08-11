@@ -73,7 +73,7 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
 
     const datosProducto = esCodigoCliente
         ? (validacion as ValidarCodigoClienteResponse).codigo_cliente.pro_nom
-        : (validacion as ValidarCodigoPromocionResponse).codigo_promocional.pro_nom;
+        : (validacion as ValidarCodigoPromocionResponse).codigo_promocional.cod_prom_nom;
 
     const datosCodigo = esCodigoPromocion
         ? (validacion as ValidarCodigoPromocionResponse).codigo_promocional

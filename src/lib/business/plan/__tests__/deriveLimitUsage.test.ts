@@ -19,8 +19,14 @@ describe('deriveLimitUsage', () => {
         expect(productos?.status).toBe('warning');
     });
 
-    it('marks exceeded at limit', () => {
+    it('marks at_limit when usage equals max', () => {
         const result = deriveLimitUsage(limits, { productos_publicados_max: 10 });
+        const productos = result.find((item) => item.code === 'productos_publicados_max');
+        expect(productos?.status).toBe('at_limit');
+    });
+
+    it('marks exceeded when usage is over max', () => {
+        const result = deriveLimitUsage(limits, { productos_publicados_max: 12 });
         const productos = result.find((item) => item.code === 'productos_publicados_max');
         expect(productos?.status).toBe('exceeded');
     });

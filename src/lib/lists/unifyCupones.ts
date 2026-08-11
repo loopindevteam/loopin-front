@@ -5,7 +5,7 @@ import type {
     EstadoCupon,
     TipoCuponView,
 } from '@/types/codigos';
-import { isProductoTipoCumpleanos, type Product } from '@/types/product';
+import type { CumpleEncargadoConfig } from '@/types/codigos';
 
 export function unifyCupones(
     cuponesPromocionales: CodigoPromocional[],
@@ -20,7 +20,7 @@ export function unifyCupones(
         fecha_expiracion: cupon.cod_prom_fecha_expiracion,
         uso_maximo: cupon.cod_prom_uso_max,
         estado: cupon.est_cod_nom as EstadoCupon,
-        producto_nombre: cupon.pro_nom,
+        producto_nombre: cupon.cod_prom_nom,
     }));
 
     const puntos: CuponView[] = cuponesPuntos.map((cupon) => ({
@@ -60,23 +60,20 @@ export function cuponCategoryId(
     return productCatByName[cupon.producto_nombre];
 }
 
-/**
- * `CodigoPromocional` (listado de encargado) no trae `pro_tip_id`, así que no hay forma
- * directa de saber si una fila es del producto de cumpleaños. Se cruza por nombre de
- * producto contra el catálogo completo (a lo sumo un producto cumpleaños por sucursal).
- */
-export function buildCumpleanosProductoNombres(productos: Product[]): Set<string> {
-    return new Set(
-        productos.filter(isProductoTipoCumpleanos).map((producto) => producto.pro_nom)
-    );
+/** Códigos públicos del cupón de cumpleaños (singleton) para marcar filas. */
+export function buildCumpleanosCodigosPublicos(
+    config: CumpleEncargadoConfig | null | undefined
+): Set<string> {
+    if (!config?.cod_prom_publico) return new Set();
+    return new Set([config.cod_prom_publico.trim().toUpperCase()]);
 }
 
 /** Prioriza el flag `esCumpleanos` de `CuponView` si algún día se puebla desde el backend. */
 export function isCuponCumpleanos(
     cupon: CuponView,
-    cumpleanosProductoNombres: ReadonlySet<string>
+    cumpleanosCodigosPublicos: ReadonlySet<string>
 ): boolean {
     if (cupon.esCumpleanos) return true;
-    if (cupon.tipo !== 'promocional' || !cupon.producto_nombre) return false;
-    return cumpleanosProductoNombres.has(cupon.producto_nombre);
+    if (cupon.tipo !== 'promocional') return false;
+    return cumpleanosCodigosPublicos.has(cupon.codigo_publico.trim().toUpperCase());
 }

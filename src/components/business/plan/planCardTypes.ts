@@ -13,6 +13,8 @@ export interface PlanCardBaseProps {
     subscriptionPlanCode?: string | null;
     onSubscribe?: (plan: BillingPlan) => void;
     expandDescription?: boolean;
+    /** Landing / marketing: fuerza CTA habilitado con este label (ignora billing). */
+    marketingCtaLabel?: string;
 }
 
 export interface PlanCardProps extends PlanCardBaseProps {

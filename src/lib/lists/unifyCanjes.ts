@@ -40,7 +40,7 @@ export function unifyCanjesForVista(
                 nro_ticket: canje.can_prom_nro_ticket,
                 codigo_publico: canje.cod_prom_publico,
                 usu_dni: canje.usu_dni,
-                producto_nombre: canje.pro_nom,
+                producto_nombre: canje.cod_prom_nom,
                 encargado_nombre: `${canje.es_nom} ${canje.es_ape}`,
             })),
         ];

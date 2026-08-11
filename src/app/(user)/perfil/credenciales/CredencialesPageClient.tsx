@@ -126,7 +126,7 @@ export default function CredencialesPageClient() {
                     </div>
                 ) : (
                     <Section>
-                        <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-2">
+                        <div className="grid w-full grid-cols-1 justify-items-stretch gap-4 sm:grid-cols-2 sm:justify-items-start lg:grid-cols-3 xl:grid-cols-4">
                             {tarjetas.map((t) => (
                                 <CredencialRest
                                     key={t.tar_id}

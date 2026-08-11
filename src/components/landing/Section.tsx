@@ -14,7 +14,8 @@ interface SectionProps {
 function getBackgroundClasses(variant: SectionProps['variant']) {
     switch (variant) {
         case 'gradient':
-            return 'bg-gradient-to-br from-[var(--violet-50)] via-[var(--background)] to-[var(--rose-50)]';
+            // Superficie suave teñida con la marca (no el degradé full-bleed).
+            return 'bg-[var(--lp-brand-50)]';
         case 'dark':
             return 'bg-[var(--black)]';
         case 'light':
@@ -83,7 +84,10 @@ const Section: React.FC<SectionProps> = ({
                 <div className="text-start
                             sm:text-start md:text-center lg:text-center xl:text-center">
                     {badge && (
-                        <div className="inline-block bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white px-4 sm:px-6 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold mb-4 sm:mb-4">
+                        <div
+                            className="inline-block text-white px-4 sm:px-6 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold mb-4 sm:mb-4"
+                            style={{ background: 'var(--lp-gradient-brand)' }}
+                        >
                             {badge}
                         </div>
                     )}
@@ -98,7 +102,13 @@ const Section: React.FC<SectionProps> = ({
                             {titleHighlight && (
                                 <>
                                     <br />
-                                    <span className="bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] bg-clip-text text-transparent">
+                                    <span
+                                        className="bg-clip-text text-transparent"
+                                        style={{
+                                            backgroundImage:
+                                                'var(--lp-gradient-brand)',
+                                        }}
+                                    >
                                         {titleHighlight}
                                     </span>
                                 </>

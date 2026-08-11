@@ -14,6 +14,7 @@ interface UsePlanCardPresentationArgs {
     isCurrent: boolean;
     subscriptionStatus?: SubscriptionStatus | null;
     subscriptionPlanCode?: string | null;
+    marketingCtaLabel?: string;
 }
 
 export function usePlanCardPresentation({
@@ -23,8 +24,23 @@ export function usePlanCardPresentation({
     isCurrent,
     subscriptionStatus = null,
     subscriptionPlanCode = null,
+    marketingCtaLabel,
 }: UsePlanCardPresentationArgs) {
     const isFree = plan.pla_codigo === FREE_PLAN_CODE;
+
+    if (marketingCtaLabel) {
+        return {
+            cta: {
+                state: 'subscribe' as const,
+                label: marketingCtaLabel,
+                disabled: false,
+            },
+            showCurrentBadge: false,
+            badgeLabel: PLAN_CTA.current,
+            isFree,
+        };
+    }
+
     const cta = resolvePlanCtaState({
         plan,
         currentPlanCode: context.planCode,

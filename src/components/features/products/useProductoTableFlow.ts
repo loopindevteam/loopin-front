@@ -15,20 +15,10 @@ import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
 import { ApiDomainError } from '@/types/api/domain-error';
 import type { Product, CreateProductResponse } from '@/types/product';
 import type { ProductoUpdateData } from '@/hooks/useProductos';
-import type { ProductSubmitOptions } from '@/components/modals/product-form/types';
-
-interface ProductFormSubmitData {
-    data: {
-        pro_nom: string;
-        pro_puntos_canje: number;
-        pro_cantidad_disp: number;
-        pro_tip_id: number;
-        cat_tip_id: number;
-        pro_tyc: string;
-        pro_activo: number;
-    };
-    foto?: File;
-}
+import type {
+    ProductSubmitOptions,
+    ProductUpdatePayload,
+} from '@/components/modals/product-form/types';
 
 export interface UseProductoTableFlowParams {
     createProducto: (data: FormData) => Promise<CreateProductResponse>;
@@ -125,7 +115,7 @@ export function useProductoTableFlow({
     };
 
     const handleFormSubmit = async (
-        data: FormData | ProductFormSubmitData,
+        data: FormData | ProductUpdatePayload,
         options?: ProductSubmitOptions
     ) => {
         try {
@@ -175,7 +165,6 @@ export function useProductoTableFlow({
                 const puntosOk = d != null && typeof d.pro_puntos_canje === 'number' && !Number.isNaN(d.pro_puntos_canje);
                 const cantOk =
                     d != null && typeof d.pro_cantidad_disp === 'number' && !Number.isNaN(d.pro_cantidad_disp);
-                const tipOk = d != null && typeof d.pro_tip_id === 'number' && d.pro_tip_id >= 1;
                 const catOk = d != null && typeof d.cat_tip_id === 'number' && d.cat_tip_id >= 1;
                 const tycOk = d != null && d.pro_tyc !== undefined && d.pro_tyc !== null;
                 if (
@@ -183,7 +172,6 @@ export function useProductoTableFlow({
                     !String(d.pro_nom ?? '').trim() ||
                     !puntosOk ||
                     !cantOk ||
-                    !tipOk ||
                     !catOk ||
                     !tycOk
                 ) {
@@ -196,7 +184,6 @@ export function useProductoTableFlow({
                         pro_nom: data.data.pro_nom,
                         pro_puntos_canje: data.data.pro_puntos_canje,
                         pro_cantidad_disp: data.data.pro_cantidad_disp,
-                        pro_tip_id: data.data.pro_tip_id,
                         cat_tip_id: data.data.cat_tip_id,
                         pro_tyc: data.data.pro_tyc,
                         pro_activo: proActivo,

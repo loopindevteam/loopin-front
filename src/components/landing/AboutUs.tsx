@@ -156,7 +156,7 @@ const TeamVisionSection = () => {
         <Section
             id="nosotros"
             padding="none"
-            className="pb-16 sm:pb-20 md:pb-24 lg:pb-32"
+            className="pt-16 sm:pt-20 md:pt-24 lg:pt-32 pb-16 sm:pb-20 md:pb-24 lg:pb-32"
         >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 

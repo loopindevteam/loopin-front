@@ -34,7 +34,7 @@ export const createCuponColumns = (
     _onDelete: (cupon: CuponView) => void,
     canManage = true,
     onRecargar?: (cupon: CuponView) => void,
-    cumpleanosProductoNombres: ReadonlySet<string> = new Set()
+    cumpleanosCodigosPublicos: ReadonlySet<string> = new Set()
 ): ColumnDef<CuponView>[] => [
         {
             accessorKey: 'codigo_publico',
@@ -266,7 +266,7 @@ export const createCuponColumns = (
                     onEdit={onEdit}
                     onRecargar={onRecargar}
                     canManage={canManage}
-                    isCumpleanos={isCuponCumpleanos(row.original, cumpleanosProductoNombres)}
+                    isCumpleanos={isCuponCumpleanos(row.original, cumpleanosCodigosPublicos)}
                 // onDelete={onDelete}
                 />
             ),

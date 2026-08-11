@@ -28,20 +28,22 @@ const Hero = () => {
     >
       <HeroBackground />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-full flex flex-col justify-start sm:justify-start relative pb-0 sm:pb-0">
-        <HeroContent
-          containerVariants={containerVariants}
-          badgeVariants={badgeVariants}
-          h1Variants={h1Variants}
-          paragraphVariants={paragraphVariants}
-          buttonVariants={buttonVariants}
-          shouldAnimate={shouldAnimate}
-          onContactClick={sendWhatsappMessage}
-        />
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 h-full flex flex-col justify-start sm:justify-start relative pb-0 sm:pb-0 min-h-[calc(100dvh-5rem)] sm:min-h-0">
+        <div className="flex-1 flex flex-col justify-center sm:contents">
+          <HeroContent
+            containerVariants={containerVariants}
+            badgeVariants={badgeVariants}
+            h1Variants={h1Variants}
+            paragraphVariants={paragraphVariants}
+            buttonVariants={buttonVariants}
+            shouldAnimate={shouldAnimate}
+            onContactClick={sendWhatsappMessage}
+          />
+        </div>
 
-      <div className="relative sm:relative sm:-mt-8">
-        <PhoneMockup shouldAnimate={shouldAnimate} listVariants={listVariants} />
+        <div className="relative sm:relative sm:mt-4">
+          <PhoneMockup shouldAnimate={shouldAnimate} listVariants={listVariants} />
+        </div>
       </div>
     </Section>
   );

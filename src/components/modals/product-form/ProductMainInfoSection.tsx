@@ -2,9 +2,7 @@ import React, { useId } from 'react';
 import { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { DollarSign, Hash, Package } from 'lucide-react';
 import Input from '@/components/ui/inputs/Input';
-import { Select } from '@/components/ui/inputs/Select';
 import { ProductFormValues } from './schema';
-import { SelectOption } from './types';
 import { cn } from '@/utils/utils';
 
 interface ProductMainInfoSectionProps {
@@ -12,12 +10,10 @@ interface ProductMainInfoSectionProps {
     errors: FieldErrors<ProductFormValues>;
     isMounted: boolean;
     isClosing: boolean;
+    /** En alta siempre canje; en edición depende del tipo existente. */
     esFisico: boolean;
     hasCustomTerms: boolean;
     setHasCustomTerms: React.Dispatch<React.SetStateAction<boolean>>;
-    tiposProductoOptions: SelectOption[];
-    loadingTipos: boolean;
-    cumpleanosLimitBlockedReason?: string | null;
 }
 
 export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
@@ -28,9 +24,6 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
     esFisico,
     hasCustomTerms,
     setHasCustomTerms,
-    tiposProductoOptions,
-    loadingTipos,
-    cumpleanosLimitBlockedReason = null,
 }) => {
     const termsTextareaId = useId();
 
@@ -47,27 +40,6 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
                 placeholder="Ingrese el nombre del producto"
                 icon={<Package size={16} />}
             />
-
-            <Select
-                label="Tipo de producto *"
-                icon={<Package size={16} />}
-                variant="desktop"
-                compact
-                placeholder="Seleccione un tipo"
-                options={tiposProductoOptions}
-                {...register('pro_tip_id', { valueAsNumber: true })}
-                error={errors.pro_tip_id?.message}
-                disabled={loadingTipos}
-            />
-
-            {cumpleanosLimitBlockedReason ? (
-                <p
-                    role="alert"
-                    className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] p-3 text-sm text-[var(--lp-color-warning)]"
-                >
-                    {cumpleanosLimitBlockedReason}
-                </p>
-            ) : null}
 
             {esFisico && (
                 <>

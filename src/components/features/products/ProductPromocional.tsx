@@ -12,7 +12,7 @@ const PROMO_DISCOUNT_BADGE_CLASS =
     "max-w-[min(100%,8rem)] rounded-md px-2 py-1 text-[10px] sm:text-xs font-extrabold leading-none shadow-md ring-1 ring-white/40 bg-gradient-to-br from-[var(--rose)] to-[var(--rose-400)] text-white";
 
 export function ProductPromocional({ codigoPromocional }: { codigoPromocional: CodigoPromocional }) {
-    const { pro_nom, pro_url_foto, suc_nom, cod_prom_desc } = codigoPromocional;
+    const { cod_prom_nom, pro_url_foto, suc_nom, cod_prom_desc } = codigoPromocional;
     const [imageError, setImageError] = useState(false);
 
     const openModal = useModalStore((state) => state.openModal);
@@ -58,7 +58,7 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
                 {hasValidImage ? (
                     <Image
                         src={pro_url_foto}
-                        alt={pro_nom || "Promoción"}
+                        alt={cod_prom_nom || "Promoción"}
                         className="h-full w-full object-cover"
                         width={640}
                         height={480}
@@ -74,7 +74,7 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
             </div>
 
             <h3 className="line-clamp-2 min-h-9 w-full shrink-0 px-0.5 text-center text-sm font-bold leading-tight text-[var(--black)] sm:min-h-10 sm:text-base">
-                {pro_nom}
+                {cod_prom_nom}
             </h3>
 
             <Button

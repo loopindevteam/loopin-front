@@ -166,6 +166,7 @@ export function PlanEcosystemProvider({
                 'suspended-banner',
                 'exceeded-banner',
                 ...limitUsage.map((item) => `limit-warning-${item.code}`),
+                ...limitUsage.map((item) => `limit-at-limit-${item.code}`),
             ];
             const dismissedIds =
                 typeof window !== 'undefined'

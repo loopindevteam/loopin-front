@@ -79,18 +79,18 @@ export default function CallToActionContent({
                             size="md"
                             icon={ChevronDown}
                             iconPosition="right"
-                            className="w-full sm:w-auto px-8 py-3 !bg-white !from-white !to-white !text-[var(--violet)] hover:!bg-gray-100 shadow-xl hover:!scale-105 border-transparent"
+                            className="w-full sm:w-auto px-8 py-3 ![background-image:none] !bg-white !text-[var(--lp-brand-950)] hover:!bg-white/95 shadow-xl hover:!scale-105 border-transparent"
                             onClick={onEmpezarAhora}
                         >
                             Empezar ahora
                         </Button>
                         <Button
-                            variant="secondary"
+                            variant="glass"
                             rounded="full"
                             size="md"
                             icon={Mail}
                             iconPosition="left"
-                            className="w-full sm:w-auto px-8 py-3 font-semibold duration-300 transform border-2 border-white text-white bg-transparent hover:!bg-white hover:!text-[var(--violet)] hover:!border-white"
+                            className="w-full sm:w-auto px-8 py-3 font-semibold duration-300 transform !bg-white/15 !text-white !border-transparent hover:!bg-white/25"
                             onClick={onAgendarDemo}
                         >
                             Agendar demo

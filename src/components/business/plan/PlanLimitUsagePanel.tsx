@@ -16,6 +16,8 @@ function usageBarTone(status: LimitUsageItem['status']): string {
     switch (status) {
         case 'exceeded':
             return 'bg-red-500';
+        case 'at_limit':
+            return 'bg-amber-600';
         case 'warning':
             return 'bg-amber-500';
         case 'ok':
@@ -92,7 +94,8 @@ export default function PlanLimitUsagePanel({
 
                             {typeof item.disponible === 'number' &&
                             item.disponible > 0 &&
-                            item.status !== 'exceeded' ? (
+                            item.status !== 'exceeded' &&
+                            item.status !== 'at_limit' ? (
                                 <p className="text-xs text-[var(--lp-color-text-secondary)]">
                                     {PLAN_LIMIT_ERROR_COPY.remaining(item.disponible)}
                                 </p>

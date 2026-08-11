@@ -96,7 +96,7 @@ export default function CodigoPromocionalModal() {
                         </p>
                     </div>
                     <h2 className="text-xl font-semibold leading-tight text-[var(--lp-color-text)] sm:text-2xl">
-                        {codigoPromocional.pro_nom}
+                        {codigoPromocional.cod_prom_nom}
                     </h2>
                 </div>
 

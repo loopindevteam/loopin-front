@@ -124,6 +124,30 @@ describe('resolvePlanPrompts', () => {
         ).toBe(false);
     });
 
+    it('shows límite alcanzado for at_limit (not casi al límite)', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'inline',
+            pathname: '/res/cupones',
+            limitUsage: [
+                {
+                    code: 'productos_cumpleanios_max',
+                    label: 'Producto de cumpleaños',
+                    usage: 1,
+                    max: 1,
+                    status: 'at_limit',
+                },
+            ],
+        });
+        const prompt = prompts.find((p) => p.id === 'limit-at-limit-productos_cumpleanios_max');
+        expect(prompt).toBeDefined();
+        expect(prompt?.title).toBe('Límite alcanzado: Producto de cumpleaños');
+        expect(prompt?.body).toBe('Usás 1 de 1.');
+        expect(
+            prompts.some((p) => p.title.startsWith('Casi al límite:'))
+        ).toBe(false);
+    });
+
     it('shows suspended banner', () => {
         const suspended: ComplianceResponse = {
             ...freeCompliance,

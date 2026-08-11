@@ -16,7 +16,6 @@ export const sucursalUpdateRequestSchema = z
             .trim()
             .regex(/^#[0-9A-Fa-f]{6}$/, 'Color inválido')
             .optional(),
-        actualizacion_masiva_productos: z.boolean().optional(),
     })
     .strict()
     .superRefine((data, ctx) => {

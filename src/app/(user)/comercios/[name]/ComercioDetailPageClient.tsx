@@ -7,6 +7,7 @@ import ProductsContainer from "@/components/ProductsContainer";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import ComercioStickyHeader from "@/components/ComercioStickyHeader";
+import ComercioActiveCouponsSection from "@/components/features/coupons/ComercioActiveCouponsSection";
 import { OsmMapEmbed, buildGoogleMapsSearchUrl } from "@/components/OsmMapEmbed";
 import { CommerceLogo } from "@/components/ui/CommerceLogo";
 import { Heart, MapPin, Star } from "lucide-react";
@@ -18,6 +19,7 @@ import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import { useModalStore } from "@/stores/useModalStore";
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
+import { shortenDisplayName } from "@/utils/formatShortAddress";
 
 interface ComercioDetailPageClientProps {
     sucursal: Sucursal;
@@ -33,7 +35,8 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
     const tarjetaActual = getTarjetaBySucursal(sucursal.suc_id, sucursal.neg_id);
     const restauranteIsAdherido = isAdherida(sucursal.suc_id, sucursal.neg_id);
     const brandStyle = buildCommerceBrandStyle(sucursal.suc_color);
-    const mapsSearchHref = buildGoogleMapsSearchUrl(sucursal.suc_dir);
+    const shortAddress = shortenDisplayName(sucursal.suc_dir) || sucursal.suc_dir;
+    const mapsSearchHref = buildGoogleMapsSearchUrl(shortAddress);
     const puntos = tarjetaActual?.tar_puntos_disponibles ?? 0;
 
     /** Solo adhesión: no hay endpoint de cliente para darse de baja. */
@@ -95,8 +98,8 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                             <h1 className="truncate text-lg font-semibold text-white">
                                 {sucursal.suc_nom}
                             </h1>
-                            {sucursal.suc_dir ? (
-                                <p className="truncate text-xs text-white/70">{sucursal.suc_dir}</p>
+                            {shortAddress ? (
+                                <p className="truncate text-xs text-white/70">{shortAddress}</p>
                             ) : null}
                         </div>
                     </div>
@@ -146,7 +149,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                 <Section title="Ubicación">
                     <div className="w-full max-w-md space-y-2">
                         <OsmMapEmbed
-                            address={sucursal.suc_dir}
+                            address={shortAddress}
                             title={sucursal.suc_nom}
                             className="h-56 w-full overflow-hidden rounded-xl shadow-md md:h-64"
                         />
@@ -158,10 +161,16 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                             className="flex items-center gap-2 text-[var(--lp-color-text-secondary)] transition-colors hover:text-[var(--lp-color-action-primary)] hover:underline"
                         >
                             <MapPin size={16} className="shrink-0" />
-                            <p className="text-sm">{sucursal.suc_dir}</p>
+                            <p className="text-sm">{shortAddress}</p>
                         </a>
                     </div>
                 </Section>
+
+                <ComercioActiveCouponsSection
+                    negocioId={Number(sucursal.neg_id)}
+                    sucursalId={Number(sucursal.suc_id)}
+                    comercioNombre={sucursal.suc_nom}
+                />
 
                 <Section title="Productos">
                     <FilterCategory />

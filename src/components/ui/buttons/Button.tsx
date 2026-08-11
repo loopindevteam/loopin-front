@@ -94,7 +94,7 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
         "bg-[var(--error)]/20 text-white border border-[var(--error-400)]/20 hover:bg-[var(--error)]/30 backdrop-blur-sm",
     modalQuiet:
         "bg-transparent font-normal text-white/75 border border-white/30 shadow-none hover:bg-white/[0.07] hover:border-white/45 hover:text-white",
-    cta: "bg-gradient-to-r from-[var(--violet)] to-[var(--rose)] text-white border border-transparent hover:shadow-2xl hover:scale-105 font-semibold",
+    cta: "[background-image:var(--lp-gradient-brand)] text-white border border-transparent hover:shadow-2xl hover:scale-105 font-semibold",
     ghost:
         "bg-transparent text-[var(--gray-600)] border-none shadow-none hover:font-bold hover:text-[var(--violet)] hover:bg-[var(--violet-50)] font-semibold",
 };

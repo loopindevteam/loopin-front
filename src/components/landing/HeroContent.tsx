@@ -46,7 +46,7 @@ const HeroContent = ({
         variants={h1Variants}
         initial="hidden"
         animate={shouldAnimate ? "visible" : "hidden"}
-        className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
+        className="text-4xl sm:text-4xl md:text-6xl lg:text-8xl font-bold leading-[1.1] mb-0 sm:mb-6 text-[var(--black)] tracking-tight"
       >
         Activá el poder de la
         <span className="block text-[var(--violet)]">
@@ -76,11 +76,11 @@ const HeroContent = ({
         className="flex flex-col items-center gap-3 w-full mb-0 sm:mb-4"
       >
         <Button
-          variant="secondary"
+          variant="cta"
           rounded="full"
           size="sm"
           onClick={onContactClick}
-          className="w-auto text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-2.5 border-2 hover:!bg-[var(--violet-50)] hover:!text-[var(--violet)] hover:!border-[var(--violet)]"
+          className="w-auto text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-2.5 shadow-lg shadow-[var(--violet)]/20"
         >
           ¡EMPEZAR AHORA!
         </Button>

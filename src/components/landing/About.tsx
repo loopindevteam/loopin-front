@@ -182,7 +182,10 @@ const About = () => {
                     {/* Background Glow */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--violet)]/20 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2 opacity-50 group-hover:opacity-70 transition-opacity duration-500"></div>
 
-                    <div className="bg-gradient-to-br from-[var(--violet)] to-[var(--rose)] p-4 rounded-xl shadow-lg shadow-[var(--violet)]/30 shrink-0 transform -rotate-3 transition-transform duration-300 group-hover:rotate-0 relative z-10 text-white">
+                    <div
+                        className="p-4 rounded-xl shadow-lg shadow-[var(--lp-brand-950)]/30 shrink-0 transform -rotate-3 transition-transform duration-300 group-hover:rotate-0 relative z-10 text-white"
+                        style={{ background: 'var(--lp-gradient-brand)' }}
+                    >
                         <Settings size={32} strokeWidth={1.5} />
                     </div>
                     <div className="relative z-10 w-full">
@@ -242,11 +245,12 @@ const About = () => {
                 {/* --- CTA --- */}
                 <div ref={ctaRef} className="flex flex-col items-center shrink-0">
                     <Button
-                        variant="primary"
+                        variant="cta"
+                        rounded="full"
                         size="md"
                         icon={ArrowRight}
                         iconPosition="right"
-                        className="!bg-[var(--violet)] !bg-none hover:bg-[var(--violet)]/90 text-white shadow-xl shadow-[var(--violet)]/25 !border-none"
+                        className="shadow-xl shadow-[var(--violet)]/25"
                         onClick={() => sendMessage()}
                     >
                         Empezar ahora

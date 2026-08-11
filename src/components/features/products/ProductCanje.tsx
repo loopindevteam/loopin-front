@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import Image from "next/image";
 import { Star } from "lucide-react";
 import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
 const ACTION_CHIP_BASE =
@@ -27,10 +27,16 @@ export function ProductCanje({
     product,
     puntos,
     hasRestaurantSelected,
+    showCommerceBadge = true,
+    interactive = true,
 }: {
     product: ProductType;
     puntos: number;
     hasRestaurantSelected?: boolean;
+    /** Hide on that commerce's own page; show everywhere else (e.g. home feed). */
+    showCommerceBadge?: boolean;
+    /** false = solo presentación (preview en modal de producto). */
+    interactive?: boolean;
 }) {
     const { pro_nom, pro_puntos_canje, suc_nom } = product;
     const [imageError, setImageError] = useState(false);
@@ -48,6 +54,7 @@ export function ProductCanje({
           : "far";
 
     const handlePress = () => {
+        if (!interactive) return;
         if (!hasRestaurantSelected) {
             toast.error("Seleccioná un comercio para canjear");
             return;
@@ -68,7 +75,16 @@ export function ProductCanje({
         setProducto(product);
     };
 
-    const hasValidImage = !imageError && isValidImageSrc(product.pro_url_foto);
+    const photoSrc = product.pro_url_foto;
+    const hasValidImage = !imageError && isValidImageSrc(photoSrc);
+    const unoptimized =
+        Boolean(photoSrc?.includes("firebasestorage.googleapis.com")) ||
+        Boolean(photoSrc?.startsWith("blob:")) ||
+        Boolean(photoSrc?.startsWith("data:"));
+
+    useEffect(() => {
+        setImageError(false);
+    }, [photoSrc]);
 
     const handleImageError = () => {
         if (!imageError) {
@@ -77,24 +93,27 @@ export function ProductCanje({
     };
 
     return (
-        <div className="relative aspect-[3/4] h-full w-full overflow-hidden rounded-2xl shadow-md">
+        <div
+            className="relative aspect-[3/4] h-full w-full overflow-hidden rounded-2xl shadow-md"
+            aria-hidden={!interactive ? true : undefined}
+        >
             <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
-                {!hasRestaurantSelected && (
+                {showCommerceBadge && suc_nom ? (
                     <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
                         {suc_nom}
                     </span>
-                )}
+                ) : null}
             </div>
 
             {hasValidImage ? (
                 <Image
-                    src={product.pro_url_foto}
+                    src={photoSrc}
                     alt={pro_nom || "Producto"}
                     className="h-full w-full object-cover"
                     width={640}
                     height={480}
                     sizes={IMAGE_SIZES.productGrid}
-                    unoptimized={product.pro_url_foto?.includes("firebasestorage.googleapis.com")}
+                    unoptimized={unoptimized}
                     onError={handleImageError}
                 />
             ) : (
@@ -105,7 +124,7 @@ export function ProductCanje({
 
             <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2.5 pb-2.5 pt-10">
                 <h3 className="line-clamp-2 text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
-                    {pro_nom}
+                    {pro_nom || "Nombre del producto"}
                 </h3>
 
                 <Button
@@ -113,11 +132,14 @@ export function ProductCanje({
                     fullWidth
                     size="sm"
                     rounded="full"
-                    className={`${ACTION_CHIP_BASE} ${ACTION_CHIP_TONE[affordance]}`}
+                    className={`${ACTION_CHIP_BASE} ${ACTION_CHIP_TONE[affordance]} ${
+                        interactive ? "" : "!pointer-events-none"
+                    }`}
                     onClick={handlePress}
+                    tabIndex={interactive ? undefined : -1}
                 >
                     <Star size={12} className="shrink-0 fill-current" />
-                    {pro_puntos_canje} puntos
+                    {pro_puntos_canje || 0} puntos
                 </Button>
             </div>
         </div>

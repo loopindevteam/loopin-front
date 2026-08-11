@@ -1,5 +1,6 @@
 import { logger } from '@/utils/logger';
 import type { AuthRoleResult } from '@/hooks/auth/types';
+import { apiFetchSignal } from '@/lib/api/fetchTimeout';
 import type { RegisterTrack } from '@/lib/auth/registerTrack';
 
 async function fetchRoleValidation(
@@ -13,6 +14,7 @@ async function fetchRoleValidation(
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
         },
+        signal: apiFetchSignal(),
     });
 
     if (!response.ok) {

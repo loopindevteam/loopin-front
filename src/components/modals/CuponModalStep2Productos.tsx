@@ -170,11 +170,11 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                     </div>
                 ) : (
                     <>
-                        <div className="grid min-h-0 flex-1 grid-cols-2 items-start content-start gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+                        <div className="grid grid-cols-2 content-start items-stretch gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
                             {currentProductos.map((producto) => (
                                 <div key={producto.pro_id} className="min-w-0">
                                     <ProductoCard
-                                        className="min-h-[7.5rem]"
+                                        className="h-full"
                                         producto={producto}
                                         onSelect={handleSelectProducto}
                                         isSelected={selectedProducto?.pro_id === producto.pro_id}

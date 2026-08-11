@@ -73,6 +73,18 @@ export function resolvePlanPrompts({
 
     if (surface === 'inline') {
         for (const item of limitUsage) {
+            if (item.status === 'at_limit') {
+                prompts.push({
+                    id: `limit-at-limit-${item.code}`,
+                    priority: 55,
+                    variant: 'warning',
+                    title: `Límite alcanzado: ${item.label}`,
+                    body: `Usás ${item.usage} de ${item.max}.`,
+                    cta: { label: PLAN_CTA.viewPlans, href: '/res/plan' },
+                    dismissible: true,
+                });
+                continue;
+            }
             if (item.status !== 'warning') continue;
             prompts.push({
                 id: `limit-warning-${item.code}`,

@@ -16,7 +16,7 @@ function mapApiStatusToUi(
         case 'exceeded':
             return 'exceeded';
         case 'at_limit':
-            return 'warning';
+            return 'at_limit';
         case 'available':
             if (max != null && max > 0 && uso / max >= WARNING_THRESHOLD) {
                 return 'warning';

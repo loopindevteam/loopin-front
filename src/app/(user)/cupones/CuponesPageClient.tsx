@@ -10,19 +10,8 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import TengoCodigoPuntosSection from "@/components/features/coupons/TengoCodigoPuntosSection";
 import { Ticket, Gift } from "lucide-react";
 import CuponModal from "@/components/modals/CuponModal";
-import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
-import { useEffect, useRef } from "react";
 
 export default function CuponesPageClient() {
-    const { tab, setTab } = useUserSearchParams();
-    const activosRef = useRef<HTMLDivElement>(null);
-    const inactivosRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const target = tab === 'inactivos' ? inactivosRef.current : activosRef.current;
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, [tab]);
-
     return (
         <>
             <div className="md:hidden">
@@ -69,48 +58,19 @@ export default function CuponesPageClient() {
             </div>
 
             <MobileLayout>
-                <div className="flex gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setTab('activos')}
-                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                            tab === 'activos'
-                                ? 'bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]'
-                                : 'border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]'
-                        }`}
-                    >
-                        Activos
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setTab('inactivos')}
-                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                            tab === 'inactivos'
-                                ? 'bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)]'
-                                : 'border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]'
-                        }`}
-                    >
-                        Canjeados
-                    </button>
-                </div>
-
                 <TengoCodigoPuntosSection />
 
                 <Section title="Ofertas disponibles">
                     <OffMainContainer />
                 </Section>
 
-                <div ref={activosRef}>
-                    <Section title="Tus cupones">
-                        <CardCuponContainer tipo="activos" />
-                    </Section>
-                </div>
+                <Section title="Tus cupones">
+                    <CardCuponContainer tipo="activos" />
+                </Section>
 
-                <div ref={inactivosRef}>
-                    <Section title="Cupones canjeados">
-                        <CardCuponContainer tipo="inactivos" />
-                    </Section>
-                </div>
+                <Section title="Cupones canjeados">
+                    <CardCuponContainer tipo="inactivos" />
+                </Section>
             </MobileLayout>
 
             <CuponModal />

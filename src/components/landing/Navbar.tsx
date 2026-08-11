@@ -105,19 +105,19 @@ const Navbar = () => {
                             transition={{ delay: 0.6, duration: 0.5 }}
                         >
                             <Button
-                                variant="secondary"
+                                variant="light"
                                 rounded="full"
                                 size="sm"
                                 onClick={sendMessage}
                                 icon={FaWhatsapp}
-                                className="px-6 py-2 font-semibold duration-300 transform border-2 hover:!bg-[var(--violet-50)] hover:!text-[var(--violet)] hover:!border-[var(--violet)]"
+                                className="px-6 py-2 font-semibold duration-300 transform !bg-[var(--lp-brand-100)] !text-[var(--lp-brand-950)] !border-transparent hover:!bg-[var(--lp-brand-200)]"
                             >
                                 Contactanos
                             </Button>
 
                             <Link href="/login">
                                 <Button
-                                    variant="ghost"
+                                    variant="cta"
                                     rounded="full"
                                     size="sm"
                                     icon={ArrowRight}

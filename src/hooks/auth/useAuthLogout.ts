@@ -1,5 +1,4 @@
 import { useCallback, type MutableRefObject } from 'react';
-import { useRouter } from 'next/navigation';
 import { auth } from '@/auth/firebase';
 import { signOut } from 'firebase/auth';
 import { logger } from '@/utils/logger';
@@ -16,8 +15,6 @@ interface UseAuthLogoutOptions {
 }
 
 export function useAuthLogout({ store, processingUsersRef }: UseAuthLogoutOptions) {
-    const router = useRouter();
-
     return useCallback(async () => {
         try {
             processingUsersRef.current.clear();
@@ -27,7 +24,8 @@ export function useAuthLogout({ store, processingUsersRef }: UseAuthLogoutOption
             store.reset();
 
             await signOut(auth);
-            router.push('/login');
+            // Hard nav: remount limpio de /login (sin residuales del form / soft cache)
+            window.location.href = '/login';
         } catch (error) {
             logger.error('Error en logout', error, { category: 'auth' });
             clearEncargadoSetupStatusCache();
@@ -35,5 +33,5 @@ export function useAuthLogout({ store, processingUsersRef }: UseAuthLogoutOption
             store.reset();
             window.location.href = '/login';
         }
-    }, [store, processingUsersRef, router]);
+    }, [store, processingUsersRef]);
 }

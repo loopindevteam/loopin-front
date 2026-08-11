@@ -5,6 +5,10 @@ import {
 } from '@/types/api-error';
 import { z } from 'zod';
 import { parseContract } from '@/api/contract';
+import {
+    API_FETCH_TIMEOUT_MS,
+    apiFetchSignal,
+} from '@/lib/api/fetchTimeout';
 import { readSessionFromCookies } from '@/lib/server/auth/session-cookie';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
@@ -13,6 +17,8 @@ export interface ServerFetchOptions extends Omit<RequestInit, 'headers'> {
     token?: string;
     tags?: string[];
     revalidate?: number | false;
+    /** Override default API timeout (ms). */
+    timeoutMs?: number;
     headers?: Record<string, string>;
 }
 
@@ -20,22 +26,40 @@ export async function serverFetch<T>(
     path: string,
     options: ServerFetchOptions = {}
 ): Promise<T> {
-    const { token: explicitToken, tags, revalidate, headers = {}, ...init } = options;
+    const {
+        token: explicitToken,
+        tags,
+        revalidate,
+        timeoutMs = API_FETCH_TIMEOUT_MS,
+        headers = {},
+        signal,
+        ...init
+    } = options;
     const token = explicitToken ?? (await readSessionFromCookies())?.token;
     const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
 
-    const response = await fetch(url, {
-        ...init,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...headers,
-        },
-        next: {
-            ...(tags?.length ? { tags } : {}),
-            ...(revalidate !== undefined ? { revalidate } : {}),
-        },
-    });
+    let response: Response;
+    try {
+        response = await fetch(url, {
+            ...init,
+            signal: apiFetchSignal(timeoutMs, signal),
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...headers,
+            },
+            next: {
+                ...(tags?.length ? { tags } : {}),
+                ...(revalidate !== undefined ? { revalidate } : {}),
+            },
+        });
+    } catch (error) {
+        const name = error instanceof Error ? error.name : '';
+        if (name === 'TimeoutError' || name === 'AbortError') {
+            throw new Error(`API timeout after ${timeoutMs}ms: ${path}`);
+        }
+        throw error;
+    }
 
     if (!response.ok) {
         let errorData: ApiErrorBody = { detail: `HTTP ${response.status}` };

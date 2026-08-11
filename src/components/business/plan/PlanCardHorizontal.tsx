@@ -16,6 +16,7 @@ export default function PlanCardHorizontal({
     subscriptionPlanCode = null,
     onSubscribe,
     expandDescription = false,
+    marketingCtaLabel,
 }: PlanCardBaseProps) {
     const { cta, showCurrentBadge, badgeLabel } = usePlanCardPresentation({
         plan,
@@ -24,6 +25,7 @@ export default function PlanCardHorizontal({
         isCurrent,
         subscriptionStatus,
         subscriptionPlanCode,
+        marketingCtaLabel,
     });
 
     const { amount, suffix } = formatPlanPriceParts(plan);

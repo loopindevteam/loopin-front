@@ -8,7 +8,9 @@ export function isValidImageSrc(src: string | null | undefined): boolean {
     return (
         trimmed.startsWith('/') ||
         trimmed.startsWith('http://') ||
-        trimmed.startsWith('https://')
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('blob:') ||
+        trimmed.startsWith('data:')
     );
 }
 

@@ -1,4 +1,5 @@
 import { isApiHttpError } from '@/types/api-error';
+import { apiFetchSignal } from '@/lib/api/fetchTimeout';
 
 export type EncargadoSetupStatus = 'none' | 'manager_only' | 'complete';
 
@@ -18,6 +19,7 @@ async function fetchRoleValidation(
                 Authorization: `Bearer ${token}`,
             },
             cache: 'no-store',
+            signal: apiFetchSignal(),
         });
         if (!response.ok) return false;
         const data = await response.json();
@@ -50,6 +52,7 @@ async function authGet(apiBase: string, token: string, endpoint: string): Promis
             Authorization: `Bearer ${token}`,
         },
         cache: 'no-store',
+        signal: apiFetchSignal(),
     });
 }
 

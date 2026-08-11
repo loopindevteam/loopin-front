@@ -1,8 +1,11 @@
 import React from 'react';
-import Image from 'next/image';
 import { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { FileImage, Power } from 'lucide-react';
+import { Crop, FileImage, Power } from 'lucide-react';
 import { Select } from '@/components/ui/inputs/Select';
+import { ProductCanje } from '@/components/features/products/ProductCanje';
+import type { Product } from '@/types/product';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 import { ProductFormValues } from './schema';
 import { ModalTransition, ProductFormMode, SelectOption } from './types';
 
@@ -14,6 +17,27 @@ interface ProductConfigSectionProps {
     showEstadoSelect: boolean;
     estadoOptions: SelectOption[];
     previewImage: string | null;
+    previewName: string;
+    previewPoints: number;
+    onPickPhoto: (files: FileList | null) => void;
+    onAdjustCrop: () => void;
+}
+
+function buildPreviewProduct(name: string, points: number, image: string | null): Product {
+    return {
+        pro_id: 0,
+        suc_id: 0,
+        neg_id: 0,
+        pro_nom: name.trim() || 'Nombre del producto',
+        pro_puntos_canje: Number.isFinite(points) && points > 0 ? points : 0,
+        pro_cantidad_disp: 1,
+        pro_url_foto: image ?? '',
+        pro_activo: 1,
+        suc_nom: '',
+        pro_tip_nom: '',
+        cat_tip_nom: '',
+        public_url: '',
+    };
 }
 
 export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
@@ -24,11 +48,16 @@ export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
     showEstadoSelect,
     estadoOptions,
     previewImage,
+    previewName,
+    previewPoints,
+    onPickPhoto,
+    onAdjustCrop,
 }) => {
     const { mounted, closing } = transition;
     const isEditing = mode === 'edit';
     const fileInputId = React.useId();
     const hasPhoto = Boolean(previewImage);
+    const previewProduct = buildPreviewProduct(previewName, previewPoints, previewImage);
 
     return (
         <div
@@ -72,11 +101,15 @@ export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
                         id={fileInputId}
                         type="file"
                         accept="image/png,image/jpeg,image/jpg"
-                        {...register('foto')}
                         className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                         aria-label={
                             hasPhoto ? 'Cambiar foto del producto' : 'Seleccionar imagen del producto'
                         }
+                        onChange={(e) => {
+                            onPickPhoto(e.target.files);
+                            // Permite re-elegir el mismo archivo luego.
+                            e.target.value = '';
+                        }}
                     />
                     <span
                         className="pointer-events-none relative z-0 shrink-0 rounded-[var(--lp-radius-md)] bg-[var(--lp-color-action-secondary)] px-3 py-1.5 text-sm font-semibold text-[var(--lp-color-action-on-secondary)]"
@@ -103,16 +136,29 @@ export const ProductConfigSection: React.FC<ProductConfigSectionProps> = ({
 
             {previewImage ? (
                 <div className="space-y-2">
-                    <p className="cupon-modal-section-label">Vista previa</p>
-                    <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-2">
-                        <Image
-                            src={previewImage}
-                            alt="Vista previa del producto"
-                            width={400}
-                            height={128}
-                            className="h-28 w-full rounded object-contain"
-                            unoptimized
-                        />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="cupon-modal-section-label mb-0">Vista previa</p>
+                        <button
+                            type="button"
+                            className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                            onClick={onAdjustCrop}
+                        >
+                            <Crop className="size-3.5" aria-hidden />
+                            Ajustar encuadre
+                        </button>
+                    </div>
+                    <p className="cupon-modal-hint-muted">
+                        Así se ve en el home (misma card y proporción).
+                    </p>
+                    <div className="flex justify-center rounded-[var(--lp-radius-md)] border border-dashed border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-4">
+                        <div className="w-full max-w-[11.5rem]">
+                            <ProductCanje
+                                interactive={false}
+                                product={previewProduct}
+                                puntos={previewProduct.pro_puntos_canje}
+                                hasRestaurantSelected
+                            />
+                        </div>
                     </div>
                 </div>
             ) : null}

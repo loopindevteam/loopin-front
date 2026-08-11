@@ -12,7 +12,8 @@ function resolveStatus(
 ): LimitUsageStatus {
     if (max === null || max === undefined) return 'unlimited';
     if (max === 0) return 'not_included';
-    if (usage >= max) return 'exceeded';
+    if (usage > max) return 'exceeded';
+    if (usage >= max) return 'at_limit';
     if (usage / max >= threshold) return 'warning';
     return 'ok';
 }

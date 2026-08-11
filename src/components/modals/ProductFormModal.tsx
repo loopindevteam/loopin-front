@@ -4,6 +4,7 @@ import { Package } from 'lucide-react';
 import { ESTADO_OPTIONS } from './product-form/constants';
 import { ProductConfigSection } from './product-form/ProductConfigSection';
 import { ProductFormActions } from './product-form/ProductFormActions';
+import { ProductImageCropModal } from './product-form/ProductImageCropModal';
 import { ProductMainInfoSection } from './product-form/ProductMainInfoSection';
 import { ProductoFormModalProps } from './product-form/types';
 import { useProductFormModal } from './product-form/useProductFormModal';
@@ -34,16 +35,16 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
         errors,
         isSubmitting,
         isDirty,
-        loadingTipos,
         esFisico,
         shouldShowEstadoSelect,
         previewImage,
+        previewName,
+        previewPoints,
         hasCustomTerms,
         setHasCustomTerms,
         prepareSubmitIntent,
         onFormSubmit,
-        tiposProductoOptions,
-        cumpleanosLimitBlockedReason,
+        crop,
     } = useProductFormModal({
         isOpen,
         isEditing,
@@ -58,6 +59,7 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
         isEditing && producto && (producto.pro_est === 9 || producto.pro_est === 10);
 
     return (
+        <>
         <FlowModalShell
             isMounted={isMounted}
             isClosing={isClosing}
@@ -116,9 +118,6 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             esFisico={esFisico}
                             hasCustomTerms={hasCustomTerms}
                             setHasCustomTerms={setHasCustomTerms}
-                            tiposProductoOptions={tiposProductoOptions}
-                            loadingTipos={loadingTipos}
-                            cumpleanosLimitBlockedReason={cumpleanosLimitBlockedReason}
                         />
 
                         <ProductConfigSection
@@ -129,6 +128,10 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                             showEstadoSelect={shouldShowEstadoSelect}
                             estadoOptions={ESTADO_OPTIONS}
                             previewImage={previewImage}
+                            previewName={previewName}
+                            previewPoints={previewPoints}
+                            onPickPhoto={crop.onPickPhoto}
+                            onAdjustCrop={crop.onAdjust}
                         />
                     </div>
                 </FlowModalBody>
@@ -141,7 +144,6 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                         producto={producto}
                         isDirty={isDirty}
                         isPublishing={isPublishing}
-                        submitBlockedReason={cumpleanosLimitBlockedReason}
                         onClose={handleClose}
                         onPublish={onPublish}
                         onPrepareSubmitIntent={prepareSubmitIntent}
@@ -149,6 +151,15 @@ const ProductoFormModal: React.FC<ProductoFormModalProps> = ({
                 </FlowModalFooter>
             </form>
         </FlowModalShell>
+
+            <ProductImageCropModal
+                isOpen={crop.isOpen}
+                imageSrc={crop.imageSrc}
+                fileName={crop.fileName}
+                onClose={crop.onClose}
+                onConfirm={crop.onConfirm}
+            />
+        </>
     );
 };
 

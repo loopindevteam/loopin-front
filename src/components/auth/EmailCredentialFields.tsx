@@ -73,6 +73,7 @@ export function EmailCredentialFields({
                     id="login-email"
                     name="email"
                     type="email"
+                    autoComplete="username"
                     placeholder="Ingresá tu email"
                     icon={<Mail size={16} />}
                     value={email}
@@ -94,6 +95,7 @@ export function EmailCredentialFields({
                         id="login-password"
                         name="password"
                         type={visibility.password ? "text" : "password"}
+                        autoComplete={confirmPassword !== undefined ? "new-password" : "current-password"}
                         placeholder="Ingresá tu contraseña"
                         icon={<Lock size={16} />}
                         value={password}
@@ -124,6 +126,7 @@ export function EmailCredentialFields({
                             id="login-confirm-password"
                             name="confirmPassword"
                             type={visibility.confirmPassword ? "text" : "password"}
+                            autoComplete="new-password"
                             placeholder="Confirmá tu contraseña"
                             icon={<Lock size={16} />}
                             value={confirmPassword}

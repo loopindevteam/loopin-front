@@ -103,17 +103,15 @@ const Footer = () => {
                                         group relative w-12 h-12 rounded-xl
                                         flex items-center justify-center
 
-                                        bg-gradient-to-br
-                                        from-violet-500/20 via-violet-400/10 to-rose-400/20
-
+                                        bg-white/10
                                         backdrop-blur-md
                                         border border-white/20
 
-                                        shadow-[0_8px_30px_-10px_rgba(124,58,237,0.45)]
+                                        shadow-[0_8px_30px_-10px_rgba(0,0,0,0.35)]
 
                                         transition-all duration-300 ease-out
                                         hover:scale-110
-                                        hover:shadow-[0_18px_45px_-10px_rgba(236,72,153,0.45)]
+                                        hover:shadow-[0_18px_45px_-10px_rgba(0,0,0,0.45)]
                                         
                                         opacity-100
                                     "
@@ -122,11 +120,11 @@ const Footer = () => {
                                     <span
                                         className="
                                             pointer-events-none absolute inset-0 rounded-xl
-                                            bg-gradient-to-br from-violet-400/30 to-rose-400/30
                                             opacity-0 blur-xl
                                             transition-opacity duration-300
                                             group-hover:opacity-100
                                         "
+                                        style={{ background: 'var(--lp-gradient-brand)' }}
                                     />
 
                                     {/* Icono */}
@@ -186,7 +184,7 @@ const Footer = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="text-center flex flex-col items-center justify-center gap-2">
                         <p className="text-gray-400 text-xs md:text-sm">
-                            © 2025 Loopin. Todos los derechos reservados.
+                            © {new Date().getFullYear()} Loopin. Todos los derechos reservados.
                         </p>
                         <p className="text-gray-400 text-xs md:text-sm">Powered by <a className="text-[var(--violet)]" href="https://gentiomkt.com" target="_blank" rel="noopener noreferrer">Gentio</a></p>
                     </div>

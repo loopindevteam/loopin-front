@@ -299,7 +299,7 @@ export const useCanjesQueries = (config: UseCanjesQueriesConfig = {}): UseCanjes
                     nro_ticket: canje.can_prom_nro_ticket,
                     codigo_publico: canje.cod_prom_publico,
                     usu_dni: canje.usu_dni,
-                    producto_nombre: canje.pro_nom,
+                    producto_nombre: canje.cod_prom_nom,
                     producto_img: (canje as unknown as Record<string, unknown>).pro_url_foto as string | undefined,
                     encargado_nombre: `${canje.es_nom} ${canje.es_ape}`
                 }))

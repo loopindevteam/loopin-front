@@ -1,9 +1,9 @@
-"use client";
+'use client';
 import React, { useId, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Cake, Hash, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Cake, Hash, RefreshCw, Shuffle } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
@@ -18,7 +18,7 @@ import {
     FlowModalShell,
     FlowInfoCallout,
 } from '@/components/modals/FlowModalShell';
-import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
 
 const renovarSchema = z.object({
@@ -26,7 +26,8 @@ const renovarSchema = z.object({
         .string()
         .trim()
         .min(3, 'El código debe tener al menos 3 caracteres')
-        .max(50, 'Máximo 50 caracteres'),
+        .max(50, 'Máximo 50 caracteres')
+        .regex(/^[A-Z0-9-]+$/, 'Solo mayúsculas, números y guion'),
     cod_prom_uso_max: z
         .number({ invalid_type_error: 'Ingresá una cantidad válida' })
         .int('Debe ser un número entero')
@@ -57,10 +58,29 @@ function buildDefaultValues(config: CumpleEncargadoConfig | null): FormData {
     };
 }
 
-/** Vacío en un campo opcional significa "limpiar" (`null`); si no se tocó, se reenvía el valor actual. */
-function toNullableField(value?: string): string | null | undefined {
+function generateCumpleCode(): string {
+    const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `CUMPLE${randomPart}`.slice(0, 50);
+}
+
+/** Vacío en TyC significa limpiar (`null`). Nom/desc vacíos se omiten (conservar). */
+function toOptionalKeepOrTyc(
+    value: string | undefined,
+    options: { allowNullClear: false }
+): string | undefined;
+function toOptionalKeepOrTyc(
+    value: string | undefined,
+    options: { allowNullClear: true }
+): string | null | undefined;
+function toOptionalKeepOrTyc(
+    value: string | undefined,
+    { allowNullClear }: { allowNullClear: boolean }
+): string | null | undefined {
     const trimmed = value?.trim() ?? '';
-    return trimmed === '' ? null : trimmed;
+    if (trimmed === '') {
+        return allowNullClear ? null : undefined;
+    }
+    return trimmed;
 }
 
 export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
@@ -81,6 +101,7 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
         handleSubmit,
         formState: { errors, isSubmitting },
         reset,
+        setValue,
     } = useForm<FormData>({
         resolver: zodResolver(renovarSchema),
         defaultValues: buildDefaultValues(config),
@@ -95,15 +116,22 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
     const effectiveIsClosing = isClosing || hookIsClosing;
     const busy = isSubmitting || isLoading;
 
+    const handleGenerateCode = () => {
+        setValue('cod_prom_publico', generateCumpleCode(), { shouldValidate: true });
+    };
+
     const handleFormSubmit = async (data: FormData) => {
         try {
             const payload: RenovarCumpleRequest = {
                 cod_prom_publico: data.cod_prom_publico.trim().toUpperCase(),
                 cod_prom_uso_max: data.cod_prom_uso_max,
-                cod_prom_nom: toNullableField(data.cod_prom_nom),
-                cod_prom_desc: toNullableField(data.cod_prom_desc),
-                cod_prom_tyc: toNullableField(data.cod_prom_tyc),
             };
+            const nom = toOptionalKeepOrTyc(data.cod_prom_nom, { allowNullClear: false });
+            const desc = toOptionalKeepOrTyc(data.cod_prom_desc, { allowNullClear: false });
+            const tyc = toOptionalKeepOrTyc(data.cod_prom_tyc, { allowNullClear: true });
+            if (nom !== undefined) payload.cod_prom_nom = nom;
+            if (desc !== undefined) payload.cod_prom_desc = desc;
+            if (tyc !== undefined) payload.cod_prom_tyc = tyc;
             await onConfirm(payload);
             onClose();
         } catch (error) {
@@ -144,16 +172,51 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
                         producto está activo y publicado.
                     </FlowInfoCallout>
 
-                    <div className="w-full min-w-0 [&>div]:w-full">
-                        <Input
-                            label="Código público *"
-                            variant="desktop"
-                            compact
-                            {...register('cod_prom_publico')}
-                            error={errors.cod_prom_publico?.message}
-                            placeholder="CUMPLE2027"
-                            icon={<Hash size={16} />}
-                        />
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-[var(--lp-color-text)]">
+                            Código público *
+                        </label>
+                        <div className="flex items-stretch gap-2">
+                            <div className="min-w-0 flex-1">
+                                <Input
+                                    variant="desktop"
+                                    compact
+                                    icon={<Hash size={16} />}
+                                    placeholder="CUMPLE2027"
+                                    disabled={busy}
+                                    className="uppercase"
+                                    maxLength={50}
+                                    {...register('cod_prom_publico')}
+                                    onChange={(e) => {
+                                        const value = e.target.value
+                                            .toUpperCase()
+                                            .replace(/[^A-Z0-9-]/g, '');
+                                        setValue('cod_prom_publico', value, {
+                                            shouldValidate: true,
+                                        });
+                                    }}
+                                    error={errors.cod_prom_publico?.message}
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleGenerateCode}
+                                disabled={busy}
+                                aria-label="Generar código aleatorio"
+                                title="Generar código"
+                                className={cn(
+                                    'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 border border-[var(--lp-color-reward-border)] bg-[var(--lp-color-reward-surface)] px-3 text-sm font-semibold text-[var(--lp-color-reward)] transition-colors',
+                                    'hover:opacity-90 disabled:pointer-events-none disabled:opacity-50',
+                                    PANEL_CONTROL_RADIUS
+                                )}
+                            >
+                                <Shuffle size={18} strokeWidth={2.25} aria-hidden />
+                                <span className="hidden sm:inline">Generar</span>
+                            </button>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
+                            Solo mayúsculas, números y guion · 3 a 50 caracteres
+                        </p>
                     </div>
 
                     <div className="w-full min-w-0 [&>div]:w-full">

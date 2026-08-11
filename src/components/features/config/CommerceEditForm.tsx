@@ -16,7 +16,6 @@ import {
     scrollToCommercePublicationStatus,
     type CommercePublicationState,
 } from '@/lib/business/accountStatus';
-import RelacionPuntosConfirmModal from './RelacionPuntosConfirmModal';
 import UnsavedChangesDialog from '@/components/modals/UnsavedChangesDialog';
 import { useUnsavedEditGuard } from '@/hooks/useUnsavedEditGuard';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
@@ -42,11 +41,8 @@ export default function CommerceEditForm() {
         rubroOptions,
         location,
         lookupsLoading,
-        showRelacionModal,
-        setShowRelacionModal,
         handleSave,
         saveForUnsavedGuard,
-        confirmRelacionUpdate,
         cancelEdit,
         isSaving,
     } = useCommerceEditFlow();
@@ -102,11 +98,11 @@ export default function CommerceEditForm() {
                                     {COMMERCE_PAGE.publicationBadge[commerceState]}
                                 </StatusBadge>
                             </div>
-                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
-                                {COMMERCE_PAGE.editSubtitle}
-                            </p>
                             <p className="mt-1 text-sm text-[var(--lp-color-text-secondary)]">
                                 {COMMERCE_PAGE.publicationStatusHint[commerceState]}
+                            </p>
+                            <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                                {COMMERCE_PAGE.editSubtitle}
                             </p>
                         </div>
                     </div>
@@ -302,15 +298,22 @@ export default function CommerceEditForm() {
                         control={control}
                         name="suc_relacion_puntos"
                         render={({ field }) => (
-                            <RelacionPuntosInput
-                                name={field.name}
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                disabled={!isEditing}
-                                readOnly={!isEditing}
-                                error={errors.suc_relacion_puntos?.message}
-                            />
+                            <div className="space-y-1.5">
+                                <RelacionPuntosInput
+                                    name={field.name}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    disabled={!isEditing}
+                                    readOnly={!isEditing}
+                                    error={errors.suc_relacion_puntos?.message}
+                                />
+                                {isEditing ? (
+                                    <p className="text-xs text-[var(--lp-color-text-muted)]">
+                                        {COMMERCE_PAGE.relacionPuntosHint}
+                                    </p>
+                                ) : null}
+                            </div>
                         )}
                     />
 
@@ -402,13 +405,6 @@ export default function CommerceEditForm() {
                 </form>
             </div>
 
-            <RelacionPuntosConfirmModal
-                open={showRelacionModal}
-                onClose={() => setShowRelacionModal(false)}
-                onConfirmMass={() => void confirmRelacionUpdate(true)}
-                onConfirmPartial={() => void confirmRelacionUpdate(false)}
-                isSaving={isSaving}
-            />
             <UnsavedChangesDialog {...dialog} />
         </div>
     );

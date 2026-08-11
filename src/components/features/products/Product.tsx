@@ -10,6 +10,7 @@ type ProductProps =
           product: ProductType;
           puntos: number;
           hasRestaurantSelected?: boolean;
+          showCommerceBadge?: boolean;
       }
     | {
           variant: "promocional";
@@ -26,6 +27,7 @@ function ProductInner(props: ProductProps) {
             product={props.product}
             puntos={props.puntos}
             hasRestaurantSelected={props.hasRestaurantSelected}
+            showCommerceBadge={props.showCommerceBadge}
         />
     );
 }

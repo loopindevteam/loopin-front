@@ -14,7 +14,7 @@ export default function SideBarFooter() {
                     sizes="80px"
                     className="w-20 h-8 mx-auto opacity-70 hover:opacity-90 transition-opacity duration-200"
                 />
-                <p className="text-white/60 text-xs mt-2">© 2025 Loopin</p>
+                <p className="text-white/60 text-xs mt-2">© {new Date().getFullYear()} Loopin</p>
             </div>
         </div>
     );

@@ -18,7 +18,7 @@ describe('mapComplianceLimitUsage', () => {
         expect(item.disponible).toBe(0);
     });
 
-    it('maps at_limit to warning', () => {
+    it('maps at_limit to at_limit', () => {
         const [item] = mapComplianceLimitUsage([
             {
                 limite_codigo: 'compras_mes_max',
@@ -29,7 +29,21 @@ describe('mapComplianceLimitUsage', () => {
             },
         ]);
 
-        expect(item.status).toBe('warning');
+        expect(item.status).toBe('at_limit');
+    });
+
+    it('maps productos_cumpleanios_max at_limit as at_limit (not warning)', () => {
+        const [item] = mapComplianceLimitUsage([
+            {
+                limite_codigo: 'productos_cumpleanios_max',
+                limite_valor: 1,
+                uso_actual: 1,
+                disponible: 0,
+                status: 'at_limit',
+            },
+        ]);
+
+        expect(item.status).toBe('at_limit');
     });
 
     it('maps available near threshold to warning', () => {

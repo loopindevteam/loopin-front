@@ -171,7 +171,8 @@ export const RecargarCuponModal: React.FC<RecargarCuponModalProps> = ({
                                 icon={<Calendar size={16} />}
                             />
                             <p className="cupon-modal-hint-muted mt-1.5">
-                                Dejá vacío para conservar la fecha actual. Si la completás, debe ser futura.
+                                Dejá vacío para conservar la fecha actual. Si la completás, debe ser futura
+                                (cambiar la fecha crea una versión histórica nueva; solo sumar usos no).
                             </p>
                         </div>
                     </form>
