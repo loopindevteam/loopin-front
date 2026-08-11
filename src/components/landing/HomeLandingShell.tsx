@@ -16,8 +16,14 @@ export default function HomeLandingShell() {
                         <a href="#inicio" className="text-sm text-gray-700 hover:text-[var(--violet)]">
                             Inicio
                         </a>
+                        <a href="#que-hacemos" className="text-sm text-gray-700 hover:text-[var(--violet)]">
+                            Qué es Loopin
+                        </a>
                         <a href="#beneficios" className="text-sm text-gray-700 hover:text-[var(--violet)]">
                             Beneficios
+                        </a>
+                        <a href="#sumar-comercio" className="text-sm text-gray-700 hover:text-[var(--violet)]">
+                            Planes
                         </a>
                         <a href="#nosotros" className="text-sm text-gray-700 hover:text-[var(--violet)]">
                             Nosotros

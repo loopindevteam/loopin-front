@@ -114,8 +114,9 @@ const VisualComparisonSection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-white py-16 md:py-24 px-4 overflow-hidden min-h-screen snap-start">
-            <div className="max-w-6xl mx-auto flex flex-col items-center">
+        <section ref={sectionRef} className="w-full bg-transparent pt-8 md:pt-12 pb-16 md:pb-24 px-4 overflow-hidden min-h-screen snap-start relative">
+            <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-[var(--violet)]/5 blur-[120px] rounded-full pointer-events-none z-0" />
+            <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center">
 
                 {/* --- Title Block --- */}
                 <div className="text-center mb-10 md:mb-8">
@@ -130,7 +131,7 @@ const VisualComparisonSection = () => {
                     {/* Card 1: Anticuado (Aged/Cold Look) */}
                     <div ref={leftCardRef} className="relative group overflow-hidden rounded-3xl bg-[#F0F0F2] border border-[#E0E0E2] min-h-[320px] md:min-h-[400px] flex flex-col items-center justify-end px-6 pt-10 pb-0 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
                         {/* Badge */}
-                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[#D4D4D6] rounded-full text-xs font-semibold text-[#6E6E73] uppercase tracking-wide z-10 shadow-sm border border-[#C5C5C7]">
+                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[#D4D4D6] rounded-full text-xs font-semibold text-[#6E6E73] uppercase tracking-wide whitespace-nowrap z-10 shadow-sm border border-[#C5C5C7]">
                             <XCircleIcon size={14} />
                             Anticuado
                         </div>
@@ -152,7 +153,7 @@ const VisualComparisonSection = () => {
                     {/* Card 2: Moderno (Digital/Violet Look) */}
                     <div ref={rightCardRef} className="relative group overflow-hidden rounded-3xl bg-gradient-to-b from-[#F7F5FF] to-[var(--violet)]/10 border border-[var(--violet)]/20 min-h-[320px] md:min-h-[400px] flex flex-col items-center justify-end px-6 pt-10 pb-0 shadow-lg shadow-[var(--violet)]/5 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
                         {/* Badge */}
-                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[var(--violet)] text-white rounded-full text-xs font-semibold uppercase tracking-wide z-10 shadow-sm shadow-[var(--violet)]/30">
+                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[var(--violet)] text-white rounded-full text-xs font-semibold uppercase tracking-wide whitespace-nowrap z-10 shadow-sm shadow-[var(--violet)]/30">
                             <CheckCircle2 size={14} />
                             Moderno con Loopin
                         </div>

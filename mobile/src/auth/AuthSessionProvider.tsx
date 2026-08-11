@@ -8,7 +8,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { User } from 'firebase/auth';
+import type { User } from '@firebase/auth';
+import type { ClienteApi } from '@loopin/api-client';
 import { createClienteApi } from '@/api/client';
 import { queryClient } from '@/query/client';
 import {
@@ -31,6 +32,7 @@ type AuthSessionContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  clienteApi: ClienteApi;
 };
 
 const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
@@ -160,8 +162,9 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       signIn,
       signOut,
       refreshSession,
+      clienteApi,
     }),
-    [errorMessage, refreshSession, signIn, signOut, status, user]
+    [clienteApi, errorMessage, refreshSession, signIn, signOut, status, user]
   );
 
   return (

@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+import QueEsLoopin from "@/components/landing/QueEsLoopin";
 import LoyaltySection from "@/components/landing/LoyaltySection";
 import VisualComparisonSection from "@/components/landing/VisualComparisonSection";
 import About from "@/components/landing/About";
@@ -48,6 +49,7 @@ export default function HomeLandingClient({
                 <Animated />
                 <Navbar />
                 <Hero />
+                <QueEsLoopin />
                 <LoyaltySection />
                 <VisualComparisonSection />
                 <About />

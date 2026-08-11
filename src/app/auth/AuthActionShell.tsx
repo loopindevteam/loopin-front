@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 
@@ -25,14 +26,16 @@ export default function AuthActionShell({ title, children }: AuthActionShellProp
                 <div className="p-6 sm:p-8 md:p-10">
                     <div className="mb-6 text-center sm:mb-8">
                         <div className="mb-4 flex items-center justify-center">
-                            <Image
-                                src="/logos/logo.svg"
-                                alt="Logo Loopin"
-                                className="h-8 w-auto"
-                                width={120}
-                                height={40}
-                                sizes={IMAGE_SIZES.logo}
-                            />
+                            <Link href="/" aria-label="Ir al inicio">
+                                <Image
+                                    src="/logos/logo.svg"
+                                    alt="Logo Loopin"
+                                    className="h-8 w-auto"
+                                    width={120}
+                                    height={40}
+                                    sizes={IMAGE_SIZES.logo}
+                                />
+                            </Link>
                         </div>
                         <h2 className="mb-2 text-2xl font-bold text-[var(--violet)] md:text-3xl">
                             {title}

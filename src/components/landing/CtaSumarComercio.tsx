@@ -131,10 +131,13 @@ const CtaSumarComercio = ({
 
                 <ul
                     ref={pointsRef}
-                    className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-6 text-sm sm:text-base text-white/80"
+                    className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 text-sm sm:text-base text-white/90"
                 >
                     {TRUST_POINTS.map(({ icon: Icon, label }) => (
-                        <li key={label} className="flex items-center gap-2">
+                        <li
+                            key={label}
+                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-sm"
+                        >
                             <Icon
                                 className="w-4 h-4 text-white shrink-0"
                                 strokeWidth={2}

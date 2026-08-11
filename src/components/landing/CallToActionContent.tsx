@@ -51,27 +51,30 @@ export default function CallToActionContent({
                     </div>
                 </div>
 
-                <div className="relative z-20 flex flex-col justify-center text-left order-1 lg:order-2 overflow-hidden">
+                <div className="relative z-20 flex flex-col justify-center text-left order-1 lg:order-2 overflow-visible">
                     <h2
                         ref={titleRef}
                         className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 md:mb-8 leading-tight"
                     >
                         Sumate a la nueva forma
                         <br />
-                        de <span className="text-[var(--rose-100)]">fidelizar clientes</span>
+                        de{" "}
+                        <span className="text-white/90 underline decoration-white/35 underline-offset-4 decoration-2">
+                            fidelizar clientes
+                        </span>
                     </h2>
 
                     <p
                         ref={textRef}
-                        className="text-lg md:text-xl text-white/90 mb-8 md:mb-10 leading-relaxed"
+                        className="text-lg md:text-xl text-white/85 mb-8 md:mb-10 leading-relaxed max-w-xl"
                     >
-                        Convertí cada compra en un motivo para volver. Clientes más felices, más crecimiento para tu comercio<br />
-                        <strong>más crecimiento para tu comercio</strong>
+                        Convertí cada compra en un motivo para volver. Clientes
+                        más felices, más crecimiento para tu comercio.
                     </p>
 
                     <div
                         ref={buttonsRef}
-                        className="flex flex-col sm:flex-row gap-3 sm:gap-4"
+                        className="flex flex-col sm:flex-row gap-3 sm:gap-4 py-1 overflow-visible"
                     >
                         <Button
                             variant="cta"
@@ -90,7 +93,7 @@ export default function CallToActionContent({
                             size="md"
                             icon={Mail}
                             iconPosition="left"
-                            className="w-full sm:w-auto px-8 py-3 font-semibold duration-300 transform !bg-white/15 !text-white !border-transparent hover:!bg-white/25"
+                            className="w-full sm:w-auto px-8 py-3 font-semibold duration-300 transform !bg-white/15 !text-white !border-transparent hover:!bg-white/25 hover:!scale-105"
                             onClick={onAgendarDemo}
                         >
                             Agendar demo

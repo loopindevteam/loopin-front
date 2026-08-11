@@ -9,17 +9,13 @@ import BackButton from "@/components/ui/buttons/BackButton";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { useUserProfile } from "@/hooks/userProfile";
 import { useTarjetas } from "@/hooks/useTarjetas";
-import { CreditCard, Store } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { useMemo } from "react";
 
 export default function CredencialesPageClient() {
     const { tarjetas, loading, error } = useTarjetas();
     const { userData, clienteData, nombre, nombreCompleto } = useUserProfile();
 
-    const comerciosCount = useMemo(
-        () => new Set(tarjetas.map((t) => t.neg_id)).size,
-        [tarjetas]
-    );
     const activasCount = useMemo(
         () =>
             tarjetas.filter((t) => {
@@ -61,20 +57,13 @@ export default function CredencialesPageClient() {
                     </div>
                     <div
                         data-hero-expand
-                        className="grid w-full grid-cols-2 gap-2 pt-1"
+                        className="grid w-full grid-cols-1 gap-2 pt-1"
                     >
                         <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
                             <CreditCard className="size-4 shrink-0 text-white" aria-hidden />
                             <div className="min-w-0">
                                 <p className="text-[10px] text-white/70">Activas</p>
                                 <p className="text-sm font-bold text-white">{activasCount}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
-                            <Store className="size-4 shrink-0 text-white" aria-hidden />
-                            <div className="min-w-0">
-                                <p className="text-[10px] text-white/70">Comercios</p>
-                                <p className="text-sm font-bold text-white">{comerciosCount}</p>
                             </div>
                         </div>
                     </div>
@@ -103,7 +92,7 @@ export default function CredencialesPageClient() {
                                     {tarjetas.length !== 1 ? "es" : ""}
                                 </h2>
                                 <p className="text-sm text-[var(--lp-color-text-secondary)]">
-                                    {activasCount} activas · {comerciosCount} comercios
+                                    {activasCount} activas
                                 </p>
                             </div>
                         </div>

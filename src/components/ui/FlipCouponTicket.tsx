@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowLeft, Calendar, Gift, Info, Package, Star, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Eye, EyeOff, Gift, Info, Package, Star, Tag } from "lucide-react";
 
 export type FlipCouponVariant = "promo" | "birthday" | "puntos";
 
@@ -13,7 +13,7 @@ export type FlipCouponTicketProps = {
     expiresLabel: string;
     usesLabel: string;
     terms?: string | null;
-    /** Tap on the front code (e.g. open promo modal / copy). */
+    /** Tap on the front code when visible (e.g. open promo modal / copy). */
     onCodePress?: () => void;
     className?: string;
 };
@@ -98,6 +98,10 @@ function FaceShell({
     );
 }
 
+function maskCouponCode(code: string) {
+    return "*".repeat(Math.max(code.length, 6));
+}
+
 /** Compact flip ticket — same shell for promo & birthday (color/badge only differ). */
 export function FlipCouponTicket({
     variant,
@@ -111,11 +115,27 @@ export function FlipCouponTicket({
     className = "",
 }: FlipCouponTicketProps) {
     const [flipped, setFlipped] = useState(false);
+    const [codeVisible, setCodeVisible] = useState(false);
     const theme = VARIANT_STYLE[variant];
+    const displayCode = codeVisible ? code : maskCouponCode(code);
 
     const toggleFlip = (event: MouseEvent) => {
         event.stopPropagation();
         setFlipped((current) => !current);
+    };
+
+    const toggleCodeVisibility = (event: MouseEvent) => {
+        event.stopPropagation();
+        setCodeVisible((current) => !current);
+    };
+
+    const handleCodePress = (event: MouseEvent) => {
+        event.stopPropagation();
+        if (!codeVisible) {
+            setCodeVisible(true);
+            return;
+        }
+        onCodePress?.();
     };
 
     return (
@@ -140,20 +160,37 @@ export function FlipCouponTicket({
                     {title}
                 </h3>
 
-                {onCodePress ? (
+                <div className="mt-auto w-full">
+                    <div className="mb-0.5 flex items-center justify-center gap-1.5">
+                        <p className="text-[10px] font-semibold tracking-wider text-white/75">
+                            CODIGO
+                        </p>
+                        <button
+                            type="button"
+                            onClick={toggleCodeVisibility}
+                            aria-label={codeVisible ? "Ocultar código" : "Mostrar código"}
+                            className="rounded-full p-0.5 text-white/90 transition-colors hover:bg-white/15"
+                        >
+                            {codeVisible ? (
+                                <EyeOff size={12} aria-hidden />
+                            ) : (
+                                <Eye size={12} aria-hidden />
+                            )}
+                        </button>
+                    </div>
                     <button
                         type="button"
-                        onClick={onCodePress}
-                        className="mt-auto w-full rounded-md bg-white/15 px-2 py-2 text-center font-mono text-base font-bold tracking-wider transition-colors hover:bg-white/25"
-                        aria-label={`Código ${code}`}
+                        onClick={handleCodePress}
+                        className="mx-auto block max-w-[90%] truncate text-center font-mono text-base font-bold tracking-wider transition-colors hover:text-white/90"
+                        aria-label={
+                            codeVisible
+                                ? `Código ${code}`
+                                : "Código oculto — tocá para mostrar"
+                        }
                     >
-                        {code}
+                        {displayCode}
                     </button>
-                ) : (
-                    <div className="mt-auto rounded-md bg-white/15 px-2 py-2 text-center font-mono text-base font-bold tracking-wider">
-                        {code}
-                    </div>
-                )}
+                </div>
             </FaceShell>
 
             <FaceShell isVisible={flipped} hiddenRotation="180deg" background={theme.background}>

@@ -19,3 +19,16 @@ export const birthdayCouponsResponseSchema = z.object({
 
 export type CuponCumpleanos = z.infer<typeof cuponCumpleanosSchema>;
 export type BirthdayCouponsResponse = z.infer<typeof birthdayCouponsResponseSchema>;
+
+export const canjearCodigoPuntosRequestSchema = z.object({
+  cod_pun_publico: z.string().trim().min(1),
+});
+
+export const canjearCodigoPuntosResponseSchema = z.object({
+  mensaje: z.string(),
+  puntos_asignados: z.number(),
+  sucursal: z.string(),
+}).passthrough();
+
+export type CanjearCodigoPuntosRequest = z.infer<typeof canjearCodigoPuntosRequestSchema>;
+export type CanjearCodigoPuntosResponse = z.infer<typeof canjearCodigoPuntosResponseSchema>;

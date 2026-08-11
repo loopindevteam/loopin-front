@@ -36,25 +36,22 @@ const CallToAction = () => {
             mm.add("(min-width: 1024px)", () => {
                 if (titleRef.current) {
                     gsap.set(titleRef.current, {
-                        x: -120,
+                        y: 28,
                         opacity: 0,
-                        clipPath: "inset(0 100% 0 0)",
                     });
                 }
 
                 if (textRef.current) {
                     gsap.set(textRef.current, {
-                        x: -120,
+                        y: 28,
                         opacity: 0,
-                        clipPath: "inset(0 100% 0 0)",
                     });
                 }
 
                 if (buttonsRef.current) {
                     gsap.set(buttonsRef.current, {
-                        x: -120,
+                        y: 28,
                         opacity: 0,
-                        clipPath: "inset(0 100% 0 0)",
                     });
                 }
             });
@@ -111,32 +108,29 @@ const CallToAction = () => {
             mm.add("(min-width: 1024px)", () => {
                 if (titleRef.current) {
                     mainTimeline.to(titleRef.current, {
-                        x: 0,
+                        y: 0,
                         opacity: 1,
-                        clipPath: "inset(0 0% 0 0)",
-                        duration: 1.4,
+                        duration: 0.9,
                         ease: "power3.out",
                     }, 0.3);
                 }
 
                 if (textRef.current) {
                     mainTimeline.to(textRef.current, {
-                        x: 0,
+                        y: 0,
                         opacity: 1,
-                        clipPath: "inset(0 0% 0 0)",
-                        duration: 1.4,
+                        duration: 0.9,
                         ease: "power3.out",
-                    }, 0.5);
+                    }, 0.45);
                 }
 
                 if (buttonsRef.current) {
                     mainTimeline.to(buttonsRef.current, {
-                        x: 0,
+                        y: 0,
                         opacity: 1,
-                        clipPath: "inset(0 0% 0 0)",
-                        duration: 1.4,
+                        duration: 0.9,
                         ease: "power3.out",
-                    }, 0.7);
+                    }, 0.6);
                 }
             });
 

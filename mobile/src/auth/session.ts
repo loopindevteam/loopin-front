@@ -1,5 +1,5 @@
 import { ApiDomainError, type ClienteApi } from '@loopin/api-client';
-import type { User } from 'firebase/auth';
+import type { User } from '@firebase/auth';
 
 export type MobileAuthStatus =
   | 'checking'

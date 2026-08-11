@@ -109,9 +109,17 @@ export default function HistorialTarjetaPageClient({
                 <HeroLayout background="var(--commerce-gradient)">
                     <div className="flex w-full items-center justify-between gap-2">
                         <BackButton />
-                        <span className="rounded-full bg-black/20 px-3 py-1.5 text-xs font-semibold text-white">
-                            {totalTransacciones} mov.
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                            <span
+                                data-hero-collapse
+                                className="rounded-full bg-black/20 px-3 py-1.5 text-xs font-semibold text-white"
+                            >
+                                {formatPuntosEnteros(saldoActual)} pts
+                            </span>
+                            <span className="rounded-full bg-black/20 px-3 py-1.5 text-xs font-semibold text-white">
+                                {totalTransacciones} mov.
+                            </span>
+                        </div>
                     </div>
 
                     <div className="flex w-full items-center gap-3">
@@ -123,18 +131,20 @@ export default function HistorialTarjetaPageClient({
                             className="border-white/40"
                         />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] text-white/75">
-                                Credencial
-                            </p>
                             <h1 className="truncate text-lg font-semibold text-white">
                                 {commerceName}
                             </h1>
-                            <p className="text-sm text-white/80">
-                                Saldo{" "}
-                                <span className="font-bold text-white">
-                                    {formatPuntosEnteros(saldoActual)} pts
-                                </span>
-                            </p>
+                            <div data-hero-expand className="space-y-0.5">
+                                <p className="truncate text-[11px] text-white/75">
+                                    Credencial
+                                </p>
+                                <p className="text-sm text-white/80">
+                                    Saldo{" "}
+                                    <span className="font-bold text-white">
+                                        {formatPuntosEnteros(saldoActual)} pts
+                                    </span>
+                                </p>
+                            </div>
                         </div>
                     </div>
 

@@ -1,5 +1,4 @@
 "use client";
-import Icon from "@/components/ui/Icon";
 import Input from "@/components/ui/inputs/Input";
 import { Select } from "@/components/ui/inputs/Select";
 import GradientCard from "./GradientCard";
@@ -49,6 +48,15 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
         }
     };
 
+    const sortIcon =
+        nameOrder === 'asc' ? (
+            <ArrowUp size={16} aria-hidden />
+        ) : nameOrder === 'desc' ? (
+            <ArrowDown size={16} aria-hidden />
+        ) : (
+            <ArrowUpDown size={16} aria-hidden />
+        );
+
     return (
         <>
             <div className="md:hidden">
@@ -74,14 +82,20 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         allowOnlyLetters
                                         variant="onBrand"
                                     />
-                                    <span title={getSortTooltip()}>
-                                        <Icon
-                                            name={nameOrder === 'asc' ? 'up' : 'down'}
-                                            backgroundColor="var(--lp-gradient-brand)"
-                                            ariaLabel={getSortTooltip()}
-                                            onClick={toggleNameOrder}
-                                        />
-                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={toggleNameOrder}
+                                        title={getSortTooltip()}
+                                        aria-label={getSortTooltip()}
+                                        className={`flex shrink-0 items-center gap-1.5 rounded-[var(--lp-radius-md)] border px-3 py-2 text-sm font-medium text-white transition-colors ${
+                                            nameOrder !== 'none'
+                                                ? 'border-white/40 bg-white/25'
+                                                : 'border-white/25 bg-white/15 hover:bg-white/20'
+                                        }`}
+                                    >
+                                        {sortIcon}
+                                        Ordenar
+                                    </button>
                                 </div>
 
                                 {hasCategoryFilter && (
@@ -151,9 +165,7 @@ export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
                                         onClick={toggleNameOrder}
                                         title={getSortTooltip()}
                                     >
-                                        {nameOrder === 'asc' && <ArrowUp size={16} />}
-                                        {nameOrder === 'desc' && <ArrowDown size={16} />}
-                                        {nameOrder === 'none' && <ArrowUpDown size={16} />}
+                                        {sortIcon}
                                         Ordenar
                                         {nameOrder !== 'none' && (
                                             <span className="text-xs">

@@ -37,11 +37,18 @@ const NAV_ITEM_VARIANTS = {
 };
 
 const Navbar = () => {
-    const { scrollToSection, isScrolled, isMenuOpen, toggleMenu, closeMenu } = useNavigation();
+    const {
+        scrollToSection,
+        isScrolled,
+        isMenuOpen,
+        toggleMenu,
+        closeMenu,
+        activeSectionId,
+    } = useNavigation();
     const { sendMessage } = useWhp();
 
     const { shouldAnimate, showNav, handleAnimationComplete } = useAnimatedLogo({
-        animationDelay: 2600, // Esperar a que el LoadingScreen desaparezca (2500ms) + un pequeño delay
+        animationDelay: 2600,
     });
 
     return (
@@ -49,7 +56,7 @@ const Navbar = () => {
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut", delay: 2.4 }}
-            className={`fixed top-0 w-full z-[100] transition-all duration-500 ease-in-out px-4 sm:px-6 lg:px-8 ${isScrolled || isMenuOpen ? "bg-[var(--white)]/80 backdrop-blur-xl border-b border-[var(--violet-50)] shadow-sm" : "bg-transparent"}`}
+            className={`fixed top-0 w-full z-[100] transition-all duration-500 ease-in-out px-4 sm:px-6 lg:px-8 ${isScrolled || isMenuOpen ? "bg-[var(--white)] border-b border-[var(--violet-50)] shadow-sm" : "bg-transparent"}`}
         >
             <div className="max-w-7xl mx-auto h-20  z-[1000]">
                 <div className="flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between md:justify-normal h-full w-full">
@@ -77,7 +84,9 @@ const Navbar = () => {
                             animate={showNav ? "visible" : "hidden"}
                             variants={NAV_CONTAINER_VARIANTS}
                         >
-                            {navLinks.map((item) => (
+                            {navLinks.map((item) => {
+                                const isActive = activeSectionId === item.sectionId;
+                                return (
                                 <m.a
                                     key={item.sectionId}
                                     variants={NAV_ITEM_VARIANTS}
@@ -86,12 +95,24 @@ const Navbar = () => {
                                         e.preventDefault();
                                         scrollToSection(item.sectionId);
                                     }}
-                                    className="px-4 py-2 text-sm font-medium text-[var(--gray-600)] hover:text-[var(--violet)] transition-colors relative group cursor-pointer"
+                                    aria-current={isActive ? "true" : undefined}
+                                    className={`px-3 lg:px-4 py-2 text-sm font-medium transition-colors relative group cursor-pointer ${
+                                        isActive
+                                            ? "text-[var(--violet)]"
+                                            : "text-[var(--gray-600)] hover:text-[var(--violet)]"
+                                    }`}
                                 >
                                     {item.label}
-                                    <span className="absolute bottom-1 left-1/2 w-0 h-0.5 bg-[var(--violet)] transition-all duration-300 -translate-x-1/2 group-hover:w-1/2 opacity-0 group-hover:opacity-100"></span>
+                                    <span
+                                        className={`absolute bottom-1 left-1/2 h-0.5 bg-[var(--violet)] transition-all duration-300 -translate-x-1/2 ${
+                                            isActive
+                                                ? "w-1/2 opacity-100"
+                                                : "w-0 opacity-0 group-hover:w-1/2 group-hover:opacity-100"
+                                        }`}
+                                    />
                                 </m.a>
-                            ))}
+                                );
+                            })}
                         </m.div>
                     </div>
 
@@ -181,7 +202,13 @@ const Navbar = () => {
                 )}
             </AnimatePresence>
 
-            <MenuButtonNav isMenuOpen={isMenuOpen} navLinks={navLinks} scrollToSection={scrollToSection} sendMessage={sendMessage} />
+            <MenuButtonNav
+                isMenuOpen={isMenuOpen}
+                navLinks={navLinks}
+                scrollToSection={scrollToSection}
+                sendMessage={sendMessage}
+                activeSectionId={activeSectionId}
+            />
         </m.nav>
     );
 };

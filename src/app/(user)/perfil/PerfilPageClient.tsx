@@ -14,11 +14,13 @@ import toast from "react-hot-toast";
 import { useLocations } from "@/hooks/useLocations";
 import { useMemo } from "react";
 import PerfilPageHero from "@/app/(user)/perfil/PerfilPageHero";
+import ProfileCompletionCard from "@/app/(user)/perfil/ProfileCompletionCard";
+import LegalSupportCard from "@/app/(user)/perfil/LegalSupportCard";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 
 export default function PerfilPageClient() {
-    const { userData: usuario, nombreCompleto, email } = useUserProfile();
+    const { userData: usuario, nombreCompleto, email, celular, fechaNacimiento } = useUserProfile();
     const openModal = useModalStore((state) => state.openModal);
     const { getLocalidadById } = useLocations();
     const { logout } = useAuth();
@@ -29,6 +31,12 @@ export default function PerfilPageClient() {
     }, [usuario?.usu_loc_id, getLocalidadById]);
 
     const displayName = nombreCompleto || "Usuario";
+
+    const completionItems = [
+        { key: "phone", label: "Teléfono", completed: Boolean(celular) },
+        { key: "birthDate", label: "Fecha de nacimiento", completed: Boolean(fechaNacimiento) },
+        { key: "location", label: "Localidad", completed: Boolean(localidadInfo?.loc_nom) },
+    ];
 
     const handleOpenCuponModal = () => {
         openModal("cupon-puntos");
@@ -137,6 +145,10 @@ export default function PerfilPageClient() {
                 </GradientCard>
 
                 <GradientCard>
+                    <ProfileCompletionCard items={completionItems} />
+                </GradientCard>
+
+                <GradientCard>
                     <h3 className="mb-4 text-base font-semibold text-[var(--lp-color-text)]">
                         Cuenta
                     </h3>
@@ -159,6 +171,10 @@ export default function PerfilPageClient() {
                             </span>
                         </button>
                     </div>
+                </GradientCard>
+
+                <GradientCard>
+                    <LegalSupportCard />
                 </GradientCard>
             </div>
 
@@ -189,6 +205,10 @@ export default function PerfilPageClient() {
                         </div>
                     </Section>
 
+                    <Section>
+                        <ProfileCompletionCard items={completionItems} />
+                    </Section>
+
                     <Section title="Cuenta">
                         <div className="space-y-3">
                             <PerfilItemCard
@@ -209,6 +229,10 @@ export default function PerfilPageClient() {
                                 </span>
                             </button>
                         </div>
+                    </Section>
+
+                    <Section>
+                        <LegalSupportCard />
                     </Section>
                 </MobileLayout>
             </div>

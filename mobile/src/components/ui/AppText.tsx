@@ -3,7 +3,7 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 import { colors, typography } from '@/theme/tokens';
 
 type AppTextProps = PropsWithChildren<TextProps> & {
-  variant?: 'title' | 'subtitle' | 'body' | 'caption';
+  variant?: 'title' | 'subtitle' | 'body' | 'bodyMedium' | 'caption';
   muted?: boolean;
 };
 

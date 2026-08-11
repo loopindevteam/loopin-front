@@ -106,15 +106,22 @@ export function AuthShell({
         <div className="auth-shell flex min-h-screen flex-col bg-[var(--lp-color-canvas)] sm:h-screen sm:flex-row sm:overflow-hidden sm:bg-[var(--lp-color-surface-raised)]">
             {/* Phone only: franja del logo */}
             <div className="auth-shell__logo relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:hidden">
-                <Image
-                    src="/logos/logo-violet.svg"
-                    alt="Logo Loopin"
-                    className="relative z-10 h-9 w-auto"
-                    width={132}
-                    height={44}
-                    sizes={IMAGE_SIZES.logo}
-                    priority
-                />
+                <button
+                    type="button"
+                    onClick={handleBack}
+                    className="relative z-10"
+                    aria-label="Ir al inicio"
+                >
+                    <Image
+                        src="/logos/logo-violet.svg"
+                        alt="Logo Loopin"
+                        className="h-9 w-auto"
+                        width={132}
+                        height={44}
+                        sizes={IMAGE_SIZES.logo}
+                        priority
+                    />
+                </button>
             </div>
 
             {/* Tablet + desktop: panel de marca */}
@@ -124,15 +131,22 @@ export function AuthShell({
             >
                 <BrandGlow />
 
-                <Image
-                    src="/logos/logo-white.svg"
-                    alt="Logo Loopin"
-                    className="relative z-10 h-8 w-auto self-start lg:h-9"
-                    width={140}
-                    height={46}
-                    sizes={IMAGE_SIZES.logo}
-                    priority
-                />
+                <button
+                    type="button"
+                    onClick={handleBack}
+                    className="relative z-10 self-start"
+                    aria-label="Ir al inicio"
+                >
+                    <Image
+                        src="/logos/logo-white.svg"
+                        alt="Logo Loopin"
+                        className="h-8 w-auto lg:h-9"
+                        width={140}
+                        height={46}
+                        sizes={IMAGE_SIZES.logo}
+                        priority
+                    />
+                </button>
 
                 <div className="relative z-10">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/70 lg:mb-4 lg:text-sm">

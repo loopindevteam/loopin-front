@@ -119,3 +119,33 @@ export const countLogin = async (token: string) => {
         };
     }
 };
+
+/** Baja lógica del cliente autenticado. Idempotente. */
+export const darDeBajaCliente = async (
+    token: string
+): Promise<FetchJsonResult<FetchJsonErrorData>> => {
+    try {
+        const res = await fetch(`${URI_API}/usuarios/cliente`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        const result = await res.json();
+
+        return {
+            status: res.status,
+            ok: res.ok,
+            data: result,
+        };
+    } catch (error: unknown) {
+        logger.error("Error al dar de baja cliente", error, { category: "api" });
+        return {
+            status: 500,
+            ok: false,
+            data: { error: getErrorMessage(error) },
+        };
+    }
+};

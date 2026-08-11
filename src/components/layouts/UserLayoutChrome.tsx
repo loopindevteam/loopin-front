@@ -20,9 +20,6 @@ const ConfirmacionCuponModal = dynamic(
     () => import("@/components/modals/ConfirmacionCuponModal"),
     { ssr: false }
 );
-const CuponModal = dynamic(() => import("@/components/modals/CuponModal"), {
-    ssr: false,
-});
 const CuponPuntosModal = dynamic(
     () => import("@/components/CuponPuntosComponent"),
     { ssr: false }
@@ -41,7 +38,6 @@ export default function UserLayoutChrome({
             <CodigoPromocionalModal />
             <CodigoClienteModal />
             <ConfirmacionCuponModal />
-            <CuponModal />
             <CuponPuntosModal />
         </>
     );

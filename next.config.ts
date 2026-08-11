@@ -24,6 +24,8 @@ function buildContentSecurityPolicy() {
     'https://www.google-analytics.com',
     'https://apis.google.com',
     'https://www.gstatic.com',
+    'https://www.youtube.com',
+    'https://www.youtube-nocookie.com',
     // Toolbar / feedback de Vercel Preview & Production
     'https://vercel.live',
   ];
@@ -58,6 +60,8 @@ function buildContentSecurityPolicy() {
     'https://firebasestorage.googleapis.com',
     'https://www.google.com',
     'https://www.openstreetmap.org',
+    'https://www.youtube.com',
+    'https://www.youtube-nocookie.com',
     'https://vercel.live',
     ...(firebaseAuthDomain ? [`https://${firebaseAuthDomain}`] : []),
   ];
@@ -166,6 +170,7 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  transpilePackages: ['react-native-web', '@joapozzo/ui-client', '@joapozzo/design-tokens'],
   experimental: {
     serverActions: {
       bodySizeLimit: '5mb',
@@ -198,9 +203,15 @@ const nextConfig = {
   // real. resolveAlias redirige el import; resolveExtensions prioriza un
   // archivo .web.tsx por sobre el .tsx "universal" cuando ambos existen,
   // igual que la resolución por plataforma de Metro en mobile.
+  //
+  // react-native-safe-area-context se aliasa a un shim porque Turbopack no
+  // respeta el orden de resolveExtensions para paquetes externos
+  // (vercel/next.js#91117): resuelve NativeSafeAreaProvider.js (nativo) en
+  // vez de .web.js y termina parseando Flow de react-native.
   turbopack: {
     resolveAlias: {
       "react-native": "react-native-web",
+      "react-native-safe-area-context": "./src/shims/react-native-safe-area-context.tsx",
     },
     resolveExtensions: [
       ".web.tsx",
@@ -214,6 +225,29 @@ const nextConfig = {
       ".mjs",
       ".json",
     ],
+  },
+  webpack: (config: {
+    resolve: {
+      alias?: Record<string, string | false | string[]>;
+      extensions?: string[];
+    };
+  }) => {
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      "react-native$": "react-native-web",
+      "react-native-safe-area-context": require("path").resolve(
+        __dirname,
+        "src/shims/react-native-safe-area-context.tsx",
+      ),
+    };
+    config.resolve.extensions = [
+      ".web.tsx",
+      ".web.ts",
+      ".web.jsx",
+      ".web.js",
+      ...(config.resolve.extensions || []),
+    ];
+    return config;
   },
 };
 

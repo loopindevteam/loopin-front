@@ -92,15 +92,15 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                             className="border-white/40"
                         />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] text-white/75">
+                            <p
+                                data-hero-expand
+                                className="truncate text-[11px] text-white/75"
+                            >
                                 {sucursal.rub_nom ?? "Comercio"}
                             </p>
                             <h1 className="truncate text-lg font-semibold text-white">
                                 {sucursal.suc_nom}
                             </h1>
-                            {shortAddress ? (
-                                <p className="truncate text-xs text-white/70">{shortAddress}</p>
-                            ) : null}
                         </div>
                     </div>
 

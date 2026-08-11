@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
+    "@joapozzo/design-tokens": "workspace:*",
     "@joapozzo/ui-client": "workspace:*",
     "@next/third-parties": "^16.2.6",
     "@studio-freight/lenis": "^1.0.42",

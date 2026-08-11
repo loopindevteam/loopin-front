@@ -34,6 +34,15 @@ export default function ClienteTabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
       }}
-    />
+    >
+      <Tabs.Screen name="home" />
+      <Tabs.Screen name="explorar" />
+      <Tabs.Screen name="cupones" />
+      <Tabs.Screen name="credenciales" />
+      <Tabs.Screen name="perfil" />
+      {/* Rutas de detalle: navegables vía router.push, pero no son tabs. */}
+      <Tabs.Screen name="comercio/[id]" options={{ href: null }} />
+      <Tabs.Screen name="credencial/[id]" options={{ href: null }} />
+    </Tabs>
   );
 }

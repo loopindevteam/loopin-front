@@ -101,10 +101,10 @@ const LoyaltySection = () => {
 
                     // Start floating animation (separate, no vinculado al scroll)
                     gsap.to(logo, {
-                        y: "random(-15, 15)",
-                        x: "random(-10, 10)",
-                        rotation: "random(-5, 5)",
-                        duration: "random(4, 7)",
+                        y: "random(-36, 36)",
+                        x: "random(-22, 22)",
+                        rotation: "random(-10, 10)",
+                        duration: "random(2.2, 3.5)",
                         repeat: -1,
                         yoyo: true,
                         ease: "sine.inOut",
@@ -145,7 +145,7 @@ const LoyaltySection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-white py-16 md:py-24 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
+        <section ref={sectionRef} className="w-full bg-transparent pt-16 md:pt-24 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
 
             {/* --- Main Block: Authority --- */}
             <div className="relative w-full max-w-7xl mx-auto h-auto md:flex-1 flex flex-col justify-center items-center px-4 py-8 md:py-0">
@@ -253,16 +253,22 @@ const LoyaltySection = () => {
             <div className="w-full max-w-4xl mx-auto text-center mb-12 md:mb-8 px-4 relative z-10 md:mt-8">
                 <p ref={bridgeRef} className="text-xl md:text-2xl text-[var(--gray-600)] font-medium leading-relaxed">
                     Por algo lo hacen… <br className="hidden md:block" />
-                    <span className="text-[var(--black)] relative inline-block">
-                        y ahora vos también podés tener el mismo sistema.
-                        {/* Subtle underline accent */}
-                        <span className="absolute -bottom-1 left-0 w-full h-[2px] bg-[var(--violet)] opacity-30 rounded-full"></span>
+                    <span className="text-[var(--black)]">
+                        y ahora vos también podés tener el{" "}
+                        <span className="relative inline-block">
+                            mismo sistema.
+                            <span
+                                aria-hidden
+                                className="absolute -bottom-1 left-0 w-full h-[2px] bg-[var(--violet)] opacity-30 rounded-full"
+                            />
+                        </span>
                     </span>
                 </p>
             </div>
 
-            {/* Decorative background element if needed (very subtle) */}
+            {/* Decorative background — continúa visualmente hacia la sección siguiente */}
             <div className="absolute top-[30%] left-[-10%] w-[30%] h-[30%] bg-[var(--violet)]/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+            <div className="absolute bottom-[-5%] right-[10%] w-[25%] h-[25%] bg-[var(--violet)]/5 blur-[100px] rounded-full pointer-events-none z-0"></div>
         </section>
     );
 };

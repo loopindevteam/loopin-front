@@ -3,7 +3,7 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   type User,
-} from 'firebase/auth';
+} from '@firebase/auth';
 import { getFirebaseAuth } from './firebase';
 
 export type FirebaseAuthListener = (user: User | null) => void;

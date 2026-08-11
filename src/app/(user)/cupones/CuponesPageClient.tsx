@@ -9,7 +9,6 @@ import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
 import TengoCodigoPuntosSection from "@/components/features/coupons/TengoCodigoPuntosSection";
 import { Ticket, Gift } from "lucide-react";
-import CuponModal from "@/components/modals/CuponModal";
 
 export default function CuponesPageClient() {
     return (
@@ -72,8 +71,6 @@ export default function CuponesPageClient() {
                     <CardCuponContainer tipo="inactivos" />
                 </Section>
             </MobileLayout>
-
-            <CuponModal />
         </>
     );
 }
