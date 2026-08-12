@@ -9,7 +9,8 @@ interface HeroLayoutProps {
     /** Disable collapse (rare). Default true — cliente standard. */
     collapseOnScroll?: boolean;
     /**
-     * Fondo del hero. Default: gradient Loopin.
+     * Fondo del hero. Default: mismos colores que el sidebar / `--lp-gradient-brand`
+     * (coral al 100% para que el degrade se vea en el shell corto).
      * En páginas de comercio/credencial pasar `var(--commerce-gradient)`.
      */
     background?: string;
@@ -21,6 +22,10 @@ const BUSY_AT = 0.2;
 /** Ignore RO updates for this long after re-expand (matches CSS open duration). */
 const SPACER_LOCK_AFTER_EXPAND_MS = 480;
 
+/** Mismos stops que el sidebar / mobile hero; coral al 100% para que se vea en el shell corto. */
+const BRAND_HERO_BACKGROUND =
+    "linear-gradient(135deg, var(--lp-brand-950) 0%, var(--lp-brand-800) 55%, var(--lp-coral-800) 100%)";
+
 /**
  * Cliente hero shell: fixed to viewport on mobile + collapses on scroll.
  * Spacer is measured once (locked) so re-expand never pushes page content.
@@ -29,7 +34,7 @@ export default function HeroLayout({
     children,
     className = "",
     collapseOnScroll = true,
-    background = "var(--lp-gradient-brand, var(--violet))",
+    background = BRAND_HERO_BACKGROUND,
 }: HeroLayoutProps) {
     const shellRef = useRef<HTMLElement>(null);
     const expandLockUntilRef = useRef(0);

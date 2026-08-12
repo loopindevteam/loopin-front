@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, radius, spacing, typography } from "@joapozzo/design-tokens";
-import { Badge } from "./Badge";
 import { Inline } from "./Inline";
 import { Stack } from "./Stack";
 
@@ -113,7 +112,11 @@ export function CouponTicketCard({
     onCopyPress?.(code);
   }
 
-  const header = isOffer ? (
+  // Badge siempre visible (OFERTA/CUMPLEAÑOS/CUPÓN) para las 3 variantes,
+  // sin indicador de estado Activo/Canjeado separado — igual que
+  // FlipCouponTicket (web): el estado se transmite atenuando toda la
+  // tarjeta (`ticketRedeemed`), no con un badge de texto aparte.
+  const header = (
     <Inline justify="space-between" align="center" gap="sm">
       <Inline gap="xs" style={styles.badgeRow}>
         {icons.badge}
@@ -126,10 +129,6 @@ export function CouponTicketCard({
           </Text>
         ) : null}
       </Inline>
-    </Inline>
-  ) : (
-    <Inline justify="space-between" align="center" gap="sm">
-      <Badge tone={isActive ? "success" : "neutral"}>{isActive ? "Activo" : "CANJEADO"}</Badge>
       {onInfoPress ? (
         <Pressable
           accessibilityRole="button"
@@ -148,14 +147,14 @@ export function CouponTicketCard({
       onPress();
       return;
     }
-    if (isOffer) onInfoPress?.();
+    onInfoPress?.();
   }
 
   return (
     <Pressable
-      accessibilityRole={onPress || isOffer ? "button" : undefined}
+      accessibilityRole={onPress || onInfoPress ? "button" : undefined}
       accessibilityLabel={`Cupón ${productName}`}
-      disabled={!onPress && !isOffer && !onInfoPress}
+      disabled={!onPress && !onInfoPress}
       onPress={handleTicketPress}
       style={[
         styles.ticket,

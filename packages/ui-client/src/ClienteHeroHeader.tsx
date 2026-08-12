@@ -21,11 +21,12 @@ import {
   typography,
 } from "@joapozzo/design-tokens";
 
-// Mismo gradiente 135deg que `--lp-gradient-brand` (web, HeroLayout.tsx
-// default): brand.950 → brand.800 → coral.800. Se usa como fondo default
-// del hero (sin `accentColor` de comercio) para converger al look de web —
-// ver nota en la Fase E del plan de paridad.
+// Mismo gradiente 135deg que BRAND_HERO_BACKGROUND (web, HeroLayout.tsx
+// default): brand.950 0% → brand.800 55% → coral.800 100%. Se usa como
+// fondo default del hero (sin `accentColor` de comercio) para converger
+// al look de web — ver Fase E del plan de paridad.
 const DEFAULT_HERO_GRADIENT: [string, string, string] = ["#211650", "#5534D4", "#A32945"];
+const DEFAULT_HERO_GRADIENT_LOCATIONS: [number, number, number] = [0, 0.55, 1];
 
 export type ClienteHeroAction = {
   label: string;
@@ -197,6 +198,7 @@ export function ClienteHeroHeader({
       {useDefaultGradient ? (
         <LinearGradient
           colors={DEFAULT_HERO_GRADIENT}
+          locations={DEFAULT_HERO_GRADIENT_LOCATIONS}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
