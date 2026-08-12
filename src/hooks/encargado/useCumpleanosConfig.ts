@@ -5,6 +5,7 @@ import {
     getCumpleEncargadoAction,
     renovarCumpleAction,
 } from '@/actions/encargado/cupones';
+import { updateProductoPhotoAction } from '@/actions/encargado/productos';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { toApiDomainError } from '@/types/api/domain-error';
 import { unwrapActionResult } from '@/types/api/action-result';
@@ -33,6 +34,13 @@ export function useCumpleanosConfig(enabled = true) {
     });
 }
 
+function invalidateCumpleanosRelated(queryClient: ReturnType<typeof useQueryClient>) {
+    void queryClient.invalidateQueries({
+        queryKey: businessQueryKeys.cupones.cumpleanosConfig(),
+    });
+    void queryClient.invalidateQueries({ queryKey: ['productos'] });
+}
+
 export function useRenovarCumpleanos() {
     const queryClient = useQueryClient();
 
@@ -40,9 +48,23 @@ export function useRenovarCumpleanos() {
         mutationFn: async (data: RenovarCumpleRequest) =>
             unwrapActionResult(await renovarCumpleAction(data)),
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: businessQueryKeys.cupones.cumpleanosConfig(),
-            });
+            invalidateCumpleanosRelated(queryClient);
+        },
+    });
+}
+
+/** Solo foto del singleton tipo 3 — `POST /productos/foto?id=` (no PUT producto). */
+export function useUpdateCumpleanosFoto() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ proId, file }: { proId: number; file: File }) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            return unwrapActionResult(await updateProductoPhotoAction(proId, formData));
+        },
+        onSuccess: () => {
+            invalidateCumpleanosRelated(queryClient);
         },
     });
 }

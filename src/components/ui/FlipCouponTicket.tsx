@@ -1,13 +1,17 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { ArrowLeft, Calendar, Eye, EyeOff, Gift, Info, Package, Star, Tag } from "lucide-react";
+import { CouponTicketShell } from "@/components/ui/CouponTicketShell";
 
 /**
  * Fuente de verdad visual de cupones en Loopin (web cliente).
  *
  * Mobile / `@joapozzo/ui-client` CouponTicketCard deben CONVERGER hacia este
  * diseño — nunca al revés. No reemplazar call-sites web por CouponTicketCard.
+ *
+ * La silueta (mordidas) vive en CouponTicketShell — misma carcasa que el
+ * historial de canjes; solo cambia el `background` / contenido.
  */
 export type FlipCouponVariant = "promo" | "birthday" | "puntos";
 
@@ -58,26 +62,6 @@ const VARIANT_STYLE: Record<
     },
 };
 
-/**
- * Recorta dos "mordidas" circulares reales en los costados (no un círculo
- * pintado imitando el color de fondo — eso solo funciona sobre una
- * superficie plana y falla contra el gradiente del modal/página detrás).
- * `mask-composite: intersect` deja transparente donde CUALQUIERA de los
- * dos círculos es transparente, sea cual sea lo que haya detrás.
- */
-const NOTCH_MASK =
-    "radial-gradient(circle 0.75rem at 0% 50%, transparent 96%, #000 100%), " +
-    "radial-gradient(circle 0.75rem at 100% 50%, transparent 96%, #000 100%)";
-
-const notchMaskStyle: CSSProperties = {
-    maskImage: NOTCH_MASK,
-    WebkitMaskImage: NOTCH_MASK,
-    maskComposite: "intersect",
-    WebkitMaskComposite: "source-in",
-    maskRepeat: "no-repeat",
-    maskSize: "100% 100%",
-};
-
 function FaceShell({
     isVisible,
     hiddenRotation,
@@ -90,20 +74,19 @@ function FaceShell({
     children: ReactNode;
 }) {
     return (
-        <div
-            className={`absolute inset-0 flex flex-col justify-start gap-1 rounded-2xl px-4 py-3 text-white shadow-lg transition-all duration-500 ${
+        <CouponTicketShell
+            background={background}
+            className={`absolute inset-0 flex flex-col justify-start gap-1 px-4 py-3 shadow-lg transition-all duration-500 ${
                 isVisible ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
             }`}
             style={{
-                background,
                 transform: isVisible ? "rotateY(0deg)" : `rotateY(${hiddenRotation})`,
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
-                ...notchMaskStyle,
             }}
         >
             {children}
-        </div>
+        </CouponTicketShell>
     );
 }
 

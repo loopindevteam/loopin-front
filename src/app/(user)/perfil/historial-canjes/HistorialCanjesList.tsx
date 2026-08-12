@@ -1,9 +1,9 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { History, Ticket } from "lucide-react";
 import { formatDateTime } from "@/utils/utils";
 import { PROMO_GRADIENT } from "@/components/ui/FlipCouponTicket";
+import { CouponTicketShell } from "@/components/ui/CouponTicketShell";
 
 interface CanjeItem {
     pro_nom?: string;
@@ -17,20 +17,6 @@ interface HistorialCanjesListProps {
     loading: boolean;
     error: string | null;
 }
-
-/** Side notches like FlipCouponTicket — real mask hole, not painted circles. */
-const NOTCH_MASK =
-    "radial-gradient(circle 0.75rem at 0% 50%, transparent 96%, #000 100%), " +
-    "radial-gradient(circle 0.75rem at 100% 50%, transparent 96%, #000 100%)";
-
-const notchMaskStyle: CSSProperties = {
-    maskImage: NOTCH_MASK,
-    WebkitMaskImage: NOTCH_MASK,
-    maskComposite: "intersect",
-    WebkitMaskComposite: "source-in",
-    maskRepeat: "no-repeat",
-    maskSize: "100% 100%",
-};
 
 export default function HistorialCanjesList({
     canjes,
@@ -81,13 +67,10 @@ export default function HistorialCanjesList({
             {canjes.map((canje) => {
                 const dateLabel = formatDateTime(canje.can_fecha_canje, "es-AR");
                 return (
-                    <div
+                    <CouponTicketShell
                         key={`${canje.can_nro_ticket ?? "canje"}-${canje.can_fecha_canje}`}
-                        className="relative flex flex-col gap-2 rounded-2xl p-3.5 text-white shadow-md"
-                        style={{
-                            background: PROMO_GRADIENT,
-                            ...notchMaskStyle,
-                        }}
+                        background={PROMO_GRADIENT}
+                        className="relative flex flex-col gap-2 p-3.5 shadow-md"
                     >
                         <div className="flex items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wide text-white/90">
@@ -111,7 +94,7 @@ export default function HistorialCanjesList({
                                 </span>
                             ) : null}
                         </div>
-                    </div>
+                    </CouponTicketShell>
                 );
             })}
         </div>
