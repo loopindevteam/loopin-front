@@ -72,7 +72,75 @@ describe('useUserProfile', () => {
       usu_username: 'jperez',
     });
     expect(result.current.nombreCompleto).toBe('Juan Pérez');
+    expect(result.current.nombre).toBe('Juan');
+    expect(result.current.apellido).toBe('Pérez');
+    expect(result.current.cliId).toBe(1);
+    expect(result.current.usuId).toBe('1');
     expect(result.current.error).toBeNull();
+  });
+
+  test('lee cli_* planos de ver_perfil y cli_id cuando viene; sin cli_id no inventa tag', () => {
+    mockUseAuth.mockReturnValue({
+      user: { uid: 'firebase-uid-abc' },
+      userProfile: {
+        mensaje: 'Usuario obtenido correctamente',
+        usuario: {
+          cli_id: 99,
+          usu_username: 'joaquin',
+          usu_mail: 'joaquin@test.com',
+          usu_cel: '',
+          usu_dni: '',
+          cli_nom: 'Joaquin',
+          cli_ape: 'Pozzo',
+          cli_fec_nac: null,
+          loc_nom: 'CABA',
+        },
+      },
+      isLoading: false,
+      isAuthenticated: true,
+      loading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      register: jest.fn(),
+    } as ReturnType<typeof useAuth>);
+
+    const { result } = renderHook(() => useUserProfile());
+
+    expect(result.current.nombre).toBe('Joaquin');
+    expect(result.current.apellido).toBe('Pozzo');
+    expect(result.current.nombreCompleto).toBe('Joaquin Pozzo');
+    expect(result.current.cliId).toBe(99);
+    expect(result.current.usuId).toBe('firebase-uid-abc');
+    expect(result.current.userData).toMatchObject({
+      cli_nom: 'Joaquin',
+      cli_ape: 'Pozzo',
+      cli_id: 99,
+    });
+  });
+
+  test('cliId es null si ver_perfil no manda cli_id', () => {
+    mockUseAuth.mockReturnValue({
+      user: { uid: 'firebase-uid-abc' },
+      userProfile: {
+        mensaje: 'ok',
+        usuario: {
+          usu_username: 'joaquin',
+          usu_mail: 'joaquin@test.com',
+          cli_nom: 'Joaquin',
+          cli_ape: 'Pozzo',
+        },
+      },
+      isLoading: false,
+      isAuthenticated: true,
+      loading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      register: jest.fn(),
+    } as ReturnType<typeof useAuth>);
+
+    const { result } = renderHook(() => useUserProfile());
+
+    expect(result.current.cliId).toBeNull();
   });
 
   test('retorna error cuando no está autenticado', () => {

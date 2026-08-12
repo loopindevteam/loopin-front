@@ -1,13 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import { Gift, Ticket, LogOut, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useAvatarPreference } from "@/hooks/useAvatarPreference";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
 import { panelGlassBtnClass } from "@/lib/ui/panelChrome";
 
 interface SideBarProfileSectionProps {
     isExpanded: boolean;
     nombreCompleto: string;
+    nombre?: string;
+    apellido?: string;
+    username?: string;
+    cliId?: number | null;
+    email?: string;
     goToPerfil: () => void;
     toggleSidebar: () => void;
     handleOpenBirthdayModal: () => void;
@@ -19,6 +23,11 @@ interface SideBarProfileSectionProps {
 export default function SideBarProfileSection({
     isExpanded,
     nombreCompleto,
+    nombre,
+    apellido,
+    username,
+    cliId,
+    email,
     goToPerfil,
     toggleSidebar,
     handleOpenBirthdayModal,
@@ -27,24 +36,26 @@ export default function SideBarProfileSection({
     collapseIcon = "chevron-left",
 }: SideBarProfileSectionProps) {
     const CollapseIcon = collapseIcon === "x" ? X : ChevronLeft;
-    const { avatarSrc } = useAvatarPreference();
 
     if (!isExpanded) {
         return (
             <div className="flex flex-col items-center space-y-3">
                 <button
                     type="button"
-                    className="h-11 w-11 cursor-pointer overflow-hidden rounded-full border-0 bg-white/10 p-0 shadow-md transition-all hover:ring-2 hover:ring-white/30"
+                    className="cursor-pointer border-0 bg-transparent p-0 transition-all hover:ring-2 hover:ring-white/30 rounded-full"
                     onClick={goToPerfil}
                     aria-label="Ir al perfil"
                 >
-                    <Image
-                        src={avatarSrc}
-                        alt=""
-                        width={36}
-                        height={36}
-                        sizes="36px"
-                        className="h-full w-full object-cover"
+                    <UserIdentityMark
+                        nombre={nombre}
+                        apellido={apellido}
+                        nombreCompleto={nombreCompleto}
+                        username={username}
+                        email={email}
+                        cliId={cliId}
+                        size={44}
+                        showDetails={false}
+                        tone="onBrand"
                     />
                 </button>
 
@@ -84,26 +95,21 @@ export default function SideBarProfileSection({
             <div className="mb-4 flex items-center gap-3">
                 <button
                     type="button"
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center border-0 bg-transparent p-0 text-left"
                     onClick={goToPerfil}
                     aria-label="Ir al perfil"
                 >
-                    <div className="h-14 w-14 flex-shrink-0 cursor-pointer overflow-hidden rounded-full bg-white/10 shadow-md transition-all hover:ring-2 hover:ring-white/30">
-                        <Image
-                            src={avatarSrc}
-                            alt=""
-                            width={56}
-                            height={56}
-                            sizes="56px"
-                            className="h-full w-full object-cover"
-                        />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <p className="text-sm text-white/80">¡Bienvenido</p>
-                        <h1 className="truncate text-xl font-bold text-white">
-                            {nombreCompleto}!
-                        </h1>
-                    </div>
+                    <UserIdentityMark
+                        nombre={nombre}
+                        apellido={apellido}
+                        nombreCompleto={nombreCompleto}
+                        username={username}
+                        email={email}
+                        cliId={cliId}
+                        size={56}
+                        tone="onBrand"
+                        nameClassName="text-lg"
+                    />
                 </button>
                 <button
                     type="button"

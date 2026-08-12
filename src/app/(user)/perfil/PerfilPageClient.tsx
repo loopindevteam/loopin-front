@@ -3,9 +3,9 @@
 import MobileLayout from "@/components/layouts/MobileLayout";
 import GradientCard from "@/components/GradientCard";
 import PerfilItemCard from "@/components/PerfilItemCard";
-import ProfileAvatarPicker from "@/components/ProfileAvatarPicker";
 import Section from "@/components/Section";
 import BackButton from "@/components/ui/buttons/BackButton";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
 import { User, Store, Ticket, History, UserCircle, LogOut, MapPin } from "lucide-react";
 import { useUserProfile } from "@/hooks/userProfile";
 import { useAuth } from "@/context/AuthContext";
@@ -20,7 +20,17 @@ import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 
 export default function PerfilPageClient() {
-    const { userData: usuario, nombreCompleto, email, celular, fechaNacimiento } = useUserProfile();
+    const {
+        userData: usuario,
+        nombreCompleto,
+        nombre,
+        apellido,
+        username,
+        cliId,
+        email,
+        celular,
+        fechaNacimiento,
+    } = useUserProfile();
     const openModal = useModalStore((state) => state.openModal);
     const { getLocalidadById } = useLocations();
     const { logout } = useAuth();
@@ -63,7 +73,11 @@ export default function PerfilPageClient() {
     return (
         <>
             <PerfilPageHero
-                displayName={displayName}
+                nombre={nombre}
+                apellido={apellido}
+                nombreCompleto={displayName}
+                username={username}
+                cliId={cliId}
                 email={email}
                 localidad={localidadInfo?.loc_nom}
                 onOpenCuponModal={handleOpenCuponModal}
@@ -81,23 +95,20 @@ export default function PerfilPageClient() {
                         </div>
 
                         <div className="flex items-center gap-5">
-                            <ProfileAvatarPicker
-                                label={displayName}
+                            <UserIdentityMark
+                                nombre={nombre}
+                                apellido={apellido}
+                                nombreCompleto={displayName}
+                                username={username}
+                                email={email}
+                                cliId={cliId}
                                 size={80}
-                                ringClassName="border border-[var(--lp-color-border)] shadow-sm"
-                                editable
+                                tone="surface"
+                                nameClassName="text-xl"
                             />
                             <div className="min-w-0 flex-1">
-                                <h2 className="truncate text-xl font-semibold text-[var(--lp-color-text)]">
-                                    {displayName}
-                                </h2>
-                                {email ? (
-                                    <p className="mt-1 truncate text-sm text-[var(--lp-color-text-secondary)]">
-                                        {email}
-                                    </p>
-                                ) : null}
                                 {localidadInfo?.loc_nom ? (
-                                    <span className="mt-1 inline-flex items-center gap-1 text-sm text-[var(--lp-color-text-secondary)]">
+                                    <span className="inline-flex items-center gap-1 text-sm text-[var(--lp-color-text-secondary)]">
                                         <MapPin className="size-3.5 shrink-0" />
                                         {localidadInfo.loc_nom}
                                     </span>

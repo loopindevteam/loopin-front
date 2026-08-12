@@ -20,6 +20,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
+    "expo-linear-gradient": "*",
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*"
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@types/react": "^19",
+    "expo-linear-gradient": "~14.1.5",
     "react": "^19",
     "react-native": "^0.79.6",
     "react-native-safe-area-context": "^5.4.0",

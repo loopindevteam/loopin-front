@@ -20,7 +20,7 @@ export default function Sidebar() {
     const search = searchParams.toString();
     const router = useRouter();
 
-    const { nombreCompleto } = useUserProfile();
+    const { nombreCompleto, nombre, apellido, username, cliId, email } = useUserProfile();
     const { isExpanded, toggleSidebar, setIsExpanded } = useUserSidebar();
     const { totalSucursales: totalSucursalesCliente } = useSucursalesCliente();
     const { totalSucursales } = useSucursales();
@@ -106,6 +106,11 @@ export default function Sidebar() {
         isExpanded,
         toggleSidebar,
         nombreCompleto,
+        nombre,
+        apellido,
+        username,
+        cliId,
+        email,
         goToPerfil,
         handleOpenBirthdayModal,
         handleOpenCuponModal,

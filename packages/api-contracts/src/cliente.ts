@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 export const clienteProfileSchema = z.object({
+  /** Id numérico de cliente (mismo que POST /compras/alta). Opcional hasta que back lo agregue. */
+  cli_id: z.number().int().positive().nullable().optional(),
   usu_username: z.string(),
   usu_mail: z.string().email(),
   usu_cel: z.string().nullable().optional(),

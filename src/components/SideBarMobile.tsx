@@ -1,17 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import SideBarProfileSection from "@/components/SideBarProfileSection";
 import SideBarNav from "@/components/SideBarNav";
 import SideBarFooter from "@/components/SideBarFooter";
 import type { SideBarNavItem } from "@/components/sideBarTypes";
-import { useAvatarPreference } from "@/hooks/useAvatarPreference";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
 
 interface SideBarMobileProps {
     isExpanded: boolean;
     toggleSidebar: () => void;
     nombreCompleto: string;
+    nombre?: string;
+    apellido?: string;
+    username?: string;
+    cliId?: number | null;
+    email?: string;
     goToPerfil: () => void;
     handleOpenBirthdayModal: () => void;
     handleOpenCuponModal: () => void;
@@ -25,6 +29,11 @@ export default function SideBarMobile({
     isExpanded,
     toggleSidebar,
     nombreCompleto,
+    nombre,
+    apellido,
+    username,
+    cliId,
+    email,
     goToPerfil,
     handleOpenBirthdayModal,
     handleOpenCuponModal,
@@ -33,8 +42,6 @@ export default function SideBarMobile({
     pathname,
     search,
 }: SideBarMobileProps) {
-    const { avatarSrc } = useAvatarPreference();
-
     return (
         <>
             <nav
@@ -57,22 +64,21 @@ export default function SideBarMobile({
 
                     <button
                         type="button"
-                        className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity bg-transparent border-0 p-0"
+                        className="flex cursor-pointer items-center border-0 bg-transparent p-0 transition-opacity hover:opacity-80"
                         onClick={goToPerfil}
                         aria-label="Ir al perfil"
                     >
-                        <span className="text-white font-medium text-sm truncate max-w-[120px]">
-                            {nombreCompleto}
-                        </span>
-                        <div className="w-9 h-9 rounded-full overflow-hidden shadow-md bg-white/10 ring-2 ring-white/20">
-                            <Image
-                                src={avatarSrc}
-                                alt=""
-                                width={36}
-                                height={36}
-                                className="w-full h-full object-cover"
-                            />
-                        </div>
+                        <UserIdentityMark
+                            nombre={nombre}
+                            apellido={apellido}
+                            nombreCompleto={nombreCompleto}
+                            username={username}
+                            email={email}
+                            cliId={cliId}
+                            size={36}
+                            tone="onBrand"
+                            showDetails={false}
+                        />
                     </button>
                 </div>
             </nav>
@@ -96,6 +102,11 @@ export default function SideBarMobile({
                     <SideBarProfileSection
                         isExpanded
                         nombreCompleto={nombreCompleto}
+                        nombre={nombre}
+                        apellido={apellido}
+                        username={username}
+                        cliId={cliId}
+                        email={email}
                         goToPerfil={goToPerfil}
                         toggleSidebar={toggleSidebar}
                         handleOpenBirthdayModal={handleOpenBirthdayModal}
@@ -114,7 +125,7 @@ export default function SideBarMobile({
                     onLinkClick={toggleSidebar}
                 />
 
-                <SideBarFooter />
+                {isExpanded ? <SideBarFooter /> : null}
             </aside>
         </>
     );

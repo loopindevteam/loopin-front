@@ -12,6 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   colors,
   radius,
@@ -19,6 +20,12 @@ import {
   spacing,
   typography,
 } from "@joapozzo/design-tokens";
+
+// Mismo gradiente 135deg que `--lp-gradient-brand` (web, HeroLayout.tsx
+// default): brand.950 → brand.800 → coral.800. Se usa como fondo default
+// del hero (sin `accentColor` de comercio) para converger al look de web —
+// ver nota en la Fase E del plan de paridad.
+const DEFAULT_HERO_GRADIENT: [string, string, string] = ["#211650", "#5534D4", "#A32945"];
 
 export type ClienteHeroAction = {
   label: string;
@@ -104,6 +111,7 @@ export function ClienteHeroHeader({
     compactContent || rightIcon || rightLabel || hasRightCount || onRightPress
   );
   const heroColor = resolveBrandColor(accentColor);
+  const useDefaultGradient = !accentColor;
 
   const [topRowHeight, setTopRowHeight] = useState(COMPACT_TOP_ROW_MIN);
   const [eyebrowHeight, setEyebrowHeight] = useState(hasEyebrow ? 17 : 0);
@@ -182,10 +190,18 @@ export function ClienteHeroHeader({
     <Animated.View
       style={[
         styles.hero,
-        { backgroundColor: heroColor, height, paddingTop: topInset },
+        { backgroundColor: useDefaultGradient ? undefined : heroColor, height, paddingTop: topInset },
         style,
       ]}
     >
+      {useDefaultGradient ? (
+        <LinearGradient
+          colors={DEFAULT_HERO_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       <Animated.View
         style={[styles.bodyClip, { maxHeight: bodyMaxHeight, paddingBottom: bodyPaddingBottom }]}
       >

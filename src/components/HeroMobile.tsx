@@ -5,7 +5,7 @@ import { Gift } from "lucide-react";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import { MarcaSliderItem } from "@/components/MarcaSliderItem";
 import type { Sucursal } from "@/types/sucursal";
-import { useAvatarPreference } from "@/hooks/useAvatarPreference";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
 import { panelGlassBtnClass } from "@/lib/ui/panelChrome";
 import {
     createStaggeredVariant,
@@ -15,8 +15,12 @@ import {
 
 interface HeroMobileProps {
     loadedSections: LoadedSections;
-    clienteNombre: string;
     nombreCompleto: string;
+    nombre?: string;
+    apellido?: string;
+    username?: string;
+    cliId?: number | null;
+    email?: string;
     tituloBloqueMarcas: string;
     sucursalesSlider: Sucursal[];
     goToPerfil: () => void;
@@ -26,16 +30,18 @@ interface HeroMobileProps {
 
 export default function HeroMobile({
     loadedSections,
-    clienteNombre,
     nombreCompleto,
+    nombre,
+    apellido,
+    username,
+    cliId,
+    email,
     tituloBloqueMarcas,
     sucursalesSlider,
     goToPerfil,
     goToExplorar,
     handleGiftClick,
 }: HeroMobileProps) {
-    const { avatarSrc } = useAvatarPreference();
-
     return (
         <div className="mb-4 md:hidden">
             <HeroLayout>
@@ -52,35 +58,28 @@ export default function HeroMobile({
                                     onClick={goToPerfil}
                                     aria-label="Ir al perfil"
                                 >
-                                    <m.img
-                                        src={avatarSrc}
-                                        alt=""
-                                        className="size-11 rounded-full object-cover shadow-md ring-2 ring-white/20 sm:size-12"
+                                    <m.div
                                         initial={{ scale: 0.8, opacity: 0 }}
                                         animate={{ scale: 1, opacity: 1 }}
                                         transition={{ duration: 0.4 }}
-                                    />
-                                    <div className="flex flex-col items-start justify-center">
-                                        <p className="text-xs text-[var(--lp-color-on-brand)]/80">
-                                            ¡Bienvenido
-                                        </p>
-                                        <m.h1
-                                            className="text-lg font-bold text-[var(--white)] sm:text-xl"
-                                            initial={{ opacity: 0, x: -20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ duration: 0.5, delay: 0.2 }}
-                                        >
-                                            {clienteNombre || nombreCompleto || "Usuario"}!
-                                        </m.h1>
-                                    </div>
+                                    >
+                                        <UserIdentityMark
+                                            nombre={nombre}
+                                            apellido={apellido}
+                                            nombreCompleto={nombreCompleto}
+                                            username={username}
+                                            email={email}
+                                            cliId={cliId}
+                                            size={48}
+                                            tone="onBrand"
+                                            nameClassName="text-base sm:text-lg"
+                                        />
+                                    </m.div>
                                 </button>
                             ) : (
                                 <>
                                     <SkeletonBox className="size-12" rounded="rounded-full" />
-                                    <div className="flex flex-col gap-1">
-                                        <SkeletonBox className="h-3 w-16" />
-                                        <SkeletonBox className="h-5 w-28" />
-                                    </div>
+                                    <SkeletonBox className="h-5 w-16" />
                                 </>
                             )}
                         </div>

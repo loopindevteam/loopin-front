@@ -3,18 +3,26 @@
 import HeroLayout from "@/components/layouts/HeroLayout";
 import BackButton from "@/components/ui/buttons/BackButton";
 import Button from "@/components/ui/buttons/Button";
-import ProfileAvatarPicker from "@/components/ProfileAvatarPicker";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
 import { MapPin, Ticket } from "lucide-react";
 
 interface PerfilPageHeroProps {
-    displayName: string;
+    nombre?: string;
+    apellido?: string;
+    nombreCompleto: string;
+    username?: string;
+    cliId?: number | null;
     email: string;
     localidad?: string;
     onOpenCuponModal: () => void;
 }
 
 export default function PerfilPageHero({
-    displayName,
+    nombre,
+    apellido,
+    nombreCompleto,
+    username,
+    cliId,
     email,
     localidad,
     onOpenCuponModal,
@@ -27,19 +35,17 @@ export default function PerfilPageHero({
                 </div>
 
                 <div className="flex w-full items-center gap-4">
-                    <ProfileAvatarPicker
-                        label={displayName}
+                    <UserIdentityMark
+                        nombre={nombre}
+                        apellido={apellido}
+                        nombreCompleto={nombreCompleto}
+                        username={username}
+                        email={email}
+                        cliId={cliId}
                         size={72}
-                        editable
+                        tone="onBrand"
+                        nameClassName="text-xl"
                     />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <h3 className="truncate text-lg font-semibold leading-tight text-white">
-                            {displayName}
-                        </h3>
-                        {email ? (
-                            <p className="truncate text-sm text-white/80">{email}</p>
-                        ) : null}
-                    </div>
                 </div>
 
                 <div data-hero-expand className="flex w-full flex-col gap-3">

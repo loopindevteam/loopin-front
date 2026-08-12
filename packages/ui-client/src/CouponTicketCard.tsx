@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { colors, radius, spacing, typography } from "@joapozzo/design-tokens";
 import { Badge } from "./Badge";
 import { Inline } from "./Inline";
@@ -12,6 +13,13 @@ import { Stack } from "./Stack";
 // (gradientes, flip DETALLE, muescas por mask, badges OFERTA/CUMPLEAÑOS/CUPÓN).
 // Este componente NO debe usarse en web cliente ni sobrescribir FlipCouponTicket.
 // Paridad correcta = portar Flip → mobile / ui-client, nunca mobile → web.
+//
+// `gradientColors` reproduce los gradientes 135deg de FlipCouponTicket
+// (PROMO_GRADIENT/BIRTHDAY_GRADIENT/PUNTOS_GRADIENT) — RN no tiene
+// `linear-gradient()` de CSS, así que se usa expo-linear-gradient con
+// start/end (0,0)→(1,1), la aproximación más cercana a 135deg. Sin
+// `gradientColors`, cae a `background` sólido (estado canjeado, o
+// variantes que no definan gradiente).
 //
 // Íconos como ReactNode (Ionicons en mobile). Clipboard/toast quedan en el
 // wrapper de cada plataforma.
@@ -49,8 +57,10 @@ export type CouponTicketCardProps = {
   expiresAt?: string | null;
   usesLabel?: string | null;
   terms?: string | null;
-  /** Fondo del ticket cuando `status==='active'`. Default: colors.primary. */
+  /** Fondo sólido del ticket cuando `status==='active'` y no hay `gradientColors`. Default: colors.primary. */
   background?: string;
+  /** Gradiente 135deg del ticket cuando `status==='active'` (2+ colores). Tiene prioridad sobre `background`. */
+  gradientColors?: [string, string, ...string[]];
   /** Label del badge en variantes birthday/promo (ej. "REGALO DE CUMPLEAÑOS", "OFERTA"). */
   badgeLabel?: string;
   copyEnabled?: boolean;
@@ -75,6 +85,7 @@ export function CouponTicketCard({
   usesLabel,
   terms,
   background,
+  gradientColors,
   badgeLabel,
   copyEnabled,
   compact = false,
@@ -89,7 +100,12 @@ export function CouponTicketCard({
   const isOffer = variant === "birthday" || variant === "promo";
   const pointsLabel = `${points.toLocaleString("es-AR")} pts`;
   const branchMeta = meta ?? (branchName ? `Válido en ${branchName}` : null);
-  const ticketBg = !isActive ? colors.surfaceElevated : (background ?? colors.primary);
+  const useGradient = isActive && Boolean(gradientColors);
+  const ticketBg = !isActive
+    ? colors.surfaceElevated
+    : useGradient
+      ? undefined
+      : (background ?? colors.primary);
   const trimmedOffer = offerLabel?.trim() || null;
 
   function handleCopy() {
@@ -143,11 +159,19 @@ export function CouponTicketCard({
       onPress={handleTicketPress}
       style={[
         styles.ticket,
-        { backgroundColor: ticketBg },
+        ticketBg ? { backgroundColor: ticketBg } : null,
         compact && (isOffer ? styles.ticketOfferCompact : styles.ticketCompact),
         !isActive && styles.ticketRedeemed,
       ]}
     >
+      {useGradient && gradientColors ? (
+        <LinearGradient
+          colors={gradientColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       <View style={[styles.notchLeft, { backgroundColor: colors.background }]} />
       <View style={[styles.notchRight, { backgroundColor: colors.background }]} />
 

@@ -7,10 +7,10 @@ interface UsuarioPerfil {
     usu_username: string;
     cli_nom: string;
     cli_ape: string;
-    usu_dni: string;
+    usu_dni?: string;
     usu_mail: string;
     cli_fec_nac: string;
-    usu_cel: string;
+    usu_cel?: string;
 }
 
 interface PerfilPersonalInfoSectionProps {
@@ -33,7 +33,9 @@ export default function PerfilPersonalInfoSection({
         { label: "Fecha de nacimiento", value: usuario.cli_fec_nac, icon: Gift },
         { label: "Teléfono", value: usuario.usu_cel, icon: PhoneCall },
         { label: "Ubicación", value: localidadNombre, icon: MapPin },
-    ].filter((field) => field.value?.trim());
+    ].filter((field): field is { label: string; value: string; icon: typeof User } =>
+        Boolean(field.value?.trim())
+    );
 
     if (fields.length === 0) {
         return (

@@ -493,6 +493,13 @@ input:-webkit-autofill:active {
       opacity 200ms ease-out;
   }
 
+  /* Collapsed shell: equal vertical padding; kill flex gap to zero-height expand child */
+  [data-hero-collapsed="true"] {
+    gap: 0 !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem) !important;
+    padding-bottom: 1.25rem !important;
+  }
+
   /* Pause marquee + skip painting imgs while collapsing / collapsed */
   [data-hero-busy="true"] .animate-marquee,
   [data-hero-collapsed="true"] .animate-marquee {

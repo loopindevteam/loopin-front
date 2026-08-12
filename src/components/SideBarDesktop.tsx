@@ -9,6 +9,11 @@ interface SideBarDesktopProps {
     isExpanded: boolean;
     toggleSidebar: () => void;
     nombreCompleto: string;
+    nombre?: string;
+    apellido?: string;
+    username?: string;
+    cliId?: number | null;
+    email?: string;
     goToPerfil: () => void;
     handleOpenBirthdayModal: () => void;
     handleOpenCuponModal: () => void;
@@ -22,6 +27,11 @@ export default function SideBarDesktop({
     isExpanded,
     toggleSidebar,
     nombreCompleto,
+    nombre,
+    apellido,
+    username,
+    cliId,
+    email,
     goToPerfil,
     handleOpenBirthdayModal,
     handleOpenCuponModal,
@@ -42,6 +52,11 @@ export default function SideBarDesktop({
                 <SideBarProfileSection
                     isExpanded={isExpanded}
                     nombreCompleto={nombreCompleto}
+                    nombre={nombre}
+                    apellido={apellido}
+                    username={username}
+                    cliId={cliId}
+                    email={email}
                     goToPerfil={goToPerfil}
                     toggleSidebar={toggleSidebar}
                     handleOpenBirthdayModal={handleOpenBirthdayModal}

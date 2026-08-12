@@ -25,6 +25,11 @@ export default function Hero() {
     const {
         userData: cliente,
         nombreCompleto,
+        nombre,
+        apellido,
+        username,
+        cliId,
+        email,
         isLoading: clienteLoading,
         error: clienteError,
     } = useUserProfile();
@@ -86,8 +91,12 @@ export default function Hero() {
         <>
             <HeroMobile
                 loadedSections={loadedSections}
-                clienteNombre={cliente.cli_nom}
                 nombreCompleto={nombreCompleto}
+                nombre={nombre}
+                apellido={apellido}
+                username={username}
+                cliId={cliId}
+                email={email}
                 tituloBloqueMarcas={tituloBloqueMarcas}
                 sucursalesSlider={sucursalesSlider}
                 goToPerfil={goToPerfil}
