@@ -1,6 +1,7 @@
 import Button from "@/components/ui/buttons/Button";
 import { ArrowRight } from "lucide-react";
 import { m, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import { NavLink } from "@/utils/navbar.utils";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -70,7 +71,7 @@ export default function MenuButtonNav({
                                 onClick={onGoToStep1}
                                 className={`${mobileBtnClass} hover:!scale-100`}
                             >
-                                Sumar mi comercio
+                                Registrar mi comercio
                             </Button>
 
                             <Button
@@ -84,17 +85,18 @@ export default function MenuButtonNav({
                                 Contactanos
                             </Button>
 
-                            <Button
-                                variant="ghost"
-                                rounded="full"
-                                size="sm"
-                                icon={ArrowRight}
-                                iconPosition="right"
-                                onClick={onGoToStep1}
-                                className={`${mobileBtnClass} !text-[var(--violet)]`}
-                            >
-                                Comenzar
-                            </Button>
+                            <Link href="/login">
+                                <Button
+                                    variant="ghost"
+                                    rounded="full"
+                                    size="sm"
+                                    icon={ArrowRight}
+                                    iconPosition="right"
+                                    className={`${mobileBtnClass} !text-[var(--violet)]`}
+                                >
+                                    Iniciar sesión
+                                </Button>
+                            </Link>
                         </div>
                     </div>
                 </m.div>

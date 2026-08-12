@@ -5,6 +5,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { useNavigation } from "../landing/hooks/useNavigation";
 import AnimatedLogo from "./AnimatedLogo";
 import Button from "@/components/ui/buttons/Button";
+import Link from "next/link";
 import useWhp from "./hooks/useWhp";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAnimatedLogo } from "@/hooks/useAnimatedLogo";
@@ -137,17 +138,18 @@ const Navbar = () => {
                                 Contactanos
                             </Button>
 
-                            <Button
-                                variant="cta"
-                                rounded="full"
-                                size="sm"
-                                icon={ArrowRight}
-                                iconPosition="right"
-                                onClick={goToStep1}
-                                className="px-6 py-2 font-semibold duration-300 transform"
-                            >
-                                Comenzar
-                            </Button>
+                            <Link href="/login">
+                                <Button
+                                    variant="cta"
+                                    rounded="full"
+                                    size="sm"
+                                    icon={ArrowRight}
+                                    iconPosition="right"
+                                    className="px-6 py-2 font-semibold duration-300 transform"
+                                >
+                                    Iniciar sesión
+                                </Button>
+                            </Link>
                         </m.div>
 
                         {/* Mobile Menu Button */}
