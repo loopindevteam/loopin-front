@@ -32,6 +32,7 @@ export default function Hero() {
         email,
         isLoading: clienteLoading,
         error: clienteError,
+        isAuthenticated,
     } = useUserProfile();
 
     const {
@@ -76,6 +77,11 @@ export default function Hero() {
     const handleGiftClick = () => {
         openBirthdayModal("birthday-gift");
     };
+
+    // Logout / sesión cayendo: no pintar error (redirect a /login en curso)
+    if (clienteLoading || !isAuthenticated) {
+        return null;
+    }
 
     if (clienteError || !cliente) {
         return (

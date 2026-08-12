@@ -15,6 +15,7 @@ export interface AuthContextType {
     hasResolvedFirebaseAuth: boolean;
     isLogginIn: boolean;
     isLoggingInWithGoogle: boolean;
+    isLoggingOut: boolean;
     login: (email: string, password: string, returnPath?: string | null) => Promise<boolean>;
     loginWithGoogle: (returnPath?: string | null) => Promise<boolean>;
     logout: () => Promise<void>;

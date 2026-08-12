@@ -143,12 +143,13 @@ describe('useUserProfile', () => {
     expect(result.current.cliId).toBeNull();
   });
 
-  test('retorna error cuando no está autenticado', () => {
+  test('no trata unauth/logout como error de carga', () => {
     mockUseAuth.mockReturnValue({
       user: null,
       userProfile: null,
       isLoading: false,
       isAuthenticated: false,
+      isLoggingOut: true,
       loading: false,
       login: jest.fn(),
       logout: jest.fn(),
@@ -158,6 +159,7 @@ describe('useUserProfile', () => {
     const { result } = renderHook(() => useUserProfile());
 
     expect(result.current.userData).toBeNull();
-    expect(result.current.error).toBe('Usuario no autenticado');
+    expect(result.current.error).toBeNull();
+    expect(result.current.isLoading).toBe(true);
   });
 });

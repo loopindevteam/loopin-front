@@ -114,7 +114,7 @@ export default function HeroLayout({
                 style={{
                     background,
                     // Fixed padding — avoids shell growth fighting the expand transition.
-                    paddingTop: "calc(env(safe-area-inset-top, 0px) + 2.25rem)",
+                    paddingTop: "calc(env(safe-area-inset-top, 0px) + 3.25rem)",
                     paddingBottom: "1.5rem",
                     gap: "1.125rem",
                 }}

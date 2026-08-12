@@ -19,18 +19,20 @@ export function useAuthLogout({ store, processingUsersRef }: UseAuthLogoutOption
         try {
             processingUsersRef.current.clear();
             processingUsersRef.current.add(LOGOUT_IN_PROGRESS_KEY);
+            store.setIsLoggingOut(true);
             clearEncargadoSetupStatusCache();
             await authCookies.clearAuth();
-            store.reset();
+            store.reset({ loggingOut: true });
 
             await signOut(auth);
             // Hard nav: remount limpio de /login (sin residuales del form / soft cache)
             window.location.href = '/login';
         } catch (error) {
             logger.error('Error en logout', error, { category: 'auth' });
+            store.setIsLoggingOut(true);
             clearEncargadoSetupStatusCache();
             await authCookies.clearAuth();
-            store.reset();
+            store.reset({ loggingOut: true });
             window.location.href = '/login';
         }
     }, [store, processingUsersRef]);

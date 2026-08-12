@@ -29,13 +29,15 @@ export const useUserProfile = () => {
         userProfile,
         isLoading: authLoading,
         isAuthenticated,
+        isLoggingOut,
     } = useAuth();
 
     const userData: AuthProfileDisplay | null = toAuthProfileDisplay(userProfile);
     const flatUsuario = userProfile?.usuario;
 
-    const isLoading = authLoading;
-    const error = !isAuthenticated && !authLoading ? "Usuario no autenticado" : null;
+    const isLoading = authLoading || isLoggingOut;
+    // Unauth / logout no es un fallo de carga: evita flash de error en Hero al cerrar sesión
+    const error = null;
 
     const nombre = pickText(
         userProfile?.cliente?.cli_nom,

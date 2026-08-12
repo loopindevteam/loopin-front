@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Camera, Upload } from 'lucide-react';
 import InfoPopupButton from './ui/InfoPopupButton';
 import SettingsCard from './layouts/encargado/SettingsCard';
@@ -29,14 +29,10 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
     logoUrl,
     nombre,
 }) => {
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const fileInputId = React.useId();
     const [isUploading, setIsUploading] = useState(false);
     const { updateSucursalPhoto, isUpdatingPhoto } = useSucursalEncargado({});
     const { showToast } = useToast();
-
-    const handleLogoChange = () => {
-        fileInputRef.current?.click();
-    };
 
     const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -45,6 +41,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
         const validationError = validateLogoFile(file);
         if (validationError) {
             showToast(validationError, 'error');
+            event.target.value = '';
             return;
         }
 
@@ -60,12 +57,9 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                     getErrorMessage(error, 'Error al actualizar el logo'),
                 'error'
             );
-            return;
         } finally {
             setIsUploading(false);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
+            event.target.value = '';
         }
     };
 
@@ -123,26 +117,29 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                     )}
                 </div>
 
-                <button
-                    type="button"
-                    onClick={handleLogoChange}
-                    disabled={isLoading}
-                    className={cn(panelToolbarBtnClass('primary'), 'w-full gap-1.5')}
+                {/* label + sr-only: iOS Safari ignora .click() en input[type=file] con display:none */}
+                <label
+                    htmlFor={fileInputId}
+                    className={cn(
+                        panelToolbarBtnClass('primary'),
+                        'w-full cursor-pointer gap-1.5',
+                        isLoading && 'pointer-events-none opacity-50'
+                    )}
+                    aria-disabled={isLoading}
                 >
                     <Upload className="size-4" aria-hidden />
                     {isLoading ? 'Subiendo...' : 'Cambiar logo'}
-                </button>
+                </label>
+                <input
+                    id={fileInputId}
+                    type="file"
+                    accept="image/png"
+                    disabled={isLoading}
+                    onChange={handleFileSelect}
+                    className="sr-only"
+                    aria-label="Subir logo del comercio"
+                />
             </div>
-
-            <input
-                ref={fileInputRef}
-                id="suc-logo-upload"
-                type="file"
-                accept="image/png"
-                onChange={handleFileSelect}
-                className="hidden"
-                aria-label="Subir logo del comercio"
-            />
         </SettingsCard>
     );
 };

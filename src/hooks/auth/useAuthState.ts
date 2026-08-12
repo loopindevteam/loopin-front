@@ -27,6 +27,7 @@ export function useAuthContextValue({
     const isLoggingInWithGoogle = useAuthStore(
         (s) => s.operationLoading.isLoggingInWithGoogle
     );
+    const isLoggingOut = useAuthStore((s) => s.operationLoading.isLoggingOut);
 
     // Memoizado: sin esto, AuthContext.Provider recibe un object literal nuevo en
     // cada render (incluso cuando ningún campo relevante cambió), lo que fuerza a
@@ -68,6 +69,7 @@ export function useAuthContextValue({
             hasResolvedFirebaseAuth,
             isLogginIn,
             isLoggingInWithGoogle,
+            isLoggingOut,
             login,
             loginWithGoogle,
             logout,
@@ -82,6 +84,7 @@ export function useAuthContextValue({
         hasResolvedFirebaseAuth,
         isLogginIn,
         isLoggingInWithGoogle,
+        isLoggingOut,
         login,
         loginWithGoogle,
         logout,

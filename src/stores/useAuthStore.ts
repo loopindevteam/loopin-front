@@ -30,7 +30,7 @@ interface AuthStore {
     setHasLoadedFromStorage: (loaded: boolean) => void;
     setHasResolvedFirebaseAuth: (resolved: boolean) => void;
     setEncargadoSetup: (setup: EncargadoSetupStatus | null) => void;
-    reset: () => void;
+    reset: (opts?: { loggingOut?: boolean }) => void;
 
     // 🆕 Acciones para manejar loading de operaciones específicas
     setIsLogginIn: (loading: boolean) => void;
@@ -79,16 +79,16 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
     setEncargadoSetup: (setup) => set({ encargadoSetup: setup }),
     
-    reset: () => set({
+    reset: (opts) => set({
         state: { type: 'UNAUTHENTICATED' },
         hasLoadedFromStorage: true,
         hasResolvedFirebaseAuth: true,
         encargadoSetup: null,
-        // 🆕 Resetear también los loading states
         operationLoading: {
             isLogginIn: false,
             isLoggingInWithGoogle: false,
-            isLoggingOut: false,
+            // Mantener flag durante logout para que la UI no pinte errores de transición
+            isLoggingOut: opts?.loggingOut ?? false,
             isResendingEmail: false,
         }
     }),
