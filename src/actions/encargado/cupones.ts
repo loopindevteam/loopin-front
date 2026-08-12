@@ -4,6 +4,8 @@ import type {
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
     CreateCuponPuntosResponse,
+    PatchCodigoPromocionRequest,
+    PatchCodigoPromocionResponse,
     RecargarCuponPromocionResponse,
     RecargarCuponPuntosResponse,
     RecargarCuponRequest,
@@ -80,6 +82,29 @@ export async function updateEstadoPuntosAction(
             '/codigos_puntos/update_estado',
             {
                 method: 'PUT',
+                token: session.token,
+                body: JSON.stringify(data),
+            }
+        );
+        revalidateCuponTags();
+        return result;
+    });
+}
+
+/**
+ * Edición parcial de promoción común (tipo 1). No admite cumpleaños (409).
+ * `cod_prom_cant_def` es capacidad total, no usos restantes.
+ */
+export async function patchCodigoPromocionAction(
+    codPromId: number,
+    data: PatchCodigoPromocionRequest
+): Promise<ActionResult<PatchCodigoPromocionResponse>> {
+    const session = await requireRole('encargado');
+    return toActionResult(async () => {
+        const result = await serverFetch<PatchCodigoPromocionResponse>(
+            `/codigos_promocion/${codPromId}`,
+            {
+                method: 'PATCH',
                 token: session.token,
                 body: JSON.stringify(data),
             }

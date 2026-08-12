@@ -23,6 +23,8 @@ export type AuthLayoutProps = {
     brandEyebrow?: string;
     /** Headline del panel de marca (desktop), por segmentos light/bold. */
     brandHeadline?: BrandHeadlineSegment[];
+    /** YouTube id for the left brand panel (desktop/tablet). */
+    brandVideoId?: string;
     onBackToHome?: () => void;
 };
 
@@ -40,6 +42,7 @@ export function AuthLayout({
     desktopSubtitle,
     brandEyebrow = DEFAULT_BRAND_EYEBROW,
     brandHeadline = DEFAULT_BRAND_HEADLINE,
+    brandVideoId,
     onBackToHome,
 }: AuthLayoutProps) {
     const router = useRouter();
@@ -62,6 +65,7 @@ export function AuthLayout({
             desktopSubtitle,
             brandEyebrow,
             brandHeadline,
+            brandVideoId,
             onBackToHome: handleBackToHome,
         }),
         [
@@ -71,6 +75,7 @@ export function AuthLayout({
             desktopSubtitle,
             brandEyebrow,
             brandHeadline,
+            brandVideoId,
             handleBackToHome,
         ],
     );

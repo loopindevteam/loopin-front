@@ -2,6 +2,15 @@
 
 Objetivo: que la experiencia cliente de `loopin-web-test` (web, rutas `src/app/(user)/`) y `loopin-front/mobile` (app real, rama `design-system-migration-mobile`) sean idénticas en color, componentes y páginas, centralizado en `loopin-design-system`. Ambos repos son worktrees del mismo git (`loopin-front` = rama `design-system-migration-mobile`, `loopin-web-test` = rama `test`), confirmado por `git worktree list`.
 
+## ⚠️ Cupones — dirección de herencia (NO negociable)
+
+**Fuente de verdad visual:** `src/components/ui/FlipCouponTicket.tsx` (web).
+
+- Gradientes, flip a cara **DETALLE**, muescas por CSS mask, badges `OFERTA` / `CUMPLEAÑOS` / `CUPÓN`, código enmascarado + ojo.
+- Wrappers web: `CuponCard`, `PromoCuponCard`, `BirthdayCuponCard` (+ historial reusando gradiente/mask).
+- `@joapozzo/ui-client` `CouponTicketCard` es **interim solo para mobile**. Paridad = portar Flip → mobile, **nunca** reemplazar Flip por el ticket flat de mobile (error ya cometido en `b1b1579`; revertido).
+- Regla Cursor: `.cursor/rules/coupon-ticket-source-of-truth.mdc`.
+
 ## Estado actual (verificado antes de escribir este plan, no asumido)
 
 - **`@joapozzo/ui-client`** ya existe en `loopin-web-test/packages/ui-client` — 6 componentes portados (`Button`, `Card`, `ClienteHeroHeader`, `Divider`, `Inline`, `Stack`), escritos sobre primitivas RN.

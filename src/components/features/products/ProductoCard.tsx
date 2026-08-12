@@ -27,8 +27,8 @@ function ProductoCardInner({
         <button
             type="button"
             className={cn(
-                'relative w-full text-left cursor-pointer transition-shadow duration-200',
-                isSelected ? 'rounded-xl shadow-lg' : 'hover:shadow-md',
+                'relative w-full rounded-[var(--lp-radius-lg)] text-left cursor-pointer transition-shadow duration-200',
+                isSelected ? 'shadow-lg' : 'hover:shadow-md',
                 className
             )}
             onClick={handleClick}
@@ -75,7 +75,7 @@ function ProductoCardInner({
                 <div className="flex min-w-0 flex-col gap-1">
                     <h3
                         className={cn(
-                            'line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight',
+                            'break-words text-sm font-semibold leading-tight',
                             isSelected ? 'text-[var(--rose)]' : 'text-[var(--lp-color-text)]'
                         )}
                     >

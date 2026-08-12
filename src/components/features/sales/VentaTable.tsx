@@ -42,6 +42,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
         setLimite,
         goNext,
         goPrev,
+        setSorting,
     } = useVentas(ventasConfig);
     const { showToast } = useToast();
     const ventaLimitGate = usePlanLimitGate('compras_mes_max');
@@ -246,7 +247,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 onNextPage={goNext}
                 onPrevPage={goPrev}
                 sorting={tableConfig.sorting}
-                onSortingChange={() => {}}
+                onSortingChange={setSorting}
                 emptyMessage="No hay ventas registradas"
                 emptyIcon={TABLE_EMPTY_ICONS.ventas}
                 className="rounded-t-none"

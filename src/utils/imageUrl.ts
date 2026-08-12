@@ -101,7 +101,8 @@ function benefitPrefixForNom(desc: string): string {
     return desc.replace(/x/g, 'X');
 }
 
-function normalizeProductNameForCodNom(raw: string): string {
+/** Normaliza nombre de producto al fragmento ASCII del `cod_prom_nom`. */
+export function normalizeProductNameForCodNom(raw: string): string {
     const stripped = raw
         .normalize('NFD')
         .replace(/\p{M}/gu, '')
@@ -111,8 +112,78 @@ function normalizeProductNameForCodNom(raw: string): string {
     return alnum || 'PRODUCTO';
 }
 
+/** Nombre canónico guardado en BD / código público: `3X2-HAMBURGUESADOBLE`. */
 export function buildCodPromNom(desc: string, productName: string): string {
-    return benefitPrefixForNom(desc) + normalizeProductNameForCodNom(productName);
+    return `${benefitPrefixForNom(desc)}-${normalizeProductNameForCodNom(productName)}`;
+}
+
+/**
+ * Nombre legible del producto vinculado a una promo.
+ * Preferí match contra catálogo (`pro_nom` / foto); si no hay, el slug del nom.
+ */
+export function resolvePromoProductDisplayName(input: {
+    cod_prom_nom?: string | null;
+    cod_prom_desc?: string | null;
+    pro_url_foto?: string | null;
+    productos?: ReadonlyArray<{ pro_nom: string; pro_url_foto?: string | null }>;
+}): string {
+    const productos = input.productos ?? [];
+    const foto = (input.pro_url_foto ?? '').trim();
+    if (foto) {
+        const byFoto = productos.find((p) => (p.pro_url_foto ?? '').trim() === foto);
+        if (byFoto?.pro_nom?.trim()) return byFoto.pro_nom.trim();
+    }
+
+    const nom = (input.cod_prom_nom ?? '').trim();
+    const desc = (input.cod_prom_desc ?? '').trim();
+    let slug = '';
+    const dash = nom.indexOf('-');
+    if (dash > 0) {
+        slug = nom.slice(dash + 1).trim();
+    } else if (desc) {
+        const prefix = benefitPrefixForNom(desc);
+        if (nom.toUpperCase().startsWith(prefix.toUpperCase())) {
+            slug = nom.slice(prefix.length).replace(/^[-_\s]+/, '');
+        }
+    }
+    if (!slug) slug = nom;
+
+    const slugNorm = normalizeProductNameForCodNom(slug);
+    const match = productos.find(
+        (p) => normalizeProductNameForCodNom(p.pro_nom) === slugNorm
+    );
+    return match?.pro_nom?.trim() || slug;
+}
+
+export type PromoTicketLabels = {
+    /** Beneficio grande (ej. "3x2", "20%"). */
+    headline: string;
+    /** Nombre de producto debajo, si se puede inferir. */
+    subtitle: string | null;
+};
+
+/**
+ * Separa beneficio vs nombre solo en formato nuevo `BENEFICIO-PRODUCTO`.
+ * Cupones legacy (sin `-` en el nom) se muestran con título completo.
+ */
+export function resolvePromoTicketLabels(input: {
+    cod_prom_nom: string;
+    cod_prom_desc?: string | null;
+}): PromoTicketLabels {
+    const nom = input.cod_prom_nom.trim();
+    const desc = input.cod_prom_desc?.trim() ?? '';
+    const dash = nom.indexOf('-');
+    const afterDash = dash >= 0 ? nom.slice(dash + 1).trim() : '';
+    const beforeDash = dash > 0 ? nom.slice(0, dash).trim() : '';
+
+    if (beforeDash && afterDash) {
+        return {
+            headline: desc || beforeDash,
+            subtitle: afterDash,
+        };
+    }
+
+    return { headline: nom || desc, subtitle: null };
 }
 
 export function isFormSubmitData<T extends { data: unknown }>(

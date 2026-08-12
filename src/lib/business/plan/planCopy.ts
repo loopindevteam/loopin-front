@@ -19,6 +19,7 @@ export const PLAN_CTA = {
     /** Otro plan pago con suscripción activa: no hay upgrade automático aún. */
     upgrade: 'Actualizar',
     viewPlans: 'Ver todos los planes',
+    configureBirthday: 'Configurar',
 } as const;
 
 export const PLAN_STATUS = {
@@ -44,6 +45,9 @@ export const PLAN_PROMPTS = {
     suspendedBody: 'Superaste los límites de tu plan. Cambiá de plan o ajustá tu consumo.',
     exceededTitle: 'Tenés límites excedidos',
     mpFooter: 'Los pagos se procesan con Mercado Pago',
+    birthdayMissingTitle: 'Falta el producto de cumpleaños',
+    birthdayMissingBody:
+        'Configurá el cupón de cumpleaños para tu sucursal.',
 } as const;
 
 export function getPlanStripBadge(planName: string): string {

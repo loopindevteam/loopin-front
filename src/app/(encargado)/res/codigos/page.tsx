@@ -11,6 +11,7 @@ import { fetchAllProductosEncargado } from '@/lib/server/queries/productos';
 import {
     cuponCategoryId,
     cuponSearchFields,
+    cuponSortCompare,
     filterCuponesByTipo,
     unifyCupones,
 } from '@/lib/lists/unifyCupones';
@@ -71,6 +72,7 @@ export default async function CodigosPage({ searchParams }: PageProps) {
                 params,
                 searchFields: cuponSearchFields,
                 categoryField: (cupon) => cuponCategoryId(cupon, productCatByName),
+                sortCompare: cuponSortCompare,
             });
 
             return {

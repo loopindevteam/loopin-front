@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { DollarSign, Hash, Package } from 'lucide-react';
+import { Coins, Hash, Package } from 'lucide-react';
 import Input from '@/components/ui/inputs/Input';
 import { ProductFormValues } from './schema';
 import { cn } from '@/utils/utils';
@@ -51,7 +51,7 @@ export const ProductMainInfoSection: React.FC<ProductMainInfoSectionProps> = ({
                         {...register('pro_puntos_canje', { valueAsNumber: true })}
                         error={errors.pro_puntos_canje?.message}
                         placeholder="1000"
-                        icon={<DollarSign size={16} />}
+                        icon={<Coins size={16} />}
                         allowOnlyNumbers={true}
                     />
 

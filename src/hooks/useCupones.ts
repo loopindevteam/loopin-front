@@ -24,7 +24,13 @@ import type { ApiResponsePromocional, ApiResponsePuntos } from '@/types/codigos'
 import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
 import { parseEstadoCuponEncargado } from '@/components/features/coupons/cuponTableConstants';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
-import { cuponCategoryId, cuponSearchFields, filterCuponesByTipo, unifyCupones } from '@/lib/lists/unifyCupones';
+import {
+    cuponCategoryId,
+    cuponSearchFields,
+    cuponSortCompare,
+    filterCuponesByTipo,
+    unifyCupones,
+} from '@/lib/lists/unifyCupones';
 import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
 import { useCuponMutations, type CuponUpdatePayload } from '@/hooks/useCuponMutations';
@@ -62,6 +68,8 @@ export interface UseCuponesReturn {
 
     setEstadoPromocional: (estado: number) => void;
     setEstadoPuntos: (estado: number) => void;
+    /** Un solo replaceParams — evita race al filtrar promo + puntos juntos. */
+    setEstadosFiltro: (estado: number) => void;
 
     // Configuración de tabla
     tableConfig: TableConfig<CuponView>;
@@ -191,7 +199,11 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         [syncUrl, urlState.effectiveListParams, initialPageSize]
     );
 
-    const [sorting, setSorting] = useState<SortingParams>({});
+    const [sorting, setSorting] = useState<SortingParams>(() =>
+        effectiveListParams.sort
+            ? { sortBy: effectiveListParams.sort, sortOrder: effectiveListParams.order }
+            : {}
+    );
     const filters: FilterParams = useMemo(
         () => ({
             search: effectiveListParams.search,
@@ -284,6 +296,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             params: effectiveParams,
             searchFields: cuponSearchFields,
             categoryField: (cupon) => cuponCategoryId(cupon, productCatByName),
+            sortCompare: cuponSortCompare,
         });
 
         return { data: items, paginacion };
@@ -366,6 +379,20 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
             if (syncUrl) {
                 urlState.replaceParams({
                     estadoPuntos: parseEstadoCuponEncargado(estado),
+                    cursor: null,
+                });
+            }
+        },
+        [syncUrl, urlState]
+    );
+
+    const setEstadosFiltro = useCallback(
+        (estado: number) => {
+            if (syncUrl) {
+                const parsed = parseEstadoCuponEncargado(estado);
+                urlState.replaceParams({
+                    estadoPromo: parsed,
+                    estadoPuntos: parsed,
                     cursor: null,
                 });
             }
@@ -462,6 +489,7 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         estadoPuntos: estadoPuntosState,
         setEstadoPromocional,
         setEstadoPuntos,
+        setEstadosFiltro,
 
         setLimite,
         goNext,

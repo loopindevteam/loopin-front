@@ -6,16 +6,15 @@ import { Badge } from "./Badge";
 import { Inline } from "./Inline";
 import { Stack } from "./Stack";
 
-// Puerto PARCIAL de mobile/src/features/coupons/CouponTicketCard.tsx
-// (loopin-front) — solo la carcasa visual (forma, colores, muescas, badge,
-// código enmascarado). Lo interactivo (copiar al portapapeles, ver detalle)
-// queda fuera a propósito: mobile lo resuelve con InfoSheet/useOverlay/
-// expo-clipboard, web con su propio toast — ninguno de esos está portado
-// todavía, y forzarlos acá agregaría una fuente de íconos + un puente de
-// clipboard/toast que no hace falta para cerrar la brecha visual real.
-// Los íconos se reciben como ReactNode ya armado (mismo criterio que
-// `Button`), no como nombre de ícono — cada plataforma usa su propia
-// librería (Ionicons en mobile, lucide-react en web).
+// INTERIM — carcasa RN de cupones para mobile únicamente.
+//
+// Fuente de verdad visual: `loopin-web-test/src/components/ui/FlipCouponTicket.tsx`
+// (gradientes, flip DETALLE, muescas por mask, badges OFERTA/CUMPLEAÑOS/CUPÓN).
+// Este componente NO debe usarse en web cliente ni sobrescribir FlipCouponTicket.
+// Paridad correcta = portar Flip → mobile / ui-client, nunca mobile → web.
+//
+// Íconos como ReactNode (Ionicons en mobile). Clipboard/toast quedan en el
+// wrapper de cada plataforma.
 export const COUPON_TICKET_COMPACT_WIDTH = 200;
 export const COUPON_TICKET_COMPACT_HEIGHT = 148;
 export const COUPON_TICKET_OFFER_WIDTH = 220;
@@ -36,6 +35,11 @@ export type CouponTicketCardProps = {
   /** points = brand (default); birthday/promo comparten fondo de marca por defecto, ver `background`. */
   variant?: CouponTicketVariant;
   productName: string;
+  /**
+   * Beneficio grande en promos (ej. "3x2", "20%").
+   * Si viene, se muestra arriba y `productName` queda como subtítulo.
+   */
+  offerLabel?: string | null;
   branchName?: string | null;
   code: string;
   points?: number;
@@ -60,6 +64,7 @@ export type CouponTicketCardProps = {
 export function CouponTicketCard({
   variant = "points",
   productName,
+  offerLabel,
   branchName,
   code,
   points = 0,
@@ -85,6 +90,7 @@ export function CouponTicketCard({
   const pointsLabel = `${points.toLocaleString("es-AR")} pts`;
   const branchMeta = meta ?? (branchName ? `Válido en ${branchName}` : null);
   const ticketBg = !isActive ? colors.surfaceElevated : (background ?? colors.primary);
+  const trimmedOffer = offerLabel?.trim() || null;
 
   function handleCopy() {
     if (!canCopy) return;
@@ -152,15 +158,38 @@ export function CouponTicketCard({
           <Text style={styles.valeLabel}>VALE</Text>
         ) : null}
 
-        <Text
-          style={[
-            compact ? styles.bodyMedium : styles.subtitle,
-            isActive ? styles.whiteText : styles.redeemedText,
-          ]}
-          numberOfLines={compact ? 2 : 3}
-        >
-          {productName}
-        </Text>
+        {trimmedOffer ? (
+          <Stack gap="xs">
+            <Text
+              style={[
+                styles.offerHeadline,
+                isActive ? styles.whiteText : styles.redeemedText,
+              ]}
+              numberOfLines={1}
+            >
+              {trimmedOffer}
+            </Text>
+            <Text
+              style={[
+                styles.offerSubtitle,
+                isActive ? styles.softText : styles.redeemedMuted,
+              ]}
+              numberOfLines={compact ? 1 : 2}
+            >
+              {productName}
+            </Text>
+          </Stack>
+        ) : (
+          <Text
+            style={[
+              compact ? styles.bodyMedium : styles.subtitle,
+              isActive ? styles.whiteText : styles.redeemedText,
+            ]}
+            numberOfLines={compact ? 2 : 3}
+          >
+            {productName}
+          </Text>
+        )}
 
         {branchMeta ? (
           <Text
@@ -367,6 +396,18 @@ const styles = StyleSheet.create({
   terms: { textAlign: "center", textTransform: "uppercase" },
   subtitle: { ...typography.subtitle },
   bodyMedium: { ...typography.bodyMedium },
+  offerHeadline: {
+    ...typography.subtitle,
+    fontSize: 28,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+    lineHeight: 32,
+  },
+  offerSubtitle: {
+    ...typography.captionMedium,
+    fontSize: 12,
+    lineHeight: 16,
+  },
   caption: { ...typography.caption },
   captionMedium: { ...typography.captionMedium },
 });

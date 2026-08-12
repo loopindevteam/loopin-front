@@ -21,6 +21,10 @@ export function unifyCupones(
         uso_maximo: cupon.cod_prom_uso_max,
         estado: cupon.est_cod_nom as EstadoCupon,
         producto_nombre: cupon.cod_prom_nom,
+        cod_prom_desc: cupon.cod_prom_desc ?? null,
+        cod_prom_tyc: cupon.cod_prom_tyc ?? null,
+        cod_prom_cant_def: cupon.cod_prom_cant_def ?? null,
+        pro_url_foto: cupon.pro_url_foto ?? null,
     }));
 
     const puntos: CuponView[] = cuponesPuntos.map((cupon) => ({
@@ -50,6 +54,50 @@ export function filterCuponesByTipo(
 
 export function cuponSearchFields(cupon: CuponView): (string | undefined | null)[] {
     return [cupon.codigo_publico, cupon.producto_nombre, cupon.estado];
+}
+
+/** Sort key for the "Contenido" column (promo name or puntos amount). */
+export function cuponContenidoSortValue(cupon: CuponView): string | number {
+    if (cupon.tipo === 'promocional') return cupon.producto_nombre ?? '';
+    return cupon.cantidad_puntos ?? 0;
+}
+
+export function cuponSortCompare(
+    a: CuponView,
+    b: CuponView,
+    sort: string,
+    order: 'asc' | 'desc'
+): number {
+    let aVal: string | number | null | undefined;
+    let bVal: string | number | null | undefined;
+
+    switch (sort) {
+        case 'contenido':
+            aVal = cuponContenidoSortValue(a);
+            bVal = cuponContenidoSortValue(b);
+            break;
+        case 'fecha_expiracion':
+        case 'fecha_emision': {
+            const aTime = new Date(a[sort]).getTime();
+            const bTime = new Date(b[sort]).getTime();
+            aVal = Number.isFinite(aTime) ? aTime : null;
+            bVal = Number.isFinite(bTime) ? bTime : null;
+            break;
+        }
+        default: {
+            const record = (value: CuponView) => value as unknown as Record<string, unknown>;
+            aVal = record(a)[sort] as string | number | null | undefined;
+            bVal = record(b)[sort] as string | number | null | undefined;
+            break;
+        }
+    }
+
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return 1;
+    if (bVal == null) return -1;
+    if (aVal === bVal) return 0;
+    const cmp = aVal < bVal ? -1 : 1;
+    return order === 'desc' ? -cmp : cmp;
 }
 
 export function cuponCategoryId(

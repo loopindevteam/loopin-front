@@ -9,6 +9,7 @@ import {
     CreateCuponPuntosResponse,
     RecargarCuponRequest,
     RecargarCuponResponse,
+    PatchCodigoPromocionRequest,
 } from '@/types/codigos';
 import { Product, isProductoTipoCumpleanos } from '@/types/product';
 import { useToast } from '@/hooks/useToast';
@@ -26,6 +27,7 @@ import { CreateCuponPuntosFormData } from '@/components/modals/CuponModalPaso2Pu
 import type { RecargarCuponPayload } from '@/components/modals/RecargarCuponModal';
 import { ESTADO_OPTIONS, parseEstadoCuponEncargado } from './cuponTableConstants';
 import { CuponModalState } from './CuponTableModals';
+import type { CuponUpdatePayload } from '@/hooks/useCuponMutations';
 
 export interface UseCuponTableFlowParams {
     tipoVista: 'todos' | 'promocional' | 'puntos';
@@ -33,6 +35,7 @@ export interface UseCuponTableFlowParams {
     estadoPuntos: number;
     setEstadoPromocional: (estado: number) => void;
     setEstadoPuntos: (estado: number) => void;
+    setEstadosFiltro: (estado: number) => void;
     refreshAll: () => Promise<void>;
     refreshPromocionales: () => Promise<void>;
     refreshPuntos: () => Promise<void>;
@@ -40,6 +43,11 @@ export interface UseCuponTableFlowParams {
     createCuponPuntos: (
         data: CreateCuponPuntosRequest
     ) => Promise<CreateCuponPuntosResponse>;
+    updateCupon: (
+        id: string,
+        tipo: CuponView['tipo'],
+        data: CuponUpdatePayload
+    ) => Promise<void>;
     updateEstadoCupon: (codId: number, nuevoEstado: number, tipo: CuponView['tipo']) => Promise<void>;
     recargarCupon: (
         codId: number,
@@ -55,11 +63,13 @@ export function useCuponTableFlow({
     estadoPuntos,
     setEstadoPromocional,
     setEstadoPuntos,
+    setEstadosFiltro,
     refreshAll,
     refreshPromocionales,
     refreshPuntos,
     createCuponPromocion,
     createCuponPuntos,
+    updateCupon,
     updateEstadoCupon,
     recargarCupon,
     productosTableData,
@@ -73,6 +83,8 @@ export function useCuponTableFlow({
     const [selectedCupon, setSelectedCupon] = useState<CuponView | null>(null);
     const [isUpdateEstadoModalOpen, setIsUpdateEstadoModalOpen] = useState(false);
     const [cuponToUpdateEstado, setCuponToUpdateEstado] = useState<CuponView | null>(null);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [cuponToEdit, setCuponToEdit] = useState<CuponView | null>(null);
     const [isRecargarModalOpen, setIsRecargarModalOpen] = useState(false);
     const [cuponToRecargar, setCuponToRecargar] = useState<CuponView | null>(null);
     const [planUpgradePrompt, setPlanUpgradePrompt] =
@@ -317,8 +329,48 @@ export function useCuponTableFlow({
     };
 
     const handleEdit = useCallback((cupon: CuponView) => {
-        handleUpdateEstado(cupon);
+        if (cupon.tipo !== 'promocional') {
+            handleUpdateEstado(cupon);
+            return;
+        }
+        setCuponToEdit(cupon);
+        setIsEditModalOpen(true);
     }, [handleUpdateEstado]);
+
+    const handleCloseEditModal = () => {
+        setIsEditModalOpen(false);
+        setCuponToEdit(null);
+    };
+
+    const handleConfirmEdit = async (data: PatchCodigoPromocionRequest) => {
+        if (!cuponToEdit) return;
+
+        if (!cuponToEdit.cod_id) {
+            showToast('No se puede editar: falta el ID del cupón', 'error', 200);
+            return;
+        }
+
+        try {
+            await updateCupon(String(cuponToEdit.cod_id), 'promocional', data);
+
+            setIsEditModalOpen(false);
+            setCuponToEdit(null);
+
+            showToast(
+                `Cupón "${cuponToEdit.codigo_publico}" actualizado`,
+                'success',
+                400
+            );
+        } catch (editError: unknown) {
+            logger.error('Error editing cupon', editError, { category: 'api' });
+            resolveAndToastCuponError(
+                editError,
+                'cupon_promocion',
+                'Error al editar el cupón promocional'
+            );
+            throw editError;
+        }
+    };
 
     const handleDelete = useCallback((cupon: CuponView) => {
         setSelectedCupon(cupon);
@@ -371,8 +423,7 @@ export function useCuponTableFlow({
         } else if (tipoVista === 'puntos') {
             setEstadoPuntos(estado);
         } else {
-            setEstadoPromocional(estado);
-            setEstadoPuntos(estado);
+            setEstadosFiltro(estado);
         }
     };
 
@@ -393,6 +444,8 @@ export function useCuponTableFlow({
         selectedCupon,
         isUpdateEstadoModalOpen,
         cuponToUpdateEstado,
+        isEditModalOpen,
+        cuponToEdit,
         isRecargarModalOpen,
         cuponToRecargar,
         planUpgradePrompt,
@@ -409,12 +462,15 @@ export function useCuponTableFlow({
         handleSubmitPuntos,
         handleCloseAllModals,
         handleClosePlanUpgradeDialog,
+        handleUpdateEstado,
         handleConfirmUpdateEstado,
         handleCloseUpdateEstadoModal,
         handleOpenRecargar,
         handleCloseRecargarModal,
         handleConfirmRecargar,
         handleEdit,
+        handleCloseEditModal,
+        handleConfirmEdit,
         handleDelete,
         handleConfirmDelete,
         handleCloseDeleteDialog,

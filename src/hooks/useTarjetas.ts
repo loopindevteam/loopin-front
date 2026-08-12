@@ -9,6 +9,8 @@ import { URI_API } from "@/data/utils";
 import { Tarjeta } from '@/types/canje';
 import { useInitialData } from '@/lib/client/InitialDataContext';
 import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
+import { enrichTarjetaBrandFields } from '@/lib/business/brand';
+import { useSucursales, useSucursalesCliente } from '@/hooks/useSucursales';
 
 export interface UseTarjetasConfig {
     autoLoad?: boolean;
@@ -40,6 +42,9 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
     const initialData = initialDataProp ?? clientInitial?.tarjetas;
 
     const queryClient = useQueryClient();
+    // /tarjetas no siempre trae suc_color: completar desde sucursales (cliente + públicas).
+    const { sucursales: sucursalesCliente } = useSucursalesCliente({ enabled });
+    const { sucursales: sucursalesPublicas } = useSucursales({ enabled });
 
     const tarjetaService = useMemo(
         () => new TarjetaService(URI_API),
@@ -66,7 +71,26 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
         staleTime: 0,
     });
 
-    const tarjetas = useMemo(() => response?.tarjetas || [], [response?.tarjetas]);
+    const tarjetas = useMemo(() => {
+        const raw = response?.tarjetas || [];
+        if (raw.length === 0) return raw;
+
+        const byKey = new Map<string, (typeof sucursalesCliente)[number]>();
+        for (const suc of sucursalesCliente) {
+            byKey.set(`${suc.suc_id}-${suc.neg_id}`, suc);
+        }
+        for (const suc of sucursalesPublicas) {
+            const key = `${suc.suc_id}-${suc.neg_id}`;
+            if (!byKey.has(key)) byKey.set(key, suc);
+        }
+
+        return raw.map((tarjeta) =>
+            enrichTarjetaBrandFields(
+                tarjeta,
+                byKey.get(`${tarjeta.suc_id}-${tarjeta.neg_id}`)
+            )
+        );
+    }, [response?.tarjetas, sucursalesCliente, sucursalesPublicas]);
 
     const refresh = useCallback(async () => {
         await refetch();

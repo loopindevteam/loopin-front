@@ -21,7 +21,7 @@ import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
 import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
 import { filterApiPageLocal } from '@/lib/pagination/filterApiPageLocal';
-import type { TableConfig } from '@/types/common.types';
+import type { TableConfig, SortingParams } from '@/types/common.types';
 import { compraSearchFields } from '@/lib/ventas/ventasListUtils';
 import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
 import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
@@ -53,6 +53,7 @@ export interface UseVentasReturn {
     setLimite: (limite: number) => void;
     goNext: (siguienteCursor: number) => void;
     goPrev: () => void;
+    setSorting: (sorting: SortingParams) => void;
     tableConfig: TableConfig<Compra>;
 }
 
@@ -85,6 +86,11 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
 
     const queryClient = useQueryClient();
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [sorting, setSorting] = useState<SortingParams>(() =>
+        effectiveListParams.sort
+            ? { sortBy: effectiveListParams.sort, sortOrder: effectiveListParams.order }
+            : {}
+    );
 
     const ventaService = useMemo(
         () => new VentaService(apiBaseURL || URI_API),
@@ -118,12 +124,16 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
     const processedData = useMemo(() => {
         const { data, paginacion } = filterApiPageLocal({
             items: apiPage?.compras ?? [],
-            params: effectiveListParams,
+            params: {
+                ...effectiveListParams,
+                sort: sorting.sortBy ?? effectiveListParams.sort,
+                order: sorting.sortOrder ?? effectiveListParams.order,
+            },
             apiPag: apiPage?.paginacion,
             filterOptions: { searchFields: compraSearchFields },
         });
         return { data, paginacion };
-    }, [apiPage, effectiveListParams]);
+    }, [apiPage, effectiveListParams, sorting.sortBy, sorting.sortOrder]);
 
     const error = useMemo(() => queryError?.message || null, [queryError]);
 
@@ -142,12 +152,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
                 count: paginacion.count,
                 total: paginacion.total,
             },
-            sorting: effectiveListParams.sort
-                ? {
-                      sortBy: effectiveListParams.sort,
-                      sortOrder: effectiveListParams.order,
-                  }
-                : {},
+            sorting,
             filters: { search: effectiveListParams.search },
         };
     }, [
@@ -156,7 +161,8 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         apiPage,
         isRefreshing,
         error,
-        effectiveListParams,
+        sorting,
+        effectiveListParams.search,
         urlState.canGoBack,
     ]);
 
@@ -231,6 +237,16 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         if (syncUrl) urlState.goPrev();
     }, [syncUrl, urlState]);
 
+    const setSortingCallback = useCallback(
+        (newSorting: SortingParams) => {
+            setSorting(newSorting);
+            if (syncUrl) {
+                urlState.setSorting(newSorting.sortBy, newSorting.sortOrder ?? 'asc');
+            }
+        },
+        [syncUrl, urlState]
+    );
+
     const comprasTotales = processedData.paginacion.total;
 
     return {
@@ -249,6 +265,7 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
         setLimite,
         goNext,
         goPrev,
+        setSorting: setSortingCallback,
         tableConfig,
         isRefreshing,
     };

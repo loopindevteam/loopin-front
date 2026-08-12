@@ -73,6 +73,31 @@ export function resolvePlanPrompts({
 
     if (surface === 'inline') {
         for (const item of limitUsage) {
+            // Unicidad (máx. 1): tener 1/1 es el estado esperado, no un aviso.
+            // Alertar solo cuando el plan lo incluye y todavía no está configurado.
+            if (item.code === 'productos_cumpleanios_max') {
+                if (
+                    item.status === 'ok' &&
+                    item.usage === 0 &&
+                    item.max != null &&
+                    item.max > 0
+                ) {
+                    prompts.push({
+                        id: 'limit-missing-productos_cumpleanios_max',
+                        priority: 55,
+                        variant: 'info',
+                        title: PLAN_PROMPTS.birthdayMissingTitle,
+                        body: PLAN_PROMPTS.birthdayMissingBody,
+                        cta: {
+                            label: PLAN_CTA.configureBirthday,
+                            href: '/res/codigos',
+                        },
+                        dismissible: true,
+                    });
+                }
+                continue;
+            }
+
             if (item.status === 'at_limit') {
                 prompts.push({
                     id: `limit-at-limit-${item.code}`,

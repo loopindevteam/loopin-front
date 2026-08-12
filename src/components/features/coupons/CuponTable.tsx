@@ -42,6 +42,7 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         estadoPuntos,
         setEstadoPromocional,
         setEstadoPuntos,
+        setEstadosFiltro,
         refreshAll,
         refreshPromocionales,
         refreshPuntos,
@@ -53,9 +54,11 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         setSorting,
         createCuponPromocion,
         createCuponPuntos,
+        updateCupon,
         updateEstadoCupon,
         recargarCupon,
         isCreating,
+        isUpdating,
         isUpdatingEstado,
         isRecargando,
     } = useCupones(cuponesConfig as UseCuponesConfig);
@@ -77,11 +80,13 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         estadoPuntos,
         setEstadoPromocional,
         setEstadoPuntos,
+        setEstadosFiltro,
         refreshAll,
         refreshPromocionales,
         refreshPuntos,
         createCuponPromocion,
         createCuponPuntos,
+        updateCupon,
         updateEstadoCupon,
         recargarCupon,
         productosTableData: productosTable.data,
@@ -91,12 +96,20 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         () =>
             createCuponColumns(
                 flow.handleEdit,
+                flow.handleUpdateEstado,
                 flow.handleDelete,
                 canManageBusiness,
                 canManageBusiness ? flow.handleOpenRecargar : undefined,
                 cumpleanosCodigosPublicos
             ),
-        [flow.handleEdit, flow.handleDelete, flow.handleOpenRecargar, canManageBusiness, cumpleanosCodigosPublicos]
+        [
+            flow.handleEdit,
+            flow.handleUpdateEstado,
+            flow.handleDelete,
+            flow.handleOpenRecargar,
+            canManageBusiness,
+            cumpleanosCodigosPublicos,
+        ]
     );
 
     const estadoActual = flow.getEstadoActual();
@@ -174,13 +187,17 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                     creating: isCreating,
                     updateEstadoOpen: flow.isUpdateEstadoModalOpen,
                     updatingEstado: isUpdatingEstado,
+                    editOpen: flow.isEditModalOpen,
+                    updating: isUpdating,
                     deleteDialogOpen: flow.isDeleteDialogOpen,
                     recargarOpen: flow.isRecargarModalOpen,
                     recargando: isRecargando,
                 }}
                 cuponToUpdateEstado={flow.cuponToUpdateEstado}
+                cuponToEdit={flow.cuponToEdit}
                 cuponToRecargar={flow.cuponToRecargar}
                 selectedCupon={flow.selectedCupon}
+                productosCatalogo={allProductos ?? productosTable.data}
                 onCloseAllModals={flow.handleCloseAllModals}
                 onSelectTipoCupon={flow.handleSelectTipoCupon}
                 onBackFromProductosToStep1={flow.handleBackFromProductosToStep1}
@@ -191,6 +208,8 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSubmitPuntos={flow.handleSubmitPuntos}
                 onCloseUpdateEstadoModal={flow.handleCloseUpdateEstadoModal}
                 onConfirmUpdateEstado={flow.handleConfirmUpdateEstado}
+                onCloseEditModal={flow.handleCloseEditModal}
+                onConfirmEdit={flow.handleConfirmEdit}
                 onCloseRecargarModal={flow.handleCloseRecargarModal}
                 onConfirmRecargar={flow.handleConfirmRecargar}
                 onCloseDeleteDialog={flow.handleCloseDeleteDialog}

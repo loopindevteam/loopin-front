@@ -24,6 +24,9 @@ import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
 import {
     benefitFormReducer,
+    buildCodPromDescFromState,
+    sanitizeNx1Digits,
+    sanitizePercentDigits,
     type BenefitKind,
     type BundlePreset,
     type PercentPreset,
@@ -57,23 +60,6 @@ const promocionSchema = z.object({
 });
 
 type FormData = z.infer<typeof promocionSchema>;
-
-function sanitizePercentDigits(raw: string): string {
-    const digits = raw.replace(/\D/g, '');
-    if (digits === '') return '';
-    const n = parseInt(digits, 10);
-    if (Number.isNaN(n)) return '';
-    return String(n);
-}
-
-function sanitizeNx1Digits(raw: string): string {
-    const digits = raw.replace(/\D/g, '');
-    if (digits === '') return '';
-    let n = parseInt(digits, 10);
-    if (Number.isNaN(n)) return '';
-    if (n > 5) n = 5;
-    return String(n);
-}
 
 function pad2(n: number) {
     return String(n).padStart(2, '0');
@@ -183,34 +169,13 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
         }
     }
 
-    const buildCodPromDesc = (): { ok: true; value: string } | { ok: false; message: string } => {
-        if (benefitKind === 'percent') {
-            if (percentChoice === 'other') {
-                const n = parseInt(percentOtherStr.trim(), 10);
-                if (percentOtherStr.trim() === '' || Number.isNaN(n) || n < 5 || n > 100) {
-                    return { ok: false, message: 'El descuento debe ser un número entre 5 y 100' };
-                }
-                return { ok: true, value: `${n}%` };
-            }
-            return { ok: true, value: `${percentChoice}%` };
-        }
-        if (bundleChoice === 'other') {
-            const n = parseInt(bundleNx1Str.trim(), 10);
-            if (bundleNx1Str.trim() === '' || Number.isNaN(n) || n < 2 || n > 5) {
-                return { ok: false, message: 'En promos Nx1, N debe ser un entero entre 2 y 5' };
-            }
-            return { ok: true, value: `${n}x1` };
-        }
-        return { ok: true, value: bundleChoice };
-    };
-
-    const previewDescResult = buildCodPromDesc();
+    const previewDescResult = buildCodPromDescFromState(benefitState);
     const previewDesc = previewDescResult.ok ? previewDescResult.value : '—';
 
     const handleFormSubmit = async (data: FormData) => {
         if (!productoSeleccionado) return;
 
-        const descResult = buildCodPromDesc();
+        const descResult = buildCodPromDescFromState(benefitState);
         if (!descResult.ok) {
             dispatchBenefit({ type: 'setBenefitError', value: descResult.message });
             return;

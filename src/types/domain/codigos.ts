@@ -190,7 +190,10 @@ export interface CodigoPromocional {
     cod_prom_nom: string;
     cod_prom_fecha_emision: string;
     cod_prom_fecha_expiracion: string;
+    /** Usos restantes. */
     cod_prom_uso_max: number;
+    /** Capacidad total actual (listado encargado). */
+    cod_prom_cant_def?: number;
     est_cod_nom: string;
     pro_url_foto: string;
     suc_nom: string;
@@ -253,6 +256,11 @@ export interface CuponView {
     estado: EstadoCupon;
     // Campos específicos de promocional
     producto_nombre?: string;
+    cod_prom_desc?: string | null;
+    cod_prom_tyc?: string | null;
+    /** Capacidad total (`cod_prom_cant_def`); no confundir con usos restantes. */
+    cod_prom_cant_def?: number | null;
+    pro_url_foto?: string | null;
     // Campos específicos de puntos
     cantidad_puntos?: number;
     esCumpleanos?: boolean;
@@ -395,6 +403,38 @@ export interface RenovarCumpleData {
 export interface RenovarCumpleResponse {
     mensaje: string;
     data: RenovarCumpleData;
+}
+
+/**
+ * Body `PATCH /codigos_promocion/{id}` — editar cupón promocional común.
+ * Todos opcionales; al menos un campo. No aplica a tip 3 (409).
+ */
+export interface PatchCodigoPromocionRequest {
+    cod_prom_nom?: string;
+    cod_prom_desc?: string;
+    /** `null` limpia TyC. */
+    cod_prom_tyc?: string | null;
+    /** Capacidad total (no usos restantes). */
+    cod_prom_cant_def?: number;
+    /** Fecha futura; no `null`. */
+    cod_prom_fecha_expiracion?: string;
+}
+
+export interface PatchCodigoPromocionData {
+    cod_prom_id: number;
+    cod_prom_publico: string;
+    cod_prom_nom: string;
+    cod_prom_desc: string;
+    cod_prom_tyc: string | null;
+    cod_prom_cant_def: number;
+    cod_prom_uso_max: number;
+    cod_prom_fecha_expiracion: string | null;
+    est_cod_id: number;
+}
+
+export interface PatchCodigoPromocionResponse {
+    mensaje: string;
+    data: PatchCodigoPromocionData;
 }
 
 /** Body compartido por `PATCH /codigos_promocion/{id}/recargar` y `PATCH /codigos_puntos/{id}/recargar`. */

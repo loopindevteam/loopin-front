@@ -16,6 +16,7 @@ import {
     DEFAULT_BRAND_HEADLINE,
     type BrandHeadlineSegment,
 } from "@/components/auth/authBrandCopy";
+import { YoutubeEmbedPlayer } from "@/components/media/YoutubeEmbedPlayer";
 
 export type AuthFrameMeta = {
     mobileTitle: string;
@@ -24,6 +25,8 @@ export type AuthFrameMeta = {
     desktopSubtitle?: string;
     brandEyebrow?: string;
     brandHeadline?: BrandHeadlineSegment[];
+    /** YouTube id for the left brand panel (desktop/tablet). */
+    brandVideoId?: string;
     onBackToHome?: () => void;
 };
 
@@ -97,6 +100,7 @@ export function AuthShell({
 }) {
     const brandEyebrow = meta.brandEyebrow ?? DEFAULT_BRAND_EYEBROW;
     const brandHeadline = meta.brandHeadline ?? DEFAULT_BRAND_HEADLINE;
+    const brandVideoId = meta.brandVideoId;
     const handleBack = meta.onBackToHome ?? (() => undefined);
 
     const title = meta.mobileTitle || meta.desktopTitle;
@@ -148,11 +152,21 @@ export function AuthShell({
                     />
                 </button>
 
-                <div className="relative z-10">
-                    <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/70 lg:mb-4 lg:text-sm">
-                        {brandEyebrow}
-                    </p>
-                    <BrandHeadline segments={brandHeadline} size="lg" />
+                <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-end gap-6 py-8">
+                    <div>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/70 lg:mb-4 lg:text-sm">
+                            {brandEyebrow}
+                        </p>
+                        <BrandHeadline segments={brandHeadline} size="lg" />
+                    </div>
+
+                    {brandVideoId ? (
+                        <YoutubeEmbedPlayer
+                            videoId={brandVideoId}
+                            title="Qué es Loopin"
+                            className="w-full shrink-0 rounded-2xl shadow-2xl shadow-black/25 ring-1 ring-white/15"
+                        />
+                    ) : null}
                 </div>
             </div>
 

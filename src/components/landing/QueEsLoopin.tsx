@@ -7,6 +7,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Button from "@/components/ui/buttons/Button";
 import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 import {
+    LOOPIN_INTRO_YOUTUBE_ID,
+    YoutubeEmbedPlayer,
+} from "@/components/media/YoutubeEmbedPlayer";
+import {
     onceInViewTrigger,
     prefersReducedMotion,
     SCROLL_REVEAL,
@@ -15,61 +19,7 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const YOUTUBE_VIDEO_ID = "x5v_tDwqslE";
-const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${YOUTUBE_VIDEO_ID}`;
-const PLAYER_ELEMENT_ID = "loopin-que-es-yt-player";
-const VISIBILITY_THRESHOLD = 0.35;
-
-type YtPlayer = {
-    pauseVideo: () => void;
-    destroy: () => void;
-};
-
-type YtNamespace = {
-    Player: new (
-        elementId: string,
-        options: {
-            videoId: string;
-            width?: string | number;
-            height?: string | number;
-            playerVars?: Record<string, string | number>;
-            events?: {
-                onReady?: (event: { target: YtPlayer }) => void;
-            };
-        }
-    ) => YtPlayer;
-};
-
-declare global {
-    interface Window {
-        YT?: YtNamespace;
-        onYouTubeIframeAPIReady?: () => void;
-    }
-}
-
-function loadYoutubeApi(): Promise<YtNamespace> {
-    if (typeof window === "undefined") {
-        return Promise.reject(new Error("No window"));
-    }
-    if (window.YT?.Player) {
-        return Promise.resolve(window.YT);
-    }
-
-    return new Promise((resolve) => {
-        const previous = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = () => {
-            previous?.();
-            if (window.YT) resolve(window.YT);
-        };
-
-        if (!document.getElementById("youtube-iframe-api")) {
-            const script = document.createElement("script");
-            script.id = "youtube-iframe-api";
-            script.src = "https://www.youtube.com/iframe_api";
-            document.head.appendChild(script);
-        }
-    });
-}
+const YOUTUBE_WATCH_URL = `https://www.youtube.com/watch?v=${LOOPIN_INTRO_YOUTUBE_ID}`;
 
 /**
  * “Qué es Loopin” — title → subtitle → CTAs → embed YouTube.
@@ -81,7 +31,6 @@ export default function QueEsLoopin() {
     const textRef = useRef<HTMLParagraphElement>(null);
     const actionsRef = useRef<HTMLDivElement>(null);
     const videoWrapRef = useRef<HTMLDivElement>(null);
-    const playerRef = useRef<YtPlayer | null>(null);
 
     const { goToStep1 } = useEncargadoRegisterNavigation();
 
@@ -151,78 +100,6 @@ export default function QueEsLoopin() {
         return () => ctx.revert();
     }, []);
 
-    useEffect(() => {
-        let cancelled = false;
-        let observer: IntersectionObserver | null = null;
-
-        async function setup() {
-            if (!document.getElementById(PLAYER_ELEMENT_ID)) return;
-
-            const YT = await loadYoutubeApi();
-            if (cancelled || !document.getElementById(PLAYER_ELEMENT_ID)) return;
-
-            try {
-                playerRef.current?.destroy();
-            } catch {
-                /* ignore */
-            }
-
-            const player = new YT.Player(PLAYER_ELEMENT_ID, {
-                videoId: YOUTUBE_VIDEO_ID,
-                width: "100%",
-                height: "100%",
-                playerVars: {
-                    rel: 0,
-                    modestbranding: 1,
-                    playsinline: 1,
-                    origin: window.location.origin,
-                },
-                events: {
-                    onReady: (event) => {
-                        if (cancelled) return;
-                        playerRef.current = event.target;
-                    },
-                },
-            });
-
-            playerRef.current = player;
-
-            const target = videoWrapRef.current ?? sectionRef.current;
-            if (!target) return;
-
-            observer = new IntersectionObserver(
-                ([entry]) => {
-                    const inView = Boolean(
-                        entry?.isIntersecting &&
-                            (entry.intersectionRatio ?? 0) >= VISIBILITY_THRESHOLD
-                    );
-                    if (!inView) {
-                        try {
-                            playerRef.current?.pauseVideo();
-                        } catch {
-                            /* ignore */
-                        }
-                    }
-                },
-                { threshold: [0, VISIBILITY_THRESHOLD, 0.6, 1] }
-            );
-            observer.observe(target);
-        }
-
-        void setup();
-
-        return () => {
-            cancelled = true;
-            observer?.disconnect();
-            try {
-                playerRef.current?.destroy();
-            } catch {
-                /* ignore */
-            }
-            playerRef.current = null;
-        };
-    }, []);
-
     const openYoutube = () => {
         window.open(YOUTUBE_WATCH_URL, "_blank", "noopener,noreferrer");
     };
@@ -277,11 +154,12 @@ export default function QueEsLoopin() {
                     </Button>
                 </div>
 
-                <div
-                    ref={videoWrapRef}
-                    className="relative w-full overflow-hidden rounded-2xl aspect-video bg-black/40 sm:rounded-3xl [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:h-full [&>iframe]:w-full"
-                >
-                    <div id={PLAYER_ELEMENT_ID} />
+                <div ref={videoWrapRef} className="w-full sm:rounded-3xl">
+                    <YoutubeEmbedPlayer
+                        videoId={LOOPIN_INTRO_YOUTUBE_ID}
+                        title="Qué es Loopin"
+                        className="sm:rounded-3xl"
+                    />
                 </div>
             </div>
         </section>

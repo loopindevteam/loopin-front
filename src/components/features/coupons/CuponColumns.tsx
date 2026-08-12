@@ -31,6 +31,7 @@ const getDaysRemaining = (expirationDate: string): number => {
 
 export const createCuponColumns = (
     onEdit: (cupon: CuponView) => void,
+    onChangeEstado: (cupon: CuponView) => void,
     _onDelete: (cupon: CuponView) => void,
     canManage = true,
     onRecargar?: (cupon: CuponView) => void,
@@ -73,7 +74,11 @@ export const createCuponColumns = (
             },
         },
         {
-            accessorKey: 'contenido',
+            id: 'contenido',
+            accessorFn: (row) =>
+                row.tipo === 'promocional'
+                    ? (row.producto_nombre ?? '')
+                    : (row.cantidad_puntos ?? 0),
             header: 'Contenido',
             cell: ({ row }) => {
                 const cupon = row.original;
@@ -264,6 +269,7 @@ export const createCuponColumns = (
                 <CuponActions
                     cupon={row.original}
                     onEdit={onEdit}
+                    onChangeEstado={onChangeEstado}
                     onRecargar={onRecargar}
                     canManage={canManage}
                     isCumpleanos={isCuponCumpleanos(row.original, cumpleanosCodigosPublicos)}

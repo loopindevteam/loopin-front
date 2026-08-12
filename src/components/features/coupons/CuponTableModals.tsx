@@ -7,10 +7,11 @@ import { CuponModalStep2Productos } from '@/components/modals/CuponModalStep2Pro
 import { CuponModalStep3Promocion, CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
 import { CreateCuponPuntosFormData, CuponModalStep2Puntos } from '@/components/modals/CuponModalPaso2Puntos';
 import { UpdateEstadoCuponModal } from '@/components/modals/UpdateEstadoCuponModal';
+import { EditarCuponPromocionModal } from '@/components/modals/EditarCuponPromocionModal';
 import { RecargarCuponModal, type RecargarCuponPayload } from '@/components/modals/RecargarCuponModal';
 import { PlanUpgradeRequiredDialog } from '@/components/business/plan';
 import type { PlanUpgradeRequiredPrompt } from '@/lib/business/plan';
-import { CuponView, TipoCupon } from '@/types/codigos';
+import { CuponView, TipoCupon, type PatchCodigoPromocionRequest } from '@/types/codigos';
 import { Product } from '@/types/product';
 
 export type CuponModalState =
@@ -24,6 +25,8 @@ export type CuponTableAsyncUi = {
     creating: boolean;
     updateEstadoOpen: boolean;
     updatingEstado: boolean;
+    editOpen: boolean;
+    updating: boolean;
     deleteDialogOpen: boolean;
     recargarOpen: boolean;
     recargando: boolean;
@@ -39,8 +42,11 @@ interface CuponTableModalsProps {
     promocionProductosEmptyHint?: string;
     asyncUi: CuponTableAsyncUi;
     cuponToUpdateEstado: CuponView | null;
+    cuponToEdit: CuponView | null;
     cuponToRecargar: CuponView | null;
     selectedCupon: CuponView | null;
+    /** Productos de la sucursal para resolver nombre legible al editar promo. */
+    productosCatalogo?: Product[];
     onCloseAllModals: () => void;
     onSelectTipoCupon: (tipo: TipoCupon) => void;
     onBackFromProductosToStep1: () => void;
@@ -51,6 +57,8 @@ interface CuponTableModalsProps {
     onSubmitPuntos: (data: CreateCuponPuntosFormData) => Promise<void>;
     onCloseUpdateEstadoModal: () => void;
     onConfirmUpdateEstado: (nuevoEstado: number) => Promise<void>;
+    onCloseEditModal: () => void;
+    onConfirmEdit: (data: PatchCodigoPromocionRequest) => Promise<void>;
     onCloseRecargarModal: () => void;
     onConfirmRecargar: (data: RecargarCuponPayload) => Promise<void>;
     onCloseDeleteDialog: () => void;
@@ -69,8 +77,10 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     promocionProductosEmptyHint,
     asyncUi,
     cuponToUpdateEstado,
+    cuponToEdit,
     cuponToRecargar,
     selectedCupon,
+    productosCatalogo = [],
     onCloseAllModals,
     onSelectTipoCupon,
     onBackFromProductosToStep1,
@@ -81,6 +91,8 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     onSubmitPuntos,
     onCloseUpdateEstadoModal,
     onConfirmUpdateEstado,
+    onCloseEditModal,
+    onConfirmEdit,
     onCloseRecargarModal,
     onConfirmRecargar,
     onCloseDeleteDialog,
@@ -132,6 +144,15 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onConfirm={onConfirmUpdateEstado}
                 cupon={cuponToUpdateEstado}
                 isLoading={asyncUi.updatingEstado}
+            />
+
+            <EditarCuponPromocionModal
+                isOpen={asyncUi.editOpen}
+                onClose={onCloseEditModal}
+                onConfirm={onConfirmEdit}
+                cupon={cuponToEdit}
+                productos={productosCatalogo}
+                isLoading={asyncUi.updating}
             />
 
             <RecargarCuponModal

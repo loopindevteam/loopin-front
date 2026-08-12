@@ -128,7 +128,31 @@ describe('resolvePlanPrompts', () => {
         const prompts = resolvePlanPrompts({
             context: paidContext(),
             surface: 'inline',
-            pathname: '/res/cupones',
+            pathname: '/res/codigos',
+            limitUsage: [
+                {
+                    code: 'cupones_promocion_activos_max',
+                    label: 'Cupones promocionales',
+                    usage: 10,
+                    max: 10,
+                    status: 'at_limit',
+                },
+            ],
+        });
+        const prompt = prompts.find((p) => p.id === 'limit-at-limit-cupones_promocion_activos_max');
+        expect(prompt).toBeDefined();
+        expect(prompt?.title).toBe('Límite alcanzado: Cupones promocionales');
+        expect(prompt?.body).toBe('Usás 10 de 10.');
+        expect(
+            prompts.some((p) => p.title.startsWith('Casi al límite:'))
+        ).toBe(false);
+    });
+
+    it('does not alert when producto de cumpleaños is at_limit (máx. 1 esperado)', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'inline',
+            pathname: '/res/codigos',
             limitUsage: [
                 {
                     code: 'productos_cumpleanios_max',
@@ -139,12 +163,55 @@ describe('resolvePlanPrompts', () => {
                 },
             ],
         });
-        const prompt = prompts.find((p) => p.id === 'limit-at-limit-productos_cumpleanios_max');
-        expect(prompt).toBeDefined();
-        expect(prompt?.title).toBe('Límite alcanzado: Producto de cumpleaños');
-        expect(prompt?.body).toBe('Usás 1 de 1.');
         expect(
-            prompts.some((p) => p.title.startsWith('Casi al límite:'))
+            prompts.some((p) => p.id === 'limit-at-limit-productos_cumpleanios_max')
+        ).toBe(false);
+        expect(
+            prompts.some((p) => p.id === 'limit-missing-productos_cumpleanios_max')
+        ).toBe(false);
+    });
+
+    it('alerts when producto de cumpleaños is missing (incluido y usage 0)', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'inline',
+            pathname: '/res/codigos',
+            limitUsage: [
+                {
+                    code: 'productos_cumpleanios_max',
+                    label: 'Producto de cumpleaños',
+                    usage: 0,
+                    max: 1,
+                    status: 'ok',
+                },
+            ],
+        });
+        const prompt = prompts.find(
+            (p) => p.id === 'limit-missing-productos_cumpleanios_max'
+        );
+        expect(prompt).toBeDefined();
+        expect(prompt?.title).toBe('Falta el producto de cumpleaños');
+        expect(prompt?.cta?.href).toBe('/res/codigos');
+        expect(prompt?.cta?.label).toBe('Configurar');
+    });
+
+    it('does not alert missing cumpleaños when not included in plan', () => {
+        const prompts = resolvePlanPrompts({
+            context: paidContext(),
+            surface: 'inline',
+            pathname: '/res/codigos',
+            limitUsage: [
+                {
+                    code: 'productos_cumpleanios_max',
+                    label: 'Producto de cumpleaños',
+                    usage: 0,
+                    max: 0,
+                    status: 'not_included',
+                },
+            ],
+        });
+        expect(
+            prompts.some((p) => p.id === 'limit-missing-productos_cumpleanios_max')
         ).toBe(false);
     });
 

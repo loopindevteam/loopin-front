@@ -36,11 +36,11 @@ export interface CuponTicketCardProps {
 }
 
 /**
- * Ticket de cupón sobre .lp-coupon-card--ticket (DESIGN.md §10.7): misma
- * silueta que CouponTicketCard en mobile. La muesca lateral se resuelve
- * recortando dos círculos del color de la superficie real detrás del
- * ticket (--lp-coupon-notch-bg) — por defecto var(--white), el fondo de
- * página real donde viven CuponCard y BirthdayCuponCard.
+ * Ticket estático (sin flip) sobre .lp-coupon-card--ticket — p.ej. preview
+ * en modales de encargado. La silueta/muescas deben alinearse con
+ * FlipCouponTicket (fuente de verdad cliente), no con el ticket flat de mobile.
+ * La muesca lateral recorta dos círculos del color de la superficie detrás
+ * (--lp-coupon-notch-bg); default var(--white).
  */
 export function CuponTicketCard({
     eyebrow,

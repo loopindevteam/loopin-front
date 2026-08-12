@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     createCuponPromocionAction,
     createCuponPuntosAction,
+    patchCodigoPromocionAction,
     recargarCuponPromocionAction,
     recargarCuponPuntosAction,
     updateEstadoPromocionalAction,
@@ -14,13 +15,13 @@ import type {
     CreateCuponPromocionRequest,
     CreateCuponPuntosRequest,
     CreateCuponPuntosResponse,
+    PatchCodigoPromocionRequest,
     RecargarCuponRequest,
     RecargarCuponResponse,
     UpdateEstadoRequest,
 } from '@/types/codigos';
 
-/** Payload de actualización (endpoint pendiente de implementar) */
-export type CuponUpdatePayload = Record<string, unknown>;
+export type CuponUpdatePayload = PatchCodigoPromocionRequest;
 
 export interface UseCuponMutationsConfig {
     estadoPromocionalState: number;
@@ -32,6 +33,7 @@ export interface UseCuponMutationsReturn {
     createCuponPuntos: (
         data: CreateCuponPuntosRequest
     ) => Promise<CreateCuponPuntosResponse>;
+    /** Solo promociones comunes (tipo 1). `id` = `cod_prom_id`. */
     updateCupon: (
         id: string,
         tipo: "promocional" | "puntos",
@@ -56,7 +58,7 @@ export interface UseCuponMutationsReturn {
     isRecargando: boolean;
 }
 
-/** Mutations CRUD de cupones (crear/actualizar-estado; update/delete son stubs — endpoints sin implementar). */
+/** Mutations CRUD de cupones (crear / editar promo / estado / recargar; delete stub). */
 export const useCuponMutations = ({
     estadoPromocionalState,
     estadoPuntosState,
@@ -86,19 +88,31 @@ export const useCuponMutations = ({
     });
 
     const updateMutation = useMutation({
-        mutationFn: async ({ id: _id, tipo: _tipo, data: _data }: { id: string; tipo: 'promocional' | 'puntos'; data: CuponUpdatePayload }) => {
-            // TODO: Implementar cuando tengamos los endpoints
-            throw new Error('Endpoint no implementado');
+        mutationFn: async ({
+            id,
+            tipo,
+            data,
+        }: {
+            id: string;
+            tipo: 'promocional' | 'puntos';
+            data: CuponUpdatePayload;
+        }) => {
+            if (tipo !== 'promocional') {
+                throw new Error('La edición de contenido solo aplica a cupones promocionales');
+            }
+            const codPromId = Number(id);
+            if (!Number.isFinite(codPromId) || codPromId <= 0) {
+                throw new Error('ID de cupón promocional inválido');
+            }
+            return unwrapActionResult(await patchCodigoPromocionAction(codPromId, data));
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['cupones-promocionales'] });
-            queryClient.invalidateQueries({ queryKey: ['cupones-puntos'] });
         }
     });
 
     const deleteMutation = useMutation({
         mutationFn: async ({ id: _id, tipo: _tipo }: { id: string; tipo: 'promocional' | 'puntos' }) => {
-            // TODO: Implementar cuando tengamos los endpoints
             throw new Error('Endpoint no implementado');
         },
         onSuccess: () => {
