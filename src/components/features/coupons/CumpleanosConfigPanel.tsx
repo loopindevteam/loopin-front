@@ -319,6 +319,10 @@ export const CumpleanosConfigPanel: React.FC<{
                         ) : null}
                     </div>
                     <div className="min-w-0">
+                        <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                            <Cake className="size-3 shrink-0" aria-hidden />
+                            Cupón de cumpleaños
+                        </p>
                         <div className="flex flex-wrap items-center gap-2">
                             <p className="truncate text-sm font-semibold text-[var(--lp-color-text)]">
                                 {config.pro_nom}
