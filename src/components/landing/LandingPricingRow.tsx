@@ -65,7 +65,7 @@ function limitLines(plan: BillingPlan): { label: string; value: string }[] {
                 value: formatPlanLimit(raw),
             },
         ];
-    }).slice(0, 5);
+    });
 }
 
 function PlanCardBody({
