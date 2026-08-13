@@ -96,12 +96,26 @@ export function proxy(request: NextRequest) {
         request.headers.get('user-agent') ?? ''
     );
 
+    // Real browser opened the escape URL (e.g. "Open in Safari") → go to destination, don't show interstitial.
+    if (pathname.startsWith(OPEN_IN_BROWSER_PATH) && !inAppProvider) {
+        const rawFrom = request.nextUrl.searchParams.get('from');
+        const safeFrom =
+            rawFrom?.startsWith('/') && !rawFrom.startsWith('//')
+                ? rawFrom === '/'
+                    ? '/login'
+                    : rawFrom
+                : '/login';
+        return NextResponse.redirect(new URL(safeFrom, request.url));
+    }
+
     if (inAppProvider && !pathname.startsWith(OPEN_IN_BROWSER_PATH)) {
         const escapeUrl = new URL(OPEN_IN_BROWSER_PATH, request.url);
-        escapeUrl.searchParams.set(
-            'from',
-            pathname + request.nextUrl.search
-        );
+        // Landing → login: opening in a real browser should enter the product, not marketing.
+        const fromPath =
+            pathname === '/'
+                ? '/login'
+                : pathname + request.nextUrl.search;
+        escapeUrl.searchParams.set('from', fromPath);
         escapeUrl.searchParams.set('provider', inAppProvider);
         return NextResponse.redirect(escapeUrl);
     }

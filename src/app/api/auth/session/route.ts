@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import type { AuthCookieData } from '@/types/auth';
 import { parseAuthUserProfile } from '@/types/auth';
-import { getUserProfile } from '@/api/usuariosFetch';
 import {
     clearSessionCookies,
     readSessionFromCookies,
@@ -11,8 +10,26 @@ import {
 import { getJwtEmail, isJwtExpired } from '@/lib/server/auth/jwt';
 import { resolveApiRole } from '@/lib/server/auth/resolveApiRole';
 import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
+import { serverFetch } from '@/lib/server/api/serverFetch';
 import { isApiHttpError } from '@/types/api-error';
 import { sessionSyncRequestSchema } from '@/lib/server/auth/session-contract';
+import { logger } from '@/utils/logger';
+
+async function fetchProfileSafe(token: string) {
+    try {
+        const data = await serverFetch<unknown>('/usuarios/ver_perfil', {
+            method: 'GET',
+            token,
+            cache: 'no-store',
+        });
+        return parseAuthUserProfile(data);
+    } catch (error) {
+        logger.error('Failed to load profile during session sync', error, {
+            category: 'auth',
+        });
+        return undefined;
+    }
+}
 
 export async function GET() {
     const session = await readSessionFromCookies();
@@ -23,10 +40,7 @@ export async function GET() {
 
     let profile = session.profile;
     if (session.role && !profile) {
-        const profileResponse = await getUserProfile(session.token);
-        if (profileResponse.ok) {
-            profile = parseAuthUserProfile(profileResponse.data);
-        }
+        profile = await fetchProfileSafe(session.token);
     }
 
     let encargadoSetup = session.encargadoSetup;
@@ -84,15 +98,13 @@ export async function POST(request: NextRequest) {
             await clearSessionCookies();
             return NextResponse.json({ error: 'invalid token' }, { status: 401 });
         }
+        logger.error('session validation failed', error, { category: 'auth' });
         return NextResponse.json({ error: 'session validation failed' }, { status: 502 });
     }
     let profile: ReturnType<typeof parseAuthUserProfile>;
 
     if (role) {
-        const profileResponse = await getUserProfile(token);
-        if (profileResponse.ok) {
-            profile = parseAuthUserProfile(profileResponse.data);
-        }
+        profile = await fetchProfileSafe(token);
     }
 
     const userEmail = getJwtEmail(token);

@@ -9,9 +9,8 @@ import {
     API_FETCH_TIMEOUT_MS,
     apiFetchSignal,
 } from '@/lib/api/fetchTimeout';
+import { getServerApiBaseUrl } from '@/lib/server/api/apiBaseUrl';
 import { readSessionFromCookies } from '@/lib/server/auth/session-cookie';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
 
 export interface ServerFetchOptions extends Omit<RequestInit, 'headers'> {
     token?: string;
@@ -36,7 +35,8 @@ export async function serverFetch<T>(
         ...init
     } = options;
     const token = explicitToken ?? (await readSessionFromCookies())?.token;
-    const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+    const apiBase = getServerApiBaseUrl();
+    const url = path.startsWith('http') ? path : `${apiBase}${path}`;
 
     let response: Response;
     try {

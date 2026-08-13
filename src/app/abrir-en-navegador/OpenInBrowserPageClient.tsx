@@ -40,33 +40,23 @@ export default function OpenInBrowserPageClient({
 
     return (
         <div className="fixed inset-0 z-[9999] overflow-hidden bg-gradient-to-br from-[var(--violet-50)] via-white to-[var(--violet-0)]">
-            <div
-                className="pointer-events-none fixed top-3 right-3 z-20 flex size-11 items-center justify-center"
-                aria-hidden
-            >
-                <span className="absolute inset-0 animate-ping rounded-full bg-[var(--violet)]/25" />
-                <span className="relative flex size-10 items-center justify-center rounded-full border-2 border-[var(--violet)] bg-white text-xl font-bold leading-none text-[var(--violet)] shadow-md">
-                    ⋮
-                </span>
-            </div>
-
+            {/* Thin curve toward the real in-app ⋮ (top-right chrome) */}
             <svg
-                className="pointer-events-none fixed top-14 right-16 z-10 h-28 w-28 text-[var(--violet)] motion-safe:animate-bounce"
-                viewBox="0 0 120 120"
+                className="pointer-events-none fixed top-16 right-2 z-10 h-44 w-36 text-[var(--violet)] motion-safe:animate-bounce"
+                viewBox="0 0 100 140"
                 fill="none"
                 aria-hidden
             >
                 <path
-                    d="M15 95 C 45 55, 70 35, 95 18"
+                    d="M28 128 C 22 78, 48 36, 88 18"
                     stroke="currentColor"
-                    strokeWidth="3"
+                    strokeWidth="2"
                     strokeLinecap="round"
-                    strokeDasharray="6 4"
                 />
                 <path
-                    d="M88 12 L98 18 L88 24"
+                    d="M72 12 L90 16 L78 32"
                     stroke="currentColor"
-                    strokeWidth="3"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                 />

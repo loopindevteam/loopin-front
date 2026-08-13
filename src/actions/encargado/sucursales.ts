@@ -2,6 +2,7 @@
 
 import { parseContract } from '@/api/contract';
 import { validatedServerFetch } from '@/lib/server/api/serverFetch';
+import { getServerApiBaseUrl } from '@/lib/server/api/apiBaseUrl';
 import { requireCapability, requireRole } from '@/lib/server/auth/requireAuth';
 import { CACHE_TAGS } from '@/lib/server/cache/tags';
 import { safeUpdateTags } from '@/lib/server/cache/safeUpdateTags';
@@ -31,8 +32,7 @@ export async function updateSucursalPhotoAction(
 ): Promise<ActionResult<{ mensaje: string; suc_url_foto: string }>> {
     const session = await requireRole('encargado');
     return toActionResult(async () => {
-        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
-        const response = await fetch(`${API_BASE}/sucursales/foto`, {
+        const response = await fetch(`${getServerApiBaseUrl()}/sucursales/foto`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${session.token}`,

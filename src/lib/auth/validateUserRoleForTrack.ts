@@ -8,21 +8,28 @@ async function fetchRoleValidation(
     token: string,
     endpoint: string
 ): Promise<boolean> {
-    const response = await fetch(`${apiBaseUrl}${endpoint}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-        },
-        signal: apiFetchSignal(),
-    });
+    try {
+        const response = await fetch(`${apiBaseUrl}${endpoint}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            signal: apiFetchSignal(),
+        });
 
-    if (!response.ok) {
+        if (!response.ok) {
+            return false;
+        }
+
+        const data = await response.json();
+        return data === true;
+    } catch (error) {
+        logger.warn('Role validation endpoint failed; continuing', error, {
+            category: 'auth',
+        });
         return false;
     }
-
-    const data = await response.json();
-    return data === true;
 }
 
 export async function validateUserRoleForTrack(

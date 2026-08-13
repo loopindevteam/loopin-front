@@ -81,7 +81,13 @@ async function fetchHasSucursal(apiBase: string, token: string): Promise<boolean
 }
 
 export function resolveApiBaseUrl(apiBase?: string): string {
-    return apiBase ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+    if (apiBase) return apiBase;
+    // Server: prefer origin directo (bypass Cloudflare). Client: public URL only.
+    if (typeof window === 'undefined') {
+        const serverOnly = process.env.API_BASE_URL?.trim();
+        if (serverOnly) return serverOnly.replace(/\/$/, '');
+    }
+    return (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
 }
 
 let setupStatusCache: {
