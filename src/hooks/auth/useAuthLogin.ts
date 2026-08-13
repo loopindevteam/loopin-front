@@ -77,8 +77,8 @@ export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions
 
                 await redirectAfterAuth(store, router, returnPath);
 
-                const userExistsResponse = await validateUser(token);
                 try {
+                    const userExistsResponse = await validateUser(token);
                     if (userExistsResponse.data === true) {
                         await countLogin(token);
                     }

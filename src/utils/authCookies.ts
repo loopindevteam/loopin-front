@@ -1,7 +1,10 @@
 import { logger } from './logger';
 import type { AuthCookieData, AuthRole, AuthUserProfile } from '@/types/auth';
-import type { EncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 import { parseAuthUserProfile } from '@/types/auth';
+import {
+    AuthBackendUnavailableError,
+    AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+} from '@/lib/auth/authBackendError';
 import {
     clearServerSession,
     fetchServerSession,
@@ -16,7 +19,13 @@ export type { AuthCookieData };
  */
 export const authCookies = {
     async setAuthData(data: AuthCookieData): Promise<void> {
-        await syncServerSession(data);
+        const sync = await syncServerSession(data);
+        if (!sync.ok) {
+            throw new AuthBackendUnavailableError(
+                AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+                502
+            );
+        }
     },
 
     async getAuthData(): Promise<Partial<AuthCookieData>> {

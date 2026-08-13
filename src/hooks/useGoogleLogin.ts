@@ -3,6 +3,10 @@ import { useSearchParams } from "next/navigation";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
+import {
+    authBackendUnavailableMessage,
+    isAuthBackendUnavailableError,
+} from "@/lib/auth/authBackendError";
 
 /**
  * Hook especializado para manejar el login con Google
@@ -24,21 +28,27 @@ export function useGoogleLogin() {
 
             let errorMessage = "Error con Google login";
 
-            const authError = error as { code?: string };
+            if (isAuthBackendUnavailableError(error)) {
+                errorMessage = authBackendUnavailableMessage(error);
+            } else {
+                const authError = error as { code?: string; message?: string };
 
-            if (authError.code) {
-                switch (authError.code) {
-                    case 'auth/popup-closed-by-user':
-                        errorMessage = "Login cancelado";
-                        break;
-                    case 'auth/popup-blocked':
-                        errorMessage = "Popup bloqueado. Permitir popups para este sitio";
-                        break;
-                    case 'auth/network-request-failed':
-                        errorMessage = "Error de conexión";
-                        break;
-                    default:
-                        errorMessage = "Error con Google login";
+                if (authError.code) {
+                    switch (authError.code) {
+                        case 'auth/popup-closed-by-user':
+                            errorMessage = "Login cancelado";
+                            break;
+                        case 'auth/popup-blocked':
+                            errorMessage = "Popup bloqueado. Permitir popups para este sitio";
+                            break;
+                        case 'auth/network-request-failed':
+                            errorMessage = "Error de conexión";
+                            break;
+                        default:
+                            errorMessage = "Error con Google login";
+                    }
+                } else if (authError.message?.trim()) {
+                    errorMessage = authError.message;
                 }
             }
 
@@ -51,4 +61,3 @@ export function useGoogleLogin() {
         isLoggingInWithGoogle,
     };
 }
-

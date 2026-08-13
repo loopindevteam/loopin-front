@@ -2,11 +2,15 @@ import { useCallback, useRef, type MutableRefObject } from 'react';
 import { auth } from '@/auth/firebase';
 import { signOut, type User } from 'firebase/auth';
 import { getUserProfile, validateUser } from '@/api/usuariosFetch';
-import toast from 'react-hot-toast';
 import { logger } from '@/utils/logger';
-import { authCookies } from '@/utils/authCookies';import { parseAuthUserProfile } from '@/types/auth';
+import { authCookies } from '@/utils/authCookies';
+import { parseAuthUserProfile } from '@/types/auth';
 import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 import { isJwtExpired } from '@/lib/server/auth/jwt';
+import {
+    AuthBackendUnavailableError,
+    AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+} from '@/lib/auth/authBackendError';
 import type { useAuthStore } from '@/stores/useAuthStore';
 import type { AuthRoleResult } from './types';
 
@@ -16,6 +20,16 @@ interface UseAuthFirebaseUserOptions {
     store: AuthStore;
     processingUsersRef: MutableRefObject<Set<string>>;
     validateUserRole: (token: string) => Promise<AuthRoleResult>;
+}
+
+function isExplicitUserMissing(response: {
+    ok: boolean;
+    status: number;
+    data: unknown;
+}): boolean {
+    if (response.data === false) return true;
+    if (response.status === 404) return true;
+    return response.ok && response.data !== true;
 }
 
 export function useAuthFirebaseUser({
@@ -50,7 +64,7 @@ export function useAuthFirebaseUser({
             );
             const userExistsResponse = await validateUser(token);
 
-            if (!userExistsResponse.ok || userExistsResponse.data !== true) {
+            if (isExplicitUserMissing(userExistsResponse)) {
                 await authCookies.setAuthData({
                     token,
                     userEmail: firebaseUser.email || '',
@@ -64,25 +78,36 @@ export function useAuthFirebaseUser({
                 return;
             }
 
+            if (!userExistsResponse.ok || userExistsResponse.data !== true) {
+                throw new Error(
+                    'No pudimos validar tu cuenta. Intentá nuevamente.'
+                );
+            }
+
             const userRole = await validateUserRoleRef.current(token);
 
             if (!userRole) {
                 logger.error('Usuario existe pero sin rol válido', undefined, { category: 'auth' });
-                toast.error('Error: Usuario sin permisos válidos', { duration: 3000 });
                 await signOut(auth);
-                return;
+                throw new Error('Usuario sin permisos válidos');
             }
 
             const profileResponse = await getUserProfile(token);
+            if (profileResponse.status >= 500) {
+                throw new AuthBackendUnavailableError(
+                    AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+                    profileResponse.status
+                );
+            }
+
             const profile = profileResponse.ok
                 ? parseAuthUserProfile(profileResponse.data)
                 : undefined;
 
             if (!profile) {
                 logger.error('No se pudo cargar el perfil del usuario', undefined, { category: 'auth' });
-                toast.error('Error al cargar tu perfil. Intentá nuevamente.', { duration: 3000 });
                 await signOut(auth);
-                return;
+                throw new Error('Error al cargar tu perfil. Intentá nuevamente.');
             }
 
             const encargadoSetup =
@@ -108,7 +133,6 @@ export function useAuthFirebaseUser({
             });
         } catch (error) {
             logger.error('Error procesando usuario', error, { category: 'auth' });
-            toast.error('Error procesando usuario', { duration: 3000 });
 
             try {
                 await signOut(auth);
@@ -116,8 +140,14 @@ export function useAuthFirebaseUser({
                 logger.error('Error en signOut tras fallo de procesamiento', signOutError, { category: 'auth' });
             }
 
-            await authCookies.clearAuth();
+            try {
+                await authCookies.clearAuth();
+            } catch (clearError) {
+                logger.error('Error limpiando sesión tras fallo', clearError, { category: 'auth' });
+            }
+
             store.setState({ type: 'UNAUTHENTICATED' });
+            throw error;
         } finally {
             setTimeout(() => {
                 processingUsersRef.current.delete(userEmail);

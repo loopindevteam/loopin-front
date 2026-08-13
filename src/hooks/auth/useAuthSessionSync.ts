@@ -271,6 +271,8 @@ export function useAuthSessionSync({
                 store.setState({ type: 'UNAUTHENTICATED' });
 
             }
+            } catch (error) {
+                logger.error('Error en sync de sesión Firebase', error, { category: 'auth' });
             } finally {
                 if (isFirstFirebaseCallback) {
                     isFirstFirebaseCallback = false;

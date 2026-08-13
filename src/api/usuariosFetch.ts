@@ -1,8 +1,20 @@
 import { logger } from "@/utils/logger";
-import { getErrorMessage } from "@/types/api-error";
+import { getErrorMessage, type ApiErrorBody } from "@/types/api-error";
 import type { CreateClienteUsuarioPayload, FetchJsonErrorData, FetchJsonResult } from "@/types/usuario";
+import {
+    throwIfAuthBackendUnavailable,
+    toAuthBackendUnavailableError,
+} from "@/lib/auth/authBackendError";
 
 const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+async function parseJsonBody(res: Response): Promise<unknown> {
+    try {
+        return await res.json();
+    } catch {
+        return undefined;
+    }
+}
 
 export const createUser = async (
     data: CreateClienteUsuarioPayload,
@@ -46,7 +58,7 @@ export const getUserProfile = async (token: string) => {
             },
         });
 
-        const result = await res.json();
+        const result = await parseJsonBody(res);
 
         return {
             status: res.status,
@@ -57,7 +69,7 @@ export const getUserProfile = async (token: string) => {
     } catch (error: unknown) {
         logger.error("Error al obtener perfil", error, { category: "api" });
         return {
-            status: 500,
+            status: 503,
             ok: false,
             data: { error: getErrorMessage(error) }
         };
@@ -74,7 +86,11 @@ export const validateUser = async (token: string) => {
             },
         });
 
-        const result = await res.json();
+        const result = await parseJsonBody(res);
+        throwIfAuthBackendUnavailable(
+            res.status,
+            (result && typeof result === "object" ? result : undefined) as ApiErrorBody | undefined
+        );
 
         return {
             status: res.status,
@@ -84,11 +100,7 @@ export const validateUser = async (token: string) => {
 
     } catch (error: unknown) {
         logger.error("Error al validar perfil", error, { category: "api" });
-        return {
-            status: 500,
-            ok: false,
-            data: { error: getErrorMessage(error) }
-        };
+        throw toAuthBackendUnavailableError(error);
     }
 };
 

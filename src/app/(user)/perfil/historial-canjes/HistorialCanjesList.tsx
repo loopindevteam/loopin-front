@@ -4,6 +4,7 @@ import { History, Ticket } from "lucide-react";
 import { formatDateTime } from "@/utils/utils";
 import { PROMO_GRADIENT } from "@/components/ui/FlipCouponTicket";
 import { CouponTicketShell } from "@/components/ui/CouponTicketShell";
+import { promoSlideClass, promoSliderTrackClass } from "@/components/promoSliderClasses";
 
 interface CanjeItem {
     pro_nom?: string;
@@ -26,12 +27,11 @@ export default function HistorialCanjesList({
 }: HistorialCanjesListProps) {
     if (loading) {
         return (
-            <div className="space-y-3 py-4">
+            <div className={promoSliderTrackClass}>
                 {Array.from({ length: 3 }).map((_, i) => (
-                    <div
-                        key={i}
-                        className="h-28 animate-pulse rounded-2xl bg-[var(--lp-color-surface-elevated,#F1EFF6)]"
-                    />
+                    <div key={i} className={promoSlideClass}>
+                        <div className="h-36 animate-pulse rounded-2xl bg-[var(--lp-color-surface-elevated,#F1EFF6)]" />
+                    </div>
                 ))}
             </div>
         );
@@ -63,38 +63,48 @@ export default function HistorialCanjesList({
     }
 
     return (
-        <div className="space-y-3">
+        <div className={promoSliderTrackClass}>
             {canjes.map((canje) => {
                 const dateLabel = formatDateTime(canje.can_fecha_canje, "es-AR");
+                const ticketValue = canje.can_nro_ticket?.trim() || null;
                 return (
-                    <CouponTicketShell
+                    <div
                         key={`${canje.can_nro_ticket ?? "canje"}-${canje.can_fecha_canje}`}
-                        background={PROMO_GRADIENT}
-                        className="relative flex flex-col gap-2 p-3.5 shadow-md"
+                        className={promoSlideClass}
                     >
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wide text-white/90">
-                                <Ticket size={12} aria-hidden className="shrink-0" />
-                                CANJEADO
-                            </span>
-                            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
-                                Completado
-                            </span>
-                        </div>
-
-                        <h4 className="line-clamp-2 text-base font-bold leading-snug">
-                            {canje.pro_nom || "Producto canjeado"}
-                        </h4>
-
-                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs text-white/80">
-                            <span>Canjeado el {dateLabel}</span>
-                            {canje.can_nro_ticket ? (
-                                <span className="font-mono text-white/90">
-                                    Ticket {canje.can_nro_ticket}
+                        <CouponTicketShell
+                            background={PROMO_GRADIENT}
+                            className="relative flex h-36 w-full flex-col justify-start gap-1 px-4 py-3 shadow-lg"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-white/90">
+                                    <Ticket size={12} aria-hidden className="shrink-0" />
+                                    <span className="truncate">CANJEADO</span>
                                 </span>
-                            ) : null}
-                        </div>
-                    </CouponTicketShell>
+                                <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
+                                    Completado
+                                </span>
+                            </div>
+
+                            <div className="h-11">
+                                <h4 className="line-clamp-2 text-base font-bold leading-snug">
+                                    {canje.pro_nom || "Producto canjeado"}
+                                </h4>
+                            </div>
+
+                            <div className="mt-auto w-full">
+                                <p className="mb-0.5 text-center text-[10px] font-semibold tracking-wider text-white/75">
+                                    {ticketValue ? "TICKET" : "ESTADO"}
+                                </p>
+                                <p className="mx-auto max-w-[90%] truncate text-center font-mono text-base font-bold tracking-wider">
+                                    {ticketValue ?? "Completado"}
+                                </p>
+                                <p className="mt-1 truncate text-center text-[10px] leading-snug text-white/80">
+                                    Canjeado el {dateLabel}
+                                </p>
+                            </div>
+                        </CouponTicketShell>
+                    </div>
                 );
             })}
         </div>

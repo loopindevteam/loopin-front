@@ -4,6 +4,10 @@ import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
+import {
+    authBackendUnavailableMessage,
+    isAuthBackendUnavailableError,
+} from "@/lib/auth/authBackendError";
 
 export interface LoginFormData {
     email: string;
@@ -77,6 +81,11 @@ export function useLoginForm(): UseLoginFormReturn {
             }
 
             let errorMessage = "Error al iniciar sesión";
+
+            if (isAuthBackendUnavailableError(error)) {
+                toast.error(authBackendUnavailableMessage(error), { id: toastId });
+                return;
+            }
 
             if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
