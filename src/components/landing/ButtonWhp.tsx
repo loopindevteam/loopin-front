@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
 import useWhp from './hooks/useWhp';
 
 interface WhatsAppFloatProps {
@@ -12,53 +11,32 @@ interface WhatsAppFloatProps {
     autoShowDelay?: number;
 }
 
+const WHATSAPP_MESSAGE = "Quiero sumar Loopin App a mi comercio";
+
 const WhatsAppFloat = ({
-    message = "¡Hola! Me interesa conocer más sobre Loopin.",
+    message = WHATSAPP_MESSAGE,
     number = "5493512100595",
     position = 'bottom-right',
-    showTooltip = true,
-    tooltipText = "¿Necesitas ayuda? ¡Escríbenos!",
     autoShow = true,
-    autoShowDelay = 6500 // Aparece después de todo: Navbar (2.4s) + Hero (3.5s) + animaciones (~0.6s)
+    autoShowDelay = 6500
 }: WhatsAppFloatProps) => {
     const [isVisible, setIsVisible] = useState(!autoShow);
-    const [showTooltipState, setShowTooltipState] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
 
     const { sendMessage, isLoading } = useWhp({ message, number });
 
-    // Auto show después del delay
     useEffect(() => {
-        if (autoShow) {
-            const timer = setTimeout(() => {
-                setIsVisible(true);
-                // Mostrar tooltip después de aparecer
-                setTimeout(() => setShowTooltipState(true), 500);
-            }, autoShowDelay);
+        if (!autoShow) return;
 
-            return () => clearTimeout(timer);
-        }
+        const timer = setTimeout(() => {
+            setIsVisible(true);
+        }, autoShowDelay);
+
+        return () => clearTimeout(timer);
     }, [autoShow, autoShowDelay]);
-
-    // Auto hide tooltip después de 5 segundos
-    useEffect(() => {
-        if (showTooltipState) {
-            const timer = setTimeout(() => {
-                setShowTooltipState(false);
-            }, 5000);
-
-            return () => clearTimeout(timer);
-        }
-    }, [showTooltipState]);
 
     const handleClick = () => {
         sendMessage();
-        setShowTooltipState(false);
-    };
-
-    const handleCloseTooltip = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setShowTooltipState(false);
     };
 
     const getPositionClasses = () => {
@@ -74,114 +52,13 @@ const WhatsAppFloat = ({
         }
     };
 
-    const getTooltipPositionClasses = () => {
-        switch (position) {
-            case 'bottom-left':
-                return 'bottom-full left-0 mb-3';
-            case 'top-right':
-                return 'top-full right-0 mt-3';
-            case 'top-left':
-                return 'top-full left-0 mt-3';
-            default:
-                return 'bottom-full right-0 mb-3';
-        }
-    };
-
     if (!isVisible) return null;
 
     return (
         <>
-            <style jsx>{`
-                @keyframes bounceIn {
-                    0% {
-                        opacity: 0;
-                        transform: scale(0.3);
-                    }
-                    50% {
-                        opacity: 1;
-                        transform: scale(1.05);
-                    }
-                    70% {
-                        transform: scale(0.95);
-                    }
-                    100% {
-                        opacity: 1;
-                        transform: scale(1);
-                    }
-                }
-
-                @keyframes pulse {
-                    0% {
-                        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
-                    }
-                    70% {
-                        box-shadow: 0 0 0 20px rgba(37, 211, 102, 0);
-                    }
-                    100% {
-                        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
-                    }
-                }
-
-                @keyframes float {
-                    0%, 100% {
-                        transform: translateY(0px);
-                    }
-                    50% {
-                        transform: translateY(-8px);
-                    }
-                }
-
-                @keyframes tooltipSlide {
-                    from {
-                        opacity: 0;
-                        transform: translateY(10px) scale(0.9);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0) scale(1);
-                    }
-                }
-
-                .whatsapp-button {
-                    animation: bounceIn 0.6s ease-out;
-                    transition: all 0.3s ease;
-                }
-
-                .whatsapp-button:hover {
-                    transform: scale(1.1);
-                }
-
-                .whatsapp-button.floating {
-                    animation: bounceIn 0.6s ease-out, float 3s ease-in-out infinite 1s;
-                }
-
-                .whatsapp-button.pulsing {
-                    animation: bounceIn 0.6s ease-out, pulse 2s infinite 1s;
-                }
-
-                .tooltip-animation {
-                    animation: tooltipSlide 0.3s ease-out;
-                }
-
-                .loading-spinner {
-                    border: 2px solid #ffffff;
-                    border-top: 2px solid transparent;
-                    border-radius: 50%;
-                    width: 20px;
-                    height: 20px;
-                    animation: spin 1s linear infinite;
-                }
-
-                @keyframes spin {
-                    0% { transform: rotate(0deg); }
-                    100% { transform: rotate(360deg); }
-                }
-            `}</style>
-
             <div className={`fixed z-50 ${getPositionClasses()}`}>
 
-                {/* WhatsApp Button */}
-                <button
+                <button type="button"
                     onClick={handleClick}
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
@@ -200,10 +77,8 @@ const WhatsAppFloat = ({
                     `}
                     aria-label="Contactar por WhatsApp"
                 >
-                    {/* Background overlay en hover */}
                     <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-all duration-300 rounded-full"></div>
 
-                    {/* Icon o loading */}
                     <div className="relative z-10">
                         {isLoading ? (
                             <div className="loading-spinner"></div>
@@ -219,7 +94,6 @@ const WhatsAppFloat = ({
                         )}
                     </div>
 
-                    {/* Ripple effect */}
                     <div className="absolute inset-0 rounded-full border-2 border-[#25D366]/30 scale-100 group-active:scale-95 transition-transform duration-150"></div>
                 </button>
             </div>

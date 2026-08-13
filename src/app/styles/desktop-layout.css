@@ -73,3 +73,45 @@
   outline: 2px solid var(--violet);
   outline-offset: 2px;
 }
+
+/*
+ * Auth shell: split tablet/desktop forzados con media query
+ * (además de utilidades Tailwind) para no quedar en sheet mobile
+ * en viewports ≥ 640px.
+ */
+@media (min-width: 640px) {
+  .auth-shell {
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: row;
+    overflow: hidden;
+    background: var(--lp-color-surface-raised, #ffffff);
+  }
+
+  .auth-shell__logo {
+    display: none !important;
+  }
+
+  .auth-shell__brand {
+    display: flex !important;
+  }
+
+  .auth-shell__panel {
+    margin-top: 0;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth-shell__content {
+    flex: none;
+    max-width: 32rem;
+  }
+
+  .auth-shell__content > h1,
+  .auth-shell__content > p {
+    text-align: center;
+  }
+}

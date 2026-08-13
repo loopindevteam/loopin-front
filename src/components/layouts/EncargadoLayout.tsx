@@ -1,30 +1,22 @@
 "use client";
 
-import { useSidebar } from "@/context/SideBarContext"; 
-import { useComercioEncargado } from "@/hooks/useComercioEncargado";
-import { Menu } from "lucide-react";
+import { useSidebar } from "@/context/SideBarContext";
+import { PageReveal } from "@/components/ui/PageReveal";
+
+export const PANEL_LAYOUT_MAIN_CLASS =
+    "flex min-h-dvh w-full min-w-0 flex-col bg-[var(--lp-color-canvas)] transition-[padding-left] duration-300";
+
+export const PANEL_LAYOUT_CONTENT_CLASS =
+    "flex min-h-0 w-full min-w-0 flex-1 flex-col px-[var(--encargado-gutter)] pb-[var(--encargado-gutter)]";
 
 export default function EncargadoLayout({ children }: { children: React.ReactNode }) {
-    const { isExpanded, toggleSidebar } = useSidebar();
-    
-    // Este hook dispara el fetch de los datos del comercio
-    useComercioEncargado();
+    const { isExpanded } = useSidebar();
 
     return (
-        <main className={`ml-0 min-h-screen bg-[var(--violet-50)] transition-all duration-300 w-full ${isExpanded ? 'md:ml-80 md:w-[calc(100vw-320px)]' : 'md:ml-20 md:w-[calc(100vw-80px)]'}`}>
-            {/* Botón hamburguesa para mobile - solo visible cuando sidebar está cerrado */}
-            {!isExpanded && (
-                <button
-                    onClick={toggleSidebar}
-                    className="fixed top-4 left-4 z-[9901] md:hidden p-2 rounded-lg bg-[var(--violet)] text-white shadow-lg hover:bg-[var(--violet)]/90 transition-colors"
-                    aria-label="Abrir menú"
-                >
-                    <Menu className="w-6 h-6" />
-                </button>
-            )}
-            <div className="w-full px-4 md:px-8 py-8 pt-16 md:pt-8">
-                {children}
-            </div>
+        <main
+            className={`${PANEL_LAYOUT_MAIN_CLASS} pt-[calc(var(--account-status-h,0px)+var(--plan-banner-h,0px)+var(--encargado-mobile-nav-h,0px)+var(--encargado-gutter,1rem))] ${isExpanded ? "md:pl-80" : "md:pl-20"}`}
+        >
+            <PageReveal className={PANEL_LAYOUT_CONTENT_CLASS}>{children}</PageReveal>
         </main>
     );
 }

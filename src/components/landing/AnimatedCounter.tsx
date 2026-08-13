@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, useMotionValue, useTransform, animate } from "framer-motion";
+import { m, useMotionValue, useTransform, animate } from "framer-motion";
 
 const AnimatedCounter = () => {
   const count = useMotionValue(1000);
@@ -19,7 +19,7 @@ const AnimatedCounter = () => {
     return controls.stop;
   }, [count]);
 
-  return <motion.span className="text-5xl font-bold tracking-tight">{rounded}</motion.span>;
+  return <m.span className="text-5xl font-bold tracking-tight">{rounded}</m.span>;
 };
 
 export default AnimatedCounter;

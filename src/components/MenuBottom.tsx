@@ -1,61 +1,101 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Home, User, Compass, Store, CirclePercentIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import {
+    Compass,
+    CreditCard,
+    Home,
+    Ticket,
+    User,
+    type LucideIcon,
+} from "lucide-react";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 
-const navItems = [
-    { href: "/home", icon: <Home size={22} />, label: "Home" },
-    { href: "/promociones", icon: <CirclePercentIcon size={22} />, label: "Promociones" },
-    { href: "/explorar", icon: <Compass size={22} />, label: "Explorar" },
-    { href: "/comercios", icon: <Store size={22} />, label: "Comercios" },
-    { href: "/perfil", icon: <User size={22} />, label: "Perfil" },
+/** Compact floating pill height (web tab bar, not native FAB). */
+export const CLIENTE_TAB_BAR_HEIGHT_PX = 56;
+
+type TabItem = {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+};
+
+const TAB_ITEMS: TabItem[] = [
+    { href: "/explorar", label: "Explorar", icon: Compass },
+    { href: "/cupones", label: "Cupones", icon: Ticket },
+    { href: "/home", label: "Inicio", icon: Home },
+    { href: "/perfil/credenciales", label: "Credenciales", icon: CreditCard },
+    { href: "/perfil", label: "Perfil", icon: User },
 ];
+
+function isTabActive(pathname: string, item: TabItem): boolean {
+    if (item.href === "/perfil") {
+        return (
+            pathname === "/perfil" ||
+            (pathname.startsWith("/perfil/") &&
+                !pathname.startsWith("/perfil/credenciales"))
+        );
+    }
+    if (item.href === "/home") {
+        return pathname === "/home" || pathname.startsWith("/home/");
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
 
 export default function MenuBottom() {
     const pathname = usePathname();
-    const [mounted, setMounted] = useState(false);
+    const isHydrated = useIsHydrated();
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) return null;
+    if (!isHydrated) return null;
 
     return (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 flex justify-center pb-4 z-50">
-            <nav className="bg-[#9785f9] text-white rounded-full px-3 py-2 flex items-center justify-between shadow-lg w-[80%] max-w-md backdrop-blur-sm border border-white/10">
-                {navItems.map((item) => {
-                    const isActive = pathname === item.href;
+        <nav
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden"
+            aria-label="Navegación principal"
+        >
+            <div
+                className="pointer-events-auto mx-auto flex h-14 max-w-lg items-center rounded-full border border-[var(--lp-color-border,#E5E1EB)] bg-[var(--lp-color-surface,#FFFFFF)] px-1.5 shadow-[0_8px_28px_rgba(17,13,40,0.14)]"
+                style={{ height: CLIENTE_TAB_BAR_HEIGHT_PX }}
+            >
+                {TAB_ITEMS.map((item) => {
+                    const active = isTabActive(pathname, item);
+                    const Icon = item.icon;
+                    const isHome = item.href === "/home";
+
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`relative flex items-center justify-center transition-all duration-300 ease-in-out ${
-                                isActive
-                                    ? "bg-white text-[#9785f9] rounded-full px-4 py-2 shadow-md"
-                                    : "p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
+                            aria-label={item.label}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex flex-1 items-center justify-center rounded-full py-1.5 transition-colors active:opacity-80 ${
+                                active && isHome
+                                    ? "text-white"
+                                    : active
+                                      ? "text-[var(--lp-color-action-primary)]"
+                                      : "text-[var(--lp-color-text-muted,#726B7A)]"
                             }`}
                         >
-                            <span className={`transition-all duration-300 ${
-                                isActive ? "transform scale-110" : ""
-                            }`}>
-                                {item.icon}
-                            </span>
                             <span
-                                className={`ml-2 text-sm font-medium whitespace-nowrap transition-all duration-300 overflow-hidden ${
-                                    isActive
-                                        ? "max-w-24 opacity-100"
-                                        : "max-w-0 opacity-0"
+                                className={`inline-flex size-9 items-center justify-center rounded-full ${
+                                    active && isHome
+                                        ? "bg-[var(--lp-color-action-primary)] shadow-[0_2px_10px_rgba(104,71,241,0.35)]"
+                                        : active
+                                          ? "bg-[var(--lp-color-action-primary)]/10"
+                                          : ""
                                 }`}
                             >
-                                {item.label}
+                                <Icon
+                                    size={22}
+                                    strokeWidth={active ? 2.35 : 1.85}
+                                    className="shrink-0"
+                                />
                             </span>
                         </Link>
                     );
                 })}
-            </nav>
-        </div>
+            </div>
+        </nav>
     );
 }

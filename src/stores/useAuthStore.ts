@@ -1,18 +1,21 @@
 import { create } from 'zustand';
-import { User, UserProfile } from 'firebase/auth';
+import { User } from 'firebase/auth';
+import type { AuthRole, AuthUserProfile } from '@/types/auth';
+import type { EncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 
 type AuthState =
     | { type: 'LOADING' }
     | { type: 'UNAUTHENTICATED' }
     | { type: 'EMAIL_NOT_VERIFIED'; firebaseUser: User }
-    | { type: 'NEEDS_ONBOARDING'; firebaseUser: User; token: string }
-    | { type: 'AUTHENTICATED'; firebaseUser: User; token: string; role: 'cliente' | 'encargado'; profile: UserProfile }
-    | { type: 'UPDATE_LOADING' }; // 🆕 Para forzar re-renders
+    | { type: 'NEEDS_ONBOARDING'; firebaseUser: User | null; token: string }
+    | { type: 'AUTHENTICATED'; firebaseUser: User | null; token: string; role: AuthRole; profile: AuthUserProfile };
 
 interface AuthStore {
     // Estado principal
     state: AuthState;
     hasLoadedFromStorage: boolean;
+    hasResolvedFirebaseAuth: boolean;
+    encargadoSetup: EncargadoSetupStatus | null;
     
     // 🆕 Estados de loading específicos para operaciones
     operationLoading: {
@@ -25,7 +28,9 @@ interface AuthStore {
     // Acciones principales
     setState: (state: AuthState) => void;
     setHasLoadedFromStorage: (loaded: boolean) => void;
-    reset: () => void;
+    setHasResolvedFirebaseAuth: (resolved: boolean) => void;
+    setEncargadoSetup: (setup: EncargadoSetupStatus | null) => void;
+    reset: (opts?: { loggingOut?: boolean }) => void;
 
     // 🆕 Acciones para manejar loading de operaciones específicas
     setIsLogginIn: (loading: boolean) => void;
@@ -36,12 +41,14 @@ interface AuthStore {
     // Getters derivados
     isLoading: () => boolean;
     isAuthenticated: () => boolean;
+    hasFirebaseSession: () => boolean;
     needsOnboarding: () => boolean;
     emailNotVerified: () => boolean;
     getUser: () => User | null;
     getToken: () => string | null;
-    getRole: () => 'cliente' | 'encargado' | null;
-    getProfile: () => UserProfile | null;
+    getRole: () => AuthRole | null;
+    getProfile: () => AuthUserProfile | null;
+    getEncargadoSetup: () => EncargadoSetupStatus | null;
     
     // 🆕 Getters para loading específicos
     getIsLogginIn: () => boolean;
@@ -53,6 +60,8 @@ interface AuthStore {
 export const useAuthStore = create<AuthStore>((set, get) => ({
     state: { type: 'LOADING' },
     hasLoadedFromStorage: false,
+    hasResolvedFirebaseAuth: false,
+    encargadoSetup: null,
     
     // 🆕 Estado inicial de loading de operaciones
     operationLoading: {
@@ -62,29 +71,24 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         isResendingEmail: false,
     },
 
-    setState: (state) => {
-        // 🆕 Manejar el caso especial de UPDATE_LOADING
-        if (state.type === 'UPDATE_LOADING') {
-            set((currentState) => ({ 
-                ...currentState, 
-                // Simplemente cambiar algo para forzar re-render
-                _lastUpdate: Date.now() 
-            }));
-        } else {
-            set({ state });
-        }
-    },
+    setState: (state) => set({ state }),
     
     setHasLoadedFromStorage: (loaded) => set({ hasLoadedFromStorage: loaded }),
+
+    setHasResolvedFirebaseAuth: (resolved) => set({ hasResolvedFirebaseAuth: resolved }),
+
+    setEncargadoSetup: (setup) => set({ encargadoSetup: setup }),
     
-    reset: () => set({
+    reset: (opts) => set({
         state: { type: 'UNAUTHENTICATED' },
         hasLoadedFromStorage: true,
-        // 🆕 Resetear también los loading states
+        hasResolvedFirebaseAuth: true,
+        encargadoSetup: null,
         operationLoading: {
             isLogginIn: false,
             isLoggingInWithGoogle: false,
-            isLoggingOut: false,
+            // Mantener flag durante logout para que la UI no pinte errores de transición
+            isLoggingOut: opts?.loggingOut ?? false,
             isResendingEmail: false,
         }
     }),
@@ -125,12 +129,19 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     // Getters principales
     isLoading: () => get().state.type === 'LOADING',
     isAuthenticated: () => get().state.type === 'AUTHENTICATED',
+    hasFirebaseSession: () => {
+        const state = get().state;
+        return (
+            (state.type === 'NEEDS_ONBOARDING' || state.type === 'AUTHENTICATED') &&
+            Boolean(state.token)
+        );
+    },
     needsOnboarding: () => get().state.type === 'NEEDS_ONBOARDING',
     emailNotVerified: () => get().state.type === 'EMAIL_NOT_VERIFIED',
 
     getUser: () => {
         const state = get().state;
-        if (state.type === 'UNAUTHENTICATED' || state.type === 'LOADING' || state.type === 'UPDATE_LOADING') {
+        if (state.type === 'UNAUTHENTICATED' || state.type === 'LOADING') {
             return null;
         }
         return state.firebaseUser;
@@ -159,6 +170,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         }
         return null;
     },
+
+    getEncargadoSetup: () => get().encargadoSetup,
 
     // 🆕 Getters para loading específicos
     getIsLogginIn: () => get().operationLoading.isLogginIn,

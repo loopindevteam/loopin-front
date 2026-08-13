@@ -1,201 +1,248 @@
 "use client";
 
 import { Instagram } from "lucide-react";
-// import { useNavigation } from "../landing/hooks/useNavigation";
 import Image from "next/image";
+import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import { useEffect, useRef } from "react";
-// import { navLinks } from "@/utils/navbar.utils";
 import { FaTiktok } from "react-icons/fa";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+} from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
-const Footer = () => {
-    // const { scrollToSection } = useNavigation();
+/** Al final de página el bloque no llega al 50% del viewport; disparar al entrar. */
+const FOOTER_START = "top 92%";
 
+const SOCIAL_LINKS = [
+    {
+        Icon: Instagram,
+        href: "https://instagram.com/loopin_app",
+        label: "Instagram",
+    },
+    {
+        Icon: FaTiktok,
+        href: "https://tiktok.com/@loopin_app",
+        label: "TikTok",
+    },
+] as const;
+
+const Footer = () => {
+    const footerRef = useRef<HTMLElement>(null);
+    const logoRef = useRef<HTMLDivElement>(null);
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const iconsRef = useRef<HTMLDivElement>(null);
+    const bottomRef = useRef<HTMLDivElement>(null);
     const iconRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
-    const socialLinks = [
-        {
-            Icon: Instagram,
-            href: "https://instagram.com/loopin_app",
-            label: "Instagram"
-        },
-        {
-            Icon: FaTiktok,
-            href: "https://tiktok.com/@loopin_app",
-            label: "TikTok"
-        }
-    ];
-
     useEffect(() => {
-        const validRefs = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
-        
-        if (validRefs.length > 0) {
-            const ctx = gsap.context(() => {
-                // Establecer estado inicial
-                gsap.set(validRefs, {
-                    opacity: 0,
-                    y: 20,
-                    scale: 0.85,
-                    filter: "blur(6px)",
-                });
+        if (prefersReducedMotion()) return;
+        if (!footerRef.current) return;
 
-                // Timeline con animación única al entrar en viewport
-                const mainTimeline = gsap.timeline({
-                    scrollTrigger: {
-                        trigger: validRefs[0],
-                        start: "top 85%",
-                        once: true, // Se ejecuta solo una vez
-                        toggleActions: "play none none none" // Play al entrar, no reverse
-                    }
-                });
+        const ctx = gsap.context(() => {
+            const logo = logoRef.current;
+            const text = textRef.current;
+            const iconsWrap = iconsRef.current;
+            const bottom = bottomRef.current;
+            const icons = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
 
-                // Animación hacia estado visible
-                mainTimeline.to(validRefs, {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    filter: "blur(0px)",
-                    duration: 1,
-                    stagger: 0.12,
-                    ease: "power3.out"
-                }, 0);
+            const blocks = [logo, text, iconsWrap, bottom].filter(Boolean);
+            gsap.set(blocks, { opacity: 0, y: 22 });
+            if (icons.length > 0) {
+                gsap.set(icons, { opacity: 0, y: 14, scale: 0.9 });
+            }
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: footerRef.current,
+                    start: FOOTER_START,
+                    once: true,
+                    toggleActions: "play none none none",
+                },
             });
 
-            return () => ctx.revert();
-        }
+            if (logo) {
+                tl.to(
+                    logo,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.duration,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0
+                );
+            }
+
+            if (text) {
+                tl.to(
+                    text,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.22
+                );
+            }
+
+            if (iconsWrap) {
+                tl.to(
+                    iconsWrap,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.35,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.4
+                );
+            }
+
+            if (icons.length > 0) {
+                tl.to(
+                    icons,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: SCROLL_REVEAL.durationShort,
+                        stagger: SCROLL_REVEAL.staggerTight,
+                        ease: "power3.out",
+                    },
+                    0.48
+                );
+            }
+
+            if (bottom) {
+                tl.to(
+                    bottom,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: SCROLL_REVEAL_EASE,
+                    },
+                    0.75
+                );
+            }
+        }, footerRef);
+
+        return () => ctx.revert();
     }, []);
-    
 
     return (
-        <footer className="relative bg-[var(--black)] z-10" id="contacto">
+        <footer
+            ref={footerRef}
+            className="relative bg-[var(--black)] z-10"
+            id="contacto"
+        >
             <div className="py-20 px-4 sm:px-6 md:px-8 lg:px-0">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col items-center justify-center gap-12">
                         <div className="flex items-center justify-center flex-col">
-                            <div className="mb-6">
+                            <div ref={logoRef} className="mb-6">
                                 <Image
                                     width={120}
                                     height={120}
+                                    sizes={IMAGE_SIZES.footerLogo}
                                     src="/logos/logo-white.svg"
                                     alt="Loopin Logo"
                                     className="h-10 sm:h-12 md:h-14 w-auto"
                                 />
                             </div>
-                            <p className="text-gray-400 mb-8 leading-relaxed max-w-md text-center">
-                                La plataforma que conecta comercios con clientes a través de un sistema de puntos inteligente que premia la lealtad.
+                            <p
+                                ref={textRef}
+                                className="text-gray-400 mb-8 leading-relaxed max-w-md text-center"
+                            >
+                                La plataforma que conecta comercios con clientes
+                                a través de un sistema de puntos inteligente que
+                                premia la lealtad.
                             </p>
-                            <div className="flex space-x-6">
-                                {socialLinks.map(({ Icon, href, label }, index) => (
-                                <a
-                                    key={index}
-                                    href={href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    ref={(el) => {
-                                        if (el) {
-                                            iconRefs.current[index] = el;
-                                        }
-                                    }}
-                                    aria-label={label}
-                                    className="
+                            <div ref={iconsRef} className="flex space-x-6">
+                                {SOCIAL_LINKS.map(
+                                    ({ Icon, href, label }, index) => (
+                                        <a
+                                            key={label}
+                                            href={href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            ref={(el) => {
+                                                iconRefs.current[index] = el;
+                                            }}
+                                            aria-label={label}
+                                            className="
                                         group relative w-12 h-12 rounded-xl
                                         flex items-center justify-center
 
-                                        bg-gradient-to-br
-                                        from-violet-500/20 via-violet-400/10 to-rose-400/20
-
+                                        bg-white/10
                                         backdrop-blur-md
                                         border border-white/20
 
-                                        shadow-[0_8px_30px_-10px_rgba(124,58,237,0.45)]
+                                        shadow-[0_8px_30px_-10px_rgba(0,0,0,0.35)]
 
                                         transition-all duration-300 ease-out
                                         hover:scale-110
-                                        hover:shadow-[0_18px_45px_-10px_rgba(236,72,153,0.45)]
-                                        
-                                        opacity-100
+                                        hover:shadow-[0_18px_45px_-10px_rgba(0,0,0,0.45)]
                                     "
-                                >
-                                    {/* Glow suave */}
-                                    <span
-                                        className="
+                                        >
+                                            <span
+                                                className="
                                             pointer-events-none absolute inset-0 rounded-xl
-                                            bg-gradient-to-br from-violet-400/30 to-rose-400/30
                                             opacity-0 blur-xl
                                             transition-opacity duration-300
                                             group-hover:opacity-100
                                         "
-                                    />
+                                                style={{
+                                                    background:
+                                                        "var(--lp-gradient-brand)",
+                                                }}
+                                            />
 
-                                    {/* Icono */}
-                                    <Icon
-                                        size={20}
-                                        className="relative z-10 text-white drop-shadow-sm"
-                                    />
-                                </a>
-                                ))}
+                                            <Icon
+                                                size={20}
+                                                className="relative z-10 text-white drop-shadow-sm"
+                                            />
+                                        </a>
+                                    )
+                                )}
                             </div>
                         </div>
-
-                        {/* <div>
-                            <h4 className="font-bold text-white mb-6 text-lg">
-                                Enlaces rápidos
-                            </h4>
-                            <ul className="space-y-4">
-                                {navLinks.map((item) => (
-                                    <li key={item.sectionId}>
-                                        <button
-                                            onClick={() => scrollToSection(item.sectionId)}
-                                            className="text-gray-400 hover:text-white transition-colors duration-300 text-left"
-                                        >
-                                            {item.label}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h4 className="font-bold text-white mb-6 text-lg">Contacto</h4>
-                            <ul className="space-y-4">
-                                <li>
-                                    <a href="#" className="text-gray-400 hover:text-white transition-colors duration-300">
-                                        Términos de uso
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-400 hover:text-white transition-colors duration-300">
-                                        Política de privacidad
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-400 hover:text-white transition-colors duration-300">
-                                        Soporte
-                                    </a>
-                                </li>
-                            </ul>
-                        </div> */}
                     </div>
                 </div>
             </div>
 
-            {/* Full width border line */}
-            <div className="border-t border-[var(--violet)]/70">
+            <div
+                ref={bottomRef}
+                className="border-t border-[var(--violet)]/70"
+            >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="text-center flex flex-col items-center justify-center gap-2">
                         <p className="text-gray-400 text-xs md:text-sm">
-                            © 2025 Loopin. Todos los derechos reservados.
+                            © {new Date().getFullYear()} Loopin. Todos los
+                            derechos reservados.
                         </p>
-                        <p className="text-gray-400 text-xs md:text-sm">Powered by <a className="text-[var(--violet)]" href="https://gentiomkt.com" target="_blank" rel="noopener noreferrer">Gentio</a></p>
+                        <p className="text-gray-400 text-xs md:text-sm">
+                            Powered by{" "}
+                            <a
+                                className="text-[var(--violet)]"
+                                href="https://gentiomkt.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Gentio
+                            </a>
+                        </p>
                     </div>
                 </div>
             </div>
         </footer>
-    )
-}
+    );
+};
 
 export default Footer;

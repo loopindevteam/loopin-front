@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
+import { fixedSizePx } from '@/lib/next-image/imageSizes';
+import { getImageSiglas, isValidImageUrl } from '@/utils/imageUrl';
 
 interface SafeImageProps {
     src: string;
@@ -7,11 +9,16 @@ interface SafeImageProps {
     width: number;
     height: number;
     className?: string;
+    /** Texto fuente para iniciales (máx. 2). No se muestra el string completo. */
     fallbackText?: string;
-    fallbackColor?: string;
     priority?: boolean;
+    sizes?: string;
 }
 
+/**
+ * Imagen con fallback tipo hero: iniciales en chip suave (nunca el nombre completo).
+ * Las clases de `className` solo aplican a la imagen real, no al fallback.
+ */
 export const SafeImage = ({
     src,
     alt,
@@ -19,56 +26,31 @@ export const SafeImage = ({
     height,
     className = '',
     fallbackText,
-    fallbackColor = 'var(--violet)',
-    priority = false
+    priority = false,
+    sizes,
 }: SafeImageProps) => {
     const [imageError, setImageError] = useState(false);
-
-    // Verificar si la URL es válida
-    const isValidImageUrl = (url: string): boolean => {
-        if (!url || typeof url !== 'string') return false;
-
-        const invalidUrls = ['URL', 'url', 'NULL', 'null', '', '#', 'undefined', 'placeholder'];
-        const trimmedUrl = url.trim();
-
-        if (invalidUrls.includes(trimmedUrl)) return false;
-
-        return (
-            trimmedUrl.startsWith('/') ||
-            trimmedUrl.startsWith('http://') ||
-            trimmedUrl.startsWith('https://')
-        );
-    };
+    const resolvedSizes = sizes ?? fixedSizePx(Math.max(width, height));
 
     const urlEsValida = isValidImageUrl(src);
     const mostrarFallback = !urlEsValida || imageError;
 
-    const getSiglas = (text: string): string => {
-        if (!text) return 'IMG';
-
-        return text
-            .trim()
-            .split(/\s+/)
-            .filter(word => word.length > 0)
-            .map(word => word.charAt(0).toUpperCase())
-            .join('')
-            .slice(0, 3);
-    };
-
     if (mostrarFallback) {
+        const initials = getImageSiglas(fallbackText || alt, '?', 2);
         return (
             <div
-                className={`flex items-center justify-center rounded-md ${className}`}
+                className="flex shrink-0 items-center justify-center rounded-lg bg-[var(--lp-color-action-secondary)]"
                 style={{
-                    backgroundColor: fallbackColor,
                     width: `${width}px`,
                     height: `${height}px`,
                     minWidth: `${width}px`,
-                    minHeight: `${height}px`
+                    minHeight: `${height}px`,
                 }}
+                role="img"
+                aria-label={alt || fallbackText || 'Imagen'}
             >
-                <span className="font-bold text-white text-lg tracking-wider">
-                    {fallbackText || getSiglas(alt)}
+                <span className="text-sm font-bold tracking-wide text-[var(--lp-color-action-primary)] md:text-base">
+                    {initials}
                 </span>
             </div>
         );
@@ -82,6 +64,7 @@ export const SafeImage = ({
             height={height}
             className={className}
             priority={priority}
+            sizes={resolvedSizes}
             onError={() => {
                 setImageError(true);
             }}

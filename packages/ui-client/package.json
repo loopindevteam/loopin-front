@@ -1,0 +1,39 @@
+{
+  "name": "@joapozzo/ui-client",
+  "version": "0.0.0",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "expo-linear-gradient": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*"
+  },
+  "dependencies": {
+    "@joapozzo/design-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "expo-linear-gradient": "~14.1.5",
+    "react": "^19",
+    "react-native": "^0.79.6",
+    "react-native-safe-area-context": "^5.4.0",
+    "typescript": "^5"
+  }
+}

@@ -8,29 +8,52 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 interface SmoothScrollProviderProps {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }
 
-export default function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.3,
-      smoothWheel: true,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-    });
+declare global {
+    interface Window {
+        __loopinLenis?: Lenis;
+    }
+}
 
-    lenis.on("scroll", ScrollTrigger.update);
+function prefersReducedMotion(): boolean {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
+export default function SmoothScrollProvider({
+    children,
+}: SmoothScrollProviderProps) {
+    useEffect(() => {
+        if (prefersReducedMotion()) {
+            return;
+        }
 
-    gsap.ticker.lagSmoothing(0);
+        const lenis = new Lenis({
+            duration: 1.3,
+            smoothWheel: true,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+        });
 
-    return () => {
-      lenis.destroy();
-    };
-  }, []);
+        window.__loopinLenis = lenis;
+        lenis.on("scroll", ScrollTrigger.update);
 
-  return <>{children}</>;
+        const onTick = (time: number) => {
+            lenis.raf(time * 1000);
+        };
+
+        gsap.ticker.add(onTick);
+        gsap.ticker.lagSmoothing(0);
+
+        return () => {
+            gsap.ticker.remove(onTick);
+            if (window.__loopinLenis === lenis) {
+                delete window.__loopinLenis;
+            }
+            lenis.destroy();
+            ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+        };
+    }, []);
+
+    return <>{children}</>;
 }

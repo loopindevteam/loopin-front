@@ -1,6 +1,6 @@
 export default function TextShadow({ children }: { children: React.ReactNode }) {
     return (
-        <div className="bg-[var(--violet-200)] text-[var(--white)] rounded-lg px-4 py-1 text-sm w-max">
+        <div className="w-max rounded-lg bg-[var(--violet-200)] px-3 py-0.5 text-xs text-[var(--white)]">
             {children}
         </div>
     )

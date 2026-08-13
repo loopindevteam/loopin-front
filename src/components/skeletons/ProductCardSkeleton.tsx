@@ -1,6 +1,5 @@
 import SkeletonCard from './SkeletonCard';
 import SkeletonLine from './SkeletonLine';
-import SkeletonCircle from "./SkeletonCircle";
 
 export default function ProductCardSkeleton() {
     return (

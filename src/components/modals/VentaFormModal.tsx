@@ -1,27 +1,36 @@
 "use client";
-import React, { useState } from 'react';
+
+import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import Button from '../ui/buttons/Button';
 import Input from '../ui/inputs/Input';
-import { CompraFormData, CompraAltaResponse } from '@/types/venta';
-import { Receipt, DollarSign, CreditCard } from 'lucide-react';
+import {
+    CompraFormData,
+    CompraAltaResponse,
+    ClienteCompraSearchResult,
+} from '@/types/venta';
+import { Receipt, DollarSign, RefreshCw } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
+import { useResetOnOpenSession } from '@/hooks/useResetOnOpenSession';
 import SpinnerLoader from '../ui/SpinerLoader';
 import { ConfirmacionVentaModal } from './ConfirmacionVentaModal';
 import { generateRandomTicket } from '@/utils/ticketGenerator';
-import { RefreshCw } from 'lucide-react'
 import { useSucEncargadoStore } from '@/stores/useSucEncargado';
-import { calcularPuntosOtorgados } from '@/utils/utils';
+import { calcularPuntosOtorgados, cn } from '@/utils/utils';
+import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
+import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
+import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
+import { toApiDomainError } from '@/types/api/domain-error';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 
 const compraSchema = z.object({
-    usu_cli_dni: z
-        .string()
-        .min(7, 'El DNI debe tener al menos 7 dígitos')
-        .max(8, 'El DNI no puede exceder 8 dígitos')
-        .regex(/^\d+$/, 'El DNI solo puede contener números'),
-
     com_nro_ticket: z
         .string()
         .min(1, 'El número de ticket es requerido')
@@ -30,7 +39,7 @@ const compraSchema = z.object({
     com_monto: z
         .number()
         .min(0.01, 'El monto debe ser mayor a 0')
-        .max(999999, 'El monto no puede exceder $999,999')
+        .max(999999, 'El monto no puede exceder $999,999'),
 });
 
 type FormData = z.infer<typeof compraSchema>;
@@ -38,6 +47,9 @@ type FormData = z.infer<typeof compraSchema>;
 interface VentaDataToConfirm extends FormData {
     puntos_asignar: number;
     relacion_puntos: number;
+    cliente: ClienteCompraSearchResult;
+    /** Presente solo si la búsqueda fue por DNI. */
+    usu_cli_dni?: string;
 }
 
 interface VentaFormModalProps {
@@ -47,23 +59,47 @@ interface VentaFormModalProps {
     isLoading?: boolean;
 }
 
-export const VentaFormModal: React.FC<VentaFormModalProps> = ({
+function resolveVentaErrorMessage(error: unknown): string {
+    const domain = toApiDomainError(error);
+    if (domain.code === 'CARD_INACTIVE') {
+        return 'La tarjeta del cliente está inactiva en esta sucursal.';
+    }
+    if (domain.code === 'USER_INACTIVE') {
+        return 'El cliente fue dado de baja.';
+    }
+    return domain.message || 'Error al registrar la venta';
+}
+
+const VentaFormModal: React.FC<VentaFormModalProps> = ({
     isOpen,
     onClose,
     onSubmit,
-    isLoading = false
+    isLoading = false,
 }) => {
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { isMounted, handleClose, isVisible } = useAnimatedModal(
+        isOpen,
+        onClose
+    );
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const { suc } = useSucEncargadoStore();
-    const relacionPuntos = parseFloat(suc?.suc_relacion_puntos?.toString() || "0.001");
+    const suc = useSucEncargadoStore((s) => s.suc);
+    const relacionPuntos = parseFloat(
+        suc?.suc_relacion_puntos?.toString() || '0.001'
+    );
+    const { canManageBusiness } = useEncargadoCapabilities();
+    const clienteSearch = useClienteCompraSearch();
+    const { reset: resetClienteSearch, canContinue, selected, dniForAlta } =
+        clienteSearch;
 
-    // Estados para el modal de confirmación
     const [showConfirmacion, setShowConfirmacion] = useState(false);
-    const [ventaDataToConfirm, setVentaDataToConfirm] = useState<VentaDataToConfirm | null>(null);
+    const [ventaDataToConfirm, setVentaDataToConfirm] =
+        useState<VentaDataToConfirm | null>(null);
     const [isConfirmandoVenta, setIsConfirmandoVenta] = useState(false);
+    /** Evita que el form reaparezca al cerrar confirm antes de que caiga isOpen (URL). */
+    const [formSuppressed, setFormSuppressed] = useState(false);
 
-    const confirmacionModal = useAnimatedModal(showConfirmacion, () => setShowConfirmacion(false));
+    const confirmacionModal = useAnimatedModal(showConfirmacion, () =>
+        setShowConfirmacion(false)
+    );
 
     const {
         register,
@@ -71,38 +107,56 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
-        clearErrors
+        clearErrors,
     } = useForm<FormData>({
         resolver: zodResolver(compraSchema),
         defaultValues: {
-            usu_cli_dni: '',
             com_nro_ticket: '',
-            com_monto: 0
-        }
+            com_monto: 0,
+        },
     });
 
-    React.useEffect(() => {
-        if (isOpen) {
-            reset();
-            setSubmitError(null);
-            setShowConfirmacion(false);
-        }
-    }, [isOpen, reset]);
+    const resetForm = useCallback(() => {
+        reset();
+        resetClienteSearch();
+        setSubmitError(null);
+        setShowConfirmacion(false);
+        setVentaDataToConfirm(null);
+        setIsConfirmandoVenta(false);
+        setFormSuppressed(false);
+    }, [reset, resetClienteSearch]);
 
-    // Primer submit - muestra modal de confirmación
-    const handlePrimerSubmit = async (data: FormData) => {
-        const puntosAsignar = calcularPuntosOtorgados(data.com_monto, relacionPuntos);
+    useResetOnOpenSession(isOpen, resetForm);
+
+    const handlePrimerSubmit = (data: FormData) => {
+        if (!selected || !canContinue) {
+            setSubmitError('Seleccioná un cliente válido para continuar.');
+            return;
+        }
+
+        const puntosAsignar = calcularPuntosOtorgados(
+            data.com_monto,
+            relacionPuntos
+        );
 
         setVentaDataToConfirm({
             ...data,
             puntos_asignar: puntosAsignar,
-            relacion_puntos: relacionPuntos
+            relacion_puntos: relacionPuntos,
+            cliente: selected,
+            ...(dniForAlta ? { usu_cli_dni: dniForAlta } : {}),
         });
-
+        setSubmitError(null);
         setShowConfirmacion(true);
     };
 
-    // Confirmación final - registra la venta
+    const closeEntireFlow = useCallback(() => {
+        setFormSuppressed(true);
+        setShowConfirmacion(false);
+        setIsConfirmandoVenta(false);
+        handleClose();
+    }, [handleClose]);
+
     const handleConfirmarVenta = async () => {
         if (!ventaDataToConfirm) return;
 
@@ -110,50 +164,29 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
             setSubmitError(null);
             setIsConfirmandoVenta(true);
 
-            await onSubmit(ventaDataToConfirm);
+            const payload: CompraFormData = {
+                com_nro_ticket: ventaDataToConfirm.com_nro_ticket,
+                com_monto: ventaDataToConfirm.com_monto,
+                ...(ventaDataToConfirm.usu_cli_dni
+                    ? { usu_cli_dni: ventaDataToConfirm.usu_cli_dni }
+                    : { cli_id: ventaDataToConfirm.cliente.cli_id }),
+            };
 
-            // Cerrar modal de confirmación
-            confirmacionModal.handleClose();
-
-            // Cerrar modal principal después de éxito
-            setTimeout(() => {
-                reset();
-                handleClose();
-                setIsConfirmandoVenta(false);
-            }, 2000);
-
+            await onSubmit(payload);
+            closeEntireFlow();
         } catch (error) {
             setIsConfirmandoVenta(false);
-
-            // Cerrar confirmación y mostrar error en el modal principal
-            confirmacionModal.handleClose();
-
-            let errorMessage = 'Error al registrar la compra';
-
-            if (error && typeof error === 'object') {
-                if ('response' in error && error.response && typeof error.response === 'object' && 'data' in error.response) {
-                    const data = error.response.data as { detail?: string };
-                    if (data.detail) errorMessage = data.detail;
-                } else if ('detail' in error && typeof error.detail === 'string') {
-                    errorMessage = error.detail;
-                } else if ('message' in error && typeof error.message === 'string') {
-                    errorMessage = error.message;
-                }
-            }
-
-            setSubmitError(errorMessage);
+            setShowConfirmacion(false);
+            setSubmitError(resolveVentaErrorMessage(error));
         }
     };
 
-    // Volver atrás desde confirmación - con animación
     const handleVolverAtras = () => {
-        confirmacionModal.handleClose();
+        setShowConfirmacion(false);
     };
 
     const handleCloseModal = () => {
-        setSubmitError(null);
-        setShowConfirmacion(false);
-        handleClose();
+        closeEntireFlow();
     };
 
     const handleGenerateTicket = () => {
@@ -162,162 +195,141 @@ export const VentaFormModal: React.FC<VentaFormModalProps> = ({
         clearErrors('com_nro_ticket');
     };
 
+    const showFormShell =
+        !showConfirmacion &&
+        !formSuppressed &&
+        !confirmacionModal.isMounted;
+
+    const busy = isSubmitting || isLoading;
+
     if (!isOpen && !isMounted) return null;
 
     return (
         <>
-            {/* Modal principal */}
-            <div
-                className={`fixed inset-0 z-[10000] flex items-center justify-center transition-all duration-300 ${isMounted && !showConfirmacion ? "opacity-100" : "opacity-0"
-                    } ${isClosing || showConfirmacion ? "backdrop-blur-none bg-black/0 pointer-events-none" : "backdrop-blur-sm bg-black/60"}`}
-                onClick={handleCloseModal}
-            >
-                <div
-                    className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl transition-all duration-300 ${isMounted && !isClosing && !showConfirmacion
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
-                        }`}
-                    onClick={(e) => e.stopPropagation()}
+            {showFormShell ? (
+                <FlowModalShell
+                    isMounted={isMounted}
+                    isClosing={!isVisible}
+                    onClose={handleCloseModal}
+                    label="Registrar venta"
+                    closeOnEscape={!isSubmitting}
                 >
-                    {/* Header */}
-                    <div className={`flex items-center justify-between mb-6 transition-all duration-500 delay-100 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}>
-                        <div className="flex items-center gap-3">
-                            <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
-                                <Receipt size={24} />
+                    <FlowModalHeader
+                        title="Registrar venta"
+                        subtitle="Buscá el cliente e ingresá ticket y monto"
+                        icon={<Receipt className="size-4" strokeWidth={2} aria-hidden />}
+                        accent="brand"
+                        onClose={handleCloseModal}
+                        closeDisabled={busy}
+                    />
+
+                    <FlowModalBody className="space-y-4">
+                        {submitError ? (
+                            <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-3">
+                                <p className="text-sm font-medium text-[var(--lp-color-danger)]">
+                                    {submitError}
+                                </p>
                             </div>
-                            <div>
-                                {/* <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
-                                    NUEVA
-                                </span> */}
-                                <h2 className="text-2xl font-bold mt-1">
-                                    Registrar compra
-                                </h2>
-                            </div>
-                        </div>
+                        ) : null}
 
-                        <button
-                            className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
-                            onClick={handleCloseModal}
-                            disabled={isSubmitting || isLoading}
-                        >
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
+                        <ClienteCompraSearchField
+                            search={clienteSearch}
+                            disabled={busy}
+                            canReactivate={canManageBusiness}
+                        />
 
-                    {/* Messages */}
-                    {submitError && (
-                        <div className="mb-6 p-4 rounded-lg bg-red-100 border border-red-300">
-                            <div className="flex items-center text-red-800">
-                                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <span className="font-medium">{submitError}</span>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Form */}
-                    <div className="space-y-6">
-                        <div className={`space-y-4 transition-all duration-500 delay-200 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}>
-                            <div className="flex items-center gap-2 border-b border-[var(--violet-200)] pb-3">
-                                <Receipt size={20} className="text-[var(--violet-200)]" />
-                                <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                    Datos de la Compra
-                                </h3>
-                            </div>
-
-                            <Input
-                                label="DNI del Cliente *"
-                                variant="modal"
-                                {...register('usu_cli_dni')}
-                                error={errors.usu_cli_dni?.message}
-                                placeholder="12345678"
-                                icon={<CreditCard size={16} />}
-                                allowOnlyNumbers={true}
-                                maxLength={8}
-                            />
-
-                            <div className="relative">
-                                <Input
-                                    label="Número de Ticket *"
-                                    variant="modal"
-                                    {...register('com_nro_ticket')}
-                                    error={errors.com_nro_ticket?.message}
-                                    placeholder="T-123456"
-                                    icon={<Receipt size={16} />}
-                                />
+                        <div>
+                            <label className="mb-1 block text-sm font-medium text-[var(--lp-color-text)]">
+                                Número de ticket *
+                            </label>
+                            <div className="flex items-stretch gap-2">
+                                <div className="min-w-0 flex-1">
+                                    <Input
+                                        variant="desktop"
+                                        compact
+                                        {...register('com_nro_ticket')}
+                                        error={errors.com_nro_ticket?.message}
+                                        placeholder="T-123456"
+                                        icon={<Receipt size={16} />}
+                                    />
+                                </div>
                                 <button
                                     type="button"
                                     onClick={handleGenerateTicket}
-                                    className="absolute right-3 top-[38px] text-[var(--violet-100)]/40 hover:text-[var(--violet-200)] hover:scale-110 transition-all active:scale-90"
                                     title="Generar ticket aleatorio"
+                                    aria-label="Generar ticket aleatorio"
+                                    className={cn(
+                                        panelToolbarBtnClass('quiet'),
+                                        'h-9 gap-1.5 px-3'
+                                    )}
                                 >
-                                    <RefreshCw size={20} />
+                                    <RefreshCw size={16} aria-hidden />
+                                    <span className="hidden sm:inline">Generar</span>
                                 </button>
-                                <p className='text-sm text-[var(--violet-100)]/50'>Podés generar un número de ticket aleatorio</p>
                             </div>
-                            <Input
-                                label="Monto de la Compra *"
-                                variant="modal"
-                                type="number"
-                                step="0.01"
-                                {...register('com_monto', { valueAsNumber: true })}
-                                error={errors.com_monto?.message}
-                                placeholder="1500.50"
-                                icon={<DollarSign size={16} />}
-                            />
                         </div>
 
-                        {/* Botones */}
-                        <div className={`flex justify-end space-x-4 pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-400 ${isMounted && !isClosing && !showConfirmacion ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}>
-                            <Button
-                                variant="outline"
-                                onClick={handleCloseModal}
-                                disabled={isSubmitting || isLoading}
-                                className="border-[var(--violet-200)] text-[var(--violet-200)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-200)] hover:text-white"
-                            >
-                                Cancelar
-                            </Button>
+                        <Input
+                            label="Monto de la venta *"
+                            variant="desktop"
+                            compact
+                            type="number"
+                            step="0.01"
+                            {...register('com_monto', {
+                                valueAsNumber: true,
+                            })}
+                            error={errors.com_monto?.message}
+                            placeholder="1500.50"
+                            icon={<DollarSign size={16} />}
+                        />
+                    </FlowModalBody>
 
-                            <Button
-                                onClick={handleSubmit(handlePrimerSubmit)}
-                                variant="light"
-                                disabled={isSubmitting || isLoading}
-                            >
-                                {isSubmitting || isLoading ? (
-                                    <div className="flex items-center gap-2">
-                                        <SpinnerLoader />
-                                        Registrando...
-                                    </div>
-                                ) : (
-                                    'Continuar'
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                    <FlowModalFooter>
+                        <button
+                            type="button"
+                            onClick={handleCloseModal}
+                            disabled={busy}
+                            className={panelToolbarBtnClass('quiet')}
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSubmit(handlePrimerSubmit)}
+                            disabled={busy || !canContinue}
+                            className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                        >
+                            {busy ? (
+                                <>
+                                    <SpinnerLoader size="h-4 w-4" color="text-white" />
+                                    Registrando...
+                                </>
+                            ) : (
+                                'Continuar'
+                            )}
+                        </button>
+                    </FlowModalFooter>
+                </FlowModalShell>
+            ) : null}
 
-            {/* Modal de confirmación */}
             <ConfirmacionVentaModal
-                isOpen={showConfirmacion}
-                isMounted={confirmacionModal.isMounted}
-                isClosing={confirmacionModal.isClosing}
+                visibility={{
+                    open: showConfirmacion,
+                    mounted: confirmacionModal.isMounted,
+                    closing: confirmacionModal.isClosing,
+                }}
                 onClose={handleCloseModal}
                 onBack={handleVolverAtras}
                 onConfirm={handleConfirmarVenta}
                 ventaData={ventaDataToConfirm}
-                isLoading={isConfirmandoVenta} // 🆕 Agregar esta prop
+                busy={isConfirmandoVenta}
             />
         </>
     );
 };
 
-export const VentaFormModalContainer: React.FC<VentaFormModalProps> = (props) => {
+export const VentaFormModalContainer: React.FC<VentaFormModalProps> = (
+    props
+) => {
     return <VentaFormModal {...props} />;
 };

@@ -1,18 +1,11 @@
 import React from 'react';
 import { User, Mail, Phone, CreditCard, Calendar, MapPin } from 'lucide-react';
-import Input from './ui/inputs/Input'; 
+import Input from './ui/inputs/Input';
+import SettingsCard from './layouts/encargado/SettingsCard';
+import type { AuthProfileDisplay } from '@/types/auth';
 
 interface ConfiguracionPerfilCardProps {
-    data?: {
-        usu_username: string;
-        usu_mail: string;
-        usu_cel: string;
-        usu_dni: string;
-        cli_nom: string;
-        cli_ape: string;
-        cli_fec_nac: string | null;
-        loc_nom: string;
-    };
+    data?: AuthProfileDisplay;
     isEditing: boolean;
 }
 
@@ -21,21 +14,11 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
     isEditing
 }) => {
     return (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-[var(--violet)] rounded-lg flex items-center justify-center">
-                    <User className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                        Perfil del Encargado
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                        Información personal del responsable
-                    </p>
-                </div>
-            </div>
-
+        <SettingsCard
+            title="Perfil del encargado"
+            subtitle="Información personal del responsable"
+            icon={<User className="size-4" aria-hidden />}
+        >
             <div className="space-y-4">
                 {/* Nombre y Apellido */}
                 <div className="grid grid-cols-2 gap-4">
@@ -75,27 +58,6 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
                             />
                         )}
                     </div>
-                </div>
-
-                {/* Usuario */}
-                <div>
-                    {isEditing ? (
-                        <Input
-                            type="text"
-                            label="Usuario"
-                            icon={<User />}
-                            defaultValue={data?.usu_username}
-                        />
-                    ) : (
-                        <Input
-                            type="text"
-                            label="Usuario"
-                            icon={<User />}
-                            value={`@${data?.usu_username}`}
-                            disabled
-                            readOnly
-                        />
-                    )}
                 </div>
 
                 {/* Email */}
@@ -168,14 +130,14 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
                     {isEditing ? (
                         <Input
                             type="date"
-                            label="Fecha de Nacimiento"
+                            label="Fecha de nacimiento"
                             icon={<Calendar />}
                             defaultValue={data?.cli_fec_nac || ''}
                         />
                     ) : (
                         <Input
                             type="text"
-                            label="Fecha de Nacimiento"
+                            label="Fecha de nacimiento"
                             icon={<Calendar />}
                             value={data?.cli_fec_nac || 'No especificada'}
                             disabled
@@ -205,6 +167,6 @@ export const ConfiguracionPerfilCard: React.FC<ConfiguracionPerfilCardProps> = (
                     )}
                 </div>
             </div>
-        </div>
+        </SettingsCard>
     );
 };

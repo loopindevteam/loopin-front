@@ -1,75 +1,82 @@
 @import "tailwindcss";
 @import "./styles/desktop-layout.css";
+/* Colores: generados por loopin-design-system/scripts/build-web-css.mjs.
+ * No agregar/editar variables de color acá — se edita el script fuente y
+ * se regenera, para que web y el design system no diverjan de nuevo. */
+@import "./styles/tokens.generated.css";
+/* Clases .lp- reales del design system (no la paleta propia de la web:
+ * son las variables --lp-color, --lp-space, etc de loopin-design-system),
+ * empezando por Table (DESIGN.md §10.8). Se importan en este orden porque
+ * lp-table.generated.css consume las custom properties que define
+ * lp-tokens.generated.css. */
+@import "./styles/lp-tokens.generated.css";
+@import "./styles/lp-table.generated.css";
+@import "./styles/lp-badge-alert.generated.css";
+@import "./styles/lp-coupon.generated.css";
 
 :root {
-  --background: #ffffff;
-  --white: #f9f9f9;
-  --white-100: #f4f4f4;
+  --account-status-h: 0px;
+  --plan-banner-h: 0px;
+  --encargado-mobile-nav-h: 0px;
+  --admin-mobile-nav-h: 0px;
+  --encargado-gutter: 1rem;
+}
 
-  --foreground: #171717;
-  --black: #2a2727;
+@media (min-width: 768px) {
+  :root {
+    --encargado-gutter: 2rem;
+  }
+}
 
-  --violet-0: #f2f0fd;
-  --violet-50: #e8e4ff;
-  --violet-100: #c6baff;
-  --violet-200: #8d76fe;
-  --violet: #7b61ff;
+/*
+ * iOS/Android: evita zoom automático al focus si el control tipable
+ * tiene font-size < 16px (p. ej. Tailwind text-sm = 14px).
+ * No bloquea pinch-zoom del viewport.
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
 
-  --rose-50: #f8a5b2;
-  --rose: #ff6b81;
-  --rose-100: #ff8092;
+/*
+ * Foco visible global — DESIGN.md §9.1 (loopin-design-system): un solo
+ * indicador de foco, no un anillo por componente. Se corrigió el alcance
+ * de esta regla después de escribirla: 12 archivos de esta app (inputs,
+ * selects, botones de modales/tablas/landing) ya suprimen el outline
+ * nativo con `outline-none` y arman su propio ring vía `focus-within`.
+ * Como `elemento:focus-visible` tiene más especificidad que una sola
+ * clase de Tailwind, una regla global sobre input/select/textarea/button
+ * hubiera GANADO por encima del ring propio de cada componente — el mismo
+ * doble anillo que se corrigió en loopin-design-system, reintroducido acá
+ * por una regla demasiado amplia. Por eso el alcance queda reducido a los
+ * elementos que hoy no tienen ningún tratamiento propio (link genérico,
+ * [tabindex], <summary>). Button, Input, Select, etc. reciben su propio
+ * foco scopeado a medida que se migran (ver .lp-btn-focus más abajo para
+ * Button) en vez de heredar una regla que puede chocar con un ring que ya
+ * exista en ese componente puntual.
+ */
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
 
-  --skyblue: #a6e3e9;
-
-  --gray-100: #f0f0f0;
-  --gray-200: #d0d0d0;
-  --gray-300: #9f9f9f;
-  --gray-400: #7c7874;
-  --gray-500: #6c6c6c;
-  --gray-600: #4c4c4c;
-  --gray-700: #2c2c2c;
-  --gray-800: #1c1c1c;
-  --gray-900: #0c0c0c;
-  
-
-  --success: #23d691;
-
-  /* Colores adicionales sugeridos */
-  --yellow-100: #fef3c7;
-  --yellow-500: #f59e0b;
-  --green-50: #ecfdf5;
-  --green-100: #d1fae5;
-  --green-400: #34d399;
-  --green-800: #065f46;
-  --red: #fef6f6;
-  --red-50: #fef2f2;
-  --red-100: #fee2e2;
-  --red-400: #f87171;
-  --red-800: #991b1b;
-
-  /* ✅ Success */
-  --success-50: #ecfdf5;
-  --success-100: #d1fae5;
-  --success-400: #34d399;
-  --success-800: #065f46;
-
-  /* ❌ Error */
-  --error-50: #fef2f2;
-  --error-100: #fee2e2;
-  --error-400: #f87171;
-  --error: #d41818;
-
-  /* ⚠️ Warning */
-  --warning-50: #fffbea;
-  --warning-100: #fef3c7;
-  --warning-400: #fbbf24;
-  --warning-800: #92400e;
-
-  /* ℹ️ Info */
-  --info-50: #eff6ff;
-  --info-100: #dbeafe;
-  --info-400: #60a5fa;
-  --info-800: #1e40af;
+/*
+ * Foco de Button (componente compartido): Button.tsx no tenía ningún
+ * outline-none propio, así que no compite con nada — se resuelve acá en
+ * vez de en el global de arriba para no tocar los otros 92 <button> sin
+ * componentizar de la app, algunos de los cuales sí ya definen su propio
+ * ring (ButtonWhp.tsx, AdminDecisionModal.tsx, TablePagination.tsx, entre
+ * otros) y quedan fuera de este paso — no se pueden verificar visualmente
+ * uno por uno en este entorno.
+ */
+.lp-btn-focus:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
 }
 
 @theme inline {
@@ -83,6 +90,17 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -440,6 +458,83 @@ input:-webkit-autofill:active {
 }
 
 @layer utilities {
+  /*
+   * Hero expand height only via collapsed flag (no --hero-p fight = no double jump).
+   * Collapse: ease-out. Expand: ease-in, longer.
+   */
+  [data-hero-expand] {
+    max-height: 40rem;
+    opacity: 1;
+    overflow: hidden;
+    transform: none;
+    transform-origin: top center;
+    will-change: max-height, opacity;
+    backface-visibility: hidden;
+    transition:
+      max-height 420ms ease-in,
+      margin 420ms ease-in,
+      padding 420ms ease-in,
+      opacity 360ms ease-in;
+  }
+
+  [data-hero-collapsed="true"] [data-hero-expand] {
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    transform: none !important;
+    will-change: auto;
+    transition:
+      max-height 280ms ease-out,
+      margin 280ms ease-out,
+      padding 280ms ease-out,
+      opacity 200ms ease-out;
+  }
+
+  /* Collapsed shell: equal vertical padding; kill flex gap to zero-height expand child */
+  [data-hero-collapsed="true"] {
+    gap: 0 !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2rem) !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  /* Pause marquee + skip painting imgs while collapsing / collapsed */
+  [data-hero-busy="true"] .animate-marquee,
+  [data-hero-collapsed="true"] .animate-marquee {
+    animation-play-state: paused !important;
+  }
+
+  [data-hero-busy="true"] [data-hero-expand] img,
+  [data-hero-collapsed="true"] [data-hero-expand] img {
+    visibility: hidden;
+  }
+
+  /* Collapse-only controls (e.g. pts chip): show when hero is collapsed */
+  [data-hero-collapse] {
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border: none;
+    margin: 0;
+    white-space: nowrap;
+    transform: scale(0.92);
+    transition:
+      opacity 220ms ease-out,
+      transform 220ms ease-out,
+      max-width 220ms ease-out;
+  }
+
+  [data-hero-collapsed="true"] [data-hero-collapse] {
+    opacity: 1;
+    max-width: 12rem;
+    pointer-events: auto;
+    margin: revert;
+    transform: scale(1);
+  }
+
   .animate-slide-in-left {
     animation: slideInLeft 0.3s ease-out forwards;
   }
@@ -1127,4 +1222,271 @@ module.exports = {
 .animate-slide-infinite {
   animation: slide-infinite 40s linear infinite;
   will-change: transform;
+}
+
+/* Gradiente animado colores Google (Azul #4285F4, Rojo #EA4335, Amarillo #FBBC05, Verde #34A853) */
+@keyframes googleGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-google-gradient {
+  animation: googleGradient 6s ease infinite;
+}
+
+/* Modal cupón — controles sobre superficie clara (FlowModalShell) */
+.cupon-modal-product-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: min(16rem, 42vw);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--lp-color-text);
+  background: var(--lp-color-surface-subtle);
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.cupon-modal-benefit-switch {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 5px;
+  padding: 3px;
+  border-radius: var(--lp-radius-md);
+  background: var(--lp-color-surface-subtle);
+  border: 1px solid var(--lp-color-border);
+}
+
+.cupon-modal-benefit-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--lp-color-text-secondary);
+  border-radius: calc(var(--lp-radius-md) - 2px);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.cupon-modal-benefit-switch button:hover {
+  background: var(--lp-color-surface);
+  color: var(--lp-color-text);
+}
+
+.cupon-modal-benefit-switch button.is-active {
+  background: var(--lp-color-surface-raised);
+  color: var(--lp-color-text);
+  box-shadow: var(--lp-shadow-sm);
+  border: 1px solid var(--lp-color-border);
+}
+
+.cupon-modal-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--lp-radius-md);
+  border: 1px solid var(--lp-color-border);
+  color: var(--lp-color-text);
+  background: var(--lp-color-surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cupon-modal-tile:hover {
+  border-color: var(--lp-color-action-primary);
+  background: var(--lp-color-surface-subtle);
+}
+
+.cupon-modal-tile.is-selected {
+  border-color: var(--lp-color-action-primary);
+  background: var(--lp-color-action-secondary);
+  color: var(--lp-color-action-on-secondary);
+}
+
+.cupon-modal-tile.is-other.is-selected {
+  border-color: var(--lp-color-warning);
+  background: var(--lp-color-warning-surface);
+  color: var(--lp-color-warning);
+}
+
+.cupon-modal-section-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lp-color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.cupon-modal-other-panel {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lp-color-border);
+}
+
+.cupon-modal-nx1-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.cupon-modal-datetime input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  filter: none;
+}
+
+.cupon-modal-nx1-suffix {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lp-color-text);
+  line-height: 1;
+}
+
+.cupon-modal-hint-muted {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--lp-color-text-secondary);
+  max-width: none;
+}
+
+/* Landing: shell RSC visible until client GSAP layer mounts */
+html.landing-client-active .landing-static-shell {
+  display: none;
+}
+
+html:not(.landing-client-active) .landing-static-shell + * {
+  display: none;
+}
+
+/* Custom GSAP cursor (desktop / fine pointer only) */
+.loopin-custom-cursor {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+@media (min-width: 768px) {
+  .loopin-custom-cursor.is-active {
+    display: block;
+  }
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
+/* RD-5: utilidades compartidas (antes styled-jsx) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float-gentle {
+  animation: float-gentle 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes modal-slide-up {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modal-slide-down {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(30px) scale(0.95); }
+}
+.animate-fade-in { animation: modal-fade-in 0.3s ease-out; }
+.animate-fade-out { animation: modal-fade-out 0.3s ease-out; }
+.animate-slide-up { animation: modal-slide-up 0.3s ease-out; }
+.animate-slide-down { animation: modal-slide-down 0.3s ease-out; }
+
+@keyframes whp-bounce-in {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.05); }
+  70% { transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes whp-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+  70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+@keyframes whp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes whp-tooltip-slide {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.whatsapp-button {
+  animation: whp-bounce-in 0.6s ease-out;
+  transition: all 0.3s ease;
+}
+.whatsapp-button:hover { transform: scale(1.1); }
+.whatsapp-button.floating {
+  animation: whp-bounce-in 0.6s ease-out, whp-float 3s ease-in-out infinite 1s;
+}
+.whatsapp-button.pulsing {
+  animation: whp-bounce-in 0.6s ease-out, whp-pulse-ring 2s infinite 1s;
+}
+.tooltip-animation { animation: whp-tooltip-slide 0.3s ease-out; }
+.loading-spinner {
+  border: 2px solid #ffffff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

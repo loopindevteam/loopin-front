@@ -4,8 +4,13 @@ import React, { useRef, useEffect } from "react";
 import { Repeat, BarChart3, TrendingUp } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    scrollRevealStart,
+    SCROLL_REVEAL,
+} from "./hooks/scrollReveal";
 
-// Register ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
 // --- Reusable VisualSquare Component ---
@@ -112,6 +117,33 @@ const VisualSquare: React.FC<VisualSquareProps> = ({
 
 // --- Main Beneficios Component ---
 
+const BENEFITS_DATA = [
+    {
+        title: "Clientes que vuelven con más frecuencia",
+        description: "Aumentá la frecuencia de visitas: convertí compras aisladas en clientes habituales gracias a las recompensas. Un buen programa de fidelización logra que cada cliente vuelva y compre más.",
+        icon: Repeat,
+        variant: "violet" as const,
+    },
+    {
+        title: "Datos valiosos para tu negocio",
+        description: "Accedé a estadísticas de consumo, comportamiento y preferencias para tomar mejores decisiones. Conocé quiénes vuelven, con qué frecuencia y qué prefieren comprar.",
+        icon: BarChart3,
+        variant: "rose" as const,
+    },
+    {
+        title: "Más ingresos y ventas",
+        description: "Generá más ingresos potenciando la lealtad. Con Loopin, más clientes fieles se traducen en tickets más altos y más ventas.",
+        icon: TrendingUp,
+        variant: "violet" as const,
+    },
+    {
+        title: "Clientes más felices y fidelizados",
+        description: "Tus clientes también obtienen valor: acumulan puntos en cada compra, reciben regalos en su cumpleaños, descuentos personalizados y sorpresas exclusivas. Esto los motiva a elegirte sobre la competencia y genera una conexión emocional con tu marca. Vos elegís qué darle a tus clientes.",
+        variant: "image" as const,
+        imageSrc: "/imgs/cliente.jpg"
+    }
+] ;
+
 const Beneficios = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
     const headerTitleRef = useRef<HTMLHeadingElement>(null);
@@ -119,76 +151,39 @@ const Beneficios = () => {
     const contentRef = useRef<HTMLDivElement>(null);
     const benefitRowRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-    const benefitsData = [
-        {
-            title: "Clientes que vuelven con más frecuencia",
-            description: "Aumentá la frecuencia de visitas: convertí compras aisladas en clientes habituales gracias a las recompensas. Un buen programa de fidelización logra que cada cliente vuelva y compre más.",
-            icon: Repeat,
-            variant: "violet" as const,
-        },
-        {
-            title: "Datos valiosos para tu negocio",
-            description: "Accedé a estadísticas de consumo, comportamiento y preferencias para tomar mejores decisiones. Conocé quiénes vuelven, con qué frecuencia y qué prefieren comprar.",
-            icon: BarChart3,
-            variant: "rose" as const,
-        },
-        {
-            title: "Más ingresos y ventas",
-            description: "Generá más ingresos potenciando la lealtad. Con Loopin, más clientes fieles se traducen en tickets más altos y más ventas.",
-            icon: TrendingUp,
-            variant: "violet" as const,
-        },
-        {
-            // Secondary Block Integrated
-            title: "Clientes más felices y fidelizados",
-            description: "Tus clientes también obtienen valor: acumulan puntos en cada compra, reciben regalos en su cumpleaños, descuentos personalizados y sorpresas exclusivas. Esto los motiva a elegirte sobre la competencia y genera una conexión emocional con tu marca. Vos elegís qué darle a tus clientes.",
-            variant: "image" as const,
-            imageSrc: "/imgs/cliente.jpg"
-        }
-    ];
-
     useEffect(() => {
+        if (prefersReducedMotion()) return;
+
         const ctx = gsap.context(() => {
-            // Establecer estados iniciales del header
             gsap.set([headerTitleRef.current, headerParagraphRef.current], {
                 opacity: 0,
                 y: 20
             });
 
-            // Timeline para el header
             const headerTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 85%",
-                    once: true,
-                    toggleActions: "play none none none"
-                }
+                scrollTrigger: onceInViewTrigger(sectionRef.current),
             });
 
-            // Animación del título del header
             headerTimeline.to(headerTitleRef.current, {
                 y: 0,
                 opacity: 1,
-                duration: 0.7,
+                duration: SCROLL_REVEAL.duration,
                 ease: "power2.out"
             }, 0);
 
-            // Animación del párrafo del header
             headerTimeline.to(headerParagraphRef.current, {
                 y: 0,
                 opacity: 1,
-                duration: 0.6,
+                duration: SCROLL_REVEAL.durationShort,
                 ease: "power2.out"
-            }, 0.2);
+            }, 0.28);
 
-            // Cada fila tiene su propio ScrollTrigger para aparecer con scroll
             benefitRowRefs.current.forEach((rowRef, index) => {
                 if (!rowRef) return;
 
                 const visualCell = rowRef.querySelector('.benefit-visual') as HTMLElement;
                 const textCell = rowRef.querySelector('.benefit-text') as HTMLElement;
 
-                // Estado inicial de cada fila
                 if (visualCell) {
                     gsap.set(visualCell, {
                         x: index % 2 === 0 ? -50 : 50,
@@ -204,35 +199,32 @@ const Beneficios = () => {
                     });
                 }
 
-                // Timeline individual para cada fila que se activa con scroll
                 const rowTimeline = gsap.timeline({
                     scrollTrigger: {
                         trigger: rowRef,
-                        start: "top 80%", // Se activa cuando la fila está al 80% del viewport
+                        start: scrollRevealStart(),
                         once: true,
                         toggleActions: "play none none none"
                     }
                 });
 
-                // Animación de la celda visual
                 if (visualCell) {
                     rowTimeline.to(visualCell, {
                         x: 0,
                         opacity: 1,
                         scale: 1,
-                        duration: 0.7,
+                        duration: SCROLL_REVEAL.duration,
                         ease: "power2.out"
                     }, 0);
                 }
 
-                // Animación de la celda de texto (ligeramente después)
                 if (textCell) {
                     rowTimeline.to(textCell, {
                         x: 0,
                         opacity: 1,
-                        duration: 0.6,
+                        duration: SCROLL_REVEAL.durationShort,
                         ease: "power2.out"
-                    }, 0.1); // Pequeño delay para efecto cascada
+                    }, 0.18);
                 }
             });
 
@@ -281,7 +273,7 @@ const Beneficios = () => {
                     <div ref={contentRef} className="flex flex-col gap-16 md:gap-24">
 
 
-                        {benefitsData.map((item, index) => {
+                        {BENEFITS_DATA.map((item, index) => {
                             const isEvenRow = index % 2 !== 0;
 
                             // Visual Cell Classes
@@ -290,7 +282,7 @@ const Beneficios = () => {
 
                             return (
                                 <div
-                                    key={index}
+                                    key={item.title}
                                     ref={(el) => {
                                         benefitRowRefs.current[index] = el;
                                     }}

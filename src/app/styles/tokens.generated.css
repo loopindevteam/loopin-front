@@ -1,0 +1,61 @@
+/* GENERADO por loopin-design-system/scripts/build-web-css.mjs — no editar a mano.
+ * Fuente: este mismo script (los valores con equivalente exacto en
+ * foundations/tokens.json apuntan a ese primitivo, ver WEB_PALETTE).
+ * Para cambiar un valor, editar build-web-css.mjs y volver a correr.
+ */
+
+:root {
+  --background: #ffffff;
+  --white: #f9f9f9;
+  --white-100: #f4f4f4;
+  --foreground: #171717;
+  --black: #2a2727;
+  --violet-0: #f5f2ff;
+  --violet-50: #ece7ff;
+  --violet-100: #b9a8ff;
+  --violet-200: #9580ff;
+  --violet: #6847f1;
+  --violet-600: #6847f1;
+  --rose-50: #f8a5b2;
+  --rose: #ff6b81;
+  --rose-100: #ff8092;
+  --skyblue: #a6e3e9;
+  --gray-100: #f0f0f0;
+  --gray-200: #d0d0d0;
+  --gray-300: #9f9f9f;
+  --gray-400: #7c7874;
+  --gray-500: #6c6c6c;
+  --gray-600: #4c4c4c;
+  --gray-700: #2c2c2c;
+  --gray-800: #1c1c1c;
+  --gray-900: #0c0c0c;
+  --success: #23d691;
+  --yellow-100: #fef3c7;
+  --yellow-500: #f59e0b;
+  --green-50: #ecfbf5;
+  --green-100: #d2f5e6;
+  --green-400: #34d399;
+  --green-800: #065f46;
+  --red: #fef6f6;
+  --red-50: #fff1f3;
+  --red-100: #ffe0e6;
+  --red-400: #f87171;
+  --red-800: #991b1b;
+  --success-50: #ecfbf5;
+  --success-100: #d2f5e6;
+  --success-400: #34d399;
+  --success-800: #065f46;
+  --error-50: #fff1f3;
+  --error-100: #ffe0e6;
+  --error-400: #f87171;
+  --error: #d41818;
+  --error-800: #991b1b;
+  --warning-50: #fff8e7;
+  --warning-100: #ffedbd;
+  --warning-400: #fbbf24;
+  --warning-800: #92400e;
+  --info-50: #eef5ff;
+  --info-100: #dceaff;
+  --info-400: #60a5fa;
+  --info-800: #1e40af;
+}

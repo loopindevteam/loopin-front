@@ -1,4 +1,3 @@
-import { getAllCodigos } from "@/api/codigosFetch";
 import { CodigoCliente } from "@/types/codigos"; 
 import { Product } from "@/types/product";
 import { create } from "zustand";

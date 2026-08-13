@@ -3,10 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { HistorialItem, TarjetaService } from '../services/tarjeta.service';
 import { URI_API } from "@/data/utils";
 import { getTipoTransaccion } from '@/utils/utils';
+import { GC_HISTORIAL, STALE_HISTORIAL } from '@/lib/react-query/queryConfig';
+import { useInitialData } from '@/lib/client/InitialDataContext';
 
 export interface UseHistorialTarjetaConfig {
     enabled?: boolean;
     tarjetaId?: number;
+    initialHistorial?: HistorialItem[];
 }
 
 export interface UseHistorialTarjetaReturn {
@@ -24,8 +27,12 @@ export interface UseHistorialTarjetaReturn {
 export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): UseHistorialTarjetaReturn => {
     const {
         enabled = true,
-        tarjetaId
+        tarjetaId,
+        initialHistorial: initialHistorialProp,
     } = config;
+    const clientInitial = useInitialData();
+    const initialHistorial =
+        initialHistorialProp ?? clientInitial?.historialTarjeta;
 
     const tarjetaService = useMemo(
         () => new TarjetaService(URI_API),
@@ -44,14 +51,17 @@ export const useHistorialTarjeta = (config: UseHistorialTarjetaConfig = {}): Use
             return await tarjetaService.getHistorialTarjeta(tarjetaId);
         },
         enabled: enabled && !!tarjetaId,
-        staleTime: 2 * 60 * 1000, // 2 minutos
-        gcTime: 5 * 60 * 1000,    // 5 minutos
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        staleTime: STALE_HISTORIAL,
+        gcTime: GC_HISTORIAL,
+        initialData: initialHistorial
+            ? { historial_tarjeta: initialHistorial, mensaje: '' }
+            : undefined,
     });
 
-    const historial = response?.historial_tarjeta || [];
+    const historial = useMemo(
+        () => response?.historial_tarjeta || [],
+        [response?.historial_tarjeta]
+    );
 
     const refresh = useCallback(async () => {
         await refetch();

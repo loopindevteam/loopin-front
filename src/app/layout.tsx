@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./provider";
-import InitialLoadingScreen from "@/components/ui/InitialLoadingScreen";
 
 // Configuración del viewport básica
 export const viewport: Viewport = {
@@ -18,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Loopin - Plataforma de Fidelización para Comercios | Sistema de Puntos",
+  title: "Loopin - Plataforma de fidelización para comercios | Sistema de puntos",
   description: "Loopin conecta comercios con clientes recompensando cada compra. Sistema de fidelización simple y efectivo. Más ventas, clientes que vuelven. ¡Sumate ya!",
   keywords: [
     "fidelización de clientes",
@@ -56,7 +55,7 @@ export const metadata: Metadata = {
         url: "/logos/isologo.svg",
         width: 1200,
         height: 630,
-        alt: "Loopin - Sistema de Fidelización",
+        alt: "Loopin - Sistema de fidelización",
       },
     ],
     locale: "es_AR",
@@ -64,7 +63,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loopin - Sistema de Fidelización para Comercios",
+    title: "Loopin - Sistema de fidelización para comercios",
     description: "Conectamos comercios con clientes recompensando cada compra. ¡Sumate a la revolución del canje!",
     images: ["/imgs/twitter-image.png"],
     creator: "@loopin_ar",
@@ -109,33 +108,38 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <head>
-        {/* Preload critical resources */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} antialiased font-sans`}
       >
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-8E1LVW7W6M"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-8E1LVW7W6M');
-          `}
-        </Script>
+        <GoogleAnalytics gaId="G-8E1LVW7W6M" />
         <Providers>
-          <AuthProvider>
-            <InitialLoadingScreen />
+            <AuthProvider>
             <Toaster
               position="top-right"
+              containerStyle={{ zIndex: 100000 }}
               toastOptions={{
-                style: { zIndex: 99999 }
+                duration: 4000,
+                style: {
+                  zIndex: 100000,
+                  background: "var(--white)",
+                  color: "var(--black)",
+                  borderRadius: "0.75rem",
+                  padding: "0.75rem 1rem",
+                  fontSize: "0.875rem",
+                  boxShadow: "0 10px 30px -10px rgba(42, 39, 39, 0.25)",
+                },
+                success: {
+                  iconTheme: { primary: "var(--success)", secondary: "var(--white)" },
+                  style: { borderInlineStart: "3px solid var(--success)" },
+                },
+                error: {
+                  duration: 5000,
+                  iconTheme: { primary: "var(--error)", secondary: "var(--white)" },
+                  style: { borderInlineStart: "3px solid var(--error)" },
+                },
+                loading: {
+                  iconTheme: { primary: "var(--violet)", secondary: "var(--white)" },
+                },
               }}
             />
             {children}

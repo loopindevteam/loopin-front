@@ -1,26 +1,34 @@
-// hooks/useMediaQuery.ts
 "use client";
-import { useMediaQuery } from 'react-responsive'; 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-export const useIsDesktop = () => {
-  const [isClient, setIsClient] = useState(false);
-  const isDesktop = useMediaQuery({ minWidth: 768 });
+function subscribe(onStoreChange: () => void) {
+    onStoreChange();
+    return () => {};
+}
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+function getClientSnapshot() {
+    return true;
+}
 
-  return isClient ? isDesktop : false;
-};
+function getServerSnapshot() {
+    return false;
+}
 
-export const useIsMobile = () => {
-  const [isClient, setIsClient] = useState(false);
-  const isMobile = useMediaQuery({ maxWidth: 767 });
+function useIsClient() {
+    return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+}
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+export function useMediaQuery(query: string) {
+    const isClient = useIsClient();
 
-  return isClient ? isMobile : true; // Default to mobile durante SSR
-};
+    return useSyncExternalStore(
+        (onStoreChange) => {
+            if (typeof window === 'undefined') return () => {};
+            const media = window.matchMedia(query);
+            media.addEventListener('change', onStoreChange);
+            return () => media.removeEventListener('change', onStoreChange);
+        },
+        () => (isClient ? window.matchMedia(query).matches : false),
+        () => false
+    );
+}

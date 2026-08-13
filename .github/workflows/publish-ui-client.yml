@@ -1,0 +1,48 @@
+name: Publish @joapozzo/ui-client
+
+# Workflow aislado del CI principal (ci.yml usa npm; este paquete usa
+# pnpm a propósito, ver plan de migración). Se dispara con un tag
+# ui-client-v* para versionar el paquete independientemente de los
+# releases de la app.
+on:
+  push:
+    tags:
+      - "ui-client-v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@joapozzo"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build design-tokens
+        run: pnpm --filter @joapozzo/design-tokens build
+
+      - name: Build ui-client
+        run: pnpm --filter @joapozzo/ui-client build
+
+      - name: Publish design-tokens
+        run: pnpm --filter @joapozzo/design-tokens publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish ui-client
+        run: pnpm --filter @joapozzo/ui-client publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

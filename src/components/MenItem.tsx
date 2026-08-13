@@ -1,5 +1,7 @@
+import type { EncargadoMenuItem } from "@/types/menu";
+
 interface MenuItemsProps {
-    item: object | any;
+    item: EncargadoMenuItem;
     isActive: boolean;
     onClick: (id: string) => void;
     isExpanded: boolean;
@@ -8,7 +10,7 @@ interface MenuItemsProps {
 const MenuItem = ({ item, isActive, onClick, isExpanded }: MenuItemsProps) => {
     return (
         <>
-            <button
+            <button type="button"
                 onClick={() => onClick(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${isActive
                     ? "bg-white text-[var(--violet)] shadow-lg"
@@ -32,7 +34,7 @@ const MenuItem = ({ item, isActive, onClick, isExpanded }: MenuItemsProps) => {
                             )}
                         </div>
 
-                        {item.badge && (
+                        {item.badge !== undefined && (
                             <div className={`px-2 py-1 text-xs font-bold rounded-full text-white ${item.badgeColor || 'bg-[var(--violet)]'
                                 }`}>
                                 {item.badge}

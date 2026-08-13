@@ -1,177 +1,93 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
+import React, { useLayoutEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import {
+    AuthShell,
+    useAuthFrame,
+    type AuthFrameMeta,
+} from "@/components/auth/AuthFrame";
+import {
+    DEFAULT_BRAND_EYEBROW,
+    DEFAULT_BRAND_HEADLINE,
+    type BrandHeadlineSegment,
+} from "@/components/auth/authBrandCopy";
 
-interface AuthLayoutProps {
+export type AuthLayoutProps = {
     children: React.ReactNode;
-    // Mobile top content
     mobileTitle: string;
     mobileSubtitle?: string;
-    // Desktop sidebar
     desktopTitle: string;
     desktopSubtitle?: string;
-    // Navigation
+    /** Eyebrow del panel de marca (desktop). */
+    brandEyebrow?: string;
+    /** Headline del panel de marca (desktop), por segmentos light/bold. */
+    brandHeadline?: BrandHeadlineSegment[];
+    /** YouTube id for the left brand panel (desktop/tablet). */
+    brandVideoId?: string;
     onBackToHome?: () => void;
-    // Background variant
-    backgroundVariant?: "gradient" | "light" | "dark" | "transparent";
-}
+};
 
-export function AuthLayout({ 
+/**
+ * Cabecera + form de auth.
+ * Si hay AuthFrameProvider (p.ej. layout de `(login)`), solo registra el meta
+ * y renderiza el form: el chrome (logo/fondo/panel) no se remonta.
+ * Fuera del frame (forgot-password, onboarding) monta AuthShell completo.
+ */
+export function AuthLayout({
     children,
     mobileTitle,
     mobileSubtitle,
     desktopTitle,
     desktopSubtitle,
+    brandEyebrow = DEFAULT_BRAND_EYEBROW,
+    brandHeadline = DEFAULT_BRAND_HEADLINE,
+    brandVideoId,
     onBackToHome,
-    backgroundVariant = "gradient",
 }: AuthLayoutProps) {
     const router = useRouter();
-    
-    const handleBackToHome = () => {
-        if (onBackToHome) {
-            onBackToHome();
-        } else {
-            router.push('/');
-        }
-    };
+    const frame = useAuthFrame();
 
-    const getBackgroundClasses = () => {
-        switch (backgroundVariant) {
-            case "gradient":
-                return "bg-gradient-to-br from-[#e8e4ff] via-white to-[#f8a5b2]";
-            case "dark":
-                return "bg-[#2a2727]";
-            case "light":
-                return "bg-white";
-            case "transparent":
-            default:
-                return "bg-transparent";
-        }
-    };
-
-    return (
-        <div className={`min-h-screen ${getBackgroundClasses()}`}>
-            {/* Mobile Layout - Misma jerarquía que desktop */}
-            <div className="lg:hidden w-full min-h-screen flex flex-col items-center justify-center p-6">
-                <div className="w-full max-w-md flex flex-col items-center justify-center">
-                    {/* Logo */}
-                    <div className="flex items-center justify-center mb-6">
-                        <Image
-                            src="/logos/logo.svg"
-                            alt="Logo Loopin"
-                            className="h-8 w-auto"
-                            width={120}
-                            height={40}
-                        />
-                    </div>
-
-                    {/* Título */}
-                    <h1 className="text-2xl font-semibold text-[var(--violet)] mb-2 text-center">
-                        {mobileTitle}
-                    </h1>
-
-                    {/* Subtítulo */}
-                    {mobileSubtitle && (
-                        <p className="text-sm text-gray-600 mb-8 text-center">
-                            {mobileSubtitle}
-                        </p>
-                    )}
-
-                    {/* Body con inputs */}
-                    <div className="w-full">
-                        {children}
-                    </div>
-
-                    {/* Footer con botón de volver */}
-                    <div className="w-full flex justify-center mt-6">
-                        <button
-                            onClick={handleBackToHome}
-                            className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
-                        >
-                            <ArrowLeft size={14} />
-                            Volver al inicio
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Desktop Layout */}
-            <div className="hidden lg:flex lg:items-center lg:justify-center lg:w-full lg:h-screen lg:p-8">
-                <motion.div 
-                    className="w-full max-w-lg flex flex-col items-center justify-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                >
-                    {/* Logo */}
-                    <motion.div 
-                        className="flex items-center justify-center mb-6"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.4, delay: 0.1 }}
-                    >
-                        <Image
-                            src="/logos/logo.svg"
-                            alt="Logo Loopin"
-                            className="h-8 w-auto"
-                            width={120}
-                            height={40}
-                        />
-                    </motion.div>
-
-                    {/* Título */}
-                    <motion.h1 
-                        className="text-2xl font-semibold text-[var(--violet)] mb-2 text-center"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.2 }}
-                    >
-                        {desktopTitle}
-                    </motion.h1>
-
-                    {/* Subtítulo */}
-                    {desktopSubtitle && (
-                        <motion.p 
-                            className="text-sm text-gray-600 mb-8 text-center"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.4, delay: 0.3 }}
-                        >
-                            {desktopSubtitle}
-                        </motion.p>
-                    )}
-
-                    {/* Body con inputs */}
-                    <motion.div 
-                        className="w-full"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.4 }}
-                    >
-                        {children}
-                    </motion.div>
-
-                    {/* Footer con botón de volver */}
-                    <motion.div 
-                        className="w-full flex justify-center mt-6"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.4, delay: 0.5 }}
-                    >
-                        <button
-                            onClick={handleBackToHome}
-                            className="inline-flex items-center text-gray-500 hover:text-[var(--violet)] transition-colors text-xs gap-1"
-                        >
-                            <ArrowLeft size={14} />
-                            Volver al inicio
-                        </button>
-                    </motion.div>
-                </motion.div>
-            </div>
-        </div>
+    const handleBackToHome = useMemo(
+        () =>
+            onBackToHome ??
+            (() => {
+                router.push("/");
+            }),
+        [onBackToHome, router],
     );
+
+    const meta: AuthFrameMeta = useMemo(
+        () => ({
+            mobileTitle,
+            mobileSubtitle,
+            desktopTitle,
+            desktopSubtitle,
+            brandEyebrow,
+            brandHeadline,
+            brandVideoId,
+            onBackToHome: handleBackToHome,
+        }),
+        [
+            mobileTitle,
+            mobileSubtitle,
+            desktopTitle,
+            desktopSubtitle,
+            brandEyebrow,
+            brandHeadline,
+            brandVideoId,
+            handleBackToHome,
+        ],
+    );
+
+    useLayoutEffect(() => {
+        if (!frame) return;
+        frame.setMeta(meta);
+    }, [frame, meta]);
+
+    if (frame) {
+        return <>{children}</>;
+    }
+
+    return <AuthShell meta={meta}>{children}</AuthShell>;
 }

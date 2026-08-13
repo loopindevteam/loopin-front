@@ -1,158 +1,145 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Camera, Upload } from 'lucide-react';
-import Button from './ui/buttons/Button';
+import InfoPopupButton from './ui/InfoPopupButton';
+import SettingsCard from './layouts/encargado/SettingsCard';
 import { useToast } from '@/hooks/useToast';
 import { SafeImage } from './ui/SafeImage';
+import { IMAGE_SIZES } from '@/lib/next-image/imageSizes';
 import { useSucursalEncargado } from '@/hooks/useSucursaEncargado';
+import { logger } from '@/utils/logger';
+import { getErrorMessage } from '@/types/api-error';
+import { resolveImageModerationErrorMessage } from '@/lib/business/images/resolveImageModerationErrorMessage';
+import { validateLogoFile } from '@/utils/imageUrl';
+import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface ConfiguracionLogoCardProps {
     nombre: string | undefined;
     logoUrl: string | undefined;
 }
 
+const LOGO_REQUIREMENTS = [
+    'Formato: PNG únicamente',
+    'Tamaño recomendado: 300×300 px',
+    'Fondo transparente preferible',
+    'Máximo 2 MB de tamaño',
+] as const;
+
 export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
     logoUrl,
-    nombre
+    nombre,
 }) => {
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const fileInputId = React.useId();
     const [isUploading, setIsUploading] = useState(false);
-    const { updateSucursalPhoto, refresh, isUpdatingPhoto } = useSucursalEncargado({});
+    const { updateSucursalPhoto, isUpdatingPhoto } = useSucursalEncargado({});
     const { showToast } = useToast();
-
-    const validateFile = (file: File): string | null => {
-        // Solo PNG
-        if (file.type !== 'image/png') {
-            return 'Solo se permiten archivos PNG';
-        }
-
-        // Máximo 2MB
-        if (file.size > 2 * 1024 * 1024) {
-            return 'El archivo debe ser menor a 2MB';
-        }
-
-        return null;
-    };
-
-    const handleLogoChange = () => {
-        fileInputRef.current?.click();
-    };
 
     const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
-        // Validar archivo
-        const validationError = validateFile(file);
+        const validationError = validateLogoFile(file);
         if (validationError) {
             showToast(validationError, 'error');
+            event.target.value = '';
             return;
         }
 
         setIsUploading(true);
 
         try {
-            // ✅ MEJORA: La mutación ya maneja la invalidación automáticamente
             const response = await updateSucursalPhoto(file);
-            
             showToast(response.mensaje || 'Logo actualizado exitosamente', 'success');
-            
-            // ✅ OPCIONAL: El refresh ya no es necesario porque la mutación invalida automáticamente
-            // pero lo mantenemos por seguridad
-            await refresh();
-            
-        } catch (error: any) {
-            console.error('Error updating logo:', error);
+        } catch (error: unknown) {
+            logger.error('Error updating logo', error, { category: 'api' });
             showToast(
-                error.message || 'Error al actualizar el logo',
+                resolveImageModerationErrorMessage(error) ??
+                    getErrorMessage(error, 'Error al actualizar el logo'),
                 'error'
             );
         } finally {
             setIsUploading(false);
-            // Limpiar el input para permitir seleccionar el mismo archivo otra vez
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
-            window.location.reload();
+            event.target.value = '';
         }
     };
 
-    // ✅ MEJORA: Usar isUpdatingPhoto del hook en lugar del estado local
     const isLoading = isUploading || isUpdatingPhoto;
 
     return (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-[var(--violet-200)] rounded-lg flex items-center justify-center">
-                    <Camera className="w-5 h-5 text-white" />
+        <SettingsCard
+            title="Logo del comercio"
+            subtitle="Imagen principal de tu establecimiento"
+            icon={<Camera className="size-4" aria-hidden />}
+            headerAction={
+                <InfoPopupButton
+                    title="Requisitos para el logo"
+                    triggerLabel="Ver requisitos del logo"
+                >
+                    <ul className="space-y-2">
+                        {LOGO_REQUIREMENTS.map((item) => (
+                            <li key={item} className="flex gap-2">
+                                <span
+                                    className="text-[var(--lp-color-text-secondary)]"
+                                    aria-hidden
+                                >
+                                    •
+                                </span>
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </InfoPopupButton>
+            }
+        >
+            <div className="flex w-full flex-col items-stretch gap-3">
+                <div
+                    className={cn(
+                        'flex items-center justify-center border border-dashed border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3',
+                        PANEL_CONTROL_RADIUS
+                    )}
+                >
+                    {logoUrl ? (
+                        <SafeImage
+                            src={logoUrl}
+                            alt="Logo del comercio"
+                            className="h-[120px] w-[120px] object-contain"
+                            width={120}
+                            height={120}
+                            sizes={IMAGE_SIZES.configLogoPreview}
+                            fallbackText={nombre?.slice(0, 3)}
+                            key={logoUrl}
+                        />
+                    ) : (
+                        <div className="flex h-[120px] w-[120px] flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
+                            <Camera className="mb-1 size-7" />
+                            <span className="text-xs">Sin logo</span>
+                        </div>
+                    )}
                 </div>
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                        Logo del Comercio
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                        Imagen principal de tu establecimiento
-                    </p>
-                </div>
+
+                {/* label + sr-only: iOS Safari ignora .click() en input[type=file] con display:none */}
+                <label
+                    htmlFor={fileInputId}
+                    className={cn(
+                        panelToolbarBtnClass('primary'),
+                        'w-full cursor-pointer gap-1.5',
+                        isLoading && 'pointer-events-none opacity-50'
+                    )}
+                    aria-disabled={isLoading}
+                >
+                    <Upload className="size-4" aria-hidden />
+                    {isLoading ? 'Subiendo...' : 'Cambiar logo'}
+                </label>
+                <input
+                    id={fileInputId}
+                    type="file"
+                    accept="image/png"
+                    disabled={isLoading}
+                    onChange={handleFileSelect}
+                    className="sr-only"
+                    aria-label="Subir logo del comercio"
+                />
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Lado izquierdo - Imagen y botón */}
-                <div className="space-y-4">
-                    {/* Vista previa del logo actual */}
-                    <div className="w-full bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
-                        {logoUrl ? (
-                            <SafeImage
-                                src={logoUrl}
-                                alt="Logo del Comercio"
-                                className="object-contain max-w-[100px] max-h-[120px]"
-                                width={120}
-                                height={100}
-                                fallbackText={nombre?.slice(0, 3)}
-                                // ✅ MEJORA: Forzar recarga de imagen con timestamp
-                                key={logoUrl + Date.now()}
-                            />
-                        ) : (
-                            <div className="text-center text-gray-400">
-                                <Camera className="w-8 h-8 mx-auto mb-2" />
-                                <span className="text-sm">Sin logo</span>
-                            </div>
-                        )}
-                    </div>
-
-                    <Button
-                        onClick={handleLogoChange}
-                        disabled={isLoading}
-                        className="flex items-center w-full justify-center"
-                    >
-                        <Upload className="w-4 h-4 mr-2" />
-                        {isLoading ? 'Subiendo...' : 'Cambiar Logo'}
-                    </Button>
-
-                    {/* Input de archivo oculto */}
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/png"
-                        onChange={handleFileSelect}
-                        className="hidden"
-                    />
-                </div>
-
-                {/* Lado derecho - Requisitos */}
-                <div className="flex flex-col justify-beetwen h-full">
-                    <div className="bg-violet-200 border border-violet-300 rounded-lg p-4">
-                        <h4 className="text-sm font-medium text-violet-900 mb-3">
-                            Requisitos para el logo:
-                        </h4>
-                        <ul className="text-sm text-violet-800 space-y-2">
-                            <li>• Formato: PNG únicamente</li>
-                            <li>• Tamaño recomendado: 300x300px</li>
-                            <li>• Fondo transparente preferible</li>
-                            <li>• Máximo 2MB de tamaño</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </SettingsCard>
     );
 };

@@ -1,5 +1,6 @@
+import SpinnerLoader from "./ui/SpinerLoader";
+
+/** @deprecated Prefer SpinnerLoader directly. Kept as a thin wrapper for existing call sites. */
 export default function SpinnerButton() {
-    return (
-        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-    )
+    return <SpinnerLoader size="h-4 w-4" />;
 }

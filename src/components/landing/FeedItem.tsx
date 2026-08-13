@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ShoppingBag, Gift } from "lucide-react";
 
 interface FeedItemProps {
@@ -33,7 +33,7 @@ const FeedItem = ({
           <div className="text-[10px] text-[var(--gray-400)]">{price}</div>
         </div>
         <div className="text-[10px] font-bold text-[var(--violet)] shrink-0">{points}</div>
-        <motion.button
+        <m.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           animate={shouldAnimate ? {
@@ -55,7 +55,7 @@ const FeedItem = ({
           className="px-3 py-1 rounded-full text-[10px] font-bold transition-all shrink-0 whitespace-nowrap"
         >
           Comprar
-        </motion.button>
+        </m.button>
       </div>
     );
   }
@@ -71,7 +71,7 @@ const FeedItem = ({
           <div className="text-xs font-semibold text-[var(--black)] mb-0.5 truncate">{name}</div>
           <div className="text-[10px] text-[var(--gray-400)]">{price}</div>
         </div>
-        <motion.button
+        <m.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           animate={{
@@ -88,7 +88,7 @@ const FeedItem = ({
           className="px-3 py-1 bg-[var(--rose)] text-white text-[10px] font-bold rounded-full transition-all shrink-0 whitespace-nowrap"
         >
           Canjear
-        </motion.button>
+        </m.button>
       </div>
     );
   }

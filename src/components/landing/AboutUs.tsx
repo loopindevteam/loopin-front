@@ -1,237 +1,265 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Section from './Section';
-import { motion, useInView } from 'framer-motion';
+import React, { useState, useEffect, useRef } from "react";
+import Section from "./Section";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+    onceInViewTrigger,
+    prefersReducedMotion,
+    SCROLL_REVEAL,
+    SCROLL_REVEAL_EASE,
+} from "./hooks/scrollReveal";
 
-// --- PhoneMockup Component ---
+gsap.registerPlugin(ScrollTrigger);
+
 interface PhoneMockupProps {
     videoSrc: string;
-    shouldAnimate?: boolean;
     className?: string;
 }
 
 const STATS = [
-    {
-        value: 500,
-        label: 'Comercios'
-    },
-    {
-        value: '85%',
-        label: 'De los clientes, vuelven'
-    },
-    {
-        value: '92%',
-        label: 'Rentabilidad'
-    }
-]
+    { value: 500, label: "Comercios" },
+    { value: "85%", label: "De los clientes, vuelven" },
+    { value: "92%", label: "Rentabilidad" },
+] as const;
 
-// --- AnimatedCounter Component ---
 interface AnimatedCounterProps {
     value: number | string;
     duration?: number;
     className?: string;
+    active: boolean;
 }
 
-const AnimatedCounter = ({ value, duration = 2.5, className = "" }: AnimatedCounterProps) => {
+const AnimatedCounter = ({
+    value,
+    duration = 2.5,
+    className = "",
+    active,
+}: AnimatedCounterProps) => {
     const [count, setCount] = useState(0);
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: false, margin: "-50px" });
     const hasAnimated = useRef(false);
 
+    const isPercentage = typeof value === "string" && value.includes("%");
+    const numericValue = isPercentage
+        ? parseInt(value.replace("%", ""), 10)
+        : typeof value === "number"
+          ? value
+          : parseInt(String(value), 10);
+    const isAnimatable = !Number.isNaN(numericValue);
+
     useEffect(() => {
-        if (!isInView || hasAnimated.current) return;
+        if (!active || hasAnimated.current || !isAnimatable) return;
 
         hasAnimated.current = true;
-
-        // Parse value: handle both numbers and percentages
-        const isPercentage = typeof value === 'string' && value.includes('%');
-        const numericValue = isPercentage 
-            ? parseInt(value.replace('%', '')) 
-            : typeof value === 'number' 
-                ? value 
-                : parseInt(String(value));
-
-        if (isNaN(numericValue)) {
-            // If value is not numeric, display it as-is
-            setCount(typeof value === 'number' ? value : 0);
-            return;
-        }
-
-        // Animation settings
         const startTime = Date.now();
-        const startValue = 0;
         const endValue = numericValue;
 
         const animate = () => {
-            const now = Date.now();
-            const elapsed = (now - startTime) / 1000; // in seconds
+            const elapsed = (Date.now() - startTime) / 1000;
             const progress = Math.min(elapsed / duration, 1);
-
-            // Easing function for smooth animation
             const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-            const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
-
-            setCount(currentValue);
+            setCount(Math.floor(endValue * easeOutQuart));
 
             if (progress < 1) {
                 requestAnimationFrame(animate);
             } else {
-                // Ensure final value is set
                 setCount(endValue);
             }
         };
 
         requestAnimationFrame(animate);
-    }, [isInView, value, duration]);
+    }, [active, numericValue, duration, isAnimatable]);
 
-    // Format the display value
-    const displayValue = typeof value === 'string' && value.includes('%')
-        ? `${count}%`
-        : count;
+    if (!isAnimatable) {
+        return <span className={className}>{value}</span>;
+    }
 
-    return (
-        <span ref={ref} className={className}>
-            {displayValue}
-        </span>
-    );
+    const displayValue = isPercentage ? `${count}%` : count;
+
+    return <span className={className}>{displayValue}</span>;
 };
 
-export const PhoneMockup = ({ videoSrc, shouldAnimate = true, className = "" }: PhoneMockupProps) => {
-    const [isStraight, setIsStraight] = useState(false);
-    const [isMobile, setIsMobile] = useState(true);
-
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 1024); // lg breakpoint
-        };
-        
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
-
+const PhoneMockup = ({ videoSrc, className = "" }: PhoneMockupProps) => {
     return (
         <div className={`relative ${className}`}>
-            {/* Container for animation targeting */}
-            <motion.div
-                initial={shouldAnimate ? { opacity: 0, y: 40 } : { opacity: 1, y: 0 }}
-                whileInView={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
-                viewport={{ once: false, margin: "-50px" }}
-                // Aspect ratio tuned to 9/18 for a more realistic modern smartphone look
-                className="relative mx-auto w-[280px] sm:w-[320px] aspect-[9/18] bg-black rounded-[3rem] p-[10px] ring-1 ring-white/10 shadow-2xl cursor-pointer lg:cursor-default"
-                style={{ willChange: 'transform, opacity' }}
-                onHoverStart={() => isMobile && setIsStraight(true)}
-                onHoverEnd={() => isMobile && setIsStraight(false)}
-                onTouchStart={() => isMobile && setIsStraight(true)}
-                onTouchEnd={() => {
-                    if (isMobile) {
-                        setTimeout(() => setIsStraight(false), 1000);
-                    }
-                }}
-                animate={{
-                    rotate: isMobile ? (isStraight ? 0 : -12) : 0, // Diagonal solo en mobile, derecho en desktop
-                }}
-                transition={{
-                    opacity: {
-                        duration: 1.2,
-                        ease: [0.215, 0.61, 0.355, 1],
-                        delay: 0.2
-                    },
-                    y: {
-                        duration: 1.2,
-                        ease: [0.215, 0.61, 0.355, 1],
-                        delay: 0.2
-                    },
-                    rotate: {
-                        duration: 0.6,
-                        ease: [0.215, 0.61, 0.355, 1]
-                    }
-                }}
-            >
-                {/* Glossy bezel effect */}
-                <div className="absolute inset-0 rounded-[3rem] pointer-events-none shadow-[inset_0_0_20px_rgba(255,255,255,0.1)] z-20"></div>
+            <div
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[85%] w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
+                style={{ background: "var(--lp-gradient-brand)" }}
+                aria-hidden
+            />
 
-                {/* Screen */}
-                <div className="relative w-full h-full bg-black rounded-[2.3rem] overflow-hidden z-10">
+            <div className="relative mx-auto w-[280px] sm:w-[300px] lg:w-[340px] aspect-[9/18] bg-black rounded-[3rem] p-[10px] ring-1 ring-white/15 shadow-[0_30px_80px_-20px_rgba(91,33,182,0.45)]">
+                <div className="pointer-events-none absolute inset-0 z-20 rounded-[3rem] shadow-[inset_0_0_20px_rgba(255,255,255,0.1)]" />
+                <div className="relative z-10 h-full w-full overflow-hidden rounded-[2.3rem] bg-black">
                     <video
                         src={videoSrc}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                         autoPlay
                         muted
                         loop
                         playsInline
+                        aria-label="Video del equipo Loopin"
                     />
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };
 
-// --- Main Component ---
 const TeamVisionSection = () => {
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const copyRef = useRef<HTMLDivElement>(null);
+    const statsRef = useRef<HTMLDivElement>(null);
+    const phoneRef = useRef<HTMLDivElement>(null);
+    const [countersActive, setCountersActive] = useState(false);
+
+    useEffect(() => {
+        if (prefersReducedMotion()) {
+            setCountersActive(true);
+            return;
+        }
+
+        const ctx = gsap.context(() => {
+            const copy = copyRef.current;
+            const stats = statsRef.current;
+            const phone = phoneRef.current;
+            if (!copy || !stats || !phone) return;
+
+            gsap.set([copy, stats, phone], { opacity: 0, y: 28 });
+
+            const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+
+            if (isDesktop) {
+                const tl = gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(sectionRef.current),
+                    onComplete: () => setCountersActive(true),
+                });
+
+                tl.to(copy, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0);
+
+                tl.to(stats, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.durationShort,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.28);
+
+                tl.to(phone, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.durationLong,
+                    ease: SCROLL_REVEAL_EASE,
+                }, 0.52);
+            } else {
+                const copyTl = gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(copy),
+                });
+                copyTl.to(copy, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.duration,
+                    ease: SCROLL_REVEAL_EASE,
+                });
+                copyTl.to(
+                    stats,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: SCROLL_REVEAL.durationShort,
+                        ease: SCROLL_REVEAL_EASE,
+                        onComplete: () => setCountersActive(true),
+                    },
+                    0.28
+                );
+
+                gsap.timeline({
+                    scrollTrigger: onceInViewTrigger(phone),
+                }).to(phone, {
+                    opacity: 1,
+                    y: 0,
+                    duration: SCROLL_REVEAL.durationLong,
+                    ease: SCROLL_REVEAL_EASE,
+                });
+            }
+        }, sectionRef);
+
+        return () => ctx.revert();
+    }, []);
+
     return (
         <Section
             id="nosotros"
+            variant="transparent"
             padding="none"
-            className="pb-16 sm:pb-20 md:pb-24 lg:pb-32"
+            className="!min-h-0 sm:!min-h-0 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-16 sm:pb-20 md:pb-24 lg:pb-28 overflow-hidden"
         >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-
-                {/* Columna A: Texto + Stats */}
-                <motion.div
-                    className="flex flex-col justify-center space-y-8 lg:pr-8"
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: false, margin: "-50px" }}
-                    transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-                >
-                    {/* Header Group */}
-                    <div className="space-y-6">
-                        <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight">
-                            Nuestro equipo <br />
-                            <span className="text-[var(--violet)]">y visión</span>
+            <div
+                ref={sectionRef}
+                className="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8 xl:gap-10"
+            >
+                <div className="relative z-10 order-1 flex flex-col justify-center lg:col-span-6 xl:col-span-5">
+                    <div ref={copyRef}>
+                        <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-[var(--black)] md:text-5xl lg:text-[3.25rem]">
+                            Nuestro equipo{" "}
+                            <span
+                                className="bg-clip-text text-transparent"
+                                style={{
+                                    backgroundImage: "var(--lp-gradient-brand)",
+                                }}
+                            >
+                                y visión
+                            </span>
                         </h2>
 
-                        {/* Compact text block to ensure height compliance */}
-                        <div className="space-y-4 text-base md:text-lg leading-relaxed text-gray-600 font-normal">
-                            <p>
-                                Somos un equipo multidisciplinario de 10 profesionales apasionados por la tecnología y el marketing, unidos por una misión clara: <span className="text-gray-900 font-medium">ayudar a los comercios a crecer</span>.
-                            </p>
-                            <p>
-                                Analizamos durante meses el comportamiento de negocios de todos los tamaños para entender qué los hace destacar y cómo pueden fidelizar mejor a sus clientes. Así nació <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--violet)] to-[var(--violet-600)] font-semibold">Loopin</span>: una plataforma única en Argentina, pensada para potenciar tus ventas.
-                            </p>
-                        </div>
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--gray-600)] md:text-lg">
+                            Un equipo de 10 personas unidas para{" "}
+                            <span className="font-medium text-[var(--black)]">
+                                ayudar a los comercios a crecer
+                            </span>
+                            . Así nació{" "}
+                            <span className="font-semibold text-[var(--violet)]">
+                                Loopin
+                            </span>
+                            : fidelización simple, pensada para potenciar tus
+                            ventas en Argentina.
+                        </p>
                     </div>
 
-                    {/* Stats Verticales - Aligned Left */}
-                    <div className="flex flex-row gap-8 sm:gap-12 pt-4 border-l-4 border-[var(--violet-100)] pl-6">
-                        {
-                            STATS.map((stat, index) => (
-                                <div key={index} className="flex flex-col">
-                                    <AnimatedCounter
-                                        value={stat.value}
-                                        duration={2.5}
-                                        className="text-4xl sm:text-5xl font-bold text-[var(--violet)] tracking-tight leading-none mb-1"
-                                    />
-                                    <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                                        {stat.label}
-                                    </span>
-                                </div>
-                            ))
-                        }
+                    <div
+                        ref={statsRef}
+                        className="mt-10 grid grid-cols-3 gap-3 sm:gap-5"
+                    >
+                        {STATS.map((stat) => (
+                            <div
+                                key={stat.label}
+                                className="rounded-2xl bg-[var(--lp-brand-50)]/80 px-3 py-4 sm:px-4 sm:py-5 ring-1 ring-[var(--violet)]/10"
+                            >
+                                <AnimatedCounter
+                                    value={stat.value}
+                                    duration={2.2}
+                                    active={countersActive}
+                                    className="block text-2xl font-bold tracking-tight text-[var(--violet)] sm:text-3xl md:text-4xl"
+                                />
+                                <span className="mt-1.5 block text-[10px] font-medium uppercase leading-snug tracking-wide text-[var(--gray-500)] sm:text-xs">
+                                    {stat.label}
+                                </span>
+                            </div>
+                        ))}
                     </div>
-                </motion.div>
-
-                {/* Columna B: Mockup Celular */}
-                <div className="flex justify-center lg:justify-end items-center h-full">
-                    {/* The phone serves as the visual anchor/height limiter */}
-                    <PhoneMockup
-                        videoSrc="/video-1.mp4"
-                        shouldAnimate={true}
-                    />
                 </div>
 
+                <div
+                    ref={phoneRef}
+                    className="relative order-2 flex items-center justify-center lg:col-span-6 xl:col-span-7 lg:justify-end"
+                >
+                    <PhoneMockup videoSrc="/video-1.mp4" />
+                </div>
             </div>
         </Section>
     );

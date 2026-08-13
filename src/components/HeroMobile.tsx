@@ -1,0 +1,153 @@
+"use client";
+
+import { m } from "framer-motion";
+import { Gift } from "lucide-react";
+import HeroLayout from "@/components/layouts/HeroLayout";
+import { MarcaSliderItem } from "@/components/MarcaSliderItem";
+import type { Sucursal } from "@/types/sucursal";
+import { UserIdentityMark } from "@/components/ui/UserIdentityMark";
+import { panelGlassBtnClass } from "@/lib/ui/panelChrome";
+import {
+    createStaggeredVariant,
+    SkeletonBox,
+    type LoadedSections,
+} from "@/components/heroShared";
+
+interface HeroMobileProps {
+    loadedSections: LoadedSections;
+    nombreCompleto: string;
+    nombre?: string;
+    apellido?: string;
+    username?: string;
+    cliId?: number | null;
+    email?: string;
+    tituloBloqueMarcas: string;
+    sucursalesSlider: Sucursal[];
+    goToPerfil: () => void;
+    goToExplorar: () => void;
+    handleGiftClick: () => void;
+}
+
+export default function HeroMobile({
+    loadedSections,
+    nombreCompleto,
+    nombre,
+    apellido,
+    username,
+    cliId,
+    email,
+    tituloBloqueMarcas,
+    sucursalesSlider,
+    goToPerfil,
+    goToExplorar,
+    handleGiftClick,
+}: HeroMobileProps) {
+    return (
+        <div className="mb-4 md:hidden">
+            <HeroLayout>
+                <m.div
+                    className="flex w-full flex-col items-center justify-between gap-2"
+                    {...createStaggeredVariant(0)}
+                >
+                    <div className="flex w-full items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            {loadedSections.userData ? (
+                                <button
+                                    type="button"
+                                    className="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left transition-transform duration-200 hover:scale-103"
+                                    onClick={goToPerfil}
+                                    aria-label="Ir al perfil"
+                                >
+                                    <m.div
+                                        initial={{ scale: 0.8, opacity: 0 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        transition={{ duration: 0.4 }}
+                                    >
+                                        <UserIdentityMark
+                                            nombre={nombre}
+                                            apellido={apellido}
+                                            nombreCompleto={nombreCompleto}
+                                            username={username}
+                                            email={email}
+                                            cliId={cliId}
+                                            size={48}
+                                            tone="onBrand"
+                                            nameClassName="text-base sm:text-lg"
+                                        />
+                                    </m.div>
+                                </button>
+                            ) : (
+                                <>
+                                    <SkeletonBox className="size-12" rounded="rounded-full" />
+                                    <SkeletonBox className="h-5 w-16" />
+                                </>
+                            )}
+                        </div>
+                        <span className="flex items-center justify-center gap-2">
+                            {loadedSections.userData ? (
+                                <button
+                                    type="button"
+                                    onClick={handleGiftClick}
+                                    className={panelGlassBtnClass("default")}
+                                    aria-label="Regalo de cumpleaños"
+                                    title="Regalo de cumpleaños"
+                                >
+                                    <Gift size={16} />
+                                </button>
+                            ) : (
+                                <SkeletonBox
+                                    className="h-9 w-9"
+                                    rounded="rounded-[var(--lp-radius-md)]"
+                                />
+                            )}
+                        </span>
+                    </div>
+                </m.div>
+
+                <div data-hero-expand className="flex w-full flex-col gap-3">
+                    <m.div
+                        className="flex w-full flex-col items-start justify-between gap-3"
+                        {...createStaggeredVariant(1)}
+                    >
+                        {loadedSections.brands ? (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={goToExplorar}
+                                    className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0`}
+                                >
+                                    {tituloBloqueMarcas}
+                                </button>
+                                <div className="relative w-full overflow-hidden">
+                                    <div className="flex animate-marquee whitespace-nowrap">
+                                        {sucursalesSlider.map((sucursal, i) => (
+                                            <MarcaSliderItem
+                                                key={`${sucursal.suc_id}-${i}`}
+                                                marca={sucursal}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <SkeletonBox className="h-5 w-32" />
+                                <div className="relative w-full overflow-hidden">
+                                    <div className="flex space-x-3">
+                                        {[...Array(4)].map((_, i) => (
+                                            <SkeletonBox
+                                                key={i}
+                                                className="h-10 w-16 flex-shrink-0"
+                                                rounded="rounded-xl"
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </m.div>
+                </div>
+            </HeroLayout>
+        </div>
+    );
+}

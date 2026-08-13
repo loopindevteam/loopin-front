@@ -1,21 +1,38 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useReducer, useRef, useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
-import Button from '../../components/ui/buttons/Button';
-import Input from '../../components/ui/inputs/Input';
-import { Package, Calendar, Users, ArrowLeft, Shuffle, Percent, Gift } from 'lucide-react';
+import { ArrowLeft, Percent } from 'lucide-react';
 import { Product } from '@/types/product';
-import SpinnerLoader from '../ui/SpinerLoader';
+import SpinnerLoader from '@/components/ui/SpinerLoader';
+import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
+import { useOpenSession } from '@/hooks/useOpenSession';
+import { logger } from '@/utils/logger';
+import { buildCodPromNom } from '@/utils/imageUrl';
+import { CuponModalStep3BenefitSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3BenefitSection';
+import { CuponModalStep3Summary } from '@/components/modals/cupon-step3-promocion/CuponModalStep3Summary';
+import { CuponModalStep3VigenciaSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3VigenciaSection';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
+import {
+    benefitFormReducer,
+    buildCodPromDescFromState,
+    sanitizeNx1Digits,
+    sanitizePercentDigits,
+    type BenefitKind,
+    type BundlePreset,
+    type PercentPreset,
+} from '@/components/modals/cupon-step3-promocion/benefitFormState';
 
 const promocionSchema = z.object({
-    cod_prom_publico: z
-        .string()
-        .min(3, 'El código debe tener al menos 3 caracteres')
-        .max(20, 'El código no puede exceder 20 caracteres')
-        .regex(/^[A-Z0-9]+$/, 'Solo se permiten letras mayúsculas y números'),
     cod_prom_fecha_expiracion: z
         .string()
         .min(1, 'La fecha de expiración es requerida')
@@ -33,7 +50,6 @@ const promocionSchema = z.object({
         .string()
         .optional()
         .refine((val) => {
-            // Si está presente y no está vacío, debe cumplir las validaciones
             if (val && val.trim().length > 0) {
                 return val.length >= 5 && val.length <= 500;
             }
@@ -45,9 +61,20 @@ const promocionSchema = z.object({
 
 type FormData = z.infer<typeof promocionSchema>;
 
+function pad2(n: number) {
+    return String(n).padStart(2, '0');
+}
+
+function defaultExpiryLocalPlusDays(days: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
 export interface CreateCuponPromocionFormData {
     pro_id: number;
-    cod_prom_publico: string;
+    cod_prom_nom: string;
+    cod_prom_desc: string;
     cod_prom_fecha_expiracion: string;
     cod_prom_uso_max: number;
     cod_prom_tyc: string;
@@ -60,6 +87,7 @@ export interface CuponModalStep3PromocionProps {
     onSubmit: (data: CreateCuponPromocionFormData) => Promise<void>;
     productoSeleccionado: Product | null;
     isLoading?: boolean;
+    stepBadge?: string;
 }
 
 export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> = ({
@@ -68,10 +96,11 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     onBack,
     onSubmit,
     productoSeleccionado,
-    isLoading = false
+    isLoading = false,
+    stepBadge = 'PASO 3'
 }) => {
 
-    const { isMounted, isClosing: hookIsClosing, handleClose } = useAnimatedModal(isOpen, onClose);
+    const { isMounted, isClosing: hookIsClosing } = useAnimatedModal(isOpen, onClose);
 
     const {
         register,
@@ -83,81 +112,85 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
     } = useForm<FormData>({
         resolver: zodResolver(promocionSchema),
         defaultValues: {
-            cod_prom_publico: '',
             cod_prom_fecha_expiracion: '',
             cod_prom_uso_max: 100,
             cod_prom_tyc: ''
         }
     });
-    const [isClosing, setIsClosing] = useState(false);
-    const [hasCustomTerms, setHasCustomTerms] = useState<boolean>(false);
+    const [isClosing] = useAdjustOnOpen(isOpen);
+    const openSession = useOpenSession(isOpen);
+    const [benefitState, dispatchBenefit] = useReducer(benefitFormReducer, {
+        hasCustomTerms: false,
+        benefitKind: 'percent' as BenefitKind,
+        percentChoice: '10' as PercentPreset,
+        percentOtherStr: '15',
+        bundleChoice: '2x1' as BundlePreset,
+        bundleNx1Str: '2',
+        benefitError: null,
+    });
+    const {
+        hasCustomTerms,
+        benefitKind,
+        percentChoice,
+        percentOtherStr,
+        bundleChoice,
+        bundleNx1Str,
+        benefitError,
+    } = benefitState;
+    const termsTextareaId = useId();
 
-    const codigoValue = watch('cod_prom_publico');
     const fechaValue = watch('cod_prom_fecha_expiracion');
     const usosValue = watch('cod_prom_uso_max');
 
-    // Reset form when modal opens
-    React.useEffect(() => {
-        if (isOpen) {
-            reset();
-            // Set default date to tomorrow
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            const defaultDate = tomorrow.toISOString().slice(0, 16);
-            setValue('cod_prom_fecha_expiracion', defaultDate);
-        }
-    }, [isOpen, reset, setValue]);
-
-    React.useEffect(() => {
-        if (isOpen && productoSeleccionado) {
-            // Verificar si el producto tiene términos y condiciones personalizados
-            const productHasTerms = productoSeleccionado.pro_tyc &&
+    const resetKey = `${openSession}:${productoSeleccionado?.pro_id ?? 0}`;
+    const prevResetKeyRef = useRef(resetKey);
+    if (resetKey !== prevResetKeyRef.current) {
+        prevResetKeyRef.current = resetKey;
+        reset();
+        dispatchBenefit({
+            type: 'reset',
+            productHasTerms: Boolean(
+                productoSeleccionado?.pro_tyc &&
                 productoSeleccionado.pro_tyc.trim() !== '' &&
-                productoSeleccionado.pro_tyc !== 'Sin términos y condiciones';
+                productoSeleccionado.pro_tyc !== 'Sin términos y condiciones'
+            ),
+        });
+        setValue('cod_prom_fecha_expiracion', defaultExpiryLocalPlusDays(30));
+        setValue('cod_prom_uso_max', 100);
 
-            setHasCustomTerms(Boolean(productHasTerms));
+        const productHasTerms = productoSeleccionado?.pro_tyc &&
+            productoSeleccionado.pro_tyc.trim() !== '' &&
+            productoSeleccionado.pro_tyc !== 'Sin términos y condiciones';
 
-            if (productHasTerms) {
-                setValue('cod_prom_tyc', String(productoSeleccionado.pro_tyc));
-            } else {
-                setValue('cod_prom_tyc', '');
-            }
+        if (productHasTerms) {
+            setValue('cod_prom_tyc', String(productoSeleccionado.pro_tyc));
+        } else {
+            setValue('cod_prom_tyc', '');
         }
-    }, [isOpen, productoSeleccionado, setValue]);
-    
-    const generateCode = () => {
-        if (!productoSeleccionado) return;
+    }
 
-        // Generate code based on product name
-        const productWords = productoSeleccionado.pro_nom
-            .toUpperCase()
-            .replace(/[^A-Z\s]/g, '')
-            .split(' ')
-            .filter(word => word.length > 0);
-
-        const productPart = productWords
-            .map(word => word.slice(0, 3))
-            .join('')
-            .slice(0, 6);
-
-        const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const code = `${productPart}${randomPart}`.slice(0, 15);
-
-        setValue('cod_prom_publico', code);
-    };
+    const previewDescResult = buildCodPromDescFromState(benefitState);
+    const previewDesc = previewDescResult.ok ? previewDescResult.value : '—';
 
     const handleFormSubmit = async (data: FormData) => {
         if (!productoSeleccionado) return;
 
+        const descResult = buildCodPromDescFromState(benefitState);
+        if (!descResult.ok) {
+            dispatchBenefit({ type: 'setBenefitError', value: descResult.message });
+            return;
+        }
+        dispatchBenefit({ type: 'setBenefitError', value: null });
+
         try {
-            // Determinar los términos finales
             const finalTerms = hasCustomTerms && data.cod_prom_tyc
                 ? data.cod_prom_tyc
                 : 'Sin términos y condiciones';
 
             const submitData: CreateCuponPromocionFormData = {
                 pro_id: productoSeleccionado.pro_id,
-                cod_prom_publico: data.cod_prom_publico,
+                cod_prom_nom: buildCodPromNom(descResult.value, productoSeleccionado.pro_nom),
+                cod_prom_desc: descResult.value,
                 cod_prom_fecha_expiracion: data.cod_prom_fecha_expiracion,
                 cod_prom_uso_max: data.cod_prom_uso_max,
                 cod_prom_tyc: finalTerms
@@ -166,282 +199,145 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             reset();
             onClose();
         } catch (error) {
-            console.error('Error al crear cupón promoción:', error);
+            logger.error('Error al crear cupón promoción', error, { category: 'api' });
         }
     };
-
-    React.useEffect(() => {
-        if (isOpen) {
-            setIsClosing(false);
-        }
-    }, [isOpen]);
 
     const effectiveIsClosing = isClosing || hookIsClosing;
 
     if (!isOpen && !isMounted) return null;
 
+    const busy = isSubmitting || isLoading;
+
     return (
-        <div
-            className={`fixed inset-0 z-9999 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"} ${effectiveIsClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"}`}
-            onClick={onClose}
+        <FlowModalShell
+            isMounted={isMounted}
+            isClosing={effectiveIsClosing}
+            onClose={onClose}
+            label="Crear cupón de promoción"
+            closeOnEscape={!busy}
+            zClass="z-[9999]"
         >
-            <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[95%] max-w-6xl max-h-[93vh] overflow-hidden shadow-xl transition-all duration-300 ${isMounted && !effectiveIsClosing ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"}`}
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header */}
-                <div className={`flex items-center justify-between mb-4 transition-all duration-500 delay-100 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[var(--violet-200)] text-[var(--violet-600)] p-2 rounded-lg">
-                            <Percent size={24} />
-                        </div>
-                        <div>
-                            <span className="bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg font-bold text-sm">
-                                PASO 3
-                            </span>
-                            <h2 className="text-2xl font-bold mt-1">Configurar cupón promocional</h2>
-                        </div>
+            <FlowModalHeader
+                step={stepBadge}
+                title="Configurar cupón promocional"
+                subtitle={
+                    productoSeleccionado ? (
+                        <span className="cupon-modal-product-pill" title={productoSeleccionado.pro_nom}>
+                            {productoSeleccionado.pro_nom}
+                        </span>
+                    ) : undefined
+                }
+                icon={<Percent className="size-4" strokeWidth={2} aria-hidden />}
+                accent="reward"
+                onClose={onClose}
+                closeDisabled={busy}
+            />
+
+            <FlowModalBody>
+                <form
+                    id="promo-cupon-step3-form"
+                    onSubmit={handleSubmit(handleFormSubmit)}
+                    className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(12rem,0.8fr)] sm:items-start"
+                >
+                    <div className="flex min-w-0 flex-col gap-5">
+                        <CuponModalStep3BenefitSection
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            benefitKind={benefitKind}
+                            percentChoice={percentChoice}
+                            percentOtherStr={percentOtherStr}
+                            bundleChoice={bundleChoice}
+                            bundleNx1Str={bundleNx1Str}
+                            onBenefitKindChange={(value) =>
+                                dispatchBenefit({ type: 'setBenefitKind', value })
+                            }
+                            onPercentChoiceChange={(value) =>
+                                dispatchBenefit({ type: 'setPercentChoice', value })
+                            }
+                            onPercentOtherStrChange={(value) =>
+                                dispatchBenefit({ type: 'setPercentOtherStr', value })
+                            }
+                            onBundleChoiceChange={(value) =>
+                                dispatchBenefit({ type: 'setBundleChoice', value })
+                            }
+                            onBundleNx1StrChange={(value) =>
+                                dispatchBenefit({ type: 'setBundleNx1Str', value })
+                            }
+                            onBenefitErrorClear={() =>
+                                dispatchBenefit({ type: 'setBenefitError', value: null })
+                            }
+                            sanitizePercentDigits={sanitizePercentDigits}
+                            sanitizeNx1Digits={sanitizeNx1Digits}
+                        />
+
+                        <CuponModalStep3VigenciaSection
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            register={register}
+                            errors={errors}
+                            benefitError={benefitError}
+                            hasCustomTerms={hasCustomTerms}
+                            onHasCustomTermsChange={(value) =>
+                                dispatchBenefit({ type: 'setHasCustomTerms', value })
+                            }
+                            termsTextareaId={termsTextareaId}
+                        />
                     </div>
 
+                    <aside className="min-w-0">
+                        <CuponModalStep3Summary
+                            isMounted={isMounted}
+                            effectiveIsClosing={effectiveIsClosing}
+                            previewDesc={previewDesc}
+                            productoSeleccionado={productoSeleccionado}
+                            fechaValue={fechaValue}
+                            usosValue={usosValue}
+                        />
+                    </aside>
+                </form>
+            </FlowModalBody>
+
+            <FlowModalFooter>
+                <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
+                >
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden />
+                    Volver
+                </button>
+
+                <div className="flex flex-wrap items-center gap-2">
                     <button
-                        className="text-[var(--white)] hover:scale-110 transition-transform active:scale-90 p-2"
+                        type="button"
                         onClick={onClose}
-                        disabled={isSubmitting || isLoading}
+                        disabled={busy}
+                        className={panelToolbarBtnClass('quiet')}
                     >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        Cancelar
+                    </button>
+                    <button
+                        type="submit"
+                        form="promo-cupon-step3-form"
+                        disabled={busy}
+                        className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                    >
+                        {busy ? (
+                            <>
+                                <SpinnerLoader size="h-4 w-4" color="text-white" />
+                                Creando...
+                            </>
+                        ) : (
+                            <>
+                                <Percent className="size-4" aria-hidden />
+                                Crear cupón
+                            </>
+                        )}
                     </button>
                 </div>
-
-                {/* Contenido */}
-                <div className="flex-1 overflow-y-auto pr-1" style={{ maxHeight: 'calc(90vh - 250px)' }}>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 p-2">
-                        {/* Información del producto seleccionado */}
-                        <div className={`transition-all duration-500 delay-200 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                            <div className="bg-[var(--violet-600)] border border-[var(--violet-200)] rounded-xl p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <Package size={20} className="text-[var(--violet-200)]" />
-                                    <h3 className="text-lg font-semibold text-[var(--violet-100)]">
-                                        Producto seleccionado
-                                    </h3>
-                                </div>
-
-                                {productoSeleccionado && (
-                                    <div className="space-y-3">
-                                        <div className="flex items-center gap-4">
-                                            {productoSeleccionado.pro_url_foto ? (
-                                                <img
-                                                    src={productoSeleccionado.pro_url_foto}
-                                                    alt={productoSeleccionado.pro_nom}
-                                                    className="w-16 h-16 object-cover rounded-lg"
-                                                />
-                                            ) : (
-                                                <div className="w-16 h-16 bg-[var(--violet-300)] rounded-lg flex items-center justify-center">
-                                                    <Package size={24} className="text-[var(--violet-600)]" />
-                                                </div>
-                                            )}
-                                            <div className="flex-1">
-                                                <h4 className="font-bold text-[var(--violet-50)]">
-                                                    {productoSeleccionado.pro_nom}
-                                                </h4>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Vista previa del cupón */}
-                            {codigoValue && (
-                                <div className={`mt-6 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                                    <h4 className="font-bold text-[var(--violet-100)] mb-3 flex items-center gap-2">
-                                        <Gift size={16} />
-                                        Vista Previa del Cupón
-                                    </h4>
-                                    <div className="bg-gradient-to-r from-[var(--rose)] to-[var(--rose-100)] rounded-xl p-1">
-                                        <div className="bg-white rounded-lg p-4">
-                                            <div className="text-center">
-                                                <div className="text-2xl font-bold text-[var(--rose)] mb-1">
-                                                    {codigoValue}
-                                                </div>
-                                                <div className="text-sm text-gray-600 mb-2">
-                                                    Cupón Promocional
-                                                </div>
-                                                <div className="text-xs text-gray-500">
-                                                    {productoSeleccionado?.pro_nom}
-                                                </div>
-                                                {fechaValue && (
-                                                    <div className="text-xs text-gray-500 mt-1">
-                                                        Válido hasta: {new Date(fechaValue).toLocaleDateString()}
-                                                    </div>
-                                                )}
-                                                {usosValue && (
-                                                    <div className="text-xs text-gray-500">
-                                                        Usos máximos: {usosValue}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Formulario de configuración */}
-                        <div className={`space-y-6 transition-all duration-500 delay-300 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}>
-                            <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-                                {/* Código del cupón */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Código del Cupón *
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <div className="flex-1">
-                                            <Input
-                                                {...register('cod_prom_publico')}
-                                                placeholder="PRODUCTO2024"
-                                                error={errors.cod_prom_publico?.message}
-                                                className="uppercase"
-                                                maxLength={20}
-                                                onChange={(e) => {
-                                                    const value = e.target.value.toUpperCase();
-                                                    setValue('cod_prom_publico', value);
-                                                }}
-                                            />
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            onClick={generateCode}
-                                            className="hover:text-[var(--violet-100)]"
-                                            disabled={isSubmitting}
-                                        >
-                                            <Shuffle size={16} />
-                                        </Button>
-                                    </div>
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        Solo letras mayúsculas y números. Máximo 20 caracteres.
-                                    </p>
-                                </div>
-
-                                {/* Fecha de expiración */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Fecha de Expiración *
-                                    </label>
-                                    <Input
-                                        type="datetime-local"
-                                        {...register('cod_prom_fecha_expiracion')}
-                                        error={errors.cod_prom_fecha_expiracion?.message}
-                                        icon={<Calendar size={16} />}
-                                    />
-                                </div>
-
-                                {/* Usos máximos */}
-                                <div>
-                                    <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                        Usos Máximos *
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        min="1"
-                                        max="10000"
-                                        {...register('cod_prom_uso_max', { valueAsNumber: true })}
-                                        error={errors.cod_prom_uso_max?.message}
-                                        placeholder="100"
-                                        icon={<Users size={16} />}
-                                    />
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        Número de veces que el cupón puede ser utilizado.
-                                    </p>
-                                </div>
-
-                                {/* Términos y Condiciones */}
-                                <div>
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <input
-                                            type="checkbox"
-                                            id="hasCustomTerms"
-                                            checked={hasCustomTerms}
-                                            onChange={(e) => setHasCustomTerms(e.target.checked)}
-                                            className="w-4 h-4 text-[var(--violet-200)] bg-transparent border border-[var(--violet-200)] rounded focus:ring-[var(--violet-200)]"
-                                        />
-                                        <label htmlFor="hasCustomTerms" className="text-sm font-medium text-[var(--violet-100)]">
-                                            Agregar términos y condiciones personalizados
-                                        </label>
-                                    </div>
-
-                                    {hasCustomTerms && (
-                                        <>
-                                            <label className="block text-sm font-medium text-[var(--violet-100)] mb-2">
-                                                Términos y Condiciones *
-                                            </label>
-                                            <textarea
-                                                {...register('cod_prom_tyc')}
-                                                placeholder="Describe los términos y condiciones del cupón..."
-                                                className="w-full px-3 py-2 bg-transparent border border-[var(--violet-200)] rounded-lg text-white placeholder-[var(--violet-200)] focus:border-[var(--violet-200)] focus:outline-none resize-none"
-                                                rows={4}
-                                            />
-                                            {errors.cod_prom_tyc && (
-                                                <p className="text-red-300 text-sm">{errors.cod_prom_tyc.message}</p>
-                                            )}
-                                        </>
-                                    )}
-
-                                    <p className="text-xs text-[var(--violet-300)] mt-1">
-                                        {hasCustomTerms
-                                            ? 'Define términos específicos para este cupón promocional.'
-                                            : 'Se aplicarán términos generales por defecto.'
-                                        }
-                                    </p>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Footer */}
-                <div className={`flex justify-between items-center pt-6 border-t border-[var(--violet-200)] transition-all duration-500 delay-500 ${isMounted && !effectiveIsClosing ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
-                    <Button
-                        variant="outline"
-                        onClick={onBack}
-                        disabled={isSubmitting || isLoading}
-                        className="flex items-center border-gray-300 text-[var(--violet-100)] hover:bg-[var(--violet-500)]"
-                    >
-                        <ArrowLeft size={16} className="mr-2" />
-                        Volver
-                    </Button>
-
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="outline"
-                            onClick={onClose}
-                            disabled={isSubmitting || isLoading}
-                            className="border-gray-300 text-[var(--violet-100)] hover:bg-[var(--violet-500)]"
-                        >
-                            Cancelar
-                        </Button>
-
-                        <Button
-                            onClick={handleSubmit(handleFormSubmit)}
-                            disabled={isSubmitting || isLoading}
-                            className="flex items-center"
-                            variant='light'
-                        >
-                            {isSubmitting || isLoading ? (
-                                <div className="flex items-center gap-2">
-                                    <SpinnerLoader />
-                                    Creando Cupón...
-                                </div>
-                            ) : (
-                                <>
-                                    <Percent size={16} className="mr-2" />
-                                    Crear Cupón
-                                </>
-                            )}
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </div>
+            </FlowModalFooter>
+        </FlowModalShell>
     );
 };

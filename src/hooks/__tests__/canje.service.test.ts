@@ -1,21 +1,24 @@
 import { CanjeService } from "@/services/canje.service"; 
 
 // Mock del ApiClient
-jest.mock('@/api/api', () => ({
+jest.mock('@/api/client', () => ({
     ApiClient: jest.fn().mockImplementation(() => ({
         get: jest.fn(),
         post: jest.fn(),
     }))
 }));
 
+type MockApiClient = { get: jest.Mock; post: jest.Mock };
+type CanjeServiceWithApi = CanjeService & { api: MockApiClient };
+
 describe('CanjeService', () => {
     let canjeService: CanjeService;
-    let mockApiClient: any;
+    let mockApiClient: MockApiClient;
 
     beforeEach(() => {
         // Crear instancia fresh para cada test
         canjeService = new CanjeService();
-        mockApiClient = (canjeService as any).api;
+        mockApiClient = (canjeService as CanjeServiceWithApi).api;
         jest.clearAllMocks();
     });
 
@@ -25,7 +28,7 @@ describe('CanjeService', () => {
             const mockResponse = {
                 codigo_promocional: {
                     cod_prom_publico: 'PROMO123',
-                    pro_nom: 'Descuento 50%'
+                    cod_prom_nom: 'Descuento 50%'
                 },
                 mensaje: 'Código válido'
             };

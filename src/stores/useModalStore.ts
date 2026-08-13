@@ -1,7 +1,16 @@
 // src/stores/useModalStore.ts
 import { create } from "zustand";
 
-type ModalType = "confirmDelete" | "addRest" | "cupon" | "codigoPromocional" | "confirmacion-cupon" | "birthday-gift" | "cupon-puntos" | "anular-compra" | null;
+type ModalType =
+  | "addRest"
+  | "cupon"
+  | "codigoPromocional"
+  | "codigoCliente"
+  | "confirmacion-cupon"
+  | "birthday-gift"
+  | "cupon-puntos"
+  | "anular-compra"
+  | null;
 
 interface ModalState {
   modalType: ModalType;

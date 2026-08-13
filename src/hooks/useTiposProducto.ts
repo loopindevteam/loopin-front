@@ -1,8 +1,10 @@
 "use client";
+
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { TipoProductoService } from '@/services/tipoproducto.service';
 import { TipoProducto, TipoProductoApiResponse } from '@/types/product';
+import { STALE_CATALOG } from '@/lib/react-query/queryConfig';
 
 interface UseTiposProductoReturn {
     tiposProducto: TipoProducto[];
@@ -13,13 +15,13 @@ interface UseTiposProductoReturn {
 
 export const useTiposProducto = (): UseTiposProductoReturn => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-    const tipoProductoService = useMemo(() => new TipoProductoService(apiBaseUrl), []);
+    const tipoProductoService = useMemo(() => new TipoProductoService(apiBaseUrl), [apiBaseUrl]);
 
     const {
         data: tiposProducto = [],
         isLoading,
         error,
-        refetch
+        refetch,
     } = useQuery({
         queryKey: ['tiposProducto'],
         queryFn: async () => {
@@ -27,12 +29,10 @@ export const useTiposProducto = (): UseTiposProductoReturn => {
 
             if (response.tipo_productos && Array.isArray(response.tipo_productos)) {
                 return response.tipo_productos;
-            } else {
-                throw new Error('Estructura de respuesta no válida');
             }
+            throw new Error('Estructura de respuesta no válida');
         },
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
+        staleTime: STALE_CATALOG,
         retry: 2,
         refetchOnMount: false,
         refetchOnWindowFocus: false,
@@ -46,6 +46,6 @@ export const useTiposProducto = (): UseTiposProductoReturn => {
         tiposProducto,
         isLoading,
         error: error?.message || null,
-        refresh
+        refresh,
     };
 };

@@ -1,197 +1,187 @@
 "use client";
 
 import React from 'react';
-import { X, AlertTriangle, Check, DollarSign, Receipt, Award, ArrowLeft } from 'lucide-react';
-import Button from '../ui/buttons/Button';
+import {
+    AlertTriangle,
+    Check,
+    DollarSign,
+    Receipt,
+    CreditCard,
+    Award,
+    ArrowLeft,
+    User,
+    type LucideIcon,
+} from 'lucide-react';
+import { formatPuntos } from '@/utils/utils';
+import { formatRelacionPuntosLabel } from '@/lib/business/commerce';
+import type { ClienteCompraSearchResult } from '@/types/venta';
+import {
+    FlowModalBody,
+    FlowModalFooter,
+    FlowModalHeader,
+    FlowModalShell,
+} from '@/components/modals/FlowModalShell';
+import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 import SpinnerLoader from '../ui/SpinerLoader';
-import { maskDNI, formatPuntos } from '@/utils/utils';
 
 interface ConfirmacionVentaModalProps {
-    isOpen: boolean;
-    isMounted: boolean;
-    isClosing: boolean;
+    visibility: {
+        open: boolean;
+        mounted: boolean;
+        closing: boolean;
+    };
     onClose: () => void;
     onBack: () => void;
     onConfirm: () => void;
     ventaData: {
-        usu_cli_dni: string;
+        usu_cli_dni?: string;
+        cliente: ClienteCompraSearchResult;
         com_nro_ticket: string;
         com_monto: number;
         puntos_asignar: number;
         relacion_puntos?: number;
     } | null;
-    isLoading?: boolean;
+    busy?: boolean;
 }
 
+function DetailRow({
+    icon: Icon,
+    label,
+    value,
+}: {
+    icon: LucideIcon;
+    label: string;
+    value: React.ReactNode;
+}) {
+    return (
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--lp-color-border)] py-3 last:border-b-0">
+            <div className="flex min-w-0 items-center gap-2">
+                <Icon size={16} className="shrink-0 text-[var(--lp-color-text-secondary)]" />
+                <span className="text-sm text-[var(--lp-color-text-secondary)]">{label}</span>
+            </div>
+            <span className="truncate text-right text-sm font-semibold text-[var(--lp-color-text)]">
+                {value}
+            </span>
+        </div>
+    );
+}
 
 export const ConfirmacionVentaModal: React.FC<ConfirmacionVentaModalProps> = ({
-    isOpen,
-    isMounted,
-    isClosing,
+    visibility,
     onClose,
     onBack,
     onConfirm,
     ventaData,
-    isLoading = false
+    busy = false,
 }) => {
-    if (!isOpen && !isMounted) return null;
+    const { open, mounted, closing } = visibility;
+
+    if (!open && !mounted) return null;
+
+    const clienteLabel = ventaData
+        ? `${ventaData.cliente.cli_nom} ${ventaData.cliente.cli_ape}`.trim()
+        : '';
 
     return (
-        <div
-            className={`fixed inset-0 z-[10001] flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing
-                    ? "backdrop-blur-none bg-black/0"
-                    : "backdrop-blur-sm bg-black/60"
-                }`}
-            onClick={onClose}
+        <FlowModalShell
+            isMounted={mounted}
+            isClosing={closing}
+            onClose={onClose}
+            label="Confirmar venta"
+            closeOnEscape={!busy}
+            zClass="z-[10001]"
         >
-            <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                    ? "opacity-100 scale-100 translate-y-0"
-                    : "opacity-0 scale-95 translate-y-8"
-                    }`}
-                onClick={(e) => e.stopPropagation()}
-            >
+            <FlowModalHeader
+                title="Confirmar venta"
+                subtitle="Revisá los datos antes de confirmar"
+                icon={<AlertTriangle className="size-4" strokeWidth={2} aria-hidden />}
+                accent="warning"
+                onClose={onClose}
+                closeDisabled={busy}
+            />
+
+            <FlowModalBody className="space-y-4">
+                {ventaData ? (
+                    <>
+                        <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-3">
+                            <DetailRow icon={User} label="Cliente" value={clienteLabel} />
+                            <DetailRow
+                                icon={CreditCard}
+                                label="DNI"
+                                value={
+                                    ventaData.usu_cli_dni
+                                        ? `·······${ventaData.usu_cli_dni.slice(-3)}`
+                                        : `···${ventaData.cliente.dni_ultimos_3}`
+                                }
+                            />
+                            <DetailRow
+                                icon={Receipt}
+                                label="Nº Ticket"
+                                value={ventaData.com_nro_ticket}
+                            />
+                            <DetailRow
+                                icon={DollarSign}
+                                label="Monto"
+                                value={`$${ventaData.com_monto.toLocaleString('es-AR', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}`}
+                            />
+                            {ventaData.relacion_puntos ? (
+                                <DetailRow
+                                    icon={Award}
+                                    label="Relación"
+                                    value={formatRelacionPuntosLabel(ventaData.relacion_puntos)}
+                                />
+                            ) : null}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-action-secondary)] bg-[var(--lp-color-action-secondary)] px-4 py-3">
+                            <span className="text-sm font-semibold text-[var(--lp-color-action-on-secondary)]">
+                                Puntos a asignar
+                            </span>
+                            <span className="text-2xl font-bold text-[var(--lp-color-action-primary)]">
+                                {formatPuntos(ventaData.puntos_asignar)}
+                            </span>
+                        </div>
+                    </>
+                ) : null}
+
+                <p className="text-sm text-[var(--lp-color-text-secondary)]">
+                    Verificá que el monto y los puntos sean correctos.
+                </p>
+            </FlowModalBody>
+
+            <FlowModalFooter>
                 <button
-                    className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                    onClick={onClose}
+                    type="button"
+                    onClick={onBack}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1.5')}
                 >
-                    <X size={24} className="hover:rotate-90 transition-transform duration-200" />
+                    <ArrowLeft className="size-4 shrink-0" aria-hidden />
+                    Volver
                 </button>
-
-                <div className="flex flex-col gap-5">
-                    {/* Header */}
-                    <div className="flex items-center justify-start gap-3 text-left">
-                        <div className="flex-shrink-0">
-                            <AlertTriangle size={32} className="text-[var(--violet-100)]" />
-                        </div>
-                        <span
-                            className={`bg-[var(--violet-200)] text-[var(--violet-100)] px-4 py-1.5 rounded-lg font-bold text-lg transition-all duration-500 delay-100 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
-                            CONFIRMAR VENTA
-                        </span>
-                    </div>
-
-                    {/* Mensaje principal */}
-                    <div
-                        className={`text-center text-md text-[var(--violet-100)] px-2 transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        ¿Estás seguro de que deseas registrar esta venta?
-                    </div>
-
-                    {/* Detalles de la venta */}
-                    {ventaData && (
-                        <div
-                            className={`bg-[var(--violet-600)] rounded-lg p-5 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                                }`}
-                        >
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">DNI Cliente</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white truncate">{maskDNI(ventaData.usu_cli_dni)}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Receipt size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">Nº Ticket</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white truncate">{ventaData.com_nro_ticket}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between gap-4 py-1">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <DollarSign size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                        <span className="text-sm font-medium text-[var(--violet-100)]">Monto</span>
-                                    </div>
-                                    <span className="font-bold text-lg text-white">
-                                        ${ventaData.com_monto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Separador */}
-                            <div className="border-t border-[var(--violet-400)] my-4" />
-
-                            {/* Relación de conversión */}
-                            {ventaData.relacion_puntos && (
-                                <div className="flex items-center justify-between gap-4 py-1 mb-4">
-                                    <span className="text-sm font-medium text-[var(--violet-100)]">Relación de conversión</span>
-                                    <span className="text-sm font-medium text-white">
-                                        ${(1 / ventaData.relacion_puntos).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = 1 punto
-                                    </span>
-                                </div>
-                            )}
-
-                            {/* Puntos a asignar - misma estructura simétrica */}
-                            <div className="flex items-center justify-between gap-4 bg-[var(--violet-200)]/20 rounded-lg px-4 py-4 border border-[var(--violet-200)]/30">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <Award size={18} className="text-[var(--violet-100)] flex-shrink-0" />
-                                    <span className="text-sm font-semibold text-[var(--violet-100)]">Puntos a asignar</span>
-                                </div>
-                                <span className="font-black text-2xl text-white">
-                                    {formatPuntos(ventaData.puntos_asignar)}
-                                </span>
-                            </div>
-                        </div>
+                <button
+                    type="button"
+                    onClick={onConfirm}
+                    disabled={busy}
+                    className={cn(panelToolbarBtnClass('primary'), 'gap-1.5')}
+                >
+                    {busy ? (
+                        <>
+                            <SpinnerLoader size="h-4 w-4" color="text-white" />
+                            Confirmando...
+                        </>
+                    ) : (
+                        <>
+                            <Check className="size-4" aria-hidden />
+                            Confirmar venta
+                        </>
                     )}
-
-                    {/* Advertencia */}
-                    <div
-                        className={`bg-amber-50 border border-amber-200 rounded-lg p-4 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        <div className="flex items-start space-x-2">
-                            <div className="flex-shrink-0 mt-0.5">
-                                <AlertTriangle size={16} className="text-amber-800" />
-                            </div>
-                            <div className="text-left">
-                                <div className="text-sm text-amber-700 leading-relaxed">
-                                    Verifica que el monto y los puntos sean correctos.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Botones */}
-                    <div
-                        className={`flex gap-3 pt-2 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        <Button
-                            onClick={onBack}
-                            variant="outline"
-                            className="flex-1 flex items-center justify-center gap-2 border-[var(--violet-100)] text-[var(--violet-100)] hover:bg-[var(--violet-600)] hover:border-[var(--violet-100)] hover:text-white"
-                        >
-                            <ArrowLeft size={16} className="shrink-0" />
-                            Volver
-                        </Button>
-                        <Button
-                            onClick={onConfirm}
-                            variant="success"
-                            className="flex-1 flex items-center justify-center gap-2"
-                            disabled={isLoading} // 🆕 Deshabilitar mientras carga
-                        >
-                            {isLoading ? ( // 🆕 Mostrar loading
-                                <>
-                                    <SpinnerLoader />
-                                    Confirmando...
-                                </>
-                            ) : (
-                                <>
-                                    <Check size={16} />
-                                    Confirmar Venta
-                                </>
-                            )}
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </div>
+                </button>
+            </FlowModalFooter>
+        </FlowModalShell>
     );
-}
+};

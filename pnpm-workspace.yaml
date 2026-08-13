@@ -1,0 +1,20 @@
+packages:
+  - .
+  - mobile
+  - packages/*
+
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - semver@6.3.1
+  - eslint-import-resolver-typescript@3.10.1
+  - rollup@2.80.0
+  - ts-jest@29.4.10
+  - undici-types@6.21.0
+  - ua-parser-js@1.0.41
+
+allowBuilds:
+  '@firebase/util': true
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true

@@ -7,7 +7,7 @@ interface SkeletonCardProps {
 
 export default function SkeletonCard({ className = '', children }: SkeletonCardProps) {
     return (
-        <SkeletonBase className={`bg-gray-200 rounded-lg ${className}`}>
+        <SkeletonBase className={`bg-[var(--gray-200)] rounded-[var(--lp-radius-lg)] ${className}`}>
             {children}
         </SkeletonBase>
     );

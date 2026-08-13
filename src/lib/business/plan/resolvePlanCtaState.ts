@@ -1,0 +1,118 @@
+import type { BillingPlan } from '@/types/domain/billing';
+import type { SubscriptionStatus } from '@/types/domain/billing';
+import { FREE_PLAN_CODE } from './constants';
+import { PLAN_CTA } from './planCopy';
+import type { PlanCtaResolution, PlanCtaState } from './types';
+
+export interface ResolvePlanCtaInput {
+    plan: BillingPlan;
+    currentPlanCode: string;
+    canManageBilling?: boolean;
+    subscriptionStatus?: SubscriptionStatus | null;
+    subscriptionPlanCode?: string | null;
+    checkoutComingSoon?: boolean;
+}
+
+const BLOCKING_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
+    'active',
+    'pending_checkout',
+    'grace_period',
+];
+
+function labelForState(state: PlanCtaState, checkoutComingSoon: boolean): string {
+    switch (state) {
+        case 'current':
+            return PLAN_CTA.current;
+        case 'included':
+            return PLAN_CTA.included;
+        case 'subscribe':
+            return checkoutComingSoon ? PLAN_CTA.comingSoon : PLAN_CTA.subscribe;
+        case 'coming_soon':
+            return PLAN_CTA.comingSoon;
+        case 'disabled':
+            return PLAN_CTA.unavailable;
+    }
+}
+
+function isBlockingSubscriptionStatus(
+    status: SubscriptionStatus | null | undefined
+): boolean {
+    return status != null && BLOCKING_SUBSCRIPTION_STATUSES.includes(status);
+}
+
+export function resolvePlanCtaState({
+    plan,
+    currentPlanCode,
+    canManageBilling = true,
+    subscriptionStatus = null,
+    subscriptionPlanCode = null,
+    checkoutComingSoon = false,
+}: ResolvePlanCtaInput): PlanCtaResolution {
+    const isCurrent = plan.pla_codigo === currentPlanCode;
+    const isFree = plan.pla_codigo === FREE_PLAN_CODE;
+    const isSubscriptionPlan =
+        Boolean(subscriptionPlanCode) &&
+        plan.pla_codigo === subscriptionPlanCode &&
+        isBlockingSubscriptionStatus(subscriptionStatus);
+    const hasBlockingSubscription = isBlockingSubscriptionStatus(subscriptionStatus);
+
+    if (isCurrent || isSubscriptionPlan) {
+        if (isFree) {
+            return {
+                state: 'included',
+                label: PLAN_CTA.included,
+                disabled: true,
+            };
+        }
+
+        if (
+            subscriptionStatus === 'pending_checkout' &&
+            isSubscriptionPlan &&
+            !isCurrent
+        ) {
+            return {
+                state: 'current',
+                label: PLAN_CTA.pendingPayment,
+                disabled: true,
+            };
+        }
+
+        return {
+            state: 'current',
+            label: PLAN_CTA.current,
+            disabled: true,
+        };
+    }
+
+    // Free plan that is not the operating plan: don't claim "incluido"
+    if (isFree) {
+        return {
+            state: 'disabled',
+            label: PLAN_CTA.unavailable,
+            disabled: true,
+        };
+    }
+
+    if (!canManageBilling) {
+        return {
+            state: 'disabled',
+            label: PLAN_CTA.subscribe,
+            disabled: true,
+        };
+    }
+
+    if (hasBlockingSubscription) {
+        return {
+            state: 'subscribe',
+            label: PLAN_CTA.upgrade,
+            disabled: false,
+        };
+    }
+
+    const state: PlanCtaState = checkoutComingSoon ? 'coming_soon' : 'subscribe';
+    return {
+        state,
+        label: labelForState(state, checkoutComingSoon),
+        disabled: checkoutComingSoon,
+    };
+}

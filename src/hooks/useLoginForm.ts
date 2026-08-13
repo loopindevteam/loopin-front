@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
+import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
 
 export interface LoginFormData {
     email: string;
@@ -24,6 +26,8 @@ export interface UseLoginFormReturn {
  */
 export function useLoginForm(): UseLoginFormReturn {
     const { login, isLogginIn } = useAuth();
+    const searchParams = useSearchParams();
+    const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
     const [formData, setFormData] = useState<LoginFormData>({ email: "", password: "" });
     const [showPassword, setShowPassword] = useState(false);
 
@@ -54,14 +58,25 @@ export function useLoginForm(): UseLoginFormReturn {
         const toastId = toast.loading("Iniciando sesión...");
 
         try {
-            await login(formData.email, formData.password);
+            await login(formData.email, formData.password, returnPath);
+            setFormData({ email: "", password: "" });
+            setShowPassword(false);
             toast.success("Sesión iniciada correctamente", { id: toastId });
         } catch (error) {
-            logger.error("❌ Error en login:", error);
-
-            let errorMessage = "Error al iniciar sesión";
+            setFormData((prev) => ({ ...prev, password: "" }));
+            setShowPassword(false);
 
             const authError = error as { message?: string; code?: string };
+            const isInvalidCredential =
+                authError.code === 'auth/invalid-credential' ||
+                authError.code === 'auth/wrong-password' ||
+                authError.code === 'auth/user-not-found';
+
+            if (!isInvalidCredential) {
+                logger.error('Error en login', error, { category: 'auth' });
+            }
+
+            let errorMessage = "Error al iniciar sesión";
 
             if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
                 errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
@@ -71,12 +86,15 @@ export function useLoginForm(): UseLoginFormReturn {
 
             if (authError.code) {
                 switch (authError.code) {
+                    // Un mismo mensaje para "no existe" y "contraseña
+                    // incorrecta": distinguirlos revela si un email está
+                    // registrado en Loopin (enumeración de cuentas). Mobile
+                    // ya resuelve esto así (mapFirebaseAuthError) — acá se
+                    // alinea, no se inventa un criterio nuevo.
                     case 'auth/user-not-found':
-                        errorMessage = "No existe una cuenta con este email";
-                        break;
                     case 'auth/wrong-password':
                     case 'auth/invalid-credential':
-                        errorMessage = "Contraseña incorrecta";
+                        errorMessage = "Email o contraseña incorrectos";
                         break;
                     case 'auth/invalid-email':
                         errorMessage = "Email inválido";

@@ -13,7 +13,7 @@ interface RestaurantState {
     clearIdRestaurantSelected: () => void;
 }
 
-export const useRestaurantStore = create<RestaurantState>((set, get) => ({
+export const useRestaurantStore = create<RestaurantState>((set, _get) => ({
     restaurants: [],
     idRestaurant: 0,
     loading: false,

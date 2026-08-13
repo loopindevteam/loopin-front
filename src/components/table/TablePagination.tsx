@@ -1,152 +1,92 @@
 import React from 'react';
-import Button from '../ui/buttons/Button'; 
-import { Select } from '../ui/inputs/Select'; 
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { CursorPaginationState } from '@/types/api/common.types';
+import { panelToolbarBtnClass, PANEL_CONTROL_RADIUS } from '@/lib/ui/panelChrome';
+import { cn } from '@/utils/utils';
 
 interface TablePaginationProps {
-    pagination: {
-        page: number;
-        limit: number;
-        total: number;
-        totalPages: number;
-    };
-    onPageChange?: (page: number) => void;
-    onPageSizeChange?: (size: number) => void;
+    pagination: CursorPaginationState;
+    onLimiteChange?: (limite: number) => void;
+    onNext?: (siguienteCursor: number) => void;
+    onPrev?: () => void;
 }
+
+const LIMITE_OPTIONS = [5, 10, 20, 50] as const;
 
 export const TablePagination: React.FC<TablePaginationProps> = ({
     pagination,
-    onPageChange,
-    onPageSizeChange
+    onLimiteChange,
+    onNext,
+    onPrev,
 }) => {
-    const { page, limit, total, totalPages } = pagination;
+    const { limite, hay_mas, siguiente_cursor, canGoBack, count, total } =
+        pagination;
 
-    const pageSizeOptions = [
-        { value: 5, label: '5' },
-        { value: 10, label: '10' },
-        { value: 20, label: '20' },
-        { value: 50, label: '50' }
-    ];
-
-    const startItem = (page - 1) * limit + 1;
-    const endItem = Math.min(page * limit, total);
-
-    const goToPage = (newPage: number) => {
-        if (onPageChange && newPage >= 1 && newPage <= totalPages) {
-            onPageChange(newPage);
+    const handleLimiteChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        if (onLimiteChange) {
+            onLimiteChange(Number(e.target.value));
         }
     };
 
-    const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        if (onPageSizeChange) {
-            onPageSizeChange(Number(e.target.value));
-        }
-    };
-
-    // Generar números de página para mostrar
-    const getPageNumbers = (isMobile: boolean = false) => {
-        const pages: (number | string)[] = [];
-        const maxVisible = isMobile ? 3 : 5;
-
-        if (totalPages <= maxVisible) {
-            // Mostrar todas las páginas si son pocas
-            for (let i = 1; i <= totalPages; i++) {
-                pages.push(i);
-            }
-        } else {
-            if (isMobile) {
-                // En móvil, mostrar solo página actual y adyacentes
-                if (page === 1) {
-                    pages.push(1, 2);
-                    if (totalPages > 2) pages.push('...', totalPages);
-                } else if (page === totalPages) {
-                    pages.push(1, '...', totalPages - 1, totalPages);
-                } else {
-                    pages.push(1, '...', page, '...', totalPages);
-                }
-            } else {
-                // Lógica más compleja para muchas páginas en desktop
-                if (page <= 3) {
-                    for (let i = 1; i <= 4; i++) pages.push(i);
-                    pages.push('...');
-                    pages.push(totalPages);
-                } else if (page >= totalPages - 2) {
-                    pages.push(1);
-                    pages.push('...');
-                    for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i);
-                } else {
-                    pages.push(1);
-                    pages.push('...');
-                    for (let i = page - 1; i <= page + 1; i++) pages.push(i);
-                    pages.push('...');
-                    pages.push(totalPages);
-                }
-            }
-        }
-
-        return pages;
-    };
+    const label =
+        total != null
+            ? `${count} de ${total}`
+            : count > 0
+              ? `${count} resultado${count === 1 ? '' : 's'}`
+              : 'Sin resultados';
 
     return (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-0 px-3 sm:px-6 py-3 bg-white-100">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:space-x-4">
-                <div className="flex items-center justify-center sm:justify-start space-x-2">
-                    <span className="text-xs sm:text-sm text-gray-400 hidden sm:inline">Mostrar</span>
-                    <Select
-                        options={pageSizeOptions}
-                        value={limit}
-                        onChange={handlePageSizeChange}
-                        className="w-20"
-                    />
-                    <span className="text-xs sm:text-sm text-gray-400 hidden sm:inline">por página</span>
-                </div>
-
-                <div className="text-xs sm:text-sm text-gray-400 text-center sm:text-left">
-                    <span className="hidden sm:inline">Mostrando {startItem} a {endItem} de {total} resultados</span>
-                    <span className="sm:hidden">{startItem}-{endItem} de {total}</span>
-                </div>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-2 bg-[var(--lp-color-surface)] px-3 py-2.5 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+                {onLimiteChange && (
+                    <label className="flex items-center gap-1.5 whitespace-nowrap">
+                        <select
+                            value={limite}
+                            onChange={handleLimiteChange}
+                            aria-label="Filas por página"
+                            className={cn(
+                                'h-9 min-w-[3rem] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] px-2 text-sm text-[var(--lp-color-text)]',
+                                'focus:border-[var(--lp-color-action-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lp-color-action-primary)]/20',
+                                PANEL_CONTROL_RADIUS
+                            )}
+                        >
+                            {LIMITE_OPTIONS.map((n) => (
+                                <option key={n} value={n}>
+                                    {n}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                <span className="truncate text-xs text-[var(--lp-color-text-secondary)]">
+                    {label}
+                </span>
             </div>
 
-            <div className="flex items-center justify-center sm:justify-end space-x-1 sm:space-x-2">
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => goToPage(page - 1)}
-                    disabled={page <= 1}
-                    className="text-xs sm:text-sm"
+            <div className="flex items-center gap-1.5">
+                <button
+                    type="button"
+                    onClick={() => onPrev?.()}
+                    disabled={!canGoBack || !onPrev}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1 px-2 sm:px-3')}
+                    aria-label="Página anterior"
                 >
+                    <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                     <span className="hidden sm:inline">Anterior</span>
-                    <span className="sm:hidden">Ant</span>
-                </Button>
+                </button>
 
-                <div className="flex items-center space-x-1">
-                    {getPageNumbers(false).map((pageNum, index) => (
-                        <React.Fragment key={index}>
-                            {pageNum === '...' ? (
-                                <span className="px-1 sm:px-2 py-1 text-gray-400 text-xs sm:text-sm">...</span>
-                            ) : (
-                                <Button
-                                    variant={pageNum === page ? 'primary' : 'secondary'}
-                                    size="sm"
-                                    onClick={() => goToPage(pageNum as number)}
-                                    className="min-w-[28px] sm:min-w-[32px] text-xs sm:text-sm"
-                                >
-                                    {pageNum}
-                                </Button>
-                            )}
-                        </React.Fragment>
-                    ))}
-                </div>
-
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => goToPage(page + 1)}
-                    disabled={page >= totalPages}
-                    className="text-xs sm:text-sm"
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (siguiente_cursor != null) onNext?.(siguiente_cursor);
+                    }}
+                    disabled={!hay_mas || siguiente_cursor == null || !onNext}
+                    className={cn(panelToolbarBtnClass('quiet'), 'gap-1 px-2 sm:px-3')}
+                    aria-label="Página siguiente"
                 >
                     <span className="hidden sm:inline">Siguiente</span>
-                    <span className="sm:hidden">Sig</span>
-                </Button>
+                    <ChevronRight className="h-4 w-4" strokeWidth={2} />
+                </button>
             </div>
         </div>
     );

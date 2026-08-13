@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface FloatingNarrativeProps {
   delay: number;
@@ -51,7 +51,7 @@ const FloatingNarrative = ({
   if (!shouldShow) return null;
 
   return (
-    <motion.div
+    <m.div
       className="absolute z-40 flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl"
       style={{
         color: color,
@@ -76,7 +76,7 @@ const FloatingNarrative = ({
         </div>
       </div>
       <span className="font-bold text-sm whitespace-nowrap">{label}</span>
-    </motion.div>
+    </m.div>
   );
 };
 

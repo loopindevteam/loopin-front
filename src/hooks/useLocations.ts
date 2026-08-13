@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LocationService } from '@/services/location.service';
 import { URI_API } from "@/data/utils";
 import { Provincia, Localidad } from '@/types/location';
+import { GC_STATIC, STALE_STATIC } from '@/lib/react-query/queryConfig';
 
 export interface UseLocationsReturn {
     // Provincias
@@ -38,9 +39,8 @@ export const useLocations = (): UseLocationsReturn => {
     } = useQuery({
         queryKey: ['provincias'],
         queryFn: () => locationService.getProvincias(),
-        staleTime: 30 * 60 * 1000, // 30 minutos - datos muy estables
-        gcTime: 60 * 60 * 1000, // 1 hora en cache
-        retry: 2,
+        staleTime: STALE_STATIC,
+        gcTime: GC_STATIC,
     });
 
     // Query para localidades
@@ -51,14 +51,19 @@ export const useLocations = (): UseLocationsReturn => {
     } = useQuery({
         queryKey: ['localidades'],
         queryFn: () => locationService.getLocalidades(),
-        staleTime: 30 * 60 * 1000, // 30 minutos - datos muy estables
-        gcTime: 60 * 60 * 1000, // 1 hora en cache
-        retry: 2,
+        staleTime: STALE_STATIC,
+        gcTime: GC_STATIC,
     });
 
     // Extraer datos
-    const provincias = provinciasResponse?.provincias || [];
-    const localidades = localidadesResponse?.localidades || [];
+    const provincias = useMemo(
+        () => provinciasResponse?.provincias || [],
+        [provinciasResponse?.provincias]
+    );
+    const localidades = useMemo(
+        () => localidadesResponse?.localidades || [],
+        [localidadesResponse?.localidades]
+    );
 
     // Helper: obtener localidades por provincia
     const getLocalidadesByProvincia = useMemo(() => {

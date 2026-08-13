@@ -1,148 +1,207 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodigoPromocionalStore } from "../../stores/useCodigoPromocionalState";
-import { X, Calendar, Clock, Tag, Hash } from "lucide-react";
+import { X, Calendar, Clock, Tag, Hash, Copy, Check, Info } from "lucide-react";
+import { formatPromoDateLong } from "@/utils/imageUrl";
+import toast from "react-hot-toast";
+import ModalShell from "@/components/modals/ModalShell";
+import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
+import { cn } from "@/utils/utils";
+import { SIN_TERMINOS } from "@/components/modals/product-form/constants";
+
+const CLOSE_ANIMATION_MS = 300;
+
+function hasMeaningfulTerms(tyc: string | null | undefined): boolean {
+    const trimmed = tyc?.trim() ?? "";
+    return trimmed.length > 0 && trimmed !== SIN_TERMINOS;
+}
 
 export default function CodigoPromocionalModal() {
-    const codigoPromocional = useCodigoPromocionalStore((state) => state.codigoPromocional);
-    const clearCodigoPromocional = useCodigoPromocionalStore((state) => state.clearCodigoPromocional);
+    const codigoPromocional = useCodigoPromocionalStore(
+        (state) => state.codigoPromocional
+    );
+    const clearCodigoPromocional = useCodigoPromocionalStore(
+        (state) => state.clearCodigoPromocional
+    );
 
-    const isCodigoPromocionalModalOpen = useModalStore((state) => state.modalType === "codigoPromocional");
+    const isCodigoPromocionalModalOpen = useModalStore(
+        (state) => state.modalType === "codigoPromocional"
+    );
     const closeCodigoPromocionalModal = useModalStore((state) => state.closeModal);
 
-    const { isMounted, isClosing, handleClose } = useAnimatedModal(isCodigoPromocionalModalOpen, closeCodigoPromocionalModal);
+    const { isMounted, isClosing, handleClose } = useAnimatedModal(
+        isCodigoPromocionalModalOpen,
+        closeCodigoPromocionalModal,
+        CLOSE_ANIMATION_MS
+    );
 
-    if (!isCodigoPromocionalModalOpen || !codigoPromocional) return null;
+    const [copied, setCopied] = useState(false);
+
+    const handleCopyCode = useCallback(async () => {
+        if (!codigoPromocional?.cod_prom_publico) return;
+
+        try {
+            await navigator.clipboard.writeText(codigoPromocional.cod_prom_publico);
+            setCopied(true);
+            toast.success("Código copiado");
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error("No se pudo copiar el código");
+        }
+    }, [codigoPromocional?.cod_prom_publico]);
+
+    const shouldRender =
+        codigoPromocional && (isCodigoPromocionalModalOpen || isMounted);
+    if (!shouldRender) return null;
 
     const closeAndClearModal = () => {
         handleClose();
-        clearCodigoPromocional();
+        setTimeout(() => clearCodigoPromocional(), CLOSE_ANIMATION_MS + 50);
     };
 
-    // Formatear fechas
-    const formatearFecha = (fechaISO: string) => {
-        return new Date(fechaISO).toLocaleDateString("es-AR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    };
-
-    const fechaEmision = formatearFecha(codigoPromocional.cod_prom_fecha_emision);
-    const fechaExpiracion = formatearFecha(codigoPromocional.cod_prom_fecha_expiracion);
+    const fechaEmision = formatPromoDateLong(codigoPromocional.cod_prom_fecha_emision);
+    const fechaExpiracion = formatPromoDateLong(
+        codigoPromocional.cod_prom_fecha_expiracion
+    );
 
     return (
-        <div
-            className={`fixed inset-0 z-99 flex items-center justify-center transition-all duration-300 ${isMounted ? "opacity-100" : "opacity-0"
-                } ${isClosing ? "backdrop-blur-none bg-black/0" : "backdrop-blur-sm bg-black/60"
-                }`}
-            onClick={closeAndClearModal}
+        <ModalShell
+            isMounted={isMounted}
+            isClosing={isClosing}
+            handleClose={closeAndClearModal}
+            size="md"
+            label="Código promocional"
         >
-            <div
-                className={`relative bg-[var(--violet)] text-[var(--white)] rounded-2xl p-8 w-[90%] max-w-md shadow-xl transition-all duration-300 ${isMounted && !isClosing
-                        ? "opacity-100 scale-100 translate-y-0"
-                        : "opacity-0 scale-95 translate-y-8"
-                    }`}
-                onClick={(e) => e.stopPropagation()}
+            <button
+                type="button"
+                className="absolute right-2 top-2 rounded-[var(--lp-radius-md)] p-1.5 text-[var(--lp-color-text-secondary)] transition-colors hover:bg-[var(--lp-color-surface-subtle)] hover:text-[var(--lp-color-text)] sm:right-3 sm:top-3"
+                onClick={closeAndClearModal}
+                aria-label="Cerrar"
             >
-                <button
-                    className="absolute top-4 right-4 text-[var(--white)] hover:scale-110 transition-transform active:scale-90"
-                    onClick={closeAndClearModal}
-                >
-                    <X size={24} className="hover:rotate-90 transition-transform duration-200" />
-                </button>
+                <X size={20} />
+            </button>
 
-                <div className="flex flex-col gap-4">
-                    {/* <span
-                        className={`bg-[var(--violet-200)] text-[var(--violet-600)] px-3 py-1 rounded-lg w-fit font-bold text-lg transition-all duration-500 delay-100 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
-                    >
-                        {codigoPromocional.est_cod_nom}
-                    </span> */}
-
-                    <h2
-                        className={`text-xl font-bold transition-all duration-500 delay-150 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        {codigoPromocional.pro_nom}
+            <div className="flex flex-col gap-5 pt-1">
+                <div>
+                    <div className="mb-1 flex items-center gap-2">
+                        <Tag
+                            size={14}
+                            className="text-[var(--lp-color-action-primary)]"
+                        />
+                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                            Código promocional
+                        </p>
+                    </div>
+                    <h2 className="text-xl font-semibold leading-tight text-[var(--lp-color-text)] sm:text-2xl">
+                        {codigoPromocional.cod_prom_nom}
                     </h2>
+                </div>
 
-                    {/* Código promocional */}
-                    <div
-                        className={`flex flex-col gap-2 transition-all duration-500 delay-200 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
+                <div className="relative rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-4 py-3">
+                    <p className="pr-10 text-center text-2xl font-bold tracking-[0.2em] text-[var(--lp-color-text)] sm:text-3xl">
+                        {codigoPromocional.cod_prom_publico}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => void handleCopyCode()}
+                        aria-label={copied ? "Código copiado" : "Copiar código"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--lp-radius-md)] p-2 text-[var(--lp-color-text-secondary)] transition-colors hover:bg-[var(--lp-color-surface)] hover:text-[var(--lp-color-text)]"
                     >
+                        {copied ? (
+                            <Check size={20} className="text-[var(--lp-color-success)]" />
+                        ) : (
+                            <Copy size={20} />
+                        )}
+                    </button>
+                    {copied ? (
+                        <p className="mt-1 text-center text-xs font-medium text-[var(--lp-color-success)]">
+                            ¡Copiado!
+                        </p>
+                    ) : null}
+                </div>
+
+                <div className="space-y-3 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-4">
+                    <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
-                            <Tag size={16} className="text-[var(--violet-100)]" />
-                            <p className="text-sm font-semibold text-[var(--violet-100)]">Código promocional:</p>
-                        </div>
-                        <div className="bg-[var(--violet-600)] rounded-lg text-start">
-                            <p className="text-2xl font-bold tracking-widest">
-                                {codigoPromocional.cod_prom_publico}
+                            <Calendar
+                                size={14}
+                                className="text-[var(--lp-color-text-secondary)]"
+                            />
+                            <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                                Fecha de emisión
                             </p>
                         </div>
+                        <p className="pl-5 text-sm font-semibold text-[var(--lp-color-text)]">
+                            {fechaEmision}
+                        </p>
                     </div>
 
-                    {/* Información de fechas */}
-                    <div
-                        className={`space-y-3 transition-all duration-500 delay-250 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
+                    <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-2">
-                            <Calendar size={16} className="text-[var(--violet-100)]" />
-                            <p className="text-sm font-semibold text-[var(--violet-100)]">Fecha de emisión:</p>
+                            <Clock
+                                size={14}
+                                className="text-[var(--lp-color-text-secondary)]"
+                            />
+                            <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                                Válido hasta
+                            </p>
                         </div>
-                        <p className="text-md font-bold ">{fechaEmision}</p>
-
-                        <div className="flex items-center gap-2">
-                            <Clock size={16} className="text-[var(--violet-100)]" />
-                            <p className="text-sm font-semibold text-[var(--violet-100)]">Válido hasta:</p>
-                        </div>
-                        <p className="text-md font-bold">{fechaExpiracion}</p>
-
-                        <div className="flex items-center gap-2">
-                            <Hash size={16} className="text-[var(--violet-100)]" />
-                            <p className="text-sm font-semibold text-[var(--violet-100)]">Usos máximos:</p>
-                        </div>
-                        <p className="text-md font-bold">{codigoPromocional.cod_prom_uso_max} personas</p>
+                        <p className="pl-5 text-sm font-semibold text-[var(--lp-color-text)]">
+                            {fechaExpiracion}
+                        </p>
                     </div>
 
-                    <div
-                        className={`pt-4 mt-2 border-t border-[var(--violet-200)] text-sm text-[var(--violet-100)] transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}
-                    >
-                        Presenta este código promocional al gerente o cajero para aplicar la promoción.
-                    </div>
-                    
-                    {
-                        codigoPromocional.cod_prom_tyc &&
-                        <div className={`text-sm text-red-200 transition-all duration-500 delay-300 ${isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                            }`}>
-                            <p>Terminos y condiciones:</p>
-                            <p>{codigoPromocional.cod_prom_tyc}</p>
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <Hash
+                                size={14}
+                                className="text-[var(--lp-color-text-secondary)]"
+                            />
+                            <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                                Usos máximos
+                            </p>
                         </div>
-                    }
-
-                    {/* <div
-                        className={`flex gap-3 pt-4 transition-all duration-500 delay-350 ${
-                            isMounted && !isClosing ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-                        }`}
-                    >
-                        <Button
-                            onClick={closeAndClearModal}
-                            variant="primary"
-                            className="w-full flex items-center justify-center gap-2"
-                        >
-                            Cerrar
-                        </Button>
-                    </div> */}
+                        <p className="text-sm font-semibold text-[var(--lp-color-text)]">
+                            {codigoPromocional.cod_prom_uso_max} personas
+                        </p>
+                    </div>
                 </div>
+
+                <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                        <Info size={14} className="text-[var(--lp-color-text-secondary)]" />
+                        <p className="text-xs font-medium uppercase tracking-wide text-[var(--lp-color-text-secondary)]">
+                            ¿Cómo canjearlo?
+                        </p>
+                    </div>
+                    <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] px-3 py-3 text-sm text-[var(--lp-color-text-secondary)]">
+                        Presentá este código promocional al gerente o cajero para aplicar
+                        la promoción.
+                    </div>
+                </div>
+
+                {hasMeaningfulTerms(codigoPromocional.cod_prom_tyc) ? (
+                    <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] px-3 py-2 text-xs text-[var(--lp-color-danger)]">
+                        <p className="font-semibold uppercase tracking-wide">
+                            Términos y condiciones
+                        </p>
+                        <p className="mt-1 text-[var(--lp-color-text-secondary)]">
+                            {codigoPromocional.cod_prom_tyc}
+                        </p>
+                    </div>
+                ) : null}
+
+                <button
+                    type="button"
+                    onClick={closeAndClearModal}
+                    className={cn(panelToolbarBtnClass("primary"), "min-h-11 w-full")}
+                >
+                    Cerrar
+                </button>
             </div>
-        </div>
+        </ModalShell>
     );
 }

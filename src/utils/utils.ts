@@ -1,12 +1,38 @@
+const DATE_FORMATTERS: Record<string, Intl.DateTimeFormat> = {
+    'es-AR': new Intl.DateTimeFormat('es-AR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }),
+    'es-ES': new Intl.DateTimeFormat('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }),
+};
+
+const DATETIME_FORMATTERS: Record<string, Intl.DateTimeFormat> = {
+    'es-AR': new Intl.DateTimeFormat('es-AR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+    }),
+    'es-ES': new Intl.DateTimeFormat('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+    }),
+};
+
 export const formatDate = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat(locale, {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).format(date);
-    } catch (error) {
+        return (DATE_FORMATTERS[locale] ?? DATE_FORMATTERS['es-AR']).format(date);
+    } catch {
         return dateString;
     }
 };
@@ -14,14 +40,8 @@ export const formatDate = (dateString: string, locale: string = 'es-AR'): string
 export const formatDateTime = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat(locale, {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        }).format(date);
-    } catch (error) {
+        return (DATETIME_FORMATTERS[locale] ?? DATETIME_FORMATTERS['es-AR']).format(date);
+    } catch {
         return dateString;
     }
 };
@@ -29,10 +49,10 @@ export const formatDateTime = (dateString: string, locale: string = 'es-AR'): st
 /**
  * Formatea una fecha corta (solo fecha, sin hora)
  * @param dateString - Fecha en formato string
- * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @param locale - Locale para formateo (por defecto 'es-AR')
  * @returns Fecha formateada como DD/MM/YY
  */
-export const formatDateShort = (dateString: string, locale: string = 'es-ES'): string => {
+export const formatDateShort = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
         return date.toLocaleDateString(locale, {
@@ -40,7 +60,7 @@ export const formatDateShort = (dateString: string, locale: string = 'es-ES'): s
             month: '2-digit',
             year: '2-digit'
         });
-    } catch (error) {
+    } catch {
         return dateString;
     }
 };
@@ -48,17 +68,17 @@ export const formatDateShort = (dateString: string, locale: string = 'es-ES'): s
 /**
  * Formatea solo la hora de una fecha
  * @param dateString - Fecha en formato string
- * @param locale - Locale para formateo (por defecto 'es-ES')
+ * @param locale - Locale para formateo (por defecto 'es-AR')
  * @returns Hora formateada como HH:MM
  */
-export const formatTime = (dateString: string, locale: string = 'es-ES'): string => {
+export const formatTime = (dateString: string, locale: string = 'es-AR'): string => {
     try {
         const date = new Date(dateString);
         return date.toLocaleTimeString(locale, {
             hour: '2-digit',
             minute: '2-digit'
         });
-    } catch (error) {
+    } catch {
         return '';
     }
 };
@@ -91,38 +111,32 @@ export const calculateAge = (birthDate: string): number => {
     return age;
 };
 
-export const debounce = <T extends (...args: any[]) => any>(
-    func: T,
-    wait: number
-): ((...args: Parameters<T>) => void) => {
-    let timeout: NodeJS.Timeout;
-
-    return (...args: Parameters<T>) => {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => func(...args), wait);
-    };
-};
-
 export const cn = (...classes: (string | undefined | null | boolean)[]): string => {
     return classes.filter(Boolean).join(' ');
 };
 
 /**
- * Enmascara un DNI mostrando solo los últimos 3 dígitos
- * @param dni - El DNI a enmascarar
- * @param visibleDigits - Número de dígitos visibles al final (por defecto 3)
- * @returns El DNI enmascarado con asteriscos
+ * Enmascara un DNI mostrando solo los últimos dígitos.
+ * Si el backend solo manda los últimos 3 (u otros), completa el resto con `*`.
  * @example maskDNI("12345678") => "*****678"
+ * @example maskDNI("678") => "*****678"
+ * @example maskDNI("*****678") => "*****678"
  */
-export const maskDNI = (dni: string, visibleDigits: number = 3): string => {
-    if (!dni || dni.length <= visibleDigits) {
-        return dni;
-    }
-    
-    const visiblePart = dni.slice(-visibleDigits);
-    const maskedPart = '*'.repeat(dni.length - visibleDigits);
-    
-    return maskedPart + visiblePart;
+export const maskDNI = (
+    dni: string | number | null | undefined,
+    visibleDigits: number = 3,
+    totalLength: number = 8
+): string => {
+    const raw = dni == null ? '' : String(dni).trim();
+    if (!raw) return '';
+
+    const digitsOnly = raw.replace(/\D/g, '');
+    if (!digitsOnly) return raw;
+
+    const visiblePart = digitsOnly.slice(-Math.min(visibleDigits, digitsOnly.length));
+    const starCount = Math.max(totalLength - visiblePart.length, 0);
+
+    return `${'*'.repeat(starCount)}${visiblePart}`;
 };
 
 /**
@@ -140,4 +154,13 @@ export const calcularPuntosOtorgados = (monto: number, relacionPuntos: number): 
 export const formatPuntos = (puntos: number | null | undefined): string => {
     if (puntos == null || Number.isNaN(puntos)) return '0,00';
     return puntos.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
+/**
+ * Puntos con separador de miles es-AR, sin forzar decimales — para saldos/conteos que ya son
+ * enteros (a diferencia de `formatPuntos`, que siempre muestra 2 decimales).
+ */
+export const formatPuntosEnteros = (puntos: number | null | undefined): string => {
+    if (puntos == null || Number.isNaN(puntos)) return '0';
+    return puntos.toLocaleString('es-AR');
 };

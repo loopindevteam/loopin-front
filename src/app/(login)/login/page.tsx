@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import LoginPageContainer from "@/components/login/LoginPageContainer";
+import { redirectIfAuthenticated } from "@/lib/server/auth/redirectIfAuthenticated";
 
-/**
- * Página de Login - Entry point
- * Solo exporta el container que orquesta toda la lógica
- */
-export default function LoginPage() {
+export const metadata: Metadata = {
+    title: "Iniciar sesión | Loopin",
+    description: "Accedé a tu cuenta de Loopin",
+};
+
+export default async function LoginPage() {
+    await redirectIfAuthenticated();
     return <LoginPageContainer />;
 }

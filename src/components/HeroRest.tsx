@@ -1,124 +1,77 @@
 "use client";
-import Icon from "@/components/ui/Icon";
 import Input from "@/components/ui/inputs/Input";
+import { Select } from "@/components/ui/inputs/Select";
 import GradientCard from "./GradientCard";
-import { Search, Bell, Filter, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import HeroLayout from "./layouts/HeroLayout";
 import BackButton from "./ui/buttons/BackButton";
-import { useSearchStore } from "@/stores/useSearchStore";
-import { useEffect } from "react";
-import { motion } from "framer-motion";
+import { useUserSearchParams } from "@/lib/client/UserSearchParamsContext";
+import { useFilterCategory } from "@/hooks/useFilterCategory";
 
 interface HeroRestProps {
     title: string;
+    /** Si no hay nada para buscar/ordenar (p. ej. 0 comercios adheridos), no tiene sentido mostrar los controles. */
+    hasItems?: boolean;
 }
 
-export default function HeroRest({ title }: HeroRestProps) {
-    const searchTerm = useSearchStore((s) => s.searchTerm);
-    const setSearchTerm = useSearchStore((s) => s.setSearchTerm);
-    const clearSearchTerm = useSearchStore((s) => s.clearSearchTerm);
-    const alphabeticalOrder = useSearchStore((s) => s.alphabeticalOrder);
-    const toggleAlphabeticalOrder = useSearchStore((s) => s.toggleAlphabeticalOrder);
+export default function HeroRest({ title, hasItems = true }: HeroRestProps) {
+    const {
+        searchTerm,
+        setSearchTerm,
+        nameOrder,
+        toggleNameOrder,
+    } = useUserSearchParams();
+
+    const {
+        isLoadingRubros,
+        errorRubros,
+        selectedValue,
+        selectOptions,
+        handleCategoryChange,
+    } = useFilterCategory();
+
+    const selectedCategoryLabel = selectOptions.find(
+        (option) => option.value === selectedValue
+    )?.label;
+    const hasCategoryFilter =
+        !isLoadingRubros && !errorRubros && selectOptions.length > 1;
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value);
     };
 
-    useEffect(() => {
-        if (searchTerm.length > 0) {
-            clearSearchTerm();
-        }
-    }, []);
-
     const getSortTooltip = () => {
-        switch (alphabeticalOrder) {
+        switch (nameOrder) {
             case 'asc': return 'Ordenado A-Z (click para Z-A)';
             case 'desc': return 'Ordenado Z-A (click para quitar orden)';
             default: return 'Click para ordenar A-Z';
         }
     };
 
+    const sortIcon =
+        nameOrder === 'asc' ? (
+            <ArrowUp size={16} aria-hidden />
+        ) : nameOrder === 'desc' ? (
+            <ArrowDown size={16} aria-hidden />
+        ) : (
+            <ArrowUpDown size={16} aria-hidden />
+        );
+
     return (
         <>
-            {/* VERSIÓN MÓVIL - Funcionalidad completa */}
             <div className="md:hidden">
                 <HeroLayout>
-                    {/* Arriba */}
-                    <div className="flex items-center justify-between w-full">
+                    <div className="flex w-full items-center justify-between">
                         <BackButton />
-                        {/* <span className="flex items-center justify-center gap-2">
-                            <Icon name="bell" backgroundColor="var(--violet-200)" />
-                        </span> */}
                     </div>
 
-                    {/* Contenido principal */}
-                    <div className="flex items-start justify-between w-full flex-col gap-3">
-                        <h3 className="text-2xl font-semibold text-white">{title}</h3>
-                        <div className="flex items-center justify-between w-full gap-2">
-                            <Input
-                                name="buscar"
-                                type="text"
-                                placeholder="Busque un comercio aquí"
-                                icon={<Search />}
-                                value={searchTerm}
-                                onChange={handleChange}
-                                allowOnlyLetters
-                            />
-                            <div
-                                onClick={toggleAlphabeticalOrder}
-                                title={getSortTooltip()}
-                            >
-                                <Icon
-                                    name={alphabeticalOrder === 'asc' ? 'up' : 'down'}
-                                    backgroundColor="var(--violet-200)"
-                                />
-                            </div>
-                        </div>
+                    <h3 className="w-full truncate text-center text-xl font-semibold text-white sm:text-2xl">
+                        {title}
+                    </h3>
 
-                        {(searchTerm || alphabeticalOrder !== 'none') && (
-                            <div className="flex flex-wrap gap-2">
-                                {searchTerm && (
-                                    <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
-                                        Buscar: "{searchTerm}"
-                                    </span>
-                                )}
-                                {alphabeticalOrder !== 'none' && (
-                                    <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
-                                        Orden: {alphabeticalOrder === 'asc' ? 'A-Z' : 'Z-A'}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                </HeroLayout>
-            </div>
-
-            {/* VERSIÓN ESCRITORIO - Contenido en cards */}
-            <div className="hidden md:block">
-                <div className="space-y-6">
-                    {/* Header y navegación */}
-                    <GradientCard>
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-start gap-4 flex-col">
-                                <BackButton />
-                                <h1 className="text-[var(--violet)] text-2xl font-semibold">
-                                    {title}
-                                </h1>
-                            </div>
-{/* 
-                            <div className="flex items-center gap-3">
-                                <button className="p-2 bg-white/70 rounded-lg hover:bg-white transition-colors border border-white/60">
-                                    <Bell size={20} className="text-[var(--violet)]" />
-                                </button>
-                            </div> */}
-                        </div>
-                    </GradientCard>
-
-                    {/* Búsqueda y filtros */}
-                    <GradientCard delay={0.1}>
-                        <div className="bg-white/70 rounded-xl p-4 border border-white/60 mb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="flex-1">
+                    {hasItems && (
+                        <div data-hero-expand className="flex w-full flex-col gap-3">
+                                <div className="flex items-center justify-between w-full gap-2">
                                     <Input
                                         name="buscar"
                                         type="text"
@@ -127,93 +80,136 @@ export default function HeroRest({ title }: HeroRestProps) {
                                         value={searchTerm}
                                         onChange={handleChange}
                                         allowOnlyLetters
+                                        variant="onBrand"
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={toggleNameOrder}
+                                        title={getSortTooltip()}
+                                        aria-label={getSortTooltip()}
+                                        className={`flex shrink-0 items-center gap-1.5 rounded-[var(--lp-radius-md)] border px-3 py-2 text-sm font-medium text-white transition-colors ${
+                                            nameOrder !== 'none'
+                                                ? 'border-white/40 bg-white/25'
+                                                : 'border-white/25 bg-white/15 hover:bg-white/20'
+                                        }`}
+                                    >
+                                        {sortIcon}
+                                        Ordenar
+                                    </button>
                                 </div>
 
-                                <div className="flex gap-2">
-                                    {/* 🔤 Botón de ordenar alfabético */}
-                                    <button
-                                        className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${alphabeticalOrder !== 'none'
-                                                ? 'bg-[var(--violet)] text-white border-[var(--violet)]'
-                                                : 'bg-white border-[var(--violet-100)] text-[var(--violet)] hover:bg-[var(--violet-50)]'
+                                {hasCategoryFilter && (
+                                    <div className="w-full">
+                                        <Select
+                                            options={selectOptions}
+                                            value={selectedValue}
+                                            onCustomChange={handleCategoryChange}
+                                            aria-label="Categoría"
+                                            variant="onBrand"
+                                        />
+                                    </div>
+                                )}
+
+                                {(searchTerm || nameOrder !== 'none' || selectedValue !== 0) && (
+                                    <div className="flex flex-wrap gap-2">
+                                        {searchTerm && (
+                                            <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
+                                                Buscar: &quot;{searchTerm}&quot;
+                                            </span>
+                                        )}
+                                        {nameOrder !== 'none' && (
+                                            <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
+                                                Orden: {nameOrder === 'asc' ? 'A-Z' : 'Z-A'}
+                                            </span>
+                                        )}
+                                        {selectedValue !== 0 && selectedCategoryLabel && (
+                                            <span className="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
+                                                Categoría: {selectedCategoryLabel}
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                        </div>
+                    )}
+                </HeroLayout>
+            </div>
+
+            <div className="hidden md:block">
+                <GradientCard>
+                    <div className="flex flex-col gap-4">
+                        <BackButton />
+                        <h1 className="text-xl font-semibold text-[var(--lp-color-text)] md:text-2xl">
+                            {title}
+                        </h1>
+
+                        {hasItems && (
+                            <>
+                                <div className="flex items-center gap-3">
+                                    <div className="flex-1">
+                                        <Input
+                                            name="buscar"
+                                            type="text"
+                                            placeholder="Busque un comercio aquí"
+                                            icon={<Search />}
+                                            value={searchTerm}
+                                            onChange={handleChange}
+                                            allowOnlyLetters
+                                        />
+                                    </div>
+
+                                    <button type="button"
+                                        className={`flex items-center gap-2 px-4 py-2 border rounded-[var(--lp-radius-md)] transition-colors ${nameOrder !== 'none'
+                                                ? 'bg-[var(--lp-color-action-primary)] text-[var(--lp-color-action-on-primary)] border-transparent'
+                                                : 'bg-[var(--lp-color-surface)] border-[var(--lp-color-border)] text-[var(--lp-color-text)] hover:bg-[var(--lp-color-surface-subtle)]'
                                             }`}
-                                        onClick={toggleAlphabeticalOrder}
+                                        onClick={toggleNameOrder}
                                         title={getSortTooltip()}
                                     >
-                                        {alphabeticalOrder === 'asc' && <ArrowUp size={16} />}
-                                        {alphabeticalOrder === 'desc' && <ArrowDown size={16} />}
-                                        {alphabeticalOrder === 'none' && <ArrowUpDown size={16} />}
+                                        {sortIcon}
                                         Ordenar
-                                        {alphabeticalOrder !== 'none' && (
+                                        {nameOrder !== 'none' && (
                                             <span className="text-xs">
-                                                {alphabeticalOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
+                                                {nameOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
                                             </span>
                                         )}
                                     </button>
+
+                                    {hasCategoryFilter && (
+                                        <div className="w-56 shrink-0">
+                                            <Select
+                                                options={selectOptions}
+                                                value={selectedValue}
+                                                onCustomChange={handleCategoryChange}
+                                                aria-label="Categoría"
+                                                variant="input"
+                                            />
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        </div>
 
-                        {/* Título y descripción */}
-                        <div>
-                            <h2 className="text-[var(--violet)] text-lg font-semibold mb-2">
-                                Buscar y ordenar
-                            </h2>
-                            <p className="text-gray-600 text-sm">
-                                Encuentra el Comercio que buscas y ordena los resultados
-                            </p>
-                        </div>
-
-                        {/* Estadísticas de búsqueda */}
-                        <div className="mt-4 flex items-center justify-between text-sm">
-                            <div className="flex flex-wrap gap-2">
-                                {searchTerm && (
-                                    <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
-                                        Buscando: "{searchTerm}"
-                                    </span>
+                                {(searchTerm || nameOrder !== 'none' || selectedValue !== 0) && (
+                                    <div className="flex flex-wrap gap-2 text-sm">
+                                        {searchTerm && (
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
+                                                Buscando: &quot;{searchTerm}&quot;
+                                            </span>
+                                        )}
+                                        {nameOrder !== 'none' && (
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
+                                                Orden: {nameOrder === 'asc' ? 'A-Z' : 'Z-A'}
+                                            </span>
+                                        )}
+                                        {selectedValue !== 0 && selectedCategoryLabel && (
+                                            <span className="bg-[var(--lp-color-surface-subtle)] text-[var(--lp-color-text)] px-2 py-1 rounded text-xs border border-[var(--lp-color-border)]">
+                                                Categoría: {selectedCategoryLabel}
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
-                                {alphabeticalOrder !== 'none' && (
-                                    <span className="bg-[var(--violet-50)] text-[var(--violet)] px-2 py-1 rounded text-xs">
-                                        Orden: {alphabeticalOrder === 'asc' ? 'A-Z' : 'Z-A'}
-                                    </span>
-                                )}
-                            </div>
-                            <span className="text-[var(--violet)] font-medium">
-                                Comercios disponibles
-                            </span>
-                        </div>
-                    </GradientCard>
-
-                    {/* Acciones rápidas */}
-                    <motion.div
-                        className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                    >
-                        <div className="flex flex-wrap gap-2 items-center">
-                            <span className="text-gray-600 text-sm font-medium mr-3">
-                                Acciones rápidas:
-                            </span>
-                            <button
-                                className="px-3 py-1 bg-[var(--violet-50)] text-[var(--violet)] rounded-full text-sm hover:bg-[var(--violet-100)] transition-colors"
-                                onClick={() => {
-                                    clearSearchTerm();
-                                    // No limpiar el orden, solo la búsqueda
-                                }}
-                            >
-                                Limpiar búsqueda
-                            </button>
-                            <button
-                                className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-gray-200 transition-colors"
-                                onClick={toggleAlphabeticalOrder}
-                            >
-                                {alphabeticalOrder === 'none' ? 'Ordenar A-Z' :
-                                    alphabeticalOrder === 'asc' ? 'Ordenar Z-A' : 'Quitar orden'}
-                            </button>
-                        </div>
-                    </motion.div>
-                </div>
+                            </>
+                        )}
+                    </div>
+                </GradientCard>
             </div>
         </>
     );

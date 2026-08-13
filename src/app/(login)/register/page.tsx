@@ -1,22 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import { redirectIfAuthenticated } from "@/lib/server/auth/redirectIfAuthenticated";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import SpinnerLoader from "@/components/ui/SpinerLoader";
+export const metadata: Metadata = {
+    title: "Registro | Loopin",
+    description: "Creá tu cuenta en Loopin y empezá a sumar puntos en comercios locales.",
+};
 
-export default function RegisterPage() {
-    const router = useRouter();
-
-    useEffect(() => {
-        router.replace("/register/step1");
-    }, [router]);
-
-    return (
-        <div className="h-screen flex items-center justify-center">
-            <div className="text-center">
-                <SpinnerLoader />
-                <p className="text-[var(--violet)] text-lg font-semibold">Redirigiendo...</p>
-            </div>
-        </div>
-    );
+export default async function RegisterPage() {
+    await redirectIfAuthenticated();
+    redirect("/register/step1");
 }

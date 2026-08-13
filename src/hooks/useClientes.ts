@@ -9,24 +9,35 @@ import {
     ClienteEndpoints
 } from '../types/clienteCompleto';
 import {
-    PaginationParams,
     SortingParams,
     FilterParams,
     TableConfig
 } from '../types/common.types';
 import { logger } from '@/utils/logger';
+import { useInitialData } from '@/lib/client/InitialDataContext';
+import type { ClienteApiResponse } from '@/types/clienteCompleto';
+import type { ListSearchParams } from '@/lib/server/page/parseListSearchParams';
+import { useEffectiveListParams } from '@/lib/client/useEffectiveListParams';
+import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
+import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
+import { listTableQueryOptions } from '@/lib/react-query/listTableQueryOptions';
+import { invalidateSidebarCounts } from '@/hooks/business/useSidebarCounts';
 
 export interface UseClientesConfig {
     endpoints?: Partial<ClienteEndpoints>;
-    initialPageSize?: number;
+    initialLimite?: number;
     activos?: boolean;
     enabled?: boolean;
+    initialData?: ClienteApiResponse;
+    initialListParams?: ListSearchParams;
+    activosInicial?: boolean;
 }
 
 export interface UseClientesReturn {
     tableConfig: TableConfig<ClienteCompleto>;
-    setPage: (page: number) => void;
-    setPageSize: (size: number) => void;
+    setLimite: (limite: number) => void;
+    goNext: (siguienteCursor: number) => void;
+    goPrev: () => void;
     setSorting: (sorting: SortingParams) => void;
     setFilters: (filters: FilterParams) => void;
     setSearch: (search: string) => void;
@@ -42,17 +53,45 @@ export interface UseClientesReturn {
     getClienteByDni: (dni: string) => ClienteCompleto | null;
     validateDniCliente: (dni: string) => boolean;
     isRefreshing: boolean;
+    activos: boolean;
+    setActivos: (activos: boolean) => void;
 }
 
 export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn => {
     const {
         endpoints,
-        initialPageSize = 10,
-        activos = true, // Por defecto muestra clientes activos
-        enabled = true
+        initialLimite = 15,
+        activos = true,
+        enabled = true,
+        initialData: initialDataProp,
+        initialListParams,
+        activosInicial = true,
     } = config;
 
+    const syncUrl = Boolean(initialListParams);
+    const urlState = useEffectiveListParams(
+        syncUrl
+            ? {
+                  limite: initialListParams?.limite ?? initialLimite,
+                  serverListParams: initialListParams,
+              }
+            : { enabled: false }
+    );
+
+    const effectiveListParams = syncUrl
+        ? urlState.effectiveListParams
+        : { limite: initialLimite, search: '', order: 'asc' as const };
+
+    const activosFromUrl = syncUrl
+        ? urlState.getParam('activos') !== '0'
+        : activosInicial;
+    const activosEffective = syncUrl ? activosFromUrl : activos;
+
     const queryClient = useQueryClient();
+    const clientInitial = useInitialData();
+    const initialData =
+        initialDataProp ??
+        (activosEffective ? clientInitial?.clientesActivos : undefined);
     const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL;
 
     const clienteService = useMemo(
@@ -60,212 +99,191 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         [endpoints, URI_API]
     );
 
-    const [pagination, setPagination] = useState<PaginationParams>({
-        page: 1,
-        limit: initialPageSize,
-    });
-
-    const [sorting, setSorting] = useState<SortingParams>({});
-    const [filters, setFilters] = useState<FilterParams>({});
+    const [sorting, setSorting] = useState<SortingParams>(() =>
+        effectiveListParams.sort
+            ? { sortBy: effectiveListParams.sort, sortOrder: effectiveListParams.order }
+            : {}
+    );
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Query principal para obtener clientes
+    const filters: FilterParams = useMemo(
+        () => ({ search: effectiveListParams.search }),
+        [effectiveListParams.search]
+    );
+
     const {
         data: response,
         isLoading,
         error,
         refetch
     } = useQuery({
-        queryKey: ['clientes', activos],
-        queryFn: async () => {
-            return await clienteService.getClientes(activos);
-        },
+        queryKey: ['clientes', activosEffective],
+        queryFn: () => clienteService.getClientes(activosEffective),
         enabled,
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        retry: 2,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
+        ...listTableQueryOptions,
+        initialData:
+            initialData &&
+            activosEffective === activosInicial &&
+            initialListParams &&
+            listParamsMatch(effectiveListParams, initialListParams)
+                ? initialData
+                : undefined,
     });
 
-    const serverData = useMemo(() => {
-        return response?.clientes || [];
-    }, [response?.clientes]);
+    const serverData = useMemo(() => response?.clientes || [], [response?.clientes]);
 
-    // Función para normalizar texto (útil para búsquedas)
-    const normalizeText = useCallback((text: string): string => {
-        return text
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^\w\s]/g, '')
-            .trim();
-    }, []);
+    const clienteSearchFields = useCallback(
+        (cliente: ClienteCompleto) => [cliente.cli_nom, cliente.cli_ape],
+        []
+    );
 
-    // Función para aplicar ordenamiento local
-    const applySorting = useCallback((data: ClienteCompleto[], sortingParams: SortingParams): ClienteCompleto[] => {
-        if (!sortingParams.sortBy || !sortingParams.sortOrder) return data;
-
-        return [...data].sort((a, b) => {
-            const aValue = a[sortingParams.sortBy as keyof ClienteCompleto];
-            const bValue = b[sortingParams.sortBy as keyof ClienteCompleto];
-
-            if (aValue === undefined || bValue === undefined) return 0;
-            if (aValue === bValue) return 0;
-
-            const comparison = aValue < bValue ? -1 : 1;
-            return sortingParams.sortOrder === 'desc' ? -comparison : comparison;
-        });
-    }, []);
-
-    // Función para aplicar filtro de búsqueda local CON NORMALIZACIÓN
-    const applySearch = useCallback((data: ClienteCompleto[], searchTerm: string): ClienteCompleto[] => {
-        if (!searchTerm.trim()) return data;
-
-        const normalizedSearch = normalizeText(searchTerm);
-
-        return data.filter(cliente => {
-            const normalizedNombre = normalizeText(cliente.cli_nom);
-            const normalizedApellido = normalizeText(cliente.cli_ape);
-
-            return normalizedNombre.includes(normalizedSearch) ||
-                normalizedApellido.includes(normalizedSearch);
-        });
-    }, [normalizeText]);
-
-    // Función para aplicar paginación local
-    const applyPagination = useCallback((data: ClienteCompleto[], paginationParams: PaginationParams): ClienteCompleto[] => {
-        const startIndex = (paginationParams.page - 1) * paginationParams.limit;
-        const endIndex = startIndex + paginationParams.limit;
-        return data.slice(startIndex, endIndex);
-    }, []);
-
-    // FUNCIÓN: Buscar cliente por ID
-    const getClienteById = useCallback((id: number): ClienteCompleto | undefined => {
-        return serverData.find(cliente => cliente.cli_id === id);
-    }, [serverData]);
-
-    // Calcular datos procesados usando useMemo
     const processedData = useMemo(() => {
-        // 1. Aplicar búsqueda local
-        const searchedData = applySearch(serverData, filters.search || '');
+        const { items, paginacion } = applyClientListParams({
+            items: serverData,
+            params: {
+                ...effectiveListParams,
+                sort: sorting.sortBy ?? effectiveListParams.sort,
+                order: sorting.sortOrder ?? effectiveListParams.order,
+            },
+            searchFields: clienteSearchFields,
+        });
 
-        // 2. Aplicar sorting
-        const sortedData = applySorting(searchedData, sorting);
-
-        // 3. Calcular totales
-        const total = sortedData.length;
-        const totalPages = Math.ceil(total / pagination.limit);
-
-        // 4. Aplicar paginación
-        const paginatedData = applyPagination(sortedData, pagination);
-
-        return {
-            data: paginatedData,
-            total,
-            totalPages
-        };
+        return { data: items, paginacion };
     }, [
         serverData,
-        filters.search,
-        sorting,
-        pagination,
-        applySearch,
-        applySorting,
-        applyPagination
+        effectiveListParams,
+        sorting.sortBy,
+        sorting.sortOrder,
+        clienteSearchFields,
     ]);
 
-    const tableConfig: TableConfig<ClienteCompleto> = useMemo(() => ({
-        data: processedData.data,
-        loading: isLoading || isRefreshing,
-        error: error?.message || null,
-        pagination: {
-            ...pagination,
-            total: processedData.total,
-            totalPages: processedData.totalPages
-        },
-        sorting,
-        filters
-    }), [processedData, isLoading, isRefreshing, error, pagination, sorting, filters]);
+    const getClienteById = useCallback(
+        (id: number) => serverData.find((cliente) => cliente.cli_id === id),
+        [serverData]
+    );
 
-    // Mutación para crear cliente - No implementada en servicio actual
+    const tableConfig: TableConfig<ClienteCompleto> = useMemo(
+        () => ({
+            data: processedData.data,
+            loading: isLoading || isRefreshing,
+            error: error?.message || null,
+            pagination: {
+                limite: processedData.paginacion.limite,
+                hay_mas: processedData.paginacion.hay_mas,
+                siguiente_cursor: processedData.paginacion.siguiente_cursor,
+                canGoBack: urlState.canGoBack,
+                count: processedData.paginacion.count,
+                total: processedData.paginacion.total,
+            },
+            sorting,
+            filters,
+        }),
+        [processedData, isLoading, isRefreshing, error, urlState.canGoBack, sorting, filters]
+    );
+
     const createMutation = useMutation({
         mutationFn: async (_data: ClienteFormData): Promise<void> => {
             throw new Error('Crear cliente no implementado en servicio actual');
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
-        onError: (error) => {
-            logger.error('❌ Error creando cliente:', error);
-            throw error;
-        }
+        onError: (err) => {
+            logger.error('❌ Error creando cliente:', err);
+            throw err;
+        },
     });
 
-    // Mutación para actualizar cliente - No implementada en servicio actual
     const updateMutation = useMutation({
-        mutationFn: async ({ id: _id, data: _data }: { id: number; data: ClienteFormData }): Promise<void> => {
+        mutationFn: async ({ id: _id, data: _data }: { id: number; data: ClienteFormData }) => {
             throw new Error('Actualizar cliente no implementado en servicio actual');
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
-        onError: (error) => {
-            logger.error('❌ Error actualizando cliente:', error);
-            throw error;
-        }
+        onError: (err) => {
+            logger.error('❌ Error actualizando cliente:', err);
+            throw err;
+        },
     });
 
-    // Mutación para eliminar cliente - No implementada en servicio actual
     const deleteMutation = useMutation({
-        mutationFn: async (_id: number): Promise<void> => {
+        mutationFn: async (_id: number) => {
             throw new Error('Eliminar cliente no implementado en servicio actual');
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['clientes'] });
+            void invalidateSidebarCounts(queryClient);
         },
-        onError: (error) => {
-            logger.error('❌ Error eliminando cliente:', error);
-            throw error;
-        }
+        onError: (err) => {
+            logger.error('❌ Error eliminando cliente:', err);
+            throw err;
+        },
     });
 
-    // Funciones para actualizar estado
-    const setPage = useCallback((page: number) => {
-        setPagination(prev => ({ ...prev, page }));
-    }, []);
+    const setLimite = useCallback(
+        (limite: number) => {
+            if (syncUrl) urlState.setLimite(limite);
+        },
+        [syncUrl, urlState]
+    );
 
-    const setPageSize = useCallback((limit: number) => {
-        setPagination(prev => ({ ...prev, limit, page: 1 }));
-    }, []);
+    const goNext = useCallback(
+        (siguienteCursor: number) => {
+            if (syncUrl) urlState.goNext(siguienteCursor);
+        },
+        [syncUrl, urlState]
+    );
 
-    const setSortingCallback = useCallback((newSorting: SortingParams) => {
-        setSorting(newSorting);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const goPrev = useCallback(() => {
+        if (syncUrl) urlState.goPrev();
+    }, [syncUrl, urlState]);
 
-    const setFiltersCallback = useCallback((newFilters: FilterParams) => {
-        setFilters(newFilters);
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setSortingCallback = useCallback(
+        (newSorting: SortingParams) => {
+            setSorting(newSorting);
+            if (syncUrl) {
+                urlState.setSorting(newSorting.sortBy, newSorting.sortOrder ?? 'asc');
+            }
+        },
+        [syncUrl, urlState]
+    );
 
-    const setSearch = useCallback((search: string) => {
-        setFilters(prev => ({ ...prev, search }));
-        setPagination(prev => ({ ...prev, page: 1 }));
-    }, []);
+    const setFiltersCallback = useCallback((_newFilters: FilterParams) => {}, []);
 
-    // Funciones CRUD
-    const createCliente = useCallback(async (data: ClienteFormData) => {
-        await createMutation.mutateAsync(data);
-    }, [createMutation]);
+    const setSearch = useCallback(
+        (search: string) => {
+            if (syncUrl) urlState.setSearch(search);
+        },
+        [syncUrl, urlState]
+    );
 
-    const updateCliente = useCallback(async (id: number, data: ClienteFormData) => {
-        await updateMutation.mutateAsync({ id, data });
-    }, [updateMutation]);
+    const setActivos = useCallback(
+        (activosFlag: boolean) => {
+            if (syncUrl) {
+                urlState.replaceParams({
+                    activos: activosFlag ? '1' : '0',
+                    cursor: null,
+                });
+            }
+        },
+        [syncUrl, urlState]
+    );
 
-    const deleteCliente = useCallback(async (id: number) => {
-        await deleteMutation.mutateAsync(id);
-    }, [deleteMutation]);
+    const createCliente = useCallback(
+        (data: ClienteFormData) => createMutation.mutateAsync(data),
+        [createMutation]
+    );
+    const updateCliente = useCallback(
+        (id: number, data: ClienteFormData) => updateMutation.mutateAsync({ id, data }),
+        [updateMutation]
+    );
+    const deleteCliente = useCallback(
+        (id: number) => deleteMutation.mutateAsync(id),
+        [deleteMutation]
+    );
 
     const refresh = useCallback(async () => {
         setIsRefreshing(true);
@@ -273,22 +291,15 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         setIsRefreshing(false);
     }, [refetch]);
 
-    // Total de clientes
-    const clientesTotales = useMemo(() => {
-        return tableConfig.pagination.total;
-    }, [tableConfig.pagination.total]);
+    const clientesTotales = tableConfig.pagination.total ?? 0;
 
-    // Validar DNI - No disponible en este tipo de cliente
     const validateDniCliente = useCallback((_dni: string): boolean => {
-        // Parámetro no usado pero requerido por la interfaz
         void _dni;
         logger.warn('validateDniCliente: DNI no disponible en ClienteCompleto');
         return false;
     }, []);
 
-    // Obtener cliente por DNI - No disponible en este tipo de cliente
     const getClienteByDni = useCallback((_dni: string): ClienteCompleto | null => {
-        // Parámetro no usado pero requerido por la interfaz
         void _dni;
         logger.warn('getClienteByDni: DNI no disponible en ClienteCompleto');
         return null;
@@ -296,8 +307,9 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     return {
         tableConfig,
-        setPage,
-        setPageSize,
+        setLimite,
+        goNext,
+        goPrev,
         setSorting: setSortingCallback,
         setFilters: setFiltersCallback,
         setSearch,
@@ -312,6 +324,8 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
         clientesTotales,
         getClienteByDni,
         validateDniCliente,
-        isRefreshing
+        isRefreshing,
+        activos: activosEffective,
+        setActivos,
     };
 };
