@@ -21,7 +21,21 @@ interface PlanPricingGridProps {
 }
 
 const PLAN_GRID_CLASS =
-    'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch';
+    'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-stretch';
+
+function planShellClass(index: number, total: number): string {
+    if (total !== 5) {
+        return total === 4
+            ? 'min-w-0 w-full lg:col-span-3'
+            : 'min-w-0 w-full lg:col-span-2';
+    }
+    return [
+        'min-w-0 w-full lg:col-span-2',
+        index === 3 ? 'lg:col-start-2' : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+}
 
 function PlanCardSkeleton() {
     return (
@@ -77,8 +91,11 @@ export default function PlanPricingGrid({
 
     return (
         <div className={PLAN_GRID_CLASS}>
-            {sorted.map((plan) => (
-                <div key={plan.pla_id} className="w-full min-w-0">
+            {sorted.map((plan, index) => (
+                <div
+                    key={plan.pla_id}
+                    className={planShellClass(index, sorted.length)}
+                >
                     <PlanCard
                         variant="vertical"
                         plan={plan}

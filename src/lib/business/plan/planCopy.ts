@@ -25,7 +25,7 @@ export const PLAN_CTA = {
 
 export const PLAN_PRICE = {
     free: 'Gratis',
-    custom: 'Contactanos',
+    custom: 'A medida',
 } as const;
 
 export const PLAN_BILLING_HINT = {

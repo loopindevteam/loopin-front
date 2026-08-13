@@ -148,25 +148,35 @@ export default function LandingPricingRow({
 }: LandingPricingRowProps) {
     const sorted = sortPlans(plans);
     const featuredCodigo = resolveFeaturedCodigo(sorted);
+    const total = sorted.length;
+    const fiveUp = total === 5;
 
     return (
         <div
-            className="
-                grid w-full gap-4
-                grid-cols-1
-                sm:grid-cols-2
-                xl:grid-cols-4
-                items-stretch
-            "
+            className={
+                fiveUp
+                    ? 'grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-6'
+                    : 'grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+            }
         >
-            {sorted.map((plan) => {
+            {sorted.map((plan, index) => {
                 const featured = plan.pla_codigo === featuredCodigo;
+                const shellClass = fiveUp
+                    ? [
+                          'min-w-0 w-full',
+                          'lg:col-span-2',
+                          // Segunda fila centrada: Experto (idx 3) + Empresa (idx 4)
+                          index === 3 ? 'lg:col-start-2' : '',
+                      ]
+                          .filter(Boolean)
+                          .join(' ')
+                    : 'min-w-0 w-full';
 
                 if (featured) {
                     return (
                         <div
                             key={plan.pla_id}
-                            className="relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-[2px] shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)]"
+                            className={`relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-[2px] shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)] ${shellClass}`}
                         >
                             <div
                                 className="pointer-events-none absolute inset-[-40%] animate-[spin_4s_linear_infinite]"
@@ -193,7 +203,7 @@ export default function LandingPricingRow({
                 return (
                     <article
                         key={plan.pla_id}
-                        className="relative flex h-full flex-col rounded-2xl border border-white/10 bg-[#0c0c0e] p-6 text-left text-white transition-colors duration-300 hover:border-white/20"
+                        className={`relative flex h-full flex-col rounded-2xl border border-white/10 bg-[#0c0c0e] p-6 text-left text-white transition-colors duration-300 hover:border-white/20 ${shellClass}`}
                     >
                         <PlanCardBody
                             plan={plan}
@@ -206,3 +216,5 @@ export default function LandingPricingRow({
         </div>
     );
 }
+
+
