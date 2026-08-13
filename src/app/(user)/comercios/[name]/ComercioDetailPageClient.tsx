@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import FilterCategory from "@/components/FilterCategory";
 import HeroLayout from "@/components/layouts/HeroLayout";
 import MobileLayout from "@/components/layouts/MobileLayout";
@@ -20,6 +22,7 @@ import { useModalStore } from "@/stores/useModalStore";
 import ModalConfirmation from "@/components/modals/ModalConfirmation";
 import ModalAgregarRestBody from "@/components/modals/templates/BodyAgregarRestaurante";
 import { shortenDisplayName } from "@/utils/formatShortAddress";
+import { consumeJustJoinedCommerce } from "@/lib/client/justJoinedCommerce";
 
 interface ComercioDetailPageClientProps {
     sucursal: Sucursal;
@@ -27,6 +30,19 @@ interface ComercioDetailPageClientProps {
 
 export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPageClientProps) {
     const { isAdherida } = useSucursalesCliente();
+    const [highlightProductId, setHighlightProductId] = useState<number | null>(null);
+
+    // Lee y borra sincrónicamente (idempotente aunque este efecto corra más
+    // de una vez, p. ej. por Strict Mode) — evita depender de un query param
+    // que se "limpia" con un router.replace, que en esta página (server
+    // component) puede disparar el efecto varias veces antes de asentarse.
+    useEffect(() => {
+        const payload = consumeJustJoinedCommerce();
+        if (!payload || payload.sucNom !== sucursal.suc_nom) return;
+        toast.success(`¡Felicidades! Ahora sos parte de ${sucursal.suc_nom}`);
+        setHighlightProductId(payload.proId ?? null);
+    }, [sucursal.suc_nom]);
+
     const { getTarjetaBySucursal } = useTarjetas();
     const setIdRestaurantSelected = useRestaurantStore((state) => state.setIdRestaurantSelected);
     const openModal = useModalStore((state) => state.openModal);
@@ -42,7 +58,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
     /** Solo adhesión: no hay endpoint de cliente para darse de baja. */
     const handleAdherirme = () => {
         if (restauranteIsAdherido) return;
-        setIdRestaurantSelected(sucursal.suc_id, sucursal.neg_id);
+        setIdRestaurantSelected(sucursal.suc_id, sucursal.neg_id, sucursal.suc_nom);
         openModal("addRest");
     };
 
@@ -180,6 +196,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                     <ProductsContainer
                         negocioId={Number(sucursal.neg_id)}
                         sucursalId={Number(sucursal.suc_id)}
+                        highlightProductId={highlightProductId}
                     />
                 </Section>
             </MobileLayout>

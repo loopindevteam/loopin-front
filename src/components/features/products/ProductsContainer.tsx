@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
 import Product from "./Product";
@@ -7,11 +8,18 @@ import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerS
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
 import { useProductFilters } from "@/hooks/useProductFilters";
 
+function findVisibleProductCard(proId: number): HTMLElement | null {
+    const candidates = document.querySelectorAll<HTMLElement>(`[data-pro-id="${proId}"]`);
+    return Array.from(candidates).find((el) => el.offsetParent !== null) ?? candidates[0] ?? null;
+}
+
 interface ProductsContainerProps {
     sucursalId?: number;
     negocioId?: number;
     /** When listing a single commerce, hide the branch badge (redundant). Default: hide if scoped. */
     showCommerceBadge?: boolean;
+    /** Product to scroll to/highlight once, e.g. right after joining this commerce from home. */
+    highlightProductId?: number | null;
 }
 
 function ProductsEmptyState({
@@ -50,6 +58,7 @@ export default function ProductsContainer({
     sucursalId,
     negocioId,
     showCommerceBadge = !(sucursalId != null && negocioId != null),
+    highlightProductId,
 }: ProductsContainerProps) {
     const {
         loading,
@@ -60,6 +69,7 @@ export default function ProductsContainer({
         restaurantSelected,
         puntosDisponibles,
         hasRestaurantSelected,
+        processedProducts,
         visibleProducts,
         totalProducts,
         catalogTotalCount,
@@ -69,8 +79,57 @@ export default function ProductsContainer({
         showPaginationControls,
         handleLoadMore,
         handleShowLess,
+        expandVisibleCount,
     } = useProductsCatalog({ sucursalId, negocioId });
     const { clearFilters } = useProductFilters();
+    const [highlightedProId, setHighlightedProId] = useState<number | null>(null);
+    // Evita reprocesar el mismo highlightProductId si este efecto corre más
+    // de una vez (Strict Mode, re-renders) — se marca "consumido" apenas se
+    // actúa (o se decide abandonar), sin depender de que el padre lo limpie.
+    const consumedHighlightRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!highlightedProId) return;
+        const timeout = setTimeout(() => setHighlightedProId(null), 3000);
+        return () => clearTimeout(timeout);
+    }, [highlightedProId]);
+
+    useEffect(() => {
+        if (!highlightProductId || consumedHighlightRef.current === highlightProductId) return;
+
+        const idx = processedProducts.findIndex((p) => p.pro_id === highlightProductId);
+        if (idx === -1) {
+            if (hasMore && !isFetchingNextCatalogPage) {
+                void handleLoadMore();
+            } else {
+                consumedHighlightRef.current = highlightProductId;
+            }
+            return;
+        }
+
+        if (idx >= visibleProducts.length) {
+            expandVisibleCount(idx + 1);
+            return;
+        }
+
+        const el = findVisibleProductCard(highlightProductId);
+        if (!el) return;
+
+        consumedHighlightRef.current = highlightProductId;
+        const raf = requestAnimationFrame(() => {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        setHighlightedProId(highlightProductId);
+        return () => cancelAnimationFrame(raf);
+    }, [
+        highlightProductId,
+        processedProducts,
+        visibleProducts.length,
+        hasMore,
+        isFetchingNextCatalogPage,
+        handleLoadMore,
+        expandVisibleCount,
+    ]);
 
     if (loading) {
         return <ProductsContainerSkeleton />;
@@ -136,25 +195,43 @@ export default function ProductsContainer({
         <div className="w-full min-w-0 space-y-2">
             <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3 md:hidden">
                 {visibleProducts.map((product) => (
-                    <Product
+                    <div
                         key={product.pro_id}
-                        product={product}
-                        puntos={puntosDisponibles}
-                        hasRestaurantSelected={hasRestaurantSelected}
-                        showCommerceBadge={showCommerceBadge}
-                    />
+                        data-pro-id={product.pro_id}
+                        className={
+                            highlightedProId === product.pro_id
+                                ? "rounded-2xl animate-pulse-glow-highlight ring-2 ring-(--violet)"
+                                : undefined
+                        }
+                    >
+                        <Product
+                            product={product}
+                            puntos={puntosDisponibles}
+                            hasRestaurantSelected={hasRestaurantSelected}
+                            showCommerceBadge={showCommerceBadge}
+                        />
+                    </div>
                 ))}
             </div>
 
             <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 items-stretch gap-4">
                 {visibleProducts.map((product) => (
-                    <Product
+                    <div
                         key={product.pro_id}
-                        product={product}
-                        puntos={puntosDisponibles}
-                        hasRestaurantSelected={hasRestaurantSelected}
-                        showCommerceBadge={showCommerceBadge}
-                    />
+                        data-pro-id={product.pro_id}
+                        className={
+                            highlightedProId === product.pro_id
+                                ? "rounded-2xl animate-pulse-glow-highlight ring-2 ring-(--violet)"
+                                : undefined
+                        }
+                    >
+                        <Product
+                            product={product}
+                            puntos={puntosDisponibles}
+                            hasRestaurantSelected={hasRestaurantSelected}
+                            showCommerceBadge={showCommerceBadge}
+                        />
+                    </div>
                 ))}
             </div>
 

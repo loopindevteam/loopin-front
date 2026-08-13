@@ -85,6 +85,22 @@ export const AUTH_BRAND_COPY = {
             { text: " en unos pasos.", weight: "light" },
         ] satisfies BrandHeadlineSegment[],
     },
+    verifyEmail: {
+        eyebrow: "Confirmá tu email",
+        headline: [
+            { text: "Activá tu cuenta ", weight: "light" },
+            { text: "para empezar", weight: "bold" },
+            { text: " a usar Loopin.", weight: "light" },
+        ] satisfies BrandHeadlineSegment[],
+    },
+    resetPassword: {
+        eyebrow: "Nueva contraseña",
+        headline: [
+            { text: "Elegí una clave ", weight: "light" },
+            { text: "segura", weight: "bold" },
+            { text: " y volvé a tu cuenta.", weight: "light" },
+        ] satisfies BrandHeadlineSegment[],
+    },
     onboarding: {
         eyebrow: "Último paso",
         headline: [

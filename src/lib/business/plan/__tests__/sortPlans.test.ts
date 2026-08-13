@@ -1,5 +1,5 @@
 import { sortPlans } from '../sortPlans';
-import { FREE_PLAN_CODE } from '../constants';
+import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '../constants';
 import type { BillingPlan } from '@/types/domain/billing';
 
 function makePlan(overrides: Partial<BillingPlan> & Pick<BillingPlan, 'pla_codigo' | 'pla_precio'>): BillingPlan {
@@ -16,16 +16,20 @@ function makePlan(overrides: Partial<BillingPlan> & Pick<BillingPlan, 'pla_codig
 }
 
 describe('sortPlans', () => {
-    it('puts free plan first then sorts by price', () => {
+    it('puts free first, paid by price, empresa last', () => {
         const plans = [
+            makePlan({ pla_id: 4, pla_codigo: PREMIUM_PLAN_CODE, pla_precio: 0 }),
             makePlan({ pla_id: 2, pla_codigo: 'loopin_plan_inicial', pla_precio: 1000 }),
             makePlan({ pla_id: 1, pla_codigo: FREE_PLAN_CODE, pla_precio: 0 }),
             makePlan({ pla_id: 3, pla_codigo: 'loopin_plan_pro', pla_precio: 500 }),
         ];
 
         const sorted = sortPlans(plans);
-        expect(sorted[0].pla_codigo).toBe(FREE_PLAN_CODE);
-        expect(sorted[1].pla_precio).toBe(500);
-        expect(sorted[2].pla_precio).toBe(1000);
+        expect(sorted.map((p) => p.pla_codigo)).toEqual([
+            FREE_PLAN_CODE,
+            'loopin_plan_pro',
+            'loopin_plan_inicial',
+            PREMIUM_PLAN_CODE,
+        ]);
     });
 });

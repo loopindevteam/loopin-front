@@ -1,10 +1,11 @@
 "use client";
 
-import { User, Hash, Calendar } from "lucide-react";
+import { IdCard } from "lucide-react";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import FormInput from "@/components/ui/inputs/FormInput";
 import Button from "@/components/ui/buttons/Button";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
+import { authPrimary, authOutline } from "@/components/ui/buttons/buttonPresets";
 import type { OnboardingData } from "@/hooks/useOnboardingHooks";
 
 export function NombreApellidoFields({
@@ -15,7 +16,7 @@ export function NombreApellidoFields({
     errors: FieldErrors<OnboardingData>;
 }) {
     return (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Controller
                 control={control}
                 name="nombre"
@@ -24,7 +25,6 @@ export function NombreApellidoFields({
                         {...field}
                         type="text"
                         placeholder="Tu nombre"
-                        icon={<User size={18} />}
                         label="Nombre"
                         error={errors.nombre?.message}
                     />
@@ -38,7 +38,6 @@ export function NombreApellidoFields({
                         {...field}
                         type="text"
                         placeholder="Tu apellido"
-                        icon={<User size={18} />}
                         label="Apellido"
                         error={errors.apellido?.message}
                     />
@@ -56,36 +55,22 @@ export function DniFields({
     errors: FieldErrors<OnboardingData>;
 }) {
     return (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Controller
-                control={control}
-                name="dni"
-                render={({ field }) => (
-                    <FormInput
-                        {...field}
-                        type="text"
-                        placeholder="12345678"
-                        icon={<Hash size={18} />}
-                        label="DNI"
-                        error={errors.dni?.message}
-                    />
-                )}
-            />
-            <Controller
-                control={control}
-                name="dniConfirmacion"
-                render={({ field }) => (
-                    <FormInput
-                        {...field}
-                        type="text"
-                        placeholder="12345678"
-                        icon={<Hash size={18} />}
-                        label="Confirmar DNI"
-                        error={errors.dniConfirmacion?.message}
-                    />
-                )}
-            />
-        </div>
+        <Controller
+            control={control}
+            name="dni"
+            render={({ field }) => (
+                <FormInput
+                    {...field}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="12345678"
+                    icon={<IdCard size={18} />}
+                    label="DNI"
+                    helpText="Lo vas a confirmar antes de crear el perfil"
+                    error={errors.dni?.message}
+                />
+            )}
+        />
     );
 }
 
@@ -104,7 +89,6 @@ export function FechaNacimientoField({
                 <FormInput
                     {...field}
                     type="date"
-                    icon={<Calendar size={18} />}
                     label="Fecha de nacimiento"
                     error={errors.fechaNacimiento?.message}
                 />
@@ -123,35 +107,27 @@ export function OnboardingFormActions({
     onLogout: () => void;
 }) {
     return (
-        <div className="mt-2 flex flex-col gap-2 md:flex-row">
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <Button
                 type="button"
                 onClick={onLogout}
-                variant="secondary"
-                fullWidth
-                size="sm"
-                rounded="lg"
+                {...authOutline}
                 disabled={isLoading}
-                className="h-12"
             >
-                <span className="text-sm">Salir</span>
+                Salir
             </Button>
             <Button
                 type="submit"
-                variant="primary"
-                fullWidth
-                size="sm"
-                rounded="lg"
+                {...authPrimary}
                 disabled={isLoading || !isValid}
-                className="h-12 shadow-sm"
             >
                 {isLoading ? (
                     <div className="flex items-center justify-center gap-2">
                         <SpinnerLoader size="h-4 w-4" />
-                        <span className="text-sm">Completando...</span>
+                        <span>Completando...</span>
                     </div>
                 ) : (
-                    <span className="text-sm">Completar perfil</span>
+                    "Completar perfil"
                 )}
             </Button>
         </div>

@@ -30,7 +30,7 @@ export default function PerfilPageHero({
     return (
         <div className="md:hidden">
             <HeroLayout>
-                <div className="flex w-full items-center justify-between">
+                <div className="mb-2 flex w-full items-center justify-between">
                     <BackButton />
                 </div>
 

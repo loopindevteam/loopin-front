@@ -24,7 +24,7 @@ function CardRestInner({ restaurant, selected }: CardRestProps) {
     /** Solo adhesión: no hay endpoint de cliente para darse de baja. */
     const handleAdherirme = () => {
         if (selected) return;
-        setIdRestaurantSelected(suc_id, neg_id);
+        setIdRestaurantSelected(suc_id, neg_id, suc_nom);
         openModal("addRest");
     };
 

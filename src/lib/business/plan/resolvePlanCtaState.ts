@@ -1,6 +1,6 @@
 import type { BillingPlan } from '@/types/domain/billing';
 import type { SubscriptionStatus } from '@/types/domain/billing';
-import { FREE_PLAN_CODE } from './constants';
+import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from './constants';
 import { PLAN_CTA } from './planCopy';
 import type { PlanCtaResolution, PlanCtaState } from './types';
 
@@ -27,6 +27,8 @@ function labelForState(state: PlanCtaState, checkoutComingSoon: boolean): string
             return PLAN_CTA.included;
         case 'subscribe':
             return checkoutComingSoon ? PLAN_CTA.comingSoon : PLAN_CTA.subscribe;
+        case 'contact':
+            return PLAN_CTA.contact;
         case 'coming_soon':
             return PLAN_CTA.comingSoon;
         case 'disabled':
@@ -50,6 +52,7 @@ export function resolvePlanCtaState({
 }: ResolvePlanCtaInput): PlanCtaResolution {
     const isCurrent = plan.pla_codigo === currentPlanCode;
     const isFree = plan.pla_codigo === FREE_PLAN_CODE;
+    const isPremium = plan.pla_codigo === PREMIUM_PLAN_CODE;
     const isSubscriptionPlan =
         Boolean(subscriptionPlanCode) &&
         plan.pla_codigo === subscriptionPlanCode &&
@@ -90,6 +93,22 @@ export function resolvePlanCtaState({
             state: 'disabled',
             label: PLAN_CTA.unavailable,
             disabled: true,
+        };
+    }
+
+    // Empresa es a medida: no checkout MP, solo contacto comercial.
+    if (isPremium) {
+        if (!canManageBilling) {
+            return {
+                state: 'disabled',
+                label: PLAN_CTA.contact,
+                disabled: true,
+            };
+        }
+        return {
+            state: 'contact',
+            label: PLAN_CTA.contact,
+            disabled: false,
         };
     }
 

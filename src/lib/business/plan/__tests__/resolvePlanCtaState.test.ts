@@ -1,5 +1,5 @@
 import { resolvePlanCtaState } from '../resolvePlanCtaState';
-import { FREE_PLAN_CODE } from '../constants';
+import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '../constants';
 import { PLAN_CTA } from '../planCopy';
 import type { BillingPlan } from '@/types/domain/billing';
 
@@ -51,6 +51,16 @@ describe('resolvePlanCtaState', () => {
             currentPlanCode: FREE_PLAN_CODE,
         });
         expect(result.label).toBe(PLAN_CTA.subscribe);
+        expect(result.disabled).toBe(false);
+    });
+
+    it('shows contact CTA for empresa plan without opening subscribe path', () => {
+        const result = resolvePlanCtaState({
+            plan: makePlan(PREMIUM_PLAN_CODE, 0),
+            currentPlanCode: FREE_PLAN_CODE,
+        });
+        expect(result.state).toBe('contact');
+        expect(result.label).toBe(PLAN_CTA.contact);
         expect(result.disabled).toBe(false);
     });
 

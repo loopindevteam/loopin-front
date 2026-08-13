@@ -6,14 +6,10 @@ import SpinnerLoader from "@/components/ui/SpinerLoader";
 
 function AuthLoading() {
     return (
-        <div className="h-screen bg-gradient-to-br from-[var(--violet-50)] to-white flex items-center justify-center p-6">
-            <div className="w-full max-w-md mx-auto bg-white rounded-3xl shadow-2xl p-8">
-                <div className="text-center">
-                    <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
-                    <p className="mt-4 text-[var(--violet)] text-lg font-semibold">
-                        Cargando autenticación...
-                    </p>
-                </div>
+        <div className="flex h-screen items-center justify-center bg-[var(--lp-color-canvas)] p-6">
+            <div className="flex flex-col items-center gap-4">
+                <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
+                <p className="font-semibold text-[var(--violet)]">Cargando...</p>
             </div>
         </div>
     );

@@ -4,10 +4,15 @@ import { Check } from 'lucide-react';
 import type { BillingPlan } from '@/types/domain/billing';
 import {
     FREE_PLAN_CODE,
+    PLAN_BILLING_HINT,
+    PLAN_CTA,
     PLAN_LIMIT_CODES,
     PLAN_LIMIT_LABELS,
+    PREMIUM_PLAN_CODE,
     formatPlanLimit,
     formatPlanPriceParts,
+    isCustomPricedPlan,
+    openEnterprisePlanContact,
     sortPlans,
 } from '@/lib/business/plan';
 
@@ -17,16 +22,29 @@ export interface LandingPricingRowProps {
 }
 
 function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
-    const pro = plans.find((p) => p.pla_codigo === 'loopin_plan_pro');
+    const catalog = plans.filter(
+        (p) => p.pla_codigo !== FREE_PLAN_CODE && p.pla_codigo !== PREMIUM_PLAN_CODE
+    );
+    const pro = catalog.find((p) => p.pla_codigo === 'loopin_plan_pro');
     if (pro) return pro.pla_codigo;
-    const paid = plans.filter((p) => p.pla_codigo !== FREE_PLAN_CODE);
-    if (paid.length >= 2) return paid[Math.floor((paid.length - 1) / 2)]?.pla_codigo ?? null;
-    return paid[0]?.pla_codigo ?? null;
+    if (catalog.length >= 2) {
+        return catalog[Math.floor((catalog.length - 1) / 2)]?.pla_codigo ?? null;
+    }
+    return catalog[0]?.pla_codigo ?? null;
 }
 
 function marketingLabelFor(plan: BillingPlan): string {
     if (plan.pla_codigo === FREE_PLAN_CODE) return 'Empezar gratis';
+    if (isCustomPricedPlan(plan)) return PLAN_CTA.contact;
     return 'Elegir plan';
+}
+
+function billingHintFor(plan: BillingPlan): string {
+    if (isCustomPricedPlan(plan)) return PLAN_BILLING_HINT.custom;
+    if (plan.pla_precio === 0 || plan.pla_codigo === FREE_PLAN_CODE) {
+        return PLAN_BILLING_HINT.free;
+    }
+    return PLAN_BILLING_HINT.paid;
 }
 
 function limitLines(plan: BillingPlan): { label: string; value: string }[] {
@@ -53,8 +71,15 @@ function PlanCardBody({
 }) {
     const { amount, suffix } = formatPlanPriceParts(plan);
     const features = limitLines(plan);
-    const billingHint =
-        plan.pla_precio === 0 ? 'Sin tarjeta requerida' : 'Facturación mensual';
+    const billingHint = billingHintFor(plan);
+
+    const handleSelect = () => {
+        if (isCustomPricedPlan(plan)) {
+            openEnterprisePlanContact();
+            return;
+        }
+        onSelectPlan();
+    };
 
     return (
         <>
@@ -78,7 +103,7 @@ function PlanCardBody({
 
             <button
                 type="button"
-                onClick={onSelectPlan}
+                onClick={handleSelect}
                 className={`
                     mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold
                     transition-colors duration-200

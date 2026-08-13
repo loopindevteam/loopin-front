@@ -6,7 +6,8 @@ import {
     useCurrentSubscription,
 } from '@/hooks/business/useBilling';
 import { useRefreshCompliance } from '@/hooks/business/useCompliance';
-import { FREE_PLAN_CODE } from '@/lib/business/plan/constants';
+import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '@/lib/business/plan/constants';
+import { openEnterprisePlanContact } from '@/lib/business/plan/openEnterprisePlanContact';
 import { resolveInitPointRedirect } from '@/lib/business/plan/redirectToInitPoint';
 import { SUBSCRIPTION_UPGRADE } from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -48,6 +49,11 @@ export function usePlanSubscribeCheckout() {
     const openCheckout = useCallback(
         (plan: BillingPlan) => {
             if (plan.pla_codigo === FREE_PLAN_CODE) return;
+
+            if (plan.pla_codigo === PREMIUM_PLAN_CODE) {
+                openEnterprisePlanContact();
+                return;
+            }
 
             const subscription = subscriptionQuery.data?.suscripcion;
             const status = subscription?.status;

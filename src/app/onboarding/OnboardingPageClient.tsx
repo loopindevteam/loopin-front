@@ -57,7 +57,6 @@ export default function OnboardingPageClient() {
             nombre: "",
             apellido: "",
             dni: "",
-            dniConfirmacion: "",
             celular: "",
             fechaNacimiento: "",
         },
@@ -126,7 +125,6 @@ export default function OnboardingPageClient() {
 
                 if (errorMessage.toLowerCase().includes("dni")) {
                     setValue("dni", "", { shouldValidate: false });
-                    setValue("dniConfirmacion", "", { shouldValidate: false });
                 }
                 return;
             }
@@ -185,10 +183,10 @@ export default function OnboardingPageClient() {
 
     if (!hasLoadedFromStorage || authLoading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-gradient-to-br from-[var(--violet-50)] to-white p-6">
-                <div className="text-center">
+            <div className="flex h-screen items-center justify-center bg-[var(--lp-color-canvas)] p-6">
+                <div className="flex flex-col items-center gap-4">
                     <SpinnerLoader color="text-[var(--violet)]" size="h-8 w-8" />
-                    <p className="mt-4 font-semibold text-[var(--violet)]">Cargando...</p>
+                    <p className="font-semibold text-[var(--violet)]">Cargando...</p>
                 </div>
             </div>
         );
@@ -219,20 +217,22 @@ export default function OnboardingPageClient() {
                 <DniFields control={control} errors={errors} />
                 <FechaNacimientoField control={control} errors={errors} />
 
-                <TermsAcceptanceCheckbox
-                    checked={acceptedTerms}
-                    onChange={(value) => {
-                        setAcceptedTerms(value);
-                        if (value) setTermsError(null);
-                    }}
-                    termsUrl={terminosQuery.data?.data.url_documento ?? null}
-                    termsVersion={terminosQuery.data?.data.version}
-                    error={
-                        termsError ??
-                        (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
-                    }
-                    disabled={isLoading}
-                />
+                <div className="pt-1">
+                    <TermsAcceptanceCheckbox
+                        checked={acceptedTerms}
+                        onChange={(value) => {
+                            setAcceptedTerms(value);
+                            if (value) setTermsError(null);
+                        }}
+                        termsUrl={terminosQuery.data?.data.url_documento ?? null}
+                        termsVersion={terminosQuery.data?.data.version}
+                        error={
+                            termsError ??
+                            (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
+                        }
+                        disabled={isLoading}
+                    />
+                </div>
 
                 <OnboardingFormActions
                     isLoading={isLoading}

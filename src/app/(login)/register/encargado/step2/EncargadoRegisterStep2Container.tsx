@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Hash, User, Phone } from 'lucide-react';
+import { IdCard, User, Phone } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AUTH_BRAND_COPY } from '@/components/auth/authBrandCopy';
@@ -153,7 +153,7 @@ export function EncargadoRegisterStep2Container() {
                             {...field}
                             type="text"
                             placeholder="20300111222"
-                            icon={<Hash size={18} />}
+                            icon={<IdCard size={18} />}
                             label="DNI / CUIT"
                             error={form.errors.usu_dni?.message}
                         />

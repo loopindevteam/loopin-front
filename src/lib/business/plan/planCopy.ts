@@ -13,6 +13,7 @@ export const PLAN_CTA = {
     current: 'Plan actual',
     included: 'Plan incluido',
     subscribe: 'Suscribite',
+    contact: 'Contactanos',
     comingSoon: 'Próximamente',
     pendingPayment: 'Pago pendiente',
     unavailable: 'No disponible',
@@ -20,6 +21,17 @@ export const PLAN_CTA = {
     upgrade: 'Actualizar',
     viewPlans: 'Ver todos los planes',
     configureBirthday: 'Configurar',
+} as const;
+
+export const PLAN_PRICE = {
+    free: 'Gratis',
+    custom: 'Contactanos',
+} as const;
+
+export const PLAN_BILLING_HINT = {
+    free: 'Sin tarjeta requerida',
+    paid: 'Facturación mensual',
+    custom: 'Cotización a medida',
 } as const;
 
 export const PLAN_STATUS = {

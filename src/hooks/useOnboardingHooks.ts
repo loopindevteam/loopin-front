@@ -12,14 +12,10 @@ export const onboardingSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
     apellido: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
     dni: z.string().min(7, "El DNI debe tener entre 7 y 8 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
-    dniConfirmacion: z.string().min(1, "Ingresá nuevamente tu DNI"),
     celular: z.string().optional(),
     provincia: z.number().optional(),
     localidad: z.number().optional(),
     fechaNacimiento: z.string().min(1, "La fecha de nacimiento es requerida"),
-}).refine((data) => data.dni === data.dniConfirmacion, {
-    message: "Los DNI no coinciden",
-    path: ["dniConfirmacion"],
 });
 
 export type OnboardingData = z.infer<typeof onboardingSchema>;

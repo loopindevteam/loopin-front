@@ -1,6 +1,7 @@
 'use client';
 
 import Button from '@/components/ui/buttons/Button';
+import { authPrimary, authOutline } from '@/components/ui/buttons/buttonPresets';
 import type { AuthFlowStatus } from './authFlowTypes';
 
 interface AuthResultActionsProps {
@@ -12,14 +13,7 @@ interface AuthResultActionsProps {
 export default function AuthResultActions({ status, goToLogin }: AuthResultActionsProps) {
     if (status === 'done') {
         return (
-            <Button
-                onClick={goToLogin}
-                variant="primary"
-                fullWidth
-                size="md"
-                rounded="full"
-                className="shadow-lg"
-            >
+            <Button onClick={goToLogin} {...authPrimary}>
                 Ir al login
             </Button>
         );
@@ -27,24 +21,11 @@ export default function AuthResultActions({ status, goToLogin }: AuthResultActio
 
     if (status === 'error') {
         return (
-            <div className="space-y-3">
-                <Button
-                    onClick={() => window.location.reload()}
-                    variant="primary"
-                    fullWidth
-                    size="md"
-                    rounded="full"
-                    className="shadow-lg"
-                >
+            <div className="flex w-full flex-col gap-2">
+                <Button onClick={() => window.location.reload()} {...authPrimary}>
                     Intentar nuevamente
                 </Button>
-                <Button
-                    onClick={goToLogin}
-                    variant="secondary"
-                    fullWidth
-                    size="md"
-                    rounded="full"
-                >
+                <Button onClick={goToLogin} {...authOutline}>
                     Ir al login
                 </Button>
             </div>

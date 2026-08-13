@@ -6,6 +6,7 @@ export * from './formatPlanLimit';
 export * from './formatPlanPrice';
 export * from './findPlanByCode';
 export * from './sortPlans';
+export * from './openEnterprisePlanContact';
 export * from './parseConfigTabParam';
 export * from './buildPlanContext';
 export * from './deriveLimitUsage';

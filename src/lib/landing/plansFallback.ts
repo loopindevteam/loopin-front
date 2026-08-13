@@ -65,7 +65,7 @@ export const LANDING_PLANS_FALLBACK: BillingPlan[] = [
         pla_codigo: PREMIUM_PLAN_CODE,
         pla_nombre: 'Empresa',
         pla_descripcion: 'Máxima escala para redes y operaciones grandes.',
-        pla_precio: 39999,
+        pla_precio: 0,
         pla_moneda: 'ARS',
         pla_frecuencia: 1,
         pla_frecuencia_tipo: 'months',

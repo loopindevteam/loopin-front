@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, User, Hash, Phone, MapPin, Calendar, Building } from "lucide-react";
+import { ArrowLeft, User, IdCard, Phone, MapPin, Calendar, Building } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AUTH_BRAND_COPY } from "@/components/auth/authBrandCopy";
 import Button from "@/components/ui/buttons/Button";
@@ -159,7 +159,7 @@ export function RegisterStep2View({
                             label="DNI"
                             type="text"
                             placeholder="12345678"
-                            icon={<Hash size={16} />}
+                            icon={<IdCard size={16} />}
                             variant={errors.dni ? "error" : "default"}
                             value={values.dni}
                             onChange={(e) => onDniChange(e.target.value)}

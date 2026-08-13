@@ -145,6 +145,11 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         }
     }, [pageSize]);
 
+    /** Forces at least `min` items into the visible slice (e.g. to reveal a specific product to scroll to). */
+    const expandVisibleCount = useCallback((min: number) => {
+        setVisibleCountBase((prev) => Math.max(prev, min));
+    }, []);
+
     return {
         loading,
         error,
@@ -154,6 +159,7 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         restaurantSelected,
         puntosDisponibles,
         hasRestaurantSelected,
+        processedProducts,
         visibleProducts,
         totalProducts,
         catalogTotalCount,
@@ -163,5 +169,6 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         showPaginationControls,
         handleLoadMore,
         handleShowLess,
+        expandVisibleCount,
     };
 }

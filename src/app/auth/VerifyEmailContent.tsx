@@ -16,23 +16,18 @@ export default function VerifyEmailContent({ oobCode }: VerifyEmailContentProps)
     const statusMessage = status === 'processing'
         ? 'Verificando tu email...'
         : status === 'done'
-            ? 'Tu email ha sido verificado correctamente. Ya podés iniciar sesión.'
+            ? 'Tu email fue verificado. Ya podés iniciar sesión.'
             : status === 'error'
                 ? error
                 : 'Procesando tu solicitud...';
 
     return (
-        <>
-            <div className="text-center mb-8">
-                <div className="flex justify-center mb-6">
-                    <AuthStatusIcon status={status} />
-                </div>
-                <p className="text-lg text-gray-700 mb-6">{statusMessage}</p>
-            </div>
-
-            <div className="flex flex-col space-y-4">
+        <div className="flex flex-col items-center gap-6 text-center">
+            <AuthStatusIcon status={status} />
+            <p className="text-sm text-[var(--gray-600)] sm:text-base">{statusMessage}</p>
+            <div className="w-full">
                 <AuthResultActions status={status} goToLogin={() => router.push('/login')} />
             </div>
-        </>
+        </div>
     );
 }

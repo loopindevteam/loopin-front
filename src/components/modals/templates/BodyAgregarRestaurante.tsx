@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { PlusCircle } from "lucide-react";
 import { useRestaurantStore } from "@/stores/useRestaurantStore";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
@@ -8,6 +9,8 @@ import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { logger } from "@/utils/logger";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
+import { createRestaurantUrl } from "@/data/utils";
+import { setJustJoinedCommerce } from "@/lib/client/justJoinedCommerce";
 
 interface Props {
     handleClose: () => void;
@@ -15,6 +18,9 @@ interface Props {
 
 export default function ModalAgregarRestBody({ handleClose }: Props) {
     const [loading, setLoading] = useState(false);
+    const inFlight = useRef(false);
+    const router = useRouter();
+    const pathname = usePathname();
 
     const { createTarjeta, getTarjetaBySucursal } = useTarjetas();
     const { refresh: refreshSucursalesCliente } = useSucursalesCliente();
@@ -26,39 +32,79 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
 
     const sucId = idRestaurantSelected?.suc_id;
     const negId = idRestaurantSelected?.neg_id;
+    const sucNom = idRestaurantSelected?.suc_nom;
+    const proId = idRestaurantSelected?.pro_id;
 
     const tarjetaExistente =
         sucId && negId ? getTarjetaBySucursal(sucId, negId) : null;
+    // Tras createTarjeta el query refresca y tarjetaExistente pasa a true
+    // con el modal aún abierto; no mostrar ese estado durante el submit.
+    const showAlreadyAdded = !!tarjetaExistente && !loading;
 
     const handleConfirm = async () => {
+        if (inFlight.current) return;
+
         if (!sucId || !negId) {
             toast.error("Faltan datos para agregar el negocio");
             return;
         }
 
-        if (tarjetaExistente) {
-            toast.error("Este negocio ya está agregado a tu cuenta");
-            return;
-        }
+        // Ya cubierto en UI (banner + botón disabled); sin toast para no
+        // flashar error falso tras el refetch de createTarjeta.
+        if (tarjetaExistente) return;
 
+        inFlight.current = true;
         setLoading(true);
+
+        const nameForNav = sucNom?.trim() || "";
+        const productForNav = proId;
 
         try {
             await createTarjeta(+sucId, +negId);
             await refreshSucursalesCliente();
-            toast.success("Comercio agregado con éxito");
+            clearIdRestaurantSelected();
+            handleClose();
+
+            if (nameForNav) {
+                const destPath = createRestaurantUrl(nameForNav);
+                const alreadyOnCommerce = (() => {
+                    try {
+                        return (
+                            decodeURIComponent(pathname).toLowerCase() ===
+                            decodeURIComponent(destPath).toLowerCase()
+                        );
+                    } catch {
+                        return pathname.toLowerCase() === destPath.toLowerCase();
+                    }
+                })();
+
+                if (alreadyOnCommerce) {
+                    // Ya en el detalle: el efecto de bienvenida no se re-dispara.
+                    toast.success(`¡Felicidades! Ahora sos parte de ${nameForNav}`);
+                } else {
+                    toast.success(`Listo. Te llevamos a ${nameForNav}…`);
+                    setJustJoinedCommerce({
+                        sucNom: nameForNav,
+                        ...(productForNav != null ? { proId: productForNav } : {}),
+                    });
+                    router.push(destPath);
+                }
+            } else {
+                toast.success("Comercio agregado con éxito");
+            }
         } catch (error) {
             logger.error("Error al agregar negocio", error, { category: "api" });
             toast.error("Hubo un error al agregar el negocio");
-        } finally {
-            setLoading(false);
             clearIdRestaurantSelected();
             handleClose();
+        } finally {
+            inFlight.current = false;
+            setLoading(false);
         }
     };
 
     const handleCancel = () => {
-        if (loading) return;
+        if (loading || inFlight.current) return;
         clearIdRestaurantSelected();
         handleClose();
     };
@@ -78,7 +124,7 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
                 </p>
             ) : null}
 
-            {tarjetaExistente ? (
+            {showAlreadyAdded ? (
                 <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-2 text-sm text-[var(--lp-color-danger)]">
                     Este negocio ya está en tu cuenta
                 </p>
@@ -97,9 +143,9 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
                     type="button"
                     className={cn(panelToolbarBtnClass("primary"), "min-h-11 flex-1")}
                     onClick={() => void handleConfirm()}
-                    disabled={loading || !!tarjetaExistente}
+                    disabled={loading || showAlreadyAdded}
                 >
-                    {loading ? <SpinnerLoader /> : tarjetaExistente ? "Ya agregado" : "Agregar"}
+                    {loading ? <SpinnerLoader /> : showAlreadyAdded ? "Ya agregado" : "Agregar"}
                 </button>
             </div>
         </div>
