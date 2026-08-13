@@ -119,9 +119,13 @@ export const useTarjetas = (config: UseTarjetasConfig = {}): UseTarjetasReturn =
 
     const createTarjeta = useCallback(async (suc_id: number, neg_id: number) => {
         unwrapActionResult(await createTarjetaAction(suc_id, neg_id));
-        queryClient.invalidateQueries({ queryKey: ['tarjetas'] });
-        queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] });
-        queryClient.invalidateQueries({ queryKey: ['cliente', 'home-feed'] });
+        // Esperamos estas invalidaciones para que el caller pueda confiar en
+        // que el home feed ya está actualizado al resolver esta promesa.
+        await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['tarjetas'] }),
+            queryClient.invalidateQueries({ queryKey: ['sucursales-cliente'] }),
+            queryClient.invalidateQueries({ queryKey: ['cliente', 'home-feed'] }),
+        ]);
         void invalidateSidebarCounts(queryClient);
     }, [queryClient]);
 

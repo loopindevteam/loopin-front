@@ -707,6 +707,10 @@ input:-webkit-autofill:active {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+.animate-pulse-glow-highlight {
+  animation: pulse-glow 1s ease-in-out 3;
+}
+
 .animate-gradient {
   background: linear-gradient(
     -45deg,

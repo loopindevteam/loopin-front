@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { AlertCircle, RefreshCcw, Store } from 'lucide-react';
@@ -123,10 +123,17 @@ function DiscoveryCard({
   );
 }
 
-function FeedSectionView({ section }: { section: HomeFeedSection }) {
-  const { createTarjeta } = useTarjetas();
-  const [joiningKey, setJoiningKey] = useState<string | null>(null);
-
+function FeedSectionView({
+  section,
+  joiningKey,
+  onJoin,
+  highlightKey,
+}: {
+  section: HomeFeedSection;
+  joiningKey: string | null;
+  onJoin: (item: HomeFeedProductItem, key: string) => void;
+  highlightKey: string | null;
+}) {
   if (section.items.length === 0) return null;
 
   if (section.tipo === 'promociones') {
@@ -154,32 +161,25 @@ function FeedSectionView({ section }: { section: HomeFeedSection }) {
   const isDiscovery = section.scope === 'no_adheridos';
 
   return (
-    <Section title={section.titulo}>
+    <Section id={section.id} title={section.titulo}>
       <div className="w-full min-w-0">
         <div className={promoSliderTrackClass}>
           {section.items.map((item) => {
             const key = `${item.neg_id}:${item.suc_id}:${item.pro_id}`;
+            const isHighlighted = highlightKey === key;
             return (
-              <div key={key} className="shrink-0 snap-start w-[10.5rem] sm:w-[12rem]">
+              <div
+                key={key}
+                data-feed-card={key}
+                className={`shrink-0 snap-start w-[10.5rem] sm:w-[12rem] rounded-2xl${
+                  isHighlighted ? ' animate-pulse-glow-highlight ring-2 ring-(--violet)' : ''
+                }`}
+              >
                 {isDiscovery ? (
                   <DiscoveryCard
                     item={item}
                     joining={joiningKey === key}
-                    onJoin={async () => {
-                      setJoiningKey(key);
-                      try {
-                        await createTarjeta(item.suc_id, item.neg_id);
-                        toast.success('Te sumaste al comercio');
-                      } catch (error) {
-                        toast.error(
-                          error instanceof Error
-                            ? error.message
-                            : 'No pudimos sumarte. Intentá de nuevo.'
-                        );
-                      } finally {
-                        setJoiningKey(null);
-                      }
-                    }}
+                    onJoin={() => onJoin(item, key)}
                   />
                 ) : (
                   <Product
@@ -205,6 +205,66 @@ function FeedSectionView({ section }: { section: HomeFeedSection }) {
  */
 export default function HomeFeedSections() {
   const feed = useHomeFeed();
+  const { createTarjeta } = useTarjetas();
+  const [joiningKey, setJoiningKey] = useState<string | null>(null);
+  const [pendingJoinTarget, setPendingJoinTarget] = useState<{
+    negId: number;
+    sucId: number;
+  } | null>(null);
+  const [highlightKey, setHighlightKey] = useState<string | null>(null);
+
+  const handleJoin = useCallback(
+    async (item: HomeFeedProductItem, key: string) => {
+      setJoiningKey(key);
+      try {
+        await createTarjeta(item.suc_id, item.neg_id);
+        toast.success('Te sumaste al comercio');
+        setPendingJoinTarget({ negId: item.neg_id, sucId: item.suc_id });
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : 'No pudimos sumarte. Intentá de nuevo.'
+        );
+      } finally {
+        setJoiningKey(null);
+      }
+    },
+    [createTarjeta]
+  );
+
+  // El feed ya está actualizado cuando createTarjeta resuelve (invalidación
+  // esperada), así que este efecto corre con feed.sections fresco.
+  useEffect(() => {
+    if (!pendingJoinTarget) return;
+
+    const adheredSection = feed.sections.find((s) => s.id === 'mas_llevados_adheridos');
+    const match =
+      adheredSection?.tipo === 'productos'
+        ? adheredSection.items.find(
+            (item) =>
+              item.neg_id === pendingJoinTarget.negId && item.suc_id === pendingJoinTarget.sucId
+          )
+        : undefined;
+
+    setPendingJoinTarget(null);
+
+    const sectionEl = document.getElementById('mas_llevados_adheridos');
+    if (!sectionEl) return;
+
+    if (match) {
+      const key = `${match.neg_id}:${match.suc_id}:${match.pro_id}`;
+      const cardEl = sectionEl.querySelector(`[data-feed-card="${key}"]`);
+      (cardEl ?? sectionEl).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      setHighlightKey(key);
+    } else {
+      sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [feed.sections, pendingJoinTarget]);
+
+  useEffect(() => {
+    if (!highlightKey) return;
+    const timeout = setTimeout(() => setHighlightKey(null), 3000);
+    return () => clearTimeout(timeout);
+  }, [highlightKey]);
 
   if (feed.hasFatalError) {
     return (
@@ -253,7 +313,13 @@ export default function HomeFeedSections() {
   return (
     <>
       {feed.sections.map((section) => (
-        <FeedSectionView key={section.id} section={section} />
+        <FeedSectionView
+          key={section.id}
+          section={section}
+          joiningKey={joiningKey}
+          onJoin={handleJoin}
+          highlightKey={highlightKey}
+        />
       ))}
     </>
   );
