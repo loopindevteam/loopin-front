@@ -102,18 +102,18 @@ export function proxy(request: NextRequest) {
         const safeFrom =
             rawFrom?.startsWith('/') && !rawFrom.startsWith('//')
                 ? rawFrom === '/'
-                    ? '/login'
+                    ? '/register/encargado/step1'
                     : rawFrom
-                : '/login';
+                : '/register/encargado/step1';
         return NextResponse.redirect(new URL(safeFrom, request.url));
     }
 
     if (inAppProvider && !pathname.startsWith(OPEN_IN_BROWSER_PATH)) {
         const escapeUrl = new URL(OPEN_IN_BROWSER_PATH, request.url);
-        // Landing → login: opening in a real browser should enter the product, not marketing.
+        // Landing → registro encargado: ads de IG/TikTok apuntan a comercios, no a login cliente.
         const fromPath =
             pathname === '/'
-                ? '/login'
+                ? '/register/encargado/step1'
                 : pathname + request.nextUrl.search;
         escapeUrl.searchParams.set('from', fromPath);
         escapeUrl.searchParams.set('provider', inAppProvider);

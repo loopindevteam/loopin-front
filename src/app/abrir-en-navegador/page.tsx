@@ -25,11 +25,14 @@ export default async function OpenInBrowserPage({
     const params = await searchParams;
 
     if (!isInAppProvider(params.provider)) {
-        redirect('/login');
+        redirect('/register/encargado/step1');
     }
 
-    const rawFrom = params.from?.startsWith('/') ? params.from : '/login';
-    const from = rawFrom === '/' ? '/login' : rawFrom;
+    const rawFrom = params.from?.startsWith('/')
+        ? params.from
+        : '/register/encargado/step1';
+    const from =
+        rawFrom === '/' ? '/register/encargado/step1' : rawFrom;
 
     return (
         <OpenInBrowserPageClient

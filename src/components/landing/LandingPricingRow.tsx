@@ -21,6 +21,8 @@ export interface LandingPricingRowProps {
     onSelectPlan: () => void;
 }
 
+type PlanVisualTone = 'featured' | 'enterprise' | 'ghost';
+
 function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
     const catalog = plans.filter(
         (p) => p.pla_codigo !== FREE_PLAN_CODE && p.pla_codigo !== PREMIUM_PLAN_CODE
@@ -31,6 +33,12 @@ function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
         return catalog[Math.floor((catalog.length - 1) / 2)]?.pla_codigo ?? null;
     }
     return catalog[0]?.pla_codigo ?? null;
+}
+
+function resolveTone(plan: BillingPlan, featuredCodigo: string | null): PlanVisualTone {
+    if (plan.pla_codigo === featuredCodigo) return 'featured';
+    if (plan.pla_codigo === PREMIUM_PLAN_CODE) return 'enterprise';
+    return 'ghost';
 }
 
 function marketingLabelFor(plan: BillingPlan): string {
@@ -62,11 +70,11 @@ function limitLines(plan: BillingPlan): { label: string; value: string }[] {
 
 function PlanCardBody({
     plan,
-    featured,
+    tone,
     onSelectPlan,
 }: {
     plan: BillingPlan;
-    featured: boolean;
+    tone: PlanVisualTone;
     onSelectPlan: () => void;
 }) {
     const { amount, suffix } = formatPlanPriceParts(plan);
@@ -81,11 +89,16 @@ function PlanCardBody({
         onSelectPlan();
     };
 
+    const ctaClass =
+        tone === 'featured'
+            ? 'bg-white text-[var(--lp-brand-950)] hover:bg-white/90'
+            : tone === 'enterprise'
+              ? 'border border-white/30 bg-white text-[var(--lp-color-text)] hover:bg-white/90'
+              : 'border border-white/30 bg-white/10 text-white hover:bg-white/20';
+
     return (
         <>
-            <h3 className="text-lg font-semibold tracking-tight">
-                {plan.pla_nombre}
-            </h3>
+            <h3 className="text-lg font-semibold tracking-tight">{plan.pla_nombre}</h3>
 
             <div className="mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
                 <span className="text-4xl font-bold tracking-tight">{amount}</span>
@@ -96,7 +109,7 @@ function PlanCardBody({
                 ) : null}
             </div>
 
-            <p className="mt-3 min-h-[2.5rem] text-sm leading-relaxed text-white/65">
+            <p className="mt-3 min-h-10 text-sm leading-relaxed text-white/65">
                 {plan.pla_descripcion ||
                     'Pensado para comercios que quieren fidelizar clientes.'}
             </p>
@@ -104,15 +117,7 @@ function PlanCardBody({
             <button
                 type="button"
                 onClick={handleSelect}
-                className={`
-                    mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold
-                    transition-colors duration-200
-                    ${
-                        featured
-                            ? 'bg-white text-[var(--lp-brand-950)] hover:bg-white/90'
-                            : 'border border-white/25 bg-transparent text-white hover:bg-white/10'
-                    }
-                `}
+                className={`mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ${ctaClass}`}
             >
                 {marketingLabelFor(plan)}
             </button>
@@ -142,6 +147,17 @@ function PlanCardBody({
     );
 }
 
+function shellClassForTone(tone: PlanVisualTone, layoutClass: string): string {
+    if (tone === 'featured') {
+        return `relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-[2px] shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)] ${layoutClass}`;
+    }
+    if (tone === 'enterprise') {
+        return `relative flex h-full flex-col rounded-2xl border border-white/15 bg-[#0c0c0e] p-6 text-left text-white shadow-[0_12px_40px_-16px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-white/25 ${layoutClass}`;
+    }
+    // ghost / tint
+    return `relative flex h-full flex-col rounded-2xl border border-white/20 bg-white/10 p-6 text-left text-white backdrop-blur-sm transition-colors duration-300 hover:border-white/35 hover:bg-white/15 ${layoutClass}`;
+}
+
 export default function LandingPricingRow({
     plans,
     onSelectPlan,
@@ -160,23 +176,22 @@ export default function LandingPricingRow({
             }
         >
             {sorted.map((plan, index) => {
-                const featured = plan.pla_codigo === featuredCodigo;
-                const shellClass = fiveUp
+                const tone = resolveTone(plan, featuredCodigo);
+                const layoutClass = fiveUp
                     ? [
                           'min-w-0 w-full',
                           'lg:col-span-2',
-                          // Segunda fila centrada: Experto (idx 3) + Empresa (idx 4)
                           index === 3 ? 'lg:col-start-2' : '',
                       ]
                           .filter(Boolean)
                           .join(' ')
                     : 'min-w-0 w-full';
 
-                if (featured) {
+                if (tone === 'featured') {
                     return (
                         <div
                             key={plan.pla_id}
-                            className={`relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-[2px] shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)] ${shellClass}`}
+                            className={shellClassForTone(tone, layoutClass)}
                         >
                             <div
                                 className="pointer-events-none absolute inset-[-40%] animate-[spin_4s_linear_infinite]"
@@ -192,7 +207,7 @@ export default function LandingPricingRow({
                             >
                                 <PlanCardBody
                                     plan={plan}
-                                    featured
+                                    tone={tone}
                                     onSelectPlan={onSelectPlan}
                                 />
                             </article>
@@ -203,11 +218,11 @@ export default function LandingPricingRow({
                 return (
                     <article
                         key={plan.pla_id}
-                        className={`relative flex h-full flex-col rounded-2xl border border-white/10 bg-[#0c0c0e] p-6 text-left text-white transition-colors duration-300 hover:border-white/20 ${shellClass}`}
+                        className={shellClassForTone(tone, layoutClass)}
                     >
                         <PlanCardBody
                             plan={plan}
-                            featured={false}
+                            tone={tone}
                             onSelectPlan={onSelectPlan}
                         />
                     </article>
@@ -216,5 +231,3 @@ export default function LandingPricingRow({
         </div>
     );
 }
-
-
