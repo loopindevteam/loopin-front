@@ -1,6 +1,6 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import type { BillingPlan } from '@/types/domain/billing';
 import {
     FREE_PLAN_CODE,
@@ -125,23 +125,37 @@ function PlanCardBody({
             <p className="mt-2 text-center text-xs text-white/45">{billingHint}</p>
 
             <ul className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-5">
-                {features.map((f) => (
-                    <li
-                        key={f.label}
-                        className="flex items-start gap-2 text-sm text-white/75"
-                    >
-                        <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-white"
-                            strokeWidth={2.5}
-                            aria-hidden
-                        />
-                        <span>
-                            <span className="text-white/90">{f.value}</span>
-                            {' · '}
-                            {f.label}
-                        </span>
-                    </li>
-                ))}
+                {features.map((f) => {
+                    const notIncluded = f.value === 'No incluido';
+                    const Icon = notIncluded ? Minus : Check;
+                    return (
+                        <li
+                            key={f.label}
+                            className={`flex items-start gap-2 text-sm ${
+                                notIncluded ? 'text-white/45' : 'text-white/75'
+                            }`}
+                        >
+                            <Icon
+                                className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                    notIncluded ? 'text-white/40' : 'text-white'
+                                }`}
+                                strokeWidth={2.5}
+                                aria-hidden
+                            />
+                            <span>
+                                <span
+                                    className={
+                                        notIncluded ? 'text-white/50' : 'text-white/90'
+                                    }
+                                >
+                                    {f.value}
+                                </span>
+                                {' · '}
+                                {f.label}
+                            </span>
+                        </li>
+                    );
+                })}
             </ul>
         </>
     );
