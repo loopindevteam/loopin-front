@@ -61,6 +61,7 @@ export function useCurrentSubscription(options: {
         enabled,
         staleTime: SUBSCRIPTION_STALE_TIME,
         retry: false,
+        refetchOnWindowFocus: polling,
         refetchInterval: (query) => {
             const status = query.state.data?.suscripcion.status;
             return getSubscriptionPollingInterval(status, polling);

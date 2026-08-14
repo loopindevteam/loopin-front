@@ -67,5 +67,13 @@ export const SUBSCRIPTION_CHECKOUT = {
     payerEmailLabel: 'Email del pagador',
     payerEmailHelp: 'Usá el email de tu cuenta de Mercado Pago.',
     submit: 'Ir a Mercado Pago',
-    submitting: 'Redirigiendo…',
+    submitting: 'Abriendo Mercado Pago…',
+    opened: 'Completá el pago en Mercado Pago. Cuando vuelvas a esta pestaña, actualizamos el plan.',
+    popupBlocked: 'Permití ventanas emergentes para abrir Mercado Pago.',
+} as const;
+
+export const PAYMENT_RETURN = {
+    title: 'Pago procesado',
+    message:
+        'Cerrá esta ventana y volvé a la pestaña de Loopin. El plan se actualiza ahí, no hace falta iniciar sesión acá.',
 } as const;

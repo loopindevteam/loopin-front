@@ -10,6 +10,7 @@ export const PUBLIC_PATH_PREFIXES = [
     '/register',
     '/forgot-password',
     '/auth',
+    '/pagos',
 ] as const;
 
 export const CLIENTE_PATH_PREFIXES = [

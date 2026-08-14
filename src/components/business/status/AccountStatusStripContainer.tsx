@@ -22,7 +22,7 @@ export default function AccountStatusStripContainer() {
                 sol_pub_content:
                     comercioData?.suc_nom?.trim() ||
                     'Solicitud de publicación del comercio',
-                moderacion_automatica: true,
+                moderacion_automatica: false,
             })
             .then(async (response) => {
                 await Promise.all([

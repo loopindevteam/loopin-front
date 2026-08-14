@@ -20,10 +20,14 @@ import {
     useSyncSubscription,
 } from '@/hooks/business/useBilling';
 import { useRefreshCompliance } from '@/hooks/business/useCompliance';
-import { resolveInitPointRedirect } from '@/lib/business/plan/redirectToInitPoint';
+import {
+    navigateCheckoutWindow,
+    resolveInitPointRedirect,
+} from '@/lib/business/plan/redirectToInitPoint';
 import {
     SUBSCRIPTION_ACTIONS,
     SUBSCRIPTION_CANCEL,
+    SUBSCRIPTION_CHECKOUT,
     SUBSCRIPTION_DETAILS,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
@@ -288,7 +292,17 @@ export default function SubscriptionStatusPanel({
                             <Button
                                 type="button"
                                 variant="primary"
-                                onClick={() => window.location.assign(resumeUrl!)}
+                                onClick={() => {
+                                    const opened = navigateCheckoutWindow(
+                                        null,
+                                        resumeUrl!
+                                    );
+                                    if (!opened) {
+                                        toast.error(SUBSCRIPTION_CHECKOUT.popupBlocked);
+                                        return;
+                                    }
+                                    toast.success(SUBSCRIPTION_CHECKOUT.opened);
+                                }}
                             >
                                 {SUBSCRIPTION_ACTIONS.resumeCheckout}
                             </Button>

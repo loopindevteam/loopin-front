@@ -9,6 +9,7 @@ describe('sanitizeAuthReturnPath', () => {
     it('blocks auth entry paths', () => {
         expect(sanitizeAuthReturnPath('/login')).toBeNull();
         expect(sanitizeAuthReturnPath('/register/encargado/step3')).toBeNull();
+        expect(sanitizeAuthReturnPath('/pagos/resultado')).toBeNull();
     });
 
     it('blocks external URLs', () => {

@@ -27,7 +27,7 @@ export const requestBusinessPublicationRequestSchema = z.object({
     id_tip_acc: publicationActionSchema,
     pro_id: z.null().optional(),
     sol_pub_content: z.string().trim().min(1),
-    moderacion_automatica: z.boolean().default(true),
+    moderacion_automatica: z.boolean().default(false),
 }).strict();
 
 /** Backend solo acepta comentario opcional; el resto se deriva del id_sol_pub. */

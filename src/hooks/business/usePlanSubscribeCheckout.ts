@@ -8,8 +8,15 @@ import {
 import { useRefreshCompliance } from '@/hooks/business/useCompliance';
 import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '@/lib/business/plan/constants';
 import { openEnterprisePlanContact } from '@/lib/business/plan/openEnterprisePlanContact';
-import { resolveInitPointRedirect } from '@/lib/business/plan/redirectToInitPoint';
-import { SUBSCRIPTION_UPGRADE } from '@/lib/business/plan/subscriptionCopy';
+import {
+    navigateCheckoutWindow,
+    openCheckoutPlaceholder,
+    resolveInitPointRedirect,
+} from '@/lib/business/plan/redirectToInitPoint';
+import {
+    SUBSCRIPTION_CHECKOUT,
+    SUBSCRIPTION_UPGRADE,
+} from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { BillingPlan } from '@/types/domain/billing';
 import { ApiDomainError } from '@/types/api/domain-error';
@@ -107,6 +114,8 @@ export function usePlanSubscribeCheckout() {
         async (payerEmail: string) => {
             if (!selectedPlan) return;
 
+            const checkoutWindow = openCheckoutPlaceholder();
+
             try {
                 const response = await createMutation.mutateAsync({
                     pla_codigo: selectedPlan.pla_codigo,
@@ -118,12 +127,21 @@ export function usePlanSubscribeCheckout() {
                 );
 
                 if (!redirectUrl) {
+                    checkoutWindow?.close();
                     toast.error('No recibimos el enlace de pago de Mercado Pago.');
                     return;
                 }
 
-                window.location.assign(redirectUrl);
+                const opened = navigateCheckoutWindow(checkoutWindow, redirectUrl);
+                if (!opened) {
+                    toast.error(SUBSCRIPTION_CHECKOUT.popupBlocked);
+                    return;
+                }
+
+                toast.success(SUBSCRIPTION_CHECKOUT.opened);
+                setSelectedPlan(null);
             } catch (error) {
+                checkoutWindow?.close();
                 toast.error(subscriptionErrorMessage(error));
                 throw error;
             }
