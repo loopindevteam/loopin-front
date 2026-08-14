@@ -51,5 +51,4 @@ export type {
 export {
   COUPON_TICKET_COMPACT_WIDTH,
   COUPON_TICKET_COMPACT_HEIGHT,
-  COUPON_TICKET_OFFER_WIDTH,
 } from "./CouponTicketCard";

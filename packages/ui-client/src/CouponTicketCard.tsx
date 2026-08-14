@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, radius, spacing, typography } from "@joapozzo/design-tokens";
 import { Inline } from "./Inline";
-import { Stack } from "./Stack";
 
 // INTERIM — carcasa RN de cupones para mobile únicamente.
 //
@@ -12,6 +11,13 @@ import { Stack } from "./Stack";
 // (gradientes, flip DETALLE, muescas por mask, badges OFERTA/CUMPLEAÑOS/CUPÓN).
 // Este componente NO debe usarse en web cliente ni sobrescribir FlipCouponTicket.
 // Paridad correcta = portar Flip → mobile / ui-client, nunca mobile → web.
+//
+// La cara visible SOLO muestra lo que muestra la cara frontal de
+// FlipCouponTicket: badge + título + código. Comercio/vencimiento/usos/
+// términos son contenido de la cara "DETALLE" (reverso del flip) — acá,
+// sin flip, esos datos viven en el InfoSheet del wrapper de cada
+// plataforma, nunca en la cara visible del ticket (si se agregan acá se
+// vuelve a romper el fit, que es justamente el bug que este archivo arregla).
 //
 // `gradientColors` reproduce los gradientes 135deg de FlipCouponTicket
 // (PROMO_GRADIENT/BIRTHDAY_GRADIENT/PUNTOS_GRADIENT) — RN no tiene
@@ -22,9 +28,12 @@ import { Stack } from "./Stack";
 //
 // Íconos como ReactNode (Ionicons en mobile). Clipboard/toast quedan en el
 // wrapper de cada plataforma.
-export const COUPON_TICKET_COMPACT_WIDTH = 200;
-export const COUPON_TICKET_COMPACT_HEIGHT = 148;
-export const COUPON_TICKET_OFFER_WIDTH = 220;
+//
+// Mismo ancho que FlipCouponTicket (web): `w-[17rem]` = 272. Alto levantado
+// respecto al de web (`h-36` = 144) a pedido explícito, para que el título
+// de 2 líneas + código nunca se sientan apretados.
+export const COUPON_TICKET_COMPACT_WIDTH = 272;
+export const COUPON_TICKET_COMPACT_HEIGHT = 168;
 
 export type CouponTicketVariant = "points" | "birthday" | "promo";
 export type CouponTicketStatus = "active" | "redeemed";
@@ -47,15 +56,8 @@ export type CouponTicketCardProps = {
    * Si viene, se muestra arriba y `productName` queda como subtítulo.
    */
   offerLabel?: string | null;
-  branchName?: string | null;
   code: string;
-  points?: number;
   status?: CouponTicketStatus;
-  appliedLabel?: string | null;
-  meta?: string | null;
-  expiresAt?: string | null;
-  usesLabel?: string | null;
-  terms?: string | null;
   /** Fondo sólido del ticket cuando `status==='active'` y no hay `gradientColors`. Default: colors.primary. */
   background?: string;
   /** Gradiente 135deg del ticket cuando `status==='active'` (2+ colores). Tiene prioridad sobre `background`. */
@@ -71,18 +73,10 @@ export type CouponTicketCardProps = {
 };
 
 export function CouponTicketCard({
-  variant = "points",
   productName,
   offerLabel,
-  branchName,
   code,
-  points = 0,
   status = "active",
-  appliedLabel,
-  meta,
-  expiresAt,
-  usesLabel,
-  terms,
   background,
   gradientColors,
   badgeLabel,
@@ -96,9 +90,6 @@ export function CouponTicketCard({
   const [codeVisible, setCodeVisible] = useState(false);
   const isActive = status === "active";
   const canCopy = copyEnabled ?? isActive;
-  const isOffer = variant === "birthday" || variant === "promo";
-  const pointsLabel = `${points.toLocaleString("es-AR")} pts`;
-  const branchMeta = meta ?? (branchName ? `Válido en ${branchName}` : null);
   const useGradient = isActive && Boolean(gradientColors);
   const ticketBg = !isActive
     ? colors.surfaceElevated
@@ -106,41 +97,12 @@ export function CouponTicketCard({
       ? undefined
       : (background ?? colors.primary);
   const trimmedOffer = offerLabel?.trim() || null;
+  const hasSubtitle = Boolean(trimmedOffer);
 
   function handleCopy() {
     if (!canCopy) return;
     onCopyPress?.(code);
   }
-
-  // Badge siempre visible (OFERTA/CUMPLEAÑOS/CUPÓN) para las 3 variantes,
-  // sin indicador de estado Activo/Canjeado separado — igual que
-  // FlipCouponTicket (web): el estado se transmite atenuando toda la
-  // tarjeta (`ticketRedeemed`), no con un badge de texto aparte.
-  const header = (
-    <Inline justify="space-between" align="center" gap="sm">
-      <Inline gap="xs" style={styles.badgeRow}>
-        {icons.badge}
-        {badgeLabel ? (
-          <Text
-            style={[styles.captionMedium, isActive ? styles.badgeText : styles.redeemedMuted]}
-            numberOfLines={1}
-          >
-            {badgeLabel}
-          </Text>
-        ) : null}
-      </Inline>
-      {onInfoPress ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Más información"
-          hitSlop={8}
-          onPress={onInfoPress}
-        >
-          {icons.info}
-        </Pressable>
-      ) : null}
-    </Inline>
-  );
 
   function handleTicketPress() {
     if (onPress) {
@@ -159,7 +121,7 @@ export function CouponTicketCard({
       style={[
         styles.ticket,
         ticketBg ? { backgroundColor: ticketBg } : null,
-        compact && (isOffer ? styles.ticketOfferCompact : styles.ticketCompact),
+        compact ? styles.ticketCompact : styles.ticketFull,
         !isActive && styles.ticketRedeemed,
       ]}
     >
@@ -174,58 +136,60 @@ export function CouponTicketCard({
       <View style={[styles.notchLeft, { backgroundColor: colors.background }]} />
       <View style={[styles.notchRight, { backgroundColor: colors.background }]} />
 
-      <Stack gap={compact ? "sm" : "md"} style={compact ? styles.compactBody : undefined}>
-        {header}
+      <View style={styles.body}>
+        <View style={styles.topGroup}>
+          <Inline justify="space-between" align="center" gap="sm">
+            <Inline gap="xs" style={styles.badgeRow}>
+              {icons.badge}
+              {badgeLabel ? (
+                <Text
+                  style={[styles.captionMedium, isActive ? styles.badgeText : styles.redeemedMuted]}
+                  numberOfLines={1}
+                >
+                  {badgeLabel}
+                </Text>
+              ) : null}
+            </Inline>
+            {onInfoPress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Más información"
+                hitSlop={8}
+                onPress={onInfoPress}
+              >
+                {icons.info}
+              </Pressable>
+            ) : null}
+          </Inline>
 
-        {!compact && !isOffer && isActive ? (
-          <Text style={styles.valeLabel}>VALE</Text>
-        ) : null}
+          <View style={hasSubtitle ? styles.titleBlockSubtitle : styles.titleBlockPlain}>
+            {hasSubtitle ? (
+              <>
+                <Text
+                  style={[styles.offerHeadline, isActive ? styles.whiteText : styles.redeemedText]}
+                  numberOfLines={1}
+                >
+                  {trimmedOffer}
+                </Text>
+                <Text
+                  style={[styles.offerSubtitle, isActive ? styles.softText : styles.redeemedMuted]}
+                  numberOfLines={1}
+                >
+                  {productName}
+                </Text>
+              </>
+            ) : (
+              <Text
+                style={[styles.plainTitle, isActive ? styles.whiteText : styles.redeemedText]}
+                numberOfLines={2}
+              >
+                {productName}
+              </Text>
+            )}
+          </View>
+        </View>
 
-        {trimmedOffer ? (
-          <Stack gap="xs">
-            <Text
-              style={[
-                styles.offerHeadline,
-                isActive ? styles.whiteText : styles.redeemedText,
-              ]}
-              numberOfLines={1}
-            >
-              {trimmedOffer}
-            </Text>
-            <Text
-              style={[
-                styles.offerSubtitle,
-                isActive ? styles.softText : styles.redeemedMuted,
-              ]}
-              numberOfLines={compact ? 1 : 2}
-            >
-              {productName}
-            </Text>
-          </Stack>
-        ) : (
-          <Text
-            style={[
-              compact ? styles.bodyMedium : styles.subtitle,
-              isActive ? styles.whiteText : styles.redeemedText,
-            ]}
-            numberOfLines={compact ? 2 : 3}
-          >
-            {productName}
-          </Text>
-        )}
-
-        {branchMeta ? (
-          <Text
-            style={[styles.caption, isActive ? styles.softText : styles.redeemedMuted]}
-            numberOfLines={compact ? 1 : 2}
-          >
-            {branchMeta}
-          </Text>
-        ) : null}
-
-        <View style={[styles.divider, !isActive && styles.dividerRedeemed]} />
-
-        <Stack gap="xs" style={styles.codeBlock}>
+        <View style={styles.codeBlock}>
           <View style={styles.codeLabelRow}>
             <Text
               style={[
@@ -278,44 +242,8 @@ export function CouponTicketCard({
               </Pressable>
             ) : null}
           </View>
-        </Stack>
-
-        {isOffer ? (
-          <Inline justify="space-between" gap="sm">
-            {expiresAt ? (
-              <Text
-                style={[styles.caption, isActive ? styles.softText : styles.redeemedMuted]}
-                numberOfLines={1}
-              >
-                Hasta: {expiresAt}
-              </Text>
-            ) : (
-              <View />
-            )}
-            {usesLabel ? (
-              <Text
-                style={[styles.caption, isActive ? styles.softText : styles.redeemedMuted]}
-                numberOfLines={1}
-              >
-                Usos: {usesLabel}
-              </Text>
-            ) : null}
-          </Inline>
-        ) : (
-          <Text style={[styles.caption, isActive ? styles.softText : styles.redeemedMuted]}>
-            {isActive ? pointsLabel : (appliedLabel ?? pointsLabel)}
-          </Text>
-        )}
-
-        {!compact && terms ? (
-          <Text
-            style={[styles.caption, styles.terms, isActive ? styles.softText : styles.redeemedMuted]}
-            numberOfLines={2}
-          >
-            {terms}
-          </Text>
-        ) : null}
-      </Stack>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -324,27 +252,30 @@ const styles = StyleSheet.create({
   ticket: {
     borderRadius: radius.xl,
     overflow: "hidden",
-    padding: spacing.lg,
+    padding: spacing.md,
     position: "relative",
   },
   ticketCompact: {
     height: COUPON_TICKET_COMPACT_HEIGHT,
-    padding: spacing.md,
     width: COUPON_TICKET_COMPACT_WIDTH,
   },
-  ticketOfferCompact: {
-    minHeight: 168,
-    padding: spacing.md,
-    width: COUPON_TICKET_OFFER_WIDTH,
+  ticketFull: {
+    height: COUPON_TICKET_COMPACT_HEIGHT + 24,
+    width: "100%",
   },
   ticketRedeemed: {
     borderColor: colors.border,
     borderWidth: 1,
   },
-  compactBody: {
+  // Header arriba, título debajo, código anclado abajo — mismo
+  // `flex flex-col justify-start` + `mt-auto` en el bloque de código que
+  // FlipCouponTicket (web).
+  body: {
     flex: 1,
-    justifyContent: "flex-start",
-    gap: spacing.xs,
+    justifyContent: "space-between",
+  },
+  topGroup: {
+    gap: spacing.sm,
   },
   badgeRow: { flex: 1, flexShrink: 1, minWidth: 0 },
   badgeText: {
@@ -353,17 +284,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     opacity: 0.92,
   },
-  divider: {
-    borderBottomColor: "rgba(255,255,255,0.35)",
-    borderBottomWidth: 1,
-    borderStyle: "dashed",
-    marginVertical: spacing.xs,
+  titleBlockPlain: {},
+  titleBlockSubtitle: {
+    gap: spacing.xs,
   },
-  dividerRedeemed: {
-    borderBottomColor: colors.border,
+  plainTitle: {
+    ...typography.subtitle,
+    fontSize: 17,
+    lineHeight: 22,
   },
   codeBlock: {
     alignItems: "center",
+    gap: spacing.xs,
     width: "100%",
   },
   codeLabelRow: {
@@ -388,6 +320,8 @@ const styles = StyleSheet.create({
     maxWidth: "80%",
   },
   codeValue: {
+    fontSize: 16,
+    letterSpacing: 1,
     textAlign: "center",
   },
   codeCopy: {
@@ -414,23 +348,18 @@ const styles = StyleSheet.create({
   whiteText: { color: colors.surface },
   redeemedText: { color: colors.text },
   redeemedMuted: { color: colors.textMuted },
-  valeLabel: { ...typography.captionMedium, color: "#FFCF5C", letterSpacing: 1 },
   softText: { color: "#EEEAFE" },
-  terms: { textAlign: "center", textTransform: "uppercase" },
-  subtitle: { ...typography.subtitle },
-  bodyMedium: { ...typography.bodyMedium },
   offerHeadline: {
     ...typography.subtitle,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "800",
     letterSpacing: -0.4,
-    lineHeight: 32,
+    lineHeight: 30,
   },
   offerSubtitle: {
     ...typography.captionMedium,
     fontSize: 12,
     lineHeight: 16,
   },
-  caption: { ...typography.caption },
   captionMedium: { ...typography.captionMedium },
 });

@@ -14,7 +14,6 @@ describe('encargadoManagerFormSchema', () => {
             encargadoManagerFormSchema.parse({
                 es_nom: 'Juan',
                 es_ape: 'Perez',
-                usu_username: 'juanperez123',
                 usu_cel: '1122334455',
                 usu_dni: '20300111222',
                 usu_loc_id: 9999,
@@ -23,7 +22,7 @@ describe('encargadoManagerFormSchema', () => {
         ).toMatchObject({
             es_nom: 'Juan',
             es_ape: 'Perez',
-            usu_username: 'juanperez123',
+            usu_dni: '20300111222',
         });
     });
 });

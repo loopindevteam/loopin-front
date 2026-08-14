@@ -18,11 +18,9 @@ export function useGoogleLogin() {
     const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
 
     const handleGoogleLogin = async () => {
-        const toastId = toast.loading("Iniciando sesión con Google...");
-
         try {
             await loginWithGoogle(returnPath);
-            toast.success("Sesión iniciada con Google", { id: toastId });
+            toast.success("Sesión iniciada con Google");
         } catch (error) {
             logger.error("❌ Error en Google login:", error);
 
@@ -52,7 +50,7 @@ export function useGoogleLogin() {
                 }
             }
 
-            toast.error(errorMessage, { id: toastId });
+            toast.error(errorMessage);
         }
     };
 

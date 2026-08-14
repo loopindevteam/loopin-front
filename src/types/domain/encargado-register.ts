@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { managerRegistrationRequestSchema } from '@/types/domain/business';
 
+/** Formulario step 2: username y tyc_version se agregan en el submit. */
 export const encargadoManagerFormSchema = managerRegistrationRequestSchema
-    .omit({ tyc_version: true })
+    .omit({ tyc_version: true, usu_username: true })
     .extend({
         es_nom: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres'),
         es_ape: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres'),

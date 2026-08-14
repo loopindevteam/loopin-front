@@ -101,11 +101,14 @@ export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions
     const loginWithGoogle = useCallback(
         async (returnPath?: string | null): Promise<boolean> => {
             try {
-                store.setIsLoggingInWithGoogle(true);
-
                 googleProvider.addScope('email');
                 googleProvider.addScope('profile');
-                const result = await signInWithPopup(auth, googleProvider);
+                // Open the popup in the same user-gesture turn. Setting
+                // loading first re-renders/disables the button and Chrome
+                // treats window.open as not user-initiated (first click no-op).
+                const popupPromise = signInWithPopup(auth, googleProvider);
+                store.setIsLoggingInWithGoogle(true);
+                const result = await popupPromise;
                 await result.user.getIdToken(true);
 
                 await processFirebaseUser(result.user);

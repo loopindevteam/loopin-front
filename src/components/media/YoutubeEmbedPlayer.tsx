@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const VISIBILITY_THRESHOLD = 0.35;
 
@@ -76,6 +76,7 @@ export function YoutubeEmbedPlayer({
     const playerElementId = `yt-embed-${reactId}`;
     const wrapRef = useRef<HTMLDivElement>(null);
     const playerRef = useRef<YtPlayer | null>(null);
+    const [iframeInteractive, setIframeInteractive] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -151,10 +152,20 @@ export function YoutubeEmbedPlayer({
     return (
         <div
             ref={wrapRef}
-            className={`relative w-full overflow-hidden rounded-2xl aspect-video bg-black/40 [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:h-full [&>iframe]:w-full ${className}`}
+            className={`relative w-full overflow-hidden rounded-2xl aspect-video bg-black/40 [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:h-full [&>iframe]:w-full ${
+                iframeInteractive ? "" : "[&>iframe]:pointer-events-none"
+            } ${className}`}
             aria-label={title}
         >
             <div id={playerElementId} />
+            {!iframeInteractive ? (
+                <button
+                    type="button"
+                    className="absolute inset-0 z-10 cursor-pointer bg-transparent"
+                    aria-label={`Reproducir ${title}`}
+                    onClick={() => setIframeInteractive(true)}
+                />
+            ) : null}
         </div>
     );
 }
