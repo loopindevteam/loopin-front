@@ -107,9 +107,9 @@ export function AuthShell({
     const subtitle = meta.mobileSubtitle || meta.desktopSubtitle;
 
     return (
-        <div className="auth-shell flex min-h-screen flex-col bg-[var(--lp-color-canvas)] sm:h-screen sm:flex-row sm:overflow-hidden sm:bg-[var(--lp-color-surface-raised)]">
+        <div className="auth-shell flex min-h-dvh flex-col bg-[var(--lp-color-canvas)] sm:h-dvh sm:flex-row sm:overflow-hidden sm:bg-[var(--lp-color-surface-raised)]">
             {/* Phone only: franja del logo */}
-            <div className="auth-shell__logo relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:hidden">
+            <div className="auth-shell__logo relative flex h-28 shrink-0 items-center justify-center overflow-hidden bg-[var(--lp-color-surface-elevated,#F1EFF6)] sm:hidden">
                 <button
                     type="button"
                     onClick={handleBack}
@@ -171,25 +171,25 @@ export function AuthShell({
             </div>
 
             {/* Contenido del form — un solo mount */}
-            <div className="auth-shell__panel relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-6 pb-6 pt-9 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:mt-0 sm:items-center sm:justify-center sm:overflow-y-auto sm:rounded-none sm:px-8 sm:py-10 sm:shadow-none md:px-8 md:py-12 lg:px-10 lg:py-16 xl:px-16">
+            <div className="auth-shell__panel relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:mt-0 sm:items-center sm:justify-center sm:rounded-none sm:px-8 sm:py-10 sm:shadow-none md:px-8 md:py-12 lg:px-10 lg:py-16 xl:px-16">
                 <div className="auth-shell__content mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-lg sm:flex-none">
                     {title ? (
-                        <h1 className="mb-2 text-left text-2xl font-semibold text-[var(--violet)] sm:mb-3 sm:text-center lg:text-2xl xl:text-3xl">
+                        <h1 className="mb-1.5 text-left text-xl font-semibold text-[var(--violet)] sm:mb-3 sm:text-center sm:text-2xl lg:text-2xl xl:text-3xl">
                             {title}
                         </h1>
                     ) : null}
 
                     {subtitle ? (
-                        <p className="mb-8 text-left text-sm text-[var(--gray-600)] sm:mb-10 sm:text-center sm:text-base">
+                        <p className="mb-4 text-left text-sm text-[var(--gray-600)] sm:mb-10 sm:text-center sm:text-base">
                             {subtitle}
                         </p>
                     ) : title ? (
-                        <div className="mb-8 sm:mb-10" />
+                        <div className="mb-4 sm:mb-10" />
                     ) : null}
 
                     <div className="w-full text-base">{children}</div>
 
-                    <div className="mt-auto flex w-full justify-center pt-6 sm:mt-8 sm:pt-0">
+                    <div className="mt-auto flex w-full justify-center pt-4 sm:mt-8 sm:pt-0">
                         <BackToHomeButton
                             onClick={handleBack}
                             className="text-xs sm:text-sm"

@@ -16,20 +16,20 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const variantStyles = {
     default:
-        "bg-[var(--lp-color-surface-subtle)] focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border)] hover:border-[var(--lp-color-border-strong)] transition-all duration-200",
+        "bg-[var(--lp-color-surface-subtle)] focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border)] [@media(hover:hover)]:hover:border-[var(--lp-color-border-strong)] transition-all duration-200",
     error:
         "bg-[var(--lp-color-surface-subtle)] focus-within:ring-[var(--error-400)] border-[var(--error)]",
     success:
         "bg-[var(--lp-color-surface-subtle)] focus-within:ring-[var(--success-400)] border-[var(--success)]",
     outline:
-        "bg-transparent focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border-strong)] hover:bg-[var(--lp-color-surface-subtle)] hover:border-[var(--lp-color-action-primary)] transition-all duration-200",
+        "bg-transparent focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border-strong)] [@media(hover:hover)]:hover:bg-[var(--lp-color-surface-subtle)] [@media(hover:hover)]:hover:border-[var(--lp-color-action-primary)] transition-all duration-200",
     minimal:
-        "bg-transparent focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border)] hover:border-[var(--lp-color-border-strong)] transition-all duration-200",
+        "bg-transparent focus-within:ring-[var(--lp-color-action-primary)]/25 border-[var(--lp-color-border)] [@media(hover:hover)]:hover:border-[var(--lp-color-border-strong)] transition-all duration-200",
     modal: "bg-transparent focus-within:ring-[var(--violet-200)] border-[var(--violet-200)] transition-all duration-200",
     desktop:
-        "bg-[var(--lp-color-surface)] focus-within:ring-[var(--lp-color-action-primary)]/25 focus-within:border-[var(--lp-color-action-primary)] border-[var(--lp-color-border)] hover:border-[var(--lp-color-border-strong)] transition-all duration-200 rounded-lg",
+        "bg-[var(--lp-color-surface)] focus-within:ring-[var(--lp-color-action-primary)]/25 focus-within:border-[var(--lp-color-action-primary)] border-[var(--lp-color-border)] [@media(hover:hover)]:hover:border-[var(--lp-color-border-strong)] transition-all duration-200 rounded-lg",
     /** Sobre superficies de marca (--lp-gradient-brand): glass translúcido. */
-    onBrand: "bg-white/12 focus-within:ring-white/30 border-white/25 hover:border-white/40 backdrop-blur-sm transition-all duration-200",
+    onBrand: "bg-white/12 focus-within:ring-white/30 border-white/25 [@media(hover:hover)]:hover:border-white/40 backdrop-blur-sm transition-all duration-200",
 };
 
 const disabledStyles = {

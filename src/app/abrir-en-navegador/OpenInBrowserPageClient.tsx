@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, type ComponentType } from "react";
-import { FaFacebook, FaInstagram, FaTiktok } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import toast from "react-hot-toast";
 import { Button } from "@joapozzo/ui-client";
 import type { InAppProvider } from "@/lib/inAppBrowser";
@@ -14,6 +14,7 @@ const PROVIDER_ICONS: Record<
     Instagram: FaInstagram,
     TikTok: FaTiktok,
     Facebook: FaFacebook,
+    WhatsApp: FaWhatsapp,
 };
 
 interface OpenInBrowserPageClientProps {

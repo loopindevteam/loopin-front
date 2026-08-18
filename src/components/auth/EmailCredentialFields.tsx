@@ -65,7 +65,7 @@ export function EmailCredentialFields({
             className={`w-full flex flex-col gap-4 ${animateEntry ? 'animate-in slide-in-from-top-2 fade-in duration-300' : ''}`}
             onSubmit={handleSubmit}
         >
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
                 <label htmlFor="login-email" className="text-xs font-medium text-[var(--black)]">
                     Email
                 </label>
@@ -86,7 +86,7 @@ export function EmailCredentialFields({
                 )}
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
                 <label htmlFor="login-password" className="text-xs font-medium text-[var(--black)]">
                     Contraseña
                 </label>
@@ -117,7 +117,7 @@ export function EmailCredentialFields({
             </div>
 
             {confirmPassword !== undefined && onConfirmPasswordChange && (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2">
                     <label htmlFor="login-confirm-password" className="text-xs font-medium text-[var(--black)]">
                         Confirmar contraseña
                     </label>

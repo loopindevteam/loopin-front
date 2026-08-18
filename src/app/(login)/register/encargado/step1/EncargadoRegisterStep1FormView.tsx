@@ -123,7 +123,7 @@ export function EncargadoRegisterStep1FormView({
                     type="button"
                     onClick={() => setEmailOpen((open) => !open)}
                     aria-expanded={emailOpen}
-                    className="flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-[var(--lp-color-border,#E5E1EB)] bg-[var(--lp-color-surface,#FFFFFF)] px-4 text-sm font-medium text-[var(--lp-color-text,#1B1820)] transition-colors hover:bg-[var(--lp-color-surface-subtle,#F7F5FA)]"
+                    className="flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-[var(--lp-color-border,#E5E1EB)] bg-[var(--lp-color-surface,#FFFFFF)] px-4 text-sm font-medium text-[var(--lp-color-text,#1B1820)] transition-colors [@media(hover:hover)]:hover:bg-[var(--lp-color-surface-subtle,#F7F5FA)]"
                 >
                     <span className="flex items-center gap-2.5">
                         <Mail className="h-4 w-4 shrink-0 text-[var(--gray-500)]" aria-hidden />
@@ -142,7 +142,7 @@ export function EncargadoRegisterStep1FormView({
                         emailOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     }`}
                 >
-                    <div className="overflow-hidden">
+                    <div className="overflow-hidden p-0.5 -m-0.5">
                         <div
                             className={`flex flex-col gap-4 pt-1 transition-opacity duration-300 ease-out ${
                                 emailOpen ? "opacity-100" : "opacity-0"
@@ -154,12 +154,13 @@ export function EncargadoRegisterStep1FormView({
                 </div>
 
                 <div className="pt-2">
-                    <p className="mb-3 text-center text-xs font-medium uppercase tracking-wide text-[var(--gray-500)]">
+                    <p className="mb-2 text-center text-xs font-medium uppercase tracking-wide text-[var(--gray-500)]">
                         Qué es Loopin
                     </p>
                     <YoutubeEmbedPlayer
                         videoId={LOOPIN_INTRO_YOUTUBE_ID}
                         title="Qué es Loopin"
+                        className="mx-auto max-w-[280px]"
                     />
                 </div>
             </div>
