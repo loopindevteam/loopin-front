@@ -8,13 +8,49 @@ import {
     User,
 } from "firebase/auth";
 import toast from "react-hot-toast";
-import { asFirebaseAuthError } from "@/types/api-error";
+import { logger } from "@/utils/logger";
 import { Step1Data } from "./useRegisterStep1Form";
+import {
+    classifyRegisterStep1AuthError,
+    normalizeRegisterEmail,
+} from "./registerStep1AuthError";
 
 export type SubmitResult =
     | { type: 'success'; user: User; email: string }
     | { type: 'error'; message: string; redirectToLogin?: boolean }
     | { type: 'blocked'; user: User; email: string };
+
+async function sendVerificationEmail(user: User) {
+    try {
+        await sendEmailVerification(user, {
+            url: `${window.location.origin}/login`,
+            handleCodeInApp: false,
+        });
+        return true;
+    } catch (error: unknown) {
+        logger.error("Error enviando email de verificación", error, { category: "auth" });
+        return false;
+    }
+}
+
+async function finishCreatedAccount(
+    user: User,
+    email: string,
+    toastId: string,
+    type: "success" | "blocked"
+): Promise<SubmitResult> {
+    const sent = await sendVerificationEmail(user);
+    await signOut(auth).catch(() => undefined);
+
+    toast.success(
+        sent
+            ? "Cuenta creada. Revisá tu email para verificar"
+            : "Cuenta creada. Si no te llega el mail, reenviá la verificación.",
+        { id: toastId, duration: 5000 }
+    );
+
+    return { type, user, email };
+}
 
 export function useRegisterStep1Submit() {
     const router = useRouter();
@@ -23,38 +59,59 @@ export function useRegisterStep1Submit() {
     const submit = async (formData: Step1Data): Promise<SubmitResult> => {
         setIsLoading(true);
         const toastId = toast.loading("Creando cuenta...");
+        const email = normalizeRegisterEmail(formData.email);
 
         try {
             const userCredential = await createUserWithEmailAndPassword(
                 auth,
-                formData.email,
+                email,
                 formData.password
             );
-            const firebaseUser = userCredential.user;
 
-            await sendEmailVerification(firebaseUser, {
-                url: `${window.location.origin}/login`,
-                handleCodeInApp: false
+            return await finishCreatedAccount(
+                userCredential.user,
+                email,
+                toastId,
+                "success"
+            );
+        } catch (error: unknown) {
+            logger.error("Error creando cuenta Firebase", error, {
+                category: "auth",
             });
 
-            await signOut(auth);
+            const outcome = classifyRegisterStep1AuthError(error);
 
-            toast.success("Cuenta creada. Revisá tu email para verificar", { id: toastId });
+            if (outcome.kind === "already-in-use") {
+                toast.error(
+                    "Este email ya está registrado. Si es tuyo, inicia sesión o recupera tu contraseña.",
+                    { id: toastId, duration: 5000 }
+                );
 
-            return {
-                type: 'success',
-                user: firebaseUser,
-                email: formData.email,
-            };
+                setTimeout(() => {
+                    router.push("/login");
+                }, 2000);
 
-        } catch (error: unknown) {
-            const authError = asFirebaseAuthError(error);
+                return {
+                    type: "error",
+                    message: "Este email ya está registrado",
+                    redirectToLogin: true,
+                };
+            }
 
-            toast.dismiss(toastId);
+            if (outcome.kind === "blocking-function") {
+                const currentUser = auth.currentUser;
+                if (currentUser) {
+                    return await finishCreatedAccount(
+                        currentUser,
+                        email,
+                        toastId,
+                        "blocked"
+                    );
+                }
 
-            if (authError.code === 'auth/email-already-in-use') {
-                toast.error("Este email ya está registrado. Si es tuyo, inicia sesión o recupera tu contraseña.", {
-                    duration: 5000
+                toast.success("Cuenta creada. Verificá tu email e iniciá sesión.", {
+                    id: toastId,
+                    duration: 5000,
                 });
 
                 setTimeout(() => {
@@ -62,62 +119,18 @@ export function useRegisterStep1Submit() {
                 }, 2000);
 
                 return {
-                    type: 'error',
-                    message: "Este email ya está registrado",
+                    type: "error",
+                    message: "Cuenta creada. Verificá tu email e iniciá sesión.",
                     redirectToLogin: true,
                 };
-
-            } else if (authError.message?.includes('BLOCKING_FUNCTION_ERROR_RESPONSE')) {
-                await signOut(auth);
-
-                toast.success("Cuenta creada. Verificá tu email e iniciá sesión manualmente.", {
-                    duration: 5000
-                });
-
-                const currentUser = auth.currentUser;
-                if (currentUser) {
-                    return {
-                        type: 'blocked',
-                        user: currentUser,
-                        email: formData.email,
-                    };
-                }
-
-                return {
-                    type: 'error',
-                    message: "Error en la creación de cuenta",
-                };
-
-            } else {
-                let errorMessage = "Error al crear la cuenta";
-
-                switch (authError.code) {
-                    case 'auth/weak-password':
-                        errorMessage = "La contraseña es muy débil (mínimo 6 caracteres)";
-                        break;
-                    case 'auth/invalid-email':
-                        errorMessage = "El formato del email no es válido";
-                        break;
-                    case 'auth/network-request-failed':
-                        errorMessage = "Error de conexión. Verifica tu internet";
-                        break;
-                    case 'auth/operation-not-allowed':
-                        errorMessage = "Método de registro no habilitado";
-                        break;
-                    case 'auth/too-many-requests':
-                        errorMessage = "Demasiados intentos. Intenta más tarde";
-                        break;
-                    default:
-                        errorMessage = "Error inesperado al crear la cuenta";
-                }
-
-                toast.error(errorMessage, { duration: 4000 });
-
-                return {
-                    type: 'error',
-                    message: errorMessage,
-                };
             }
+
+            toast.error(outcome.message, { id: toastId, duration: 4000 });
+
+            return {
+                type: "error",
+                message: outcome.message,
+            };
         } finally {
             setIsLoading(false);
         }

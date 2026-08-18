@@ -36,8 +36,11 @@ export default function PerfilPageClient() {
     const { logout } = useAuth();
 
     const localidadInfo = useMemo(() => {
-        if (!usuario?.usu_loc_id) return null;
-        return getLocalidadById(usuario.usu_loc_id);
+        if (!usuario?.usu_loc_id || usuario.usu_loc_id === 9999) return null;
+        const localidad = getLocalidadById(usuario.usu_loc_id);
+        const name = localidad?.loc_nom?.trim().toLowerCase();
+        if (!name || name === "no especificado" || name === "no especificada") return null;
+        return localidad;
     }, [usuario?.usu_loc_id, getLocalidadById]);
 
     const displayName = nombreCompleto || "Usuario";

@@ -269,7 +269,7 @@ importers:
   packages/ui-client:
     dependencies:
       '@joapozzo/design-tokens':
-        specifier: workspace:*
+        specifier: file:../design-tokens
         version: link:../design-tokens
     devDependencies:
       '@types/react':

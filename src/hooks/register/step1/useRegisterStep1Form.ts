@@ -3,9 +3,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { validateEmailDomain } from "@/utils/emailValidator";
 
-const step1Schema = z.object({
+export const step1Schema = z.object({
     email: z
         .string()
+        .trim()
+        .toLowerCase()
         .email('Email inválido')
         .refine(
             (email) => validateEmailDomain(email).isValid,

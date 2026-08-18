@@ -11,14 +11,13 @@ export const validateEmailDomain = (email: string): {
     error?: string;
     domain?: string;
 } => {
-    // Validación básica de formato
+    const normalized = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalized)) {
         return { isValid: false, error: 'Formato de email inválido' };
     }
 
-    // Extraer dominio
-    const domain = email.split('@')[1]?.toLowerCase();
+    const domain = normalized.split('@')[1];
     if (!domain) {
         return { isValid: false, error: 'Dominio de email inválido' };
     }

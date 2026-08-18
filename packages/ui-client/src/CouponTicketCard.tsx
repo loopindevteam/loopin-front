@@ -67,6 +67,16 @@ export type CouponTicketCardProps = {
   copyEnabled?: boolean;
   compact?: boolean;
   icons?: CouponTicketIcons;
+  /**
+   * Color de las muescas laterales — simulan un troquelado, "revelando" lo
+   * que hay detrás del ticket. RN no tiene mask-image como web
+   * (`CouponTicketShell`), así que hay que pasar el color real del fondo
+   * inmediato del ticket en cada contexto. Default: colors.background (el
+   * fondo blanco estándar de la app — correcto en Home/Cupones/Historial).
+   * Sobre un fondo degradé (ej. BirthdayGiftModal) hay que pasar un color
+   * que matchee ese degradé, si no queda un círculo blanco feo.
+   */
+  notchColor?: string;
   onPress?: () => void;
   onInfoPress?: () => void;
   onCopyPress?: (code: string) => void;
@@ -83,6 +93,7 @@ export function CouponTicketCard({
   copyEnabled,
   compact = false,
   icons = {},
+  notchColor = colors.background,
   onPress,
   onInfoPress,
   onCopyPress,
@@ -133,9 +144,7 @@ export function CouponTicketCard({
           style={StyleSheet.absoluteFill}
         />
       ) : null}
-      <View style={[styles.notchLeft, { backgroundColor: colors.background }]} />
-      <View style={[styles.notchRight, { backgroundColor: colors.background }]} />
-
+      {!isActive ? <View pointerEvents="none" style={styles.redeemedOutline} /> : null}
       <View style={styles.body}>
         <View style={styles.topGroup}>
           <Inline justify="space-between" align="center" gap="sm">
@@ -244,6 +253,8 @@ export function CouponTicketCard({
           </View>
         </View>
       </View>
+      <View style={[styles.notchLeft, { backgroundColor: notchColor }]} />
+      <View style={[styles.notchRight, { backgroundColor: notchColor }]} />
     </Pressable>
   );
 }
@@ -264,7 +275,14 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   ticketRedeemed: {
+    overflow: "visible",
+  },
+  // El outline va en un hijo, no en el Pressable: si el borde está en el
+  // padre, las muescas no pueden taparlo y se ve que el hueco es falso.
+  redeemedOutline: {
+    ...StyleSheet.absoluteFillObject,
     borderColor: colors.border,
+    borderRadius: radius.xl,
     borderWidth: 1,
   },
   // Header arriba, título debajo, código anclado abajo — mismo
@@ -328,22 +346,22 @@ const styles = StyleSheet.create({
     marginLeft: spacing.xs,
   },
   notchLeft: {
-    borderRadius: 10,
-    height: 20,
-    left: -10,
+    borderRadius: 11,
+    height: 22,
+    left: -11,
     position: "absolute",
     top: "52%",
-    width: 20,
-    zIndex: 2,
+    width: 22,
+    zIndex: 3,
   },
   notchRight: {
-    borderRadius: 10,
-    height: 20,
+    borderRadius: 11,
+    height: 22,
     position: "absolute",
-    right: -10,
+    right: -11,
     top: "52%",
-    width: 20,
-    zIndex: 2,
+    width: 22,
+    zIndex: 3,
   },
   whiteText: { color: colors.surface },
   redeemedText: { color: colors.text },

@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from "react";
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+import { Platform, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 import { colors, radius, spacing, typography } from "@joapozzo/design-tokens";
 
 // Puerto de mobile/src/components/ui/TextField.tsx (loopin-front). Web
@@ -14,6 +14,9 @@ export type TextFieldProps = TextInputProps & {
   leftAccessory?: ReactNode;
   rightAccessory?: ReactNode;
 };
+
+/** Softer than `textMuted` so placeholders don't look like typed values. */
+const PLACEHOLDER_COLOR = "rgba(114, 107, 122, 0.45)";
 
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
   { label, error, leftAccessory, rightAccessory, style, ...props },
@@ -31,7 +34,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           ref={ref}
           accessibilityLabel={label}
           {...props}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={PLACEHOLDER_COLOR}
           style={[
             styles.input,
             hasLeftAccessory ? styles.inputWithLeftAccessory : null,
@@ -64,14 +67,23 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   input: {
-    minHeight: 48,
+    // Avoid spreading typography.body.lineHeight — it mis-centers
+    // secureTextEntry text on iOS.
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    height: 48,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     color: colors.text,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: 0,
+    textAlignVertical: "center",
+    ...Platform.select({
+      android: { includeFontPadding: false },
+      default: {},
+    }),
   },
   inputContainer: {
     position: "relative",
