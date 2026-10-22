@@ -59,4 +59,41 @@ describe('encargado register schemas', () => {
             usu_dni: '11375283',
         });
     });
+
+    describe('documento (DNI / CUIT)', () => {
+        const base = {
+            es_nom: 'Diego',
+            es_ape: 'Gomez',
+            usu_cel: '3516854111',
+            usu_loc_id: 9999,
+            acceptedTerms: true,
+        };
+        const parse = (usu_doc_tipo: 'dni' | 'cuit', usu_dni: string) =>
+            encargadoManagerFormSchema.safeParse({ ...base, usu_doc_tipo, usu_dni });
+
+        it.each(['1234567', '12345678'])('accepts DNI %s', (dni) => {
+            expect(parse('dni', dni).success).toBe(true);
+        });
+
+        it.each(['123456', '123456789', '1234567a', '00000000', ''])('rejects DNI "%s"', (dni) => {
+            expect(parse('dni', dni).success).toBe(false);
+        });
+
+        it('accepts a CUIT with a correct check digit', () => {
+            expect(parse('cuit', '20123456786').success).toBe(true);
+            expect(parse('cuit', '30500010912').success).toBe(true);
+        });
+
+        it.each(['20123456787', '99123456786', '2012345678', '201234567860', '20-12345678-6'])(
+            'rejects CUIT "%s"',
+            (cuit) => {
+                expect(parse('cuit', cuit).success).toBe(false);
+            }
+        );
+
+        it('does not accept a DNI-length value as CUIT nor a CUIT as DNI', () => {
+            expect(parse('cuit', '12345678').success).toBe(false);
+            expect(parse('dni', '20123456786').success).toBe(false);
+        });
+    });
 });
