@@ -6,7 +6,6 @@ import {
     partitionPublicationInbox,
     publicationRequestInboxDateLine,
     publicationRequestReviewComment,
-    publicationRequestSubjectLabel,
     publicationRequestStatusLabel,
     publicationRequestTypeLabel,
     sanitizePublicationReviewComment,

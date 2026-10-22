@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { EncargadoRegisterStep1FormView } from './EncargadoRegisterStep1FormView';
 import { RegisterStep1VerificationView } from '@/app/(login)/register/step1/views/RegisterStep1VerificationView';
 import { useRegisterStep1Form } from '@/hooks/register/step1/useRegisterStep1Form';

@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useRef } from "react";
-import { UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { UseFormSetValue } from "react-hook-form";
 import { redirect } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
 import { useAuth } from "./useAuth";
@@ -22,10 +22,9 @@ export type OnboardingData = z.infer<typeof onboardingSchema>;
 
 interface UseOnboardingHooksProps {
     setValue: UseFormSetValue<OnboardingData>;
-    watch: UseFormWatch<OnboardingData>;
 }
 
-export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps) => {
+export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
     const {
         isLoading: authLoading,
         needsOnboarding,

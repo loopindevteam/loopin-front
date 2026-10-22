@@ -1,5 +1,4 @@
 import {
-    ApiHttpError,
     isApiHttpError,
     resolveApiDetailMessage,
     getErrorMessage,
