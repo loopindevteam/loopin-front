@@ -16,10 +16,17 @@ import Button from '@/components/ui/buttons/Button';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import {
     useCancelSubscription,
+    useChangePlan,
     useCurrentSubscription,
     useSyncSubscription,
 } from '@/hooks/business/useBilling';
-import { useRefreshCompliance } from '@/hooks/business/useCompliance';
+import { useRefreshComplianceQuietly } from '@/hooks/business/useCompliance';
+import { formatSubscriptionDate as formatDate } from '@/lib/business/plan/formatSubscriptionDate';
+import { PLAN_LIMIT_LABELS } from '@/lib/business/plan/planCopy';
+import {
+    canUndoPendingPlanChange,
+    isSubscriptionSyncable,
+} from '@/lib/business/plan/subscriptionActions';
 import {
     navigateCheckoutWindow,
     resolveInitPointRedirect,
@@ -29,11 +36,19 @@ import {
     SUBSCRIPTION_CANCEL,
     SUBSCRIPTION_CHECKOUT,
     SUBSCRIPTION_DETAILS,
+    SUBSCRIPTION_PENDING_CHANGE,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
+    cancelledWithAccessDescription,
+    pausedWithAccessDescription,
+    pendingPlanChangeMessage,
 } from '@/lib/business/plan/subscriptionCopy';
 import { ApiDomainError } from '@/types/api/domain-error';
-import type { Subscription, SubscriptionStatus } from '@/types/domain/billing';
+import type {
+    PendingPlanChange,
+    Subscription,
+    SubscriptionStatus,
+} from '@/types/domain/billing';
 
 interface SubscriptionStatusPanelProps {
     showCancel?: boolean;
@@ -41,17 +56,6 @@ interface SubscriptionStatusPanelProps {
     /** Plan vigente según compliance (con el que opera el comercio). */
     operatingPlanName?: string | null;
     className?: string;
-}
-
-function formatDate(value: string | null | undefined): string | null {
-    if (!value) return null;
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString('es-AR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
 }
 
 function statusTone(status: SubscriptionStatus): {
@@ -104,14 +108,6 @@ const ACTIVE_LIKE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
     'paused',
 ]);
 
-/** Estados donde tiene sentido ofrecer "sincronizar" contra el proveedor de pago. */
-const SYNCABLE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
-    'pending_checkout',
-    'grace_period',
-    'payment_failed',
-    'error',
-]);
-
 function actionErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof ApiDomainError && error.code === 'RATE_LIMITED') {
         return 'Demasiados intentos. Esperá un minuto antes de actualizar de nuevo.';
@@ -154,7 +150,9 @@ function SubscriptionDetails({
     subscription: Subscription;
     operatingPlanName?: string | null;
 }) {
-    const nextPayment = formatDate(subscription.next_payment_date);
+    // Una cancelada o pausada no renueva: monto y próximo cobro ya no aplican.
+    const renews = subscription.status !== 'cancelled' && subscription.status !== 'paused';
+    const nextPayment = renews ? formatDate(subscription.next_payment_date) : null;
     const periodEnd = formatDate(subscription.current_period_end);
 
     return (
@@ -173,7 +171,7 @@ function SubscriptionDetails({
                     emphasize
                 />
             ) : null}
-            {subscription.amount != null && subscription.currency ? (
+            {renews && subscription.amount != null && subscription.currency ? (
                 <DetailItem
                     label={SUBSCRIPTION_DETAILS.amount}
                     value={`${subscription.amount} ${subscription.currency}`}
@@ -195,6 +193,74 @@ function SubscriptionDetails({
     );
 }
 
+function PendingPlanChangeNotice({
+    change,
+    currentPlanCode,
+    canUndo,
+    isPaused,
+    hasAccess,
+}: {
+    change: PendingPlanChange;
+    currentPlanCode: string | null;
+    canUndo: boolean;
+    isPaused: boolean;
+    hasAccess: boolean;
+}) {
+    const changePlanMutation = useChangePlan();
+    const { refreshQuietly: refreshComplianceQuietly } = useRefreshComplianceQuietly();
+    const date = formatDate(change.efectivo_desde);
+    const isDowngrade = change.tipo === 'downgrade';
+    // Downgrade: pedir el plan actual lo anula. Upgrade sin cobrar: volver al plan de origen.
+    const undoTarget = isDowngrade ? currentPlanCode : change.pla_codigo_desde;
+
+    const handleUndo = async () => {
+        if (!undoTarget) return;
+        try {
+            const response = await changePlanMutation.mutateAsync({ pla_codigo: undoTarget });
+            await refreshComplianceQuietly();
+            toast.success(response.mensaje || SUBSCRIPTION_PENDING_CHANGE.annulSuccess);
+        } catch (error) {
+            toast.error(actionErrorMessage(error, 'No se pudo anular el cambio de plan.'));
+        }
+    };
+
+    return (
+        <div className="space-y-2 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-elevated)] p-4">
+            <p className="text-sm font-semibold text-[var(--lp-color-text)]">
+                {pendingPlanChangeMessage(change, date, { isPaused, hasAccess })}
+            </p>
+            {isDowngrade && change.limites_excedidos.length > 0 ? (
+                <div className="space-y-1 text-sm text-[var(--lp-color-text-secondary)]">
+                    <p>{SUBSCRIPTION_PENDING_CHANGE.exceededTitle}</p>
+                    <ul className="list-disc space-y-0.5 pl-5">
+                        {change.limites_excedidos.map((limit) => (
+                            <li key={limit.limite_codigo}>
+                                {SUBSCRIPTION_PENDING_CHANGE.exceededItem(
+                                    PLAN_LIMIT_LABELS[limit.limite_codigo],
+                                    limit.uso_actual,
+                                    limit.limite_valor
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ) : null}
+            {canUndo && undoTarget ? (
+                <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={changePlanMutation.isPending}
+                    onClick={() => void handleUndo()}
+                >
+                    {isDowngrade
+                        ? SUBSCRIPTION_PENDING_CHANGE.annul
+                        : SUBSCRIPTION_PENDING_CHANGE.revert(change.plan_desde)}
+                </Button>
+            ) : null}
+        </div>
+    );
+}
+
 export default function SubscriptionStatusPanel({
     showCancel = true,
     showNavigation = false,
@@ -205,7 +271,7 @@ export default function SubscriptionStatusPanel({
     const subscriptionQuery = useCurrentSubscription({ polling: true });
     const syncMutation = useSyncSubscription();
     const cancelMutation = useCancelSubscription();
-    const refreshComplianceMutation = useRefreshCompliance();
+    const { refreshQuietly: refreshComplianceQuietly } = useRefreshComplianceQuietly();
 
     const subscription = subscriptionQuery.data?.suscripcion;
     const status = subscription?.status ?? 'none';
@@ -228,14 +294,23 @@ export default function SubscriptionStatusPanel({
     const resumeUrl = resolveInitPointRedirect(subscription.init_point);
     const canResumeCheckout = status === 'pending_checkout' && resumeUrl != null;
     const canCancel = showCancel && ACTIVE_LIKE_STATUSES.has(status);
-    const canSync = SYNCABLE_STATUSES.has(status);
+    const canSync = isSubscriptionSyncable(status);
     const tone = statusTone(status);
+    const periodEndLabel = formatDate(subscription.current_period_end);
+    let description = SUBSCRIPTION_STATUS_DESCRIPTIONS[status];
+    if (status === 'cancelled' && subscription.has_access) {
+        description = cancelledWithAccessDescription(periodEndLabel);
+    } else if (status === 'paused' && subscription.has_access) {
+        description = pausedWithAccessDescription(periodEndLabel);
+    }
+    const pendingChange = subscription.cambio_plan_pendiente ?? null;
 
     const handleSync = async () => {
         try {
             const result = await syncMutation.mutateAsync();
+            // Si solo falla el refresh de compliance, el sync igual quedó bien.
             if (result.suscripcion?.status === 'active') {
-                await refreshComplianceMutation.mutateAsync();
+                await refreshComplianceQuietly();
             }
             toast.success('Estado actualizado.');
         } catch (error) {
@@ -272,7 +347,7 @@ export default function SubscriptionStatusPanel({
                                 {SUBSCRIPTION_STATUS_LABELS[status]}
                             </h2>
                             <p className="max-w-xl text-sm text-[var(--lp-color-text-secondary)]">
-                                {SUBSCRIPTION_STATUS_DESCRIPTIONS[status]}
+                                {description}
                             </p>
                         </div>
                     </div>
@@ -285,6 +360,16 @@ export default function SubscriptionStatusPanel({
                     subscription={subscription}
                     operatingPlanName={operatingPlanName}
                 />
+
+                {pendingChange ? (
+                    <PendingPlanChangeNotice
+                        change={pendingChange}
+                        currentPlanCode={subscription.pla_codigo}
+                        canUndo={canUndoPendingPlanChange(status)}
+                        isPaused={status === 'paused'}
+                        hasAccess={Boolean(subscription.has_access)}
+                    />
+                ) : null}
 
                 <div className="flex flex-col gap-3 border-t border-[var(--lp-color-border)] pt-4">
                     <div className="flex flex-wrap gap-2">

@@ -194,6 +194,26 @@ export default function AdminBillingSucursalesView() {
                                         )
                                     ),
                                 },
+                                {
+                                    id: 'canceladas',
+                                    label: 'Canceladas con días pagados',
+                                    value: formatAdminMetric(
+                                        metricNumber(
+                                            query.data.data.resumen,
+                                            'sucursales_pago_canceladas_con_acceso'
+                                        )
+                                    ),
+                                },
+                                {
+                                    id: 'pausadas',
+                                    label: 'Pausadas con días pagados',
+                                    value: formatAdminMetric(
+                                        metricNumber(
+                                            query.data.data.resumen,
+                                            'sucursales_pago_pausadas_con_acceso'
+                                        )
+                                    ),
+                                },
                             ]}
                         />
 

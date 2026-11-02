@@ -18,6 +18,27 @@ function makePlan(codigo: string, precio = 1000): BillingPlan {
 }
 
 describe('resolvePlanCtaState', () => {
+    it('labels the plan of a paused subscription whose paid period ended as paused', () => {
+        const result = resolvePlanCtaState({
+            plan: makePlan('loopin_plan_inicial'),
+            currentPlanCode: FREE_PLAN_CODE,
+            subscriptionStatus: 'paused',
+            subscriptionPlanCode: 'loopin_plan_inicial',
+        });
+        expect(result.label).toBe(PLAN_CTA.paused);
+        expect(result.disabled).toBe(true);
+    });
+
+    it('keeps a paused subscription with paid days as the current plan', () => {
+        const result = resolvePlanCtaState({
+            plan: makePlan('loopin_plan_inicial'),
+            currentPlanCode: 'loopin_plan_inicial',
+            subscriptionStatus: 'paused',
+            subscriptionPlanCode: 'loopin_plan_inicial',
+        });
+        expect(result.label).toBe(PLAN_CTA.current);
+    });
+
     it('marks current free plan as included', () => {
         const result = resolvePlanCtaState({
             plan: makePlan(FREE_PLAN_CODE, 0),

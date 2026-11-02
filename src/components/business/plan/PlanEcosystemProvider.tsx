@@ -31,7 +31,6 @@ import type { BillingPlan, BillingPlansResponse, Subscription, SubscriptionStatu
 import type { ComplianceResponse } from '@/types/domain/compliance';
 import SubscribeCheckoutModal from './SubscribeCheckoutModal';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
-import { SUBSCRIPTION_UPGRADE } from '@/lib/business/plan/subscriptionCopy';
 
 interface PlanEcosystemValue {
     context: PlanContext | null;
@@ -307,9 +306,9 @@ export function PlanEcosystemProvider({
                 isOpen={checkout.upgradeDialogOpen}
                 onClose={checkout.closeUpgradeDialog}
                 onConfirm={checkout.confirmUpgrade}
-                title={SUBSCRIPTION_UPGRADE.title}
+                title={checkout.upgradeTitle}
                 message={checkout.upgradeMessage}
-                confirmText={SUBSCRIPTION_UPGRADE.confirm}
+                confirmText={checkout.upgradeConfirmText}
                 variant="warning"
                 suppressSuccessToast
             />

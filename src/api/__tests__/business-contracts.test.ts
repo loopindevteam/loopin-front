@@ -53,6 +53,72 @@ describe('business feature contracts', () => {
         })).toThrow();
     });
 
+    it('accepts a scheduled downgrade with exceeded limits', () => {
+        const result = subscriptionResponseSchema.parse({
+            suscripcion: {
+                sus_id: 42,
+                neg_id: 1,
+                suc_id: 1,
+                status: 'active',
+                mp_status: 'authorized',
+                plan: 'Experto',
+                pla_codigo: 'loopin_plan_experto',
+                amount: '15000.00',
+                currency: 'ARS',
+                next_payment_date: '2026-11-22T19:20:12',
+                last_payment_date: null,
+                grace_until: null,
+                cancelled_at: null,
+                has_access: true,
+                cambio_plan_pendiente: {
+                    tipo: 'downgrade',
+                    pla_codigo_desde: 'loopin_plan_experto',
+                    plan_desde: 'Experto',
+                    pla_codigo: 'loopin_plan_inicial',
+                    plan: 'Inicial',
+                    monto: 15000,
+                    currency: 'ARS',
+                    efectivo_desde: '2026-11-22T19:20:12',
+                    solicitado_at: '2026-11-05T10:00:00',
+                    limites_excedidos: [{
+                        limite_codigo: 'compras_mes_max',
+                        limite_valor: 50,
+                        uso_actual: 120,
+                        exceso: 70,
+                    }],
+                },
+            },
+            mensaje: 'ok',
+        });
+
+        expect(result.suscripcion.cambio_plan_pendiente?.tipo).toBe('downgrade');
+        expect(result.suscripcion.cambio_plan_pendiente?.monto).toBe(15000);
+    });
+
+    it('accepts subscriptions from a backend without plan changes', () => {
+        const result = subscriptionResponseSchema.parse({
+            suscripcion: {
+                sus_id: null,
+                neg_id: 1,
+                suc_id: 1,
+                status: 'none',
+                mp_status: null,
+                plan: null,
+                pla_codigo: null,
+                amount: null,
+                currency: null,
+                next_payment_date: null,
+                last_payment_date: null,
+                grace_until: null,
+                cancelled_at: null,
+                has_access: false,
+            },
+            mensaje: 'ok',
+        });
+
+        expect(result.suscripcion.cambio_plan_pendiente).toBeUndefined();
+    });
+
     it('validates business staff password and role', () => {
         expect(() => createBusinessUserRequestSchema.parse({
             usu_username: 'caja',

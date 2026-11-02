@@ -1,0 +1,309 @@
+/*
+ * Snapshot de referencia del design system (export de Claude Design, 31/10/2026).
+ * No se importa desde la app: la app usa src/app/styles/lp-*.generated.css.
+ * Ver design-system/README.md.
+ */
+
+/*
+ * Loopin Design System — tokens web
+ *
+ * Orden de consumo:
+ * 1. primitives: escala visual, no usar directamente en una pantalla;
+ * 2. semantic tokens: intención estable, son la API pública;
+ * 3. component tokens: se definen cerca del componente solo si son necesarios.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Brand primitives */
+  --lp-brand-50: #f5f2ff;
+  --lp-brand-100: #ece7ff;
+  --lp-brand-200: #d8ceff;
+  --lp-brand-300: #b9a8ff;
+  --lp-brand-400: #9580ff;
+  --lp-brand-500: #7b61ff;
+  --lp-brand-600: #6847f1;
+  --lp-brand-700: #6042dd;
+  --lp-brand-800: #5534d4;
+  --lp-brand-900: #4428aa;
+  --lp-brand-950: #211650;
+
+  --lp-coral-50: #fff2f5;
+  --lp-coral-100: #ffe4ea;
+  --lp-coral-200: #ffc9d4;
+  --lp-coral-300: #ffa3b5;
+  --lp-coral-400: #ff7e96;
+  --lp-coral-500: #ff6b81;
+  --lp-coral-600: #e74565;
+  --lp-coral-700: #c62f50;
+  --lp-coral-800: #a32945;
+  --lp-coral-900: #89263d;
+
+  /* Neutral primitives, levemente teñidos hacia violeta */
+  --lp-neutral-0: #ffffff;
+  --lp-neutral-25: #fcfbff;
+  --lp-neutral-50: #f8f7fb;
+  --lp-neutral-100: #f1eff6;
+  --lp-neutral-200: #e5e1eb;
+  --lp-neutral-300: #d1cbd9;
+  --lp-neutral-400: #9b93a5;
+  --lp-neutral-450: #8e8699;
+  --lp-neutral-500: #726b7a;
+  --lp-neutral-600: #554f5d;
+  --lp-neutral-700: #3d3844;
+  --lp-neutral-800: #29252f;
+  --lp-neutral-900: #1b1820;
+  --lp-neutral-950: #100e13;
+
+  /* Semantic color primitives */
+  --lp-green-50: #ecfbf5;
+  --lp-green-100: #d2f5e6;
+  --lp-green-600: #167a56;
+  --lp-green-700: #0f6a4d;
+  --lp-red-50: #fff1f3;
+  --lp-red-100: #ffe0e6;
+  --lp-red-600: #ba2744;
+  --lp-red-700: #a61b34;
+  --lp-amber-50: #fff8e7;
+  --lp-amber-100: #ffedbd;
+  --lp-amber-700: #7a4d00;
+  --lp-blue-50: #eef5ff;
+  --lp-blue-100: #dceaff;
+  --lp-blue-700: #245cb7;
+  --lp-data-teal: #197d93;
+  --lp-data-gold: #a65c00;
+  --lp-data-indigo: #5a6abf;
+
+  /* Semantic surfaces */
+  --lp-color-canvas: var(--lp-neutral-50);
+  --lp-color-surface: var(--lp-neutral-0);
+  --lp-color-surface-raised: var(--lp-neutral-0);
+  --lp-color-surface-subtle: var(--lp-neutral-100);
+  --lp-color-surface-selected: var(--lp-brand-50);
+  --lp-color-surface-inverse: var(--lp-brand-950);
+  --lp-color-overlay: rgb(16 14 19 / 64%);
+
+  /* Semantic text and icons */
+  --lp-color-text: var(--lp-neutral-900);
+  --lp-color-text-secondary: var(--lp-neutral-600);
+  --lp-color-text-muted: var(--lp-neutral-500);
+  --lp-color-text-disabled: var(--lp-neutral-400);
+  --lp-color-text-inverse: var(--lp-neutral-0);
+  --lp-color-on-brand: var(--lp-neutral-0);
+  --lp-color-on-brand-hover: rgb(255 255 255 / 12%);
+  --lp-color-icon: var(--lp-neutral-600);
+  --lp-color-icon-muted: var(--lp-neutral-500);
+
+  /* Semantic borders */
+  --lp-color-border: var(--lp-neutral-200);
+  --lp-color-border-strong: var(--lp-neutral-450);
+  --lp-color-border-selected: var(--lp-brand-600);
+
+  /* Semantic actions */
+  --lp-color-action-primary: var(--lp-brand-600);
+  --lp-color-action-primary-hover: var(--lp-brand-700);
+  --lp-color-action-primary-active: var(--lp-brand-800);
+  --lp-color-action-on-primary: var(--lp-neutral-0);
+  --lp-color-action-secondary: var(--lp-brand-50);
+  --lp-color-action-secondary-hover: var(--lp-brand-100);
+  --lp-color-action-on-secondary: var(--lp-brand-800);
+  --lp-color-action-quiet-hover: var(--lp-neutral-100);
+  --lp-color-link: var(--lp-brand-700);
+  --lp-color-link-hover: var(--lp-brand-900);
+  --lp-color-focus: var(--lp-brand-700);
+  --lp-color-focus-halo: rgb(123 97 255 / 26%);
+
+  /* Loyalty/reward accent: reserved for delight and earned value */
+  --lp-color-reward: var(--lp-coral-700);
+  --lp-color-reward-strong: var(--lp-coral-800);
+  --lp-color-reward-surface: var(--lp-coral-50);
+  --lp-color-reward-border: var(--lp-coral-200);
+
+  /* Semantic status aliases */
+  --lp-color-success: var(--lp-green-600);
+  --lp-color-success-strong: var(--lp-green-700);
+  --lp-color-success-surface: var(--lp-green-50);
+  --lp-color-success-border: var(--lp-green-100);
+  --lp-color-danger: var(--lp-red-600);
+  --lp-color-danger-strong: var(--lp-red-700);
+  --lp-color-danger-surface: var(--lp-red-50);
+  --lp-color-danger-border: var(--lp-red-100);
+  --lp-color-warning: var(--lp-amber-700);
+  --lp-color-warning-surface: var(--lp-amber-50);
+  --lp-color-warning-border: var(--lp-amber-100);
+  --lp-color-info: var(--lp-blue-700);
+  --lp-color-info-surface: var(--lp-blue-50);
+  --lp-color-info-border: var(--lp-blue-100);
+
+  /* Data visualization */
+  --lp-color-data-1: var(--lp-brand-600);
+  --lp-color-data-2: var(--lp-coral-600);
+  --lp-color-data-3: var(--lp-data-teal);
+  --lp-color-data-4: var(--lp-data-gold);
+  --lp-color-data-5: var(--lp-data-indigo);
+  --lp-color-data-grid: var(--lp-neutral-200);
+
+  /* Typography */
+  --lp-font-family-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --lp-font-family-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --lp-font-size-xs: 0.75rem;
+  --lp-font-size-sm: 0.875rem;
+  --lp-font-size-md: 1rem;
+  --lp-font-size-lg: 1.125rem;
+  --lp-font-size-xl: 1.25rem;
+  --lp-font-size-2xl: 1.5rem;
+  --lp-font-size-3xl: 2rem;
+  --lp-font-size-4xl: 2.5rem;
+  --lp-font-size-display: clamp(2.5rem, 7vw, 5rem);
+  --lp-font-weight-regular: 400;
+  --lp-font-weight-medium: 500;
+  --lp-font-weight-semibold: 600;
+  --lp-font-weight-bold: 700;
+  --lp-line-height-tight: 1.1;
+  --lp-line-height-heading: 1.25;
+  --lp-line-height-body: 1.5;
+  --lp-line-height-relaxed: 1.65;
+  --lp-letter-spacing-tight: -0.025em;
+  --lp-letter-spacing-label: 0.02em;
+
+  /* Spacing: base 4 */
+  --lp-space-0: 0;
+  --lp-space-1: 0.25rem;
+  --lp-space-2: 0.5rem;
+  --lp-space-3: 0.75rem;
+  --lp-space-4: 1rem;
+  --lp-space-5: 1.25rem;
+  --lp-space-6: 1.5rem;
+  --lp-space-8: 2rem;
+  --lp-space-10: 2.5rem;
+  --lp-space-12: 3rem;
+  --lp-space-16: 4rem;
+  --lp-space-20: 5rem;
+  --lp-space-24: 6rem;
+
+  /* Shape and borders */
+  --lp-radius-xs: 0.375rem;
+  --lp-radius-sm: 0.625rem;
+  --lp-radius-md: 0.875rem;
+  --lp-radius-lg: 1.25rem;
+  --lp-radius-xl: 1.75rem;
+  --lp-radius-pill: 999px;
+  --lp-border-width: 1px;
+
+  /* Elevation */
+  --lp-shadow-xs: 0 1px 2px rgb(27 24 32 / 5%);
+  --lp-shadow-sm: 0 2px 8px rgb(27 24 32 / 7%);
+  --lp-shadow-md: 0 10px 30px rgb(27 24 32 / 10%);
+  --lp-shadow-lg: 0 24px 60px rgb(27 24 32 / 16%);
+
+  /* Motion */
+  --lp-duration-instant: 80ms; /* @kind other */
+  --lp-duration-fast: 120ms; /* @kind other */
+  --lp-duration-base: 200ms; /* @kind other */
+  --lp-duration-slow: 320ms; /* @kind other */
+  --lp-ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* @kind other */
+  --lp-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* @kind other */
+
+  /* Layout and interaction */
+  --lp-container-content: 75rem;
+  --lp-container-wide: 90rem;
+  --lp-container-reading: 45rem;
+  --lp-sidebar-width: 16.5rem;
+  --lp-topbar-height: 4.5rem;
+  --lp-bottom-nav-height: 4.5rem;
+  --lp-target-min: 2.75rem;
+  --lp-target-comfortable: 3rem;
+  --lp-avatar-size-sm: 2rem;
+  --lp-avatar-size-md: 2.75rem;
+  --lp-avatar-size-lg: 4rem;
+  --lp-z-base: 0; /* @kind other */
+  --lp-z-sticky: 20; /* @kind other */
+  --lp-z-dropdown: 40; /* @kind other */
+  --lp-z-overlay: 60; /* @kind other */
+  --lp-z-modal: 70; /* @kind other */
+  --lp-z-toast: 80; /* @kind other */
+
+  /* Branded moments; never use as body text */
+  --lp-gradient-brand: linear-gradient(135deg, var(--lp-brand-950) 0%, var(--lp-brand-800) 58%, var(--lp-coral-800) 140%);
+  --lp-gradient-reward: linear-gradient(135deg, var(--lp-brand-800), var(--lp-coral-800));
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --lp-color-canvas: var(--lp-neutral-950);
+  --lp-color-surface: var(--lp-neutral-900);
+  --lp-color-surface-raised: var(--lp-neutral-800);
+  --lp-color-surface-subtle: var(--lp-neutral-800);
+  --lp-color-surface-selected: var(--lp-brand-950);
+  --lp-color-surface-inverse: var(--lp-neutral-50);
+  --lp-color-overlay: rgb(0 0 0 / 72%);
+
+  --lp-color-text: var(--lp-neutral-50);
+  --lp-color-text-secondary: var(--lp-neutral-300);
+  --lp-color-text-muted: #b5adbe;
+  --lp-color-text-disabled: var(--lp-neutral-500);
+  --lp-color-text-inverse: var(--lp-neutral-900);
+  --lp-color-on-brand: var(--lp-neutral-0);
+  --lp-color-on-brand-hover: rgb(255 255 255 / 12%);
+  --lp-color-icon: var(--lp-neutral-300);
+  --lp-color-icon-muted: #b5adbe;
+
+  --lp-color-border: var(--lp-neutral-700);
+  --lp-color-border-strong: var(--lp-neutral-450);
+  --lp-color-border-selected: var(--lp-brand-300);
+
+  --lp-color-action-primary: var(--lp-brand-300);
+  --lp-color-action-primary-hover: var(--lp-brand-200);
+  --lp-color-action-primary-active: var(--lp-brand-400);
+  --lp-color-action-on-primary: var(--lp-brand-950);
+  --lp-color-action-secondary: var(--lp-brand-950);
+  --lp-color-action-secondary-hover: var(--lp-brand-900);
+  --lp-color-action-on-secondary: var(--lp-brand-200);
+  --lp-color-action-quiet-hover: var(--lp-neutral-800);
+  --lp-color-link: var(--lp-brand-300);
+  --lp-color-link-hover: var(--lp-brand-200);
+  --lp-color-focus: var(--lp-brand-300);
+  --lp-color-focus-halo: rgb(185 168 255 / 30%);
+
+  --lp-color-reward: var(--lp-coral-300);
+  --lp-color-reward-strong: var(--lp-coral-200);
+  --lp-color-reward-surface: #411f2a;
+  --lp-color-reward-border: #6c3041;
+
+  --lp-color-success: #65d1a7;
+  --lp-color-success-strong: #a7ecd1;
+  --lp-color-success-surface: #153f31;
+  --lp-color-success-border: #256449;
+  --lp-color-danger: #ff9aac;
+  --lp-color-danger-strong: #ffc1cc;
+  --lp-color-danger-surface: #4b2029;
+  --lp-color-danger-border: #793244;
+  --lp-color-warning: #ffd274;
+  --lp-color-warning-surface: #493612;
+  --lp-color-warning-border: #71551e;
+  --lp-color-info: #a9c9ff;
+  --lp-color-info-surface: #19325b;
+  --lp-color-info-border: #2f528a;
+
+  --lp-color-data-1: var(--lp-brand-300);
+  --lp-color-data-2: var(--lp-coral-300);
+  --lp-color-data-3: #69cadb;
+  --lp-color-data-4: #f4bd68;
+  --lp-color-data-5: #aeb9ff;
+  --lp-color-data-grid: var(--lp-neutral-700);
+
+  --lp-shadow-xs: 0 1px 2px rgb(0 0 0 / 20%);
+  --lp-shadow-sm: 0 2px 8px rgb(0 0 0 / 24%);
+  --lp-shadow-md: 0 10px 30px rgb(0 0 0 / 30%);
+  --lp-shadow-lg: 0 24px 60px rgb(0 0 0 / 44%);
+}
