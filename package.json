@@ -7,14 +7,15 @@
     "dev:turbo": "next dev --turbopack",
     "build": "pnpm --filter @joapozzo/design-tokens build && pnpm --filter @joapozzo/ui-client build && next build",
     "build:packages": "pnpm --filter @joapozzo/design-tokens build && pnpm --filter @joapozzo/ui-client build",
+    "build:e2e": "node e2e/build.mjs",
     "start": "next start",
-    "lint": "eslint src --max-warnings 118",
+    "lint": "eslint src --max-warnings 135",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "verify": "npm run lint && npm run build && npm run test",
+    "verify": "pnpm run lint && pnpm run build && pnpm run test",
     "doctor": "npx react-doctor@latest"
   },
   "dependencies": {

@@ -2,8 +2,22 @@ import {
     SUBSCRIPTION_DETAILS,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
+    pendingPlanChangeMessage,
 } from '../subscriptionCopy';
-import { subscriptionStatusSchema } from '@/types/domain/billing';
+import { subscriptionStatusSchema, type PendingPlanChange } from '@/types/domain/billing';
+
+const change = (tipo: PendingPlanChange['tipo']): PendingPlanChange => ({
+    tipo,
+    pla_codigo_desde: 'loopin_plan_inicial',
+    plan_desde: 'Inicial',
+    pla_codigo: 'loopin_plan_experto',
+    plan: 'Experto',
+    monto: 20,
+    currency: 'ARS',
+    efectivo_desde: '2026-12-14T00:00:00Z',
+    solicitado_at: '2026-11-01T00:00:00Z',
+    limites_excedidos: [],
+});
 
 describe('subscriptionCopy', () => {
     it('defines label and description for every subscription status', () => {
@@ -17,5 +31,38 @@ describe('subscriptionCopy', () => {
         expect(SUBSCRIPTION_DETAILS.operatingPlan).toMatch(/operás/i);
         expect(SUBSCRIPTION_DETAILS.subscriptionPlan).toMatch(/suscripción/i);
         expect(SUBSCRIPTION_DETAILS.panelTitle).toMatch(/Mercado Pago/i);
+    });
+
+    it('shows the date of a pending change on an active subscription', () => {
+        const active = { isPaused: false, hasAccess: true };
+        expect(pendingPlanChangeMessage(change('upgrade'), '14/12/2026', active)).toBe(
+            'El monto de Experto (20 ARS) se cobra desde el 14/12/2026.'
+        );
+        expect(pendingPlanChangeMessage(change('downgrade'), '14/12/2026', active)).toBe(
+            'Cambio programado: pasás a Experto el 14/12/2026.'
+        );
+    });
+
+    it('drops the date on a paused subscription, which does not renew', () => {
+        const paused = { isPaused: true, hasAccess: true };
+        const upgrade = pendingPlanChangeMessage(change('upgrade'), '14/12/2026', paused);
+        expect(upgrade).toMatch(/en suspenso/);
+        expect(upgrade).toMatch(/operás con Inicial/);
+        expect(upgrade).not.toMatch(/14\/12\/2026/);
+
+        const downgrade = pendingPlanChangeMessage(change('downgrade'), '14/12/2026', paused);
+        expect(downgrade).toMatch(/en suspenso/);
+        expect(downgrade).not.toMatch(/operás con/);
+        expect(downgrade).not.toMatch(/14\/12\/2026/);
+    });
+
+    it('names no operating plan on a paused upgrade whose paid period expired', () => {
+        // Sin acceso opera con el gratis: nombrar el plan de origen contradice el panel.
+        const expired = pendingPlanChangeMessage(change('upgrade'), '14/12/2026', {
+            isPaused: true,
+            hasAccess: false,
+        });
+        expect(expired).toMatch(/en suspenso/);
+        expect(expired).not.toMatch(/operás con/);
     });
 });

@@ -25,7 +25,8 @@ NEXT_PUBLIC_API_BASE_URL=https://tu-api.ejemplo.com
 | `npm run start` | Servir build |
 | `npm run lint` | ESLint |
 | `npm run test` | Jest (unitarios) |
-| `npm run test:e2e` | Playwright — smoke auth + URL sync |
+| `pnpm build:e2e` | Build de producción apuntando a la API simulada de los E2E (`e2e/mock-api.mjs`) |
+| `npm run test:e2e` | Playwright — smoke auth + URL sync, contra la API simulada (requiere `pnpm build:e2e`) |
 | `npm run verify` | Lint + build + test (gate pre-release) |
 
 ## Documentación del proyecto
@@ -36,7 +37,7 @@ NEXT_PUBLIC_API_BASE_URL=https://tu-api.ejemplo.com
 | [REFACTORING_PLAN.md](./REFACTORING_PLAN.md) | Plan original de refactoring del frontend |
 | [docs/SERVER_MIGRATION.md](./docs/SERVER_MIGRATION.md) | Migración RSC, cookies httpOnly, `searchParams`, cache tags — **referencia técnica principal** |
 | [docs/SMOKE_CHECKLIST.md](./docs/SMOKE_CHECKLIST.md) | Checklist manual pre-release + `npm run verify` |
-| [docs/E2E.md](./docs/E2E.md) | Playwright: qué testea, prerrequisitos, troubleshooting |
+| [docs/E2E.md](./docs/E2E.md) | Playwright: qué testea, API simulada, prerrequisitos, troubleshooting |
 | [docs/PRODUCTION_RUNBOOK.md](./docs/PRODUCTION_RUNBOOK.md) | Deploy, cookies, middleware, URL params, troubleshooting |
 
 ## Arquitectura (resumen)
@@ -62,7 +63,8 @@ Convenciones de query string: ver tablas en [docs/SERVER_MIGRATION.md](./docs/SE
 
 ```bash
 npm run verify   # lint + build + test
-npm run test:e2e # smoke E2E (requiere build previo o arranca `next start` solo)
+pnpm build:e2e   # build para E2E, apuntando a la API simulada
+npm run test:e2e # smoke E2E: levanta la API simulada y `next start`
 npm run lint     # eslint src (0 warnings)
 ```
 

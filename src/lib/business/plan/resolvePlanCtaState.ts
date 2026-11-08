@@ -17,6 +17,8 @@ const BLOCKING_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
     'active',
     'pending_checkout',
     'grace_period',
+    // Bloquea contratar otra: hay que cancelarla primero (el backend responde 409).
+    'paused',
 ];
 
 function labelForState(state: PlanCtaState, checkoutComingSoon: boolean): string {
@@ -76,6 +78,16 @@ export function resolvePlanCtaState({
             return {
                 state: 'current',
                 label: PLAN_CTA.pendingPayment,
+                disabled: true,
+            };
+        }
+
+        // Pausada cuyo plan no es el que opera: el período pagado venció, o la card es el
+        // destino de un upgrade sin cobrar (opera con el de origen).
+        if (subscriptionStatus === 'paused' && isSubscriptionPlan && !isCurrent) {
+            return {
+                state: 'current',
+                label: PLAN_CTA.paused,
                 disabled: true,
             };
         }

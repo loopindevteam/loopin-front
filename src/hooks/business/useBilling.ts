@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BillingApi } from '@/api/endpoints/billing';
 import {
     cancelSubscriptionAction,
+    changePlanAction,
     createSubscriptionAction,
 } from '@/actions/business-features/billing';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
@@ -12,6 +13,7 @@ import { toApiDomainError } from '@/types/api/domain-error';
 import { unwrapActionResult } from '@/types/api/action-result';
 import type {
     CancelSubscriptionRequest,
+    ChangePlanRequest,
     CreateSubscriptionRequest,
 } from '@/types/domain/billing';
 import { getSubscriptionPollingInterval } from './billingPolling';
@@ -104,6 +106,23 @@ export function useSyncSubscription() {
                     suscripcion: response.suscripcion,
                     mensaje: response.mensaje,
                 }
+            );
+            await invalidateBilling(queryClient);
+        },
+    });
+}
+
+export function useChangePlan() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (request: ChangePlanRequest) => unwrapActionResult(
+            await changePlanAction(request)
+        ),
+        retry: false,
+        onSuccess: async (response) => {
+            queryClient.setQueryData(
+                businessQueryKeys.billing.subscription(),
+                response
             );
             await invalidateBilling(queryClient);
         },

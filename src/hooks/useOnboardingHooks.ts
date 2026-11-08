@@ -1,5 +1,5 @@
-import { useEffect, useCallback, useRef } from "react";
-import { UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { useEffect, useCallback } from "react";
+import { UseFormSetValue } from "react-hook-form";
 import { redirect } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
 import { useAuth } from "./useAuth";
@@ -22,10 +22,9 @@ export type OnboardingData = z.infer<typeof onboardingSchema>;
 
 interface UseOnboardingHooksProps {
     setValue: UseFormSetValue<OnboardingData>;
-    watch: UseFormWatch<OnboardingData>;
 }
 
-export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps) => {
+export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
     const {
         isLoading: authLoading,
         needsOnboarding,
@@ -91,17 +90,26 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
         }
     }
 
-    const prevProvinciaRef = useRef(selectedProvincia);
-    if (selectedProvincia && selectedProvincia !== prevProvinciaRef.current) {
-        prevProvinciaRef.current = selectedProvincia;
-        setValue("provincia", selectedProvincia, { shouldValidate: true });
-    }
+    // Al elegir provincia/localidad se actualiza el form en el mismo evento, sin un efecto.
+    const handleProvinciaChange = useCallback(
+        (provinciaId: number | null) => {
+            setSelectedProvincia(provinciaId);
+            if (provinciaId) {
+                setValue("provincia", provinciaId, { shouldValidate: true });
+            }
+        },
+        [setSelectedProvincia, setValue]
+    );
 
-    const prevLocalidadRef = useRef(selectedLocalidad);
-    if (selectedLocalidad && selectedLocalidad !== prevLocalidadRef.current) {
-        prevLocalidadRef.current = selectedLocalidad;
-        setValue("localidad", selectedLocalidad, { shouldValidate: true });
-    }
+    const handleLocalidadChange = useCallback(
+        (localidadId: number | null) => {
+            setSelectedLocalidad(localidadId);
+            if (localidadId) {
+                setValue("localidad", localidadId, { shouldValidate: true });
+            }
+        },
+        [setSelectedLocalidad, setValue]
+    );
 
     // ============================================================================
     // EFFECT: Timeout de emergencia
@@ -147,8 +155,8 @@ export const useOnboardingHooks = ({ setValue, watch }: UseOnboardingHooksProps)
         localidadOptions,
         selectedProvincia,
         selectedLocalidad,
-        setSelectedProvincia,
-        setSelectedLocalidad,
+        setSelectedProvincia: handleProvinciaChange,
+        setSelectedLocalidad: handleLocalidadChange,
         locationsLoading,
         
         // Handlers

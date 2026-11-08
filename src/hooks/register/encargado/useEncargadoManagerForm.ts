@@ -12,6 +12,7 @@ export function useEncargadoManagerForm() {
             es_nom: '',
             es_ape: '',
             usu_cel: '',
+            usu_doc_tipo: 'dni',
             usu_dni: '',
             usu_loc_id: 9999,
             acceptedTerms: false,

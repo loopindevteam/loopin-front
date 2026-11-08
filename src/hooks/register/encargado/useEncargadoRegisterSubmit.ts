@@ -51,7 +51,13 @@ export function useEncargadoManagerSubmit() {
             options?.profileOnly ? 'Guardando datos...' : 'Registrando encargado...'
         );
 
-        const { es_nom, es_ape, acceptedTerms: _acceptedTerms, ...rest } = formData;
+        const {
+            es_nom,
+            es_ape,
+            acceptedTerms: _acceptedTerms,
+            usu_doc_tipo: _docTipo,
+            ...rest
+        } = formData;
 
         try {
             if (!options?.profileOnly) {

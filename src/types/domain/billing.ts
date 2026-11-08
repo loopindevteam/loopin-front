@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { moneySchema, nullableDateTimeSchema } from '@/api/contract';
+import { exceededLimitSchema } from '@/types/domain/compliance';
 
 export const subscriptionStatusSchema = z.enum([
     'none',
@@ -61,6 +62,29 @@ export const cancelSubscriptionRequestSchema = z.object({
     reason: z.string().trim().min(1).nullable().optional(),
 }).strict();
 
+export const changePlanRequestSchema = z.object({
+    pla_codigo: z.string().trim().min(1),
+}).strict();
+
+export const planChangeTypeSchema = z.enum(['upgrade', 'downgrade']);
+
+/**
+ * Cambio de plan pendiente de cobro. Upgrade: ya aplicado, el monto nuevo se
+ * cobra en `efectivo_desde`. Downgrade: se aplica en `efectivo_desde`.
+ */
+export const pendingPlanChangeSchema = z.object({
+    tipo: planChangeTypeSchema,
+    pla_codigo_desde: z.string().min(1),
+    plan_desde: z.string().min(1),
+    pla_codigo: z.string().min(1),
+    plan: z.string().min(1),
+    monto: moneySchema,
+    currency: z.string().min(1),
+    efectivo_desde: nullableDateTimeSchema,
+    solicitado_at: nullableDateTimeSchema,
+    limites_excedidos: z.array(exceededLimitSchema),
+}).strict();
+
 export const subscriptionSchema = z.object({
     sus_id: z.number().int().positive().nullable(),
     neg_id: z.number().int().positive(),
@@ -80,6 +104,7 @@ export const subscriptionSchema = z.object({
     cancelled_at: nullableDateTimeSchema,
     cancel_reason: z.string().nullable().optional(),
     has_access: z.boolean(),
+    cambio_plan_pendiente: pendingPlanChangeSchema.nullable().optional(),
 }).strict();
 
 export const subscriptionResponseSchema = z.object({
@@ -100,6 +125,8 @@ export type BillingPlanLimits = z.infer<typeof billingPlanLimitsSchema>;
 export type BillingPlansResponse = z.infer<typeof billingPlansResponseSchema>;
 export type CreateSubscriptionRequest = z.input<typeof createSubscriptionRequestSchema>;
 export type CancelSubscriptionRequest = z.input<typeof cancelSubscriptionRequestSchema>;
+export type ChangePlanRequest = z.input<typeof changePlanRequestSchema>;
+export type PendingPlanChange = z.infer<typeof pendingPlanChangeSchema>;
 export type Subscription = z.infer<typeof subscriptionSchema>;
 export type SubscriptionResponse = z.infer<typeof subscriptionResponseSchema>;
 export type SubscriptionSyncResponse = z.infer<typeof subscriptionSyncResponseSchema>;

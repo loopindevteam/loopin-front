@@ -68,6 +68,61 @@ describe('resolveDisplayPlan', () => {
         });
     });
 
+    it('shows the paid origin plan of a paused subscription with an uncharged upgrade', () => {
+        const display = resolveDisplayPlan(
+            makeContext(),
+            makeSubscription({
+                status: 'paused',
+                has_access: true,
+                pla_codigo: 'loopin_plan_experto',
+                plan: 'Plan Experto',
+                cambio_plan_pendiente: {
+                    tipo: 'upgrade',
+                    pla_codigo_desde: 'loopin_plan_inicial',
+                    plan_desde: 'Plan Inicial',
+                    pla_codigo: 'loopin_plan_experto',
+                    plan: 'Plan Experto',
+                    monto: 35000,
+                    currency: 'ARS',
+                    efectivo_desde: null,
+                    solicitado_at: null,
+                    limites_excedidos: [],
+                },
+            })
+        );
+        expect(display).toEqual({
+            planCode: 'loopin_plan_inicial',
+            planName: 'Plan Inicial',
+            fromSubscription: true,
+        });
+    });
+
+    it('keeps showing the paid plan of a paused subscription with paid days left', () => {
+        const display = resolveDisplayPlan(
+            makeContext(),
+            makeSubscription({ status: 'paused', has_access: true })
+        );
+        expect(display?.planCode).toBe('loopin_plan_inicial');
+    });
+
+    it('keeps showing the paid plan of a cancelled subscription with paid days left', () => {
+        const display = resolveDisplayPlan(
+            makeContext(),
+            makeSubscription({ status: 'cancelled', has_access: true })
+        );
+        expect(display?.planCode).toBe('loopin_plan_inicial');
+        expect(display?.fromSubscription).toBe(true);
+    });
+
+    it('falls back to compliance when a cancelled subscription has no paid days left', () => {
+        const display = resolveDisplayPlan(
+            makeContext(),
+            makeSubscription({ status: 'cancelled', has_access: false })
+        );
+        expect(display?.planCode).toBe(FREE_PLAN_CODE);
+        expect(display?.fromSubscription).toBe(false);
+    });
+
     it('applies display plan onto context for UI', () => {
         const context = makeContext();
         const display = resolveDisplayPlan(context, makeSubscription());

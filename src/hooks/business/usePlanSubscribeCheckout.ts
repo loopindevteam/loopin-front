@@ -1,27 +1,35 @@
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
+    useBillingPlans,
     useCancelSubscription,
+    useChangePlan,
     useCreateSubscription,
     useCurrentSubscription,
 } from '@/hooks/business/useBilling';
-import { useRefreshCompliance } from '@/hooks/business/useCompliance';
+import { useRefreshComplianceQuietly } from '@/hooks/business/useCompliance';
 import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '@/lib/business/plan/constants';
+import { formatSubscriptionDate } from '@/lib/business/plan/formatSubscriptionDate';
 import { openEnterprisePlanContact } from '@/lib/business/plan/openEnterprisePlanContact';
 import {
     navigateCheckoutWindow,
     openCheckoutPlaceholder,
     resolveInitPointRedirect,
 } from '@/lib/business/plan/redirectToInitPoint';
+import { resolvePlanChangeFlow } from '@/lib/business/plan/resolvePlanChangeFlow';
+import { resolvePlanChangeTiming } from '@/lib/business/plan/resolvePlanChangeTiming';
 import {
     SUBSCRIPTION_CHECKOUT,
+    SUBSCRIPTION_PAID_PERIOD_CHECKOUT,
+    SUBSCRIPTION_PLAN_CHANGE,
     SUBSCRIPTION_UPGRADE,
 } from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { BillingPlan } from '@/types/domain/billing';
 import { ApiDomainError } from '@/types/api/domain-error';
 
-const BLOCKING_FOR_UPGRADE = new Set(['active', 'grace_period', 'pending_checkout']);
+/** Flujos que pasan por el diálogo de confirmación antes de cambiar de plan. */
+type ConfirmedPlanChangeFlow = 'change' | 'replace_checkout' | 'checkout_over_paid_period';
 
 function subscriptionErrorMessage(error: unknown): string {
     if (error instanceof ApiDomainError) {
@@ -39,6 +47,19 @@ function subscriptionErrorMessage(error: unknown): string {
     return error instanceof Error ? error.message : 'No se pudo iniciar la suscripción.';
 }
 
+function planChangeErrorMessage(error: unknown): string {
+    if (error instanceof ApiDomainError) {
+        if (error.code === 'RATE_LIMITED') {
+            return 'Demasiados intentos. Esperá un momento e intentá de nuevo.';
+        }
+        if (error.code === 'PAYMENT_PROVIDER_ERROR') {
+            return 'Mercado Pago no pudo actualizar la suscripción. Intentá más tarde.';
+        }
+        return error.message;
+    }
+    return error instanceof Error ? error.message : 'No se pudo cambiar el plan.';
+}
+
 function cancelErrorMessage(error: unknown): string {
     if (error instanceof ApiDomainError) return error.message;
     return error instanceof Error ? error.message : 'No se pudo cancelar la suscripción.';
@@ -47,10 +68,14 @@ function cancelErrorMessage(error: unknown): string {
 export function usePlanSubscribeCheckout() {
     const [selectedPlan, setSelectedPlan] = useState<BillingPlan | null>(null);
     const [upgradeTarget, setUpgradeTarget] = useState<BillingPlan | null>(null);
+    const [upgradeFlow, setUpgradeFlow] = useState<ConfirmedPlanChangeFlow | null>(null);
     const createMutation = useCreateSubscription();
     const cancelMutation = useCancelSubscription();
-    const refreshComplianceMutation = useRefreshCompliance();
+    const changePlanMutation = useChangePlan();
+    const { refreshQuietly: refreshComplianceQuietly, isPending: isRefreshingCompliance } =
+        useRefreshComplianceQuietly();
     const subscriptionQuery = useCurrentSubscription({ polling: false });
+    const plansQuery = useBillingPlans();
     const defaultEmail = useAuthStore((state) => state.getUser()?.email ?? '');
 
     const openCheckout = useCallback(
@@ -63,14 +88,28 @@ export function usePlanSubscribeCheckout() {
             }
 
             const subscription = subscriptionQuery.data?.suscripcion;
-            const status = subscription?.status;
-            const needsCancelFirst =
-                status != null &&
-                BLOCKING_FOR_UPGRADE.has(status) &&
-                subscription?.pla_codigo != null &&
-                subscription.pla_codigo !== plan.pla_codigo;
+            const flow = resolvePlanChangeFlow(
+                subscription?.status,
+                subscription?.pla_codigo,
+                plan.pla_codigo,
+                subscription?.has_access ?? false
+            );
 
-            if (needsCancelFirst) {
+            if (flow === 'same_plan') return;
+            if (flow === 'regularize_first') {
+                toast.error(SUBSCRIPTION_PLAN_CHANGE.regularizeFirst);
+                return;
+            }
+            if (flow === 'cancel_paused_first') {
+                toast.error(SUBSCRIPTION_PLAN_CHANGE.cancelPausedFirst);
+                return;
+            }
+            if (
+                flow === 'change' ||
+                flow === 'replace_checkout' ||
+                flow === 'checkout_over_paid_period'
+            ) {
+                setUpgradeFlow(flow);
                 setUpgradeTarget(plan);
                 return;
             }
@@ -86,29 +125,50 @@ export function usePlanSubscribeCheckout() {
     }, [createMutation.isPending]);
 
     const closeUpgradeDialog = useCallback(() => {
-        if (cancelMutation.isPending) return;
+        if (cancelMutation.isPending || changePlanMutation.isPending) return;
         setUpgradeTarget(null);
-    }, [cancelMutation.isPending]);
+        setUpgradeFlow(null);
+    }, [cancelMutation.isPending, changePlanMutation.isPending]);
 
     const confirmUpgrade = useCallback(async () => {
-        if (!upgradeTarget) return;
+        if (!upgradeTarget || !upgradeFlow) return;
+
+        if (upgradeFlow === 'checkout_over_paid_period') {
+            setUpgradeTarget(null);
+            setUpgradeFlow(null);
+            setSelectedPlan(upgradeTarget);
+            return;
+        }
+
+        if (upgradeFlow === 'change') {
+            try {
+                const response = await changePlanMutation.mutateAsync({
+                    pla_codigo: upgradeTarget.pla_codigo,
+                });
+                await refreshComplianceQuietly();
+                toast.success(response.mensaje);
+                setUpgradeTarget(null);
+                setUpgradeFlow(null);
+            } catch (error) {
+                toast.error(planChangeErrorMessage(error));
+                throw error;
+            }
+            return;
+        }
 
         try {
             await cancelMutation.mutateAsync({});
-            try {
-                await refreshComplianceMutation.mutateAsync();
-            } catch {
-                // El cancel ya invalidó billing; el refresh es best-effort.
-            }
+            await refreshComplianceQuietly();
             toast.success(SUBSCRIPTION_UPGRADE.success);
             const nextPlan = upgradeTarget;
             setUpgradeTarget(null);
+            setUpgradeFlow(null);
             setSelectedPlan(nextPlan);
         } catch (error) {
             toast.error(cancelErrorMessage(error));
             throw error;
         }
-    }, [cancelMutation, refreshComplianceMutation, upgradeTarget]);
+    }, [cancelMutation, changePlanMutation, refreshComplianceQuietly, upgradeFlow, upgradeTarget]);
 
     const confirmCheckout = useCallback(
         async (payerEmail: string) => {
@@ -153,6 +213,55 @@ export function usePlanSubscribeCheckout() {
     const upgradeCurrentPlanName =
         subscription?.plan?.trim() || subscription?.pla_codigo || 'tu plan actual';
     const upgradeNextPlanName = upgradeTarget?.pla_nombre ?? 'el nuevo plan';
+    const nextPaymentDate = formatSubscriptionDate(subscription?.next_payment_date);
+
+    let upgradeMessage = SUBSCRIPTION_UPGRADE.message(upgradeCurrentPlanName, upgradeNextPlanName);
+    let upgradeTitle: string = SUBSCRIPTION_UPGRADE.title;
+    let upgradeConfirmText: string = SUBSCRIPTION_UPGRADE.confirm;
+    if (upgradeFlow === 'change' && upgradeTarget) {
+        upgradeTitle = SUBSCRIPTION_PLAN_CHANGE.title;
+        upgradeConfirmText = SUBSCRIPTION_PLAN_CHANGE.confirm;
+        const pendingChange = subscription?.cambio_plan_pendiente;
+        const timing = resolvePlanChangeTiming(
+            plansQuery.data?.planes,
+            subscription?.pla_codigo,
+            upgradeTarget,
+            pendingChange
+        );
+        if (timing === 'now') {
+            upgradeMessage = SUBSCRIPTION_PLAN_CHANGE.upgradeMessage(
+                upgradeCurrentPlanName,
+                upgradeNextPlanName,
+                nextPaymentDate
+            );
+        } else if (timing === 'next_renewal') {
+            upgradeMessage = SUBSCRIPTION_PLAN_CHANGE.downgradeMessage(
+                upgradeCurrentPlanName,
+                upgradeNextPlanName,
+                nextPaymentDate
+            );
+        } else if (timing === 'revert_then_next_renewal' && pendingChange) {
+            upgradeMessage = SUBSCRIPTION_PLAN_CHANGE.revertThenDowngradeMessage(
+                upgradeCurrentPlanName,
+                pendingChange.plan_desde,
+                upgradeNextPlanName,
+                nextPaymentDate
+            );
+        } else {
+            upgradeMessage = SUBSCRIPTION_PLAN_CHANGE.unknownTimingMessage(
+                upgradeCurrentPlanName,
+                upgradeNextPlanName
+            );
+        }
+    } else if (upgradeFlow === 'checkout_over_paid_period') {
+        upgradeTitle = SUBSCRIPTION_PAID_PERIOD_CHECKOUT.title;
+        upgradeConfirmText = SUBSCRIPTION_PAID_PERIOD_CHECKOUT.confirm;
+        upgradeMessage = SUBSCRIPTION_PAID_PERIOD_CHECKOUT.message(
+            upgradeCurrentPlanName,
+            upgradeNextPlanName,
+            formatSubscriptionDate(subscription?.current_period_end)
+        );
+    }
 
     return {
         selectedPlan,
@@ -163,12 +272,14 @@ export function usePlanSubscribeCheckout() {
         isSubmitting: createMutation.isPending,
         upgradeTarget,
         upgradeDialogOpen: upgradeTarget != null,
-        upgradeMessage: SUBSCRIPTION_UPGRADE.message(
-            upgradeCurrentPlanName,
-            upgradeNextPlanName
-        ),
+        upgradeTitle,
+        upgradeConfirmText,
+        upgradeMessage,
         closeUpgradeDialog,
         confirmUpgrade,
-        isUpgrading: cancelMutation.isPending || refreshComplianceMutation.isPending,
+        isUpgrading:
+            cancelMutation.isPending ||
+            changePlanMutation.isPending ||
+            isRefreshingCompliance,
     };
 }

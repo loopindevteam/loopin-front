@@ -2,7 +2,8 @@ import { FREE_PLAN_CODE } from './constants';
 import type { PlanContext } from './buildPlanContext';
 import type { Subscription } from '@/types/domain/billing';
 
-const PAID_DISPLAY_STATUSES = new Set(['active', 'grace_period']);
+/** `cancelled` y `paused` cuentan mientras tengan `has_access` (período ya pagado vigente). */
+const PAID_DISPLAY_STATUSES = new Set(['active', 'grace_period', 'cancelled', 'paused']);
 
 export interface DisplayPlan {
     planCode: string;
@@ -26,6 +27,16 @@ export function resolveDisplayPlan(
         Boolean(subscription?.has_access);
 
     if (fromPaidSubscription && subscription?.pla_codigo) {
+        // Una pausada con un upgrade sin cobrar opera con el plan de origen (lo pagado),
+        // igual que el plan efectivo del backend.
+        const pendingChange = subscription.cambio_plan_pendiente;
+        if (status === 'paused' && pendingChange?.tipo === 'upgrade') {
+            return {
+                planCode: pendingChange.pla_codigo_desde,
+                planName: pendingChange.plan_desde,
+                fromSubscription: true,
+            };
+        }
         return {
             planCode: subscription.pla_codigo,
             planName: subscription.plan?.trim() || subscription.pla_codigo,

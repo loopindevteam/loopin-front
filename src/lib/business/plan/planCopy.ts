@@ -16,6 +16,8 @@ export const PLAN_CTA = {
     contact: 'Contactanos',
     comingSoon: 'Próximamente',
     pendingPayment: 'Pago pendiente',
+    /** Plan de una suscripción pausada que ya no es el plan con el que opera. */
+    paused: 'Pausada',
     unavailable: 'No disponible',
     /** Otro plan pago con suscripción activa: no hay upgrade automático aún. */
     upgrade: 'Actualizar',

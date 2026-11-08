@@ -1,0 +1,109 @@
+{
+    "GET /usuarios/ver_perfil": {
+        "mensaje": "Perfil obtenido",
+        "usuario": {
+            "usu_id": "e2e-test-user",
+            "usu_username": "e2e",
+            "usu_mail": "e2e@loopin.test",
+            "usu_dni": "30000000",
+            "cli_nom": "E2E",
+            "cli_ape": "Test"
+        }
+    },
+    "GET /usuarios/validate_encargado": true,
+    "GET /usuarios/terminos/estado": {
+        "mensaje": "ok",
+        "data": {
+            "version_actual": "1.0",
+            "url_documento": "https://loopin.test/tyc.pdf",
+            "fecha_publicacion": "2026-01-01T00:00:00Z",
+            "version_aceptada": "1.0",
+            "fecha_aceptacion": "2026-01-01T00:00:00Z",
+            "vigente": true,
+            "requiere_aceptacion": false
+        }
+    },
+    "GET /encargado_sucursal": {
+        "encargado": { "neg_id": 1, "suc_id": 1, "es_nom": "E2E", "es_ape": "Test", "es_id": 1 },
+        "mensaje": "ok"
+    },
+    "GET /encargado_sucursal/sucursal": {
+        "sucursal": { "suc_id": 1, "neg_id": 1, "suc_nom": "Sucursal E2E" }
+    },
+    "GET /encargado_sucursal/sidebar_counts": {
+        "ventas": 0,
+        "canjes": 0,
+        "productos": 0,
+        "clientes": 0,
+        "mensaje": "ok"
+    },
+    "POST /sucursal/compliance": {
+        "mensaje": "ok",
+        "data": {
+            "neg_id": 1,
+            "suc_id": 1,
+            "has_access": true,
+            "is_compliant": true,
+            "suc_billing_status": "ok",
+            "plan": {
+                "pla_id": 1,
+                "pla_codigo": "loopin_plan_gratis",
+                "pla_nombre": "Plan Gratis",
+                "source": "free_plan",
+                "sus_id": null
+            },
+            "limites_uso": [],
+            "limites_excedidos": []
+        }
+    },
+    "GET /mercadopago/planes": { "planes": [], "mensaje": "ok" },
+    "GET /mercadopago/suscripciones/actual": {
+        "suscripcion": {
+            "sus_id": null,
+            "neg_id": 1,
+            "suc_id": 1,
+            "status": "none",
+            "mp_status": null,
+            "plan": null,
+            "pla_codigo": null,
+            "amount": null,
+            "currency": null,
+            "next_payment_date": null,
+            "grace_until": null,
+            "cancelled_at": null,
+            "has_access": false,
+            "cambio_plan_pendiente": null
+        },
+        "mensaje": "ok"
+    },
+    "GET /solicitud_publicacion": { "mensaje": "ok", "solicitudes": [] },
+    "GET /cliente/home/feed": { "adhesiones_count": 0, "secciones": [], "mensaje": "ok" },
+    "GET /rubros": { "rubros": [], "mensaje": "ok" },
+    "GET /sucursales": { "sucursales": [], "mensaje": "ok" },
+    "GET /cliente/sucursales": { "sucursales": [], "mensaje": "ok" },
+    "GET /productos/negocio_sucursal": { "productos": [], "mensaje": "ok" },
+    "GET /historial_canjes": { "historial_canjes": [], "mensaje": "ok" },
+    "GET /historial_canjes/promocion": { "historial_canjes": [], "mensaje": "ok" },
+    "GET /tarjetas/1": { "tarjetas": [], "mensaje": "ok" },
+    "GET /codigos_clientes/1": { "cupones": [], "mensaje": "ok" },
+    "GET /codigos_promocion/cumple": { "cupones_cumpleanos": [], "mensaje": "ok" },
+    "GET /categorias_productos": { "categorias_productos": [], "mensaje": "ok" },
+    "GET /tipos_productos": { "tipo_productos": [], "mensaje": "ok" },
+    "GET /dashboard/monto_generado": { "monto_generado": 0, "mensaje": "" },
+    "GET /dashboard/monto_recurrentes": { "monto_recurrentes": 0, "mensaje": "" },
+    "GET /dashboard/tasa_retencion": {
+        "tasa_retencion": 0,
+        "clientes_recurrentes": 0,
+        "total_clientes": 0,
+        "mensaje": ""
+    },
+    "GET /dashboard/frecuencia_compra": { "frecuencia_compra_dias": null, "mensaje": "" },
+    "GET /dashboard/tasa_canje": {
+        "tasa_canje": 0,
+        "puntos_emitidos": 0,
+        "puntos_canjeados": 0,
+        "mensaje": ""
+    },
+    "GET /dashboard/top_clientes": { "top_clientes": [], "mensaje": "" },
+    "GET /dashboard/distribucion_visitas": { "distribucion_visitas": [], "mensaje": "" }
+}

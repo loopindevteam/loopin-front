@@ -21,6 +21,17 @@ import { useEncargadoRegisterResume } from '@/hooks/register/encargado/useEncarg
 import { useAuth } from '@/hooks/useAuth';
 import { useTerminosActual } from '@/hooks/business/useTerminos';
 import { TERMINOS_COPY } from '@/lib/business/terminos/terminosCopy';
+import {
+    DOCUMENT_TYPE_LABEL,
+    onlyDigits,
+    type DocumentType,
+} from '@/lib/validation/documento';
+
+const DOCUMENT_TYPES: DocumentType[] = ['dni', 'cuit'];
+const DOCUMENT_PLACEHOLDER: Record<DocumentType, string> = {
+    dni: '12345678',
+    cuit: '20123456786',
+};
 
 export function EncargadoRegisterStep2Container() {
     const { goToLogin, goToStep3 } = useEncargadoRegisterNavigation();
@@ -40,6 +51,8 @@ export function EncargadoRegisterStep2Container() {
     const { submit, isLoading } = useEncargadoManagerSubmit();
     const terminosQuery = useTerminosActual(access === 'ready');
     const [showDniConfirm, setShowDniConfirm] = useState(false);
+    const docType: DocumentType = form.watch('usu_doc_tipo') ?? 'dni';
+    const docLabel = DOCUMENT_TYPE_LABEL[docType];
     const [pendingData, setPendingData] = useState<EncargadoManagerFormValues | null>(null);
 
     const { isChecking: resumeChecking } = useEncargadoRegisterResume({
@@ -106,6 +119,9 @@ export function EncargadoRegisterStep2Container() {
             <DniConfirmModal
                 open={showDniConfirm}
                 dni={pendingData?.usu_dni ?? ''}
+                documentLabel={DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']}
+                title={`¿El ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']} es correcto?`}
+                description={`Revisá bien el ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']} antes de continuar. No podrás modificarlo después.`}
                 onConfirm={confirmSubmit}
                 onCancel={() => {
                     setShowDniConfirm(false);
@@ -145,20 +161,63 @@ export function EncargadoRegisterStep2Container() {
                     />
                 </div>
 
-                <Controller
-                    control={form.control}
-                    name="usu_dni"
-                    render={({ field }) => (
-                        <FormInput
-                            {...field}
-                            type="text"
-                            placeholder="20300111222"
-                            icon={<IdCard size={18} />}
-                            label="DNI / CUIT"
-                            error={form.errors.usu_dni?.message}
-                        />
-                    )}
-                />
+                <div className="flex flex-col gap-2">
+                    <div
+                        role="radiogroup"
+                        aria-label="Tipo de documento"
+                        className="grid grid-cols-2 gap-1 rounded-md border border-[var(--violet-200)] p-1"
+                    >
+                        {DOCUMENT_TYPES.map((type) => {
+                            const selected = docType === type;
+                            return (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={selected}
+                                    onClick={() => {
+                                        if (selected) return;
+                                        form.setValue('usu_doc_tipo', type);
+                                        form.setValue('usu_dni', '', { shouldValidate: true });
+                                    }}
+                                    className={`h-9 rounded text-sm font-medium transition-colors ${
+                                        selected
+                                            ? 'bg-[var(--violet)] text-white'
+                                            : 'text-[var(--violet)] hover:bg-[var(--violet-200)]'
+                                    }`}
+                                >
+                                    {DOCUMENT_TYPE_LABEL[type]}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <Controller
+                        control={form.control}
+                        name="usu_dni"
+                        render={({ field }) => (
+                            <FormInput
+                                {...field}
+                                onChange={(event) =>
+                                    field.onChange(
+                                        onlyDigits(event.target.value).slice(0, docType === 'cuit' ? 11 : 8)
+                                    )
+                                }
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                placeholder={DOCUMENT_PLACEHOLDER[docType]}
+                                icon={<IdCard size={18} />}
+                                label={docLabel}
+                                helpText={
+                                    docType === 'cuit'
+                                        ? 'Solo números, sin guiones (11 dígitos)'
+                                        : 'Solo números, sin puntos (7 u 8 dígitos)'
+                                }
+                                error={form.errors.usu_dni?.message}
+                            />
+                        )}
+                    />
+                </div>
 
                 <Controller
                     control={form.control}

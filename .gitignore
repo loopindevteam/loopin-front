@@ -25,6 +25,9 @@ packages/*/*.tgz
 /out/
 
 # mobile / expo
+.pnpm-store/
+.expo/
+**/node_modules/
 /mobile/node_modules/
 /mobile/.expo/
 /mobile/dist/
@@ -56,8 +59,7 @@ ts_errors.txt
 next-env.d.ts
 
 
-# docs
-/docs
+# agentes locales
 .agents/
 
 # Heavy landing videos — use YouTube embed; keep folder via .gitkeep

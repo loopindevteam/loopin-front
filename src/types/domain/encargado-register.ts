@@ -1,15 +1,26 @@
 import { z } from 'zod';
 import { managerRegistrationRequestSchema } from '@/types/domain/business';
+import { getDocumentError } from '@/lib/validation/documento';
 
-/** Formulario step 2: username y tyc_version se agregan en el submit. */
+/**
+ * Formulario step 2: username y tyc_version se agregan en el submit.
+ * `usu_doc_tipo` es solo de UI (DNI o CUIT): decide cómo se valida `usu_dni` y no se envía al backend.
+ */
 export const encargadoManagerFormSchema = managerRegistrationRequestSchema
     .omit({ tyc_version: true, usu_username: true })
     .extend({
+        usu_doc_tipo: z.enum(['dni', 'cuit']).default('dni'),
         es_nom: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres'),
         es_ape: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres'),
         acceptedTerms: z.boolean().refine((value) => value === true, {
             message: 'Debés aceptar los Términos y Condiciones y la Política de Privacidad',
         }),
+    })
+    .superRefine((data, ctx) => {
+        const message = getDocumentError(data.usu_doc_tipo, data.usu_dni);
+        if (message) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['usu_dni'], message });
+        }
     });
 
 export const encargadoBusinessFormSchema = z

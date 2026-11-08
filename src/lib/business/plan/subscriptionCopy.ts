@@ -1,4 +1,4 @@
-import type { SubscriptionStatus } from '@/types/domain/billing';
+import type { PendingPlanChange, SubscriptionStatus } from '@/types/domain/billing';
 
 export const SUBSCRIPTION_ACTIONS = {
     sync: 'Actualizar estado',
@@ -32,7 +32,7 @@ export const SUBSCRIPTION_STATUS_DESCRIPTIONS: Record<SubscriptionStatus, string
         'El último cobro de Mercado Pago falló. Esto es el estado de la suscripción, no necesariamente el plan con el que operás ahora. Revisá tu medio de pago o actualizá el estado.',
     paused: 'La suscripción está pausada en Mercado Pago.',
     cancelled:
-        'La suscripción fue cancelada en Mercado Pago. El plan con el que operás puede seguir siendo el incluido o el que figure como actual abajo.',
+        'La suscripción fue cancelada en Mercado Pago y no se renueva. El plan con el que operás puede seguir siendo el incluido o el que figure como actual abajo.',
     expired: 'La suscripción venció. Podés contratar un plan nuevamente.',
     error:
         'No pudimos sincronizar la suscripción de Mercado Pago. Los datos de abajo son de esa suscripción, no el plan con el que operás. Actualizá el estado o mirá la card marcada como plan actual.',
@@ -47,20 +47,112 @@ export const SUBSCRIPTION_DETAILS = {
     periodEnd: 'Fin del período',
 } as const;
 
+/** Descripción de una pausada que todavía tiene días pagados. */
+export function pausedWithAccessDescription(periodEnd: string | null): string {
+    return periodEnd
+        ? `La suscripción está pausada en Mercado Pago. Seguís con tu plan hasta el ${periodEnd}, el fin del período que ya pagaste.`
+        : 'La suscripción está pausada en Mercado Pago. Seguís con tu plan hasta el fin del período que ya pagaste.';
+}
+
+/** Descripción de una cancelada que todavía tiene días pagados. */
+export function cancelledWithAccessDescription(periodEnd: string | null): string {
+    return periodEnd
+        ? `Cancelaste la suscripción y no se va a renovar. Seguís con tu plan hasta el ${periodEnd}, el fin del período que ya pagaste.`
+        : 'Cancelaste la suscripción y no se va a renovar. Seguís con tu plan hasta el fin del período que ya pagaste.';
+}
+
 export const SUBSCRIPTION_CANCEL = {
     title: 'Cancelar suscripción',
     message:
-        '¿Querés cancelar tu suscripción en Mercado Pago? El acceso al plan pago dejará de renovarse.',
+        '¿Querés cancelar tu suscripción en Mercado Pago? No se va a renovar, pero seguís con tu plan hasta el fin del período que ya pagaste.',
     confirm: 'Sí, cancelar',
 } as const;
 
+/** Checkout de otro plan todavía sin pagar: se reemplaza sin perder nada. */
 export const SUBSCRIPTION_UPGRADE = {
     title: 'Cambiar de plan',
     message: (currentPlan: string, nextPlan: string) =>
-        `Para pasar de ${currentPlan} a ${nextPlan} hay que cancelar la suscripción actual en Mercado Pago y luego completar el nuevo checkout. ¿Continuamos?`,
-    confirm: 'Cancelar actual e ir al pago',
-    success: 'Suscripción anterior cancelada. Completá el email para el nuevo plan.',
+        `Tu pago de ${currentPlan} todavía no se completó. Para pasar a ${nextPlan} cancelamos ese pago pendiente y abrimos uno nuevo. ¿Continuamos?`,
+    confirm: 'Cancelar pendiente e ir al pago',
+    success: 'Pago pendiente cancelado. Completá el email para el nuevo plan.',
 } as const;
+
+function withDate(date: string | null): string {
+    return date ? ` (${date})` : '';
+}
+
+/** Cambio de plan sobre una suscripción activa, sin cancelarla. */
+export const SUBSCRIPTION_PLAN_CHANGE = {
+    title: 'Cambiar de plan',
+    upgradeMessage: (currentPlan: string, nextPlan: string, nextPayment: string | null) =>
+        `Pasás de ${currentPlan} a ${nextPlan} ahora mismo. El nuevo monto se cobra desde tu próxima renovación${withDate(nextPayment)}. Tu suscripción no se cancela.`,
+    downgradeMessage: (currentPlan: string, nextPlan: string, nextPayment: string | null) =>
+        `Vas a pasar de ${currentPlan} a ${nextPlan} en tu próxima renovación${withDate(nextPayment)}. Hasta entonces seguís con ${currentPlan}. Si tu uso supera los límites de ${nextPlan}, te lo mostramos en el panel de tu suscripción.`,
+    /** Bajar con un upgrade sin cobrar: vuelve ya al último plan pagado y el resto se programa. */
+    revertThenDowngradeMessage: (
+        currentPlan: string,
+        paidPlan: string,
+        nextPlan: string,
+        nextPayment: string | null
+    ) =>
+        `${currentPlan} todavía no se cobró, así que volvés a ${paidPlan}, el último plan que pagaste, ahora mismo. En tu próxima renovación${withDate(nextPayment)} pasás a ${nextPlan}. Si tu uso supera los límites de ${nextPlan}, te lo mostramos en el panel de tu suscripción.`,
+    unknownTimingMessage: (currentPlan: string, nextPlan: string) =>
+        `Vas a pasar de ${currentPlan} a ${nextPlan} sin cancelar tu suscripción. Al confirmar te mostramos desde cuándo aplica el cambio.`,
+    confirm: 'Confirmar cambio',
+    regularizeFirst:
+        'Tu último cobro está pendiente. Regularizá el pago en Mercado Pago antes de cambiar de plan.',
+    cancelPausedFirst:
+        'Tu suscripción está pausada en Mercado Pago. Cancelala antes de contratar otro plan: conservás los días que ya pagaste.',
+} as const;
+
+/** Cancelada con días pagados: contratar otro plan cobra hoy y no descuenta esos días. */
+export const SUBSCRIPTION_PAID_PERIOD_CHECKOUT = {
+    title: 'Contratar otro plan',
+    message: (currentPlan: string, nextPlan: string, periodEnd: string | null) =>
+        `Cancelaste ${currentPlan} y lo seguís teniendo ${periodEnd ? `hasta el ${periodEnd}` : 'hasta el fin del período que ya pagaste'}. Si contratás ${nextPlan} ahora, Mercado Pago te cobra hoy y los días que te quedan de ${currentPlan} no se descuentan. ¿Continuamos?`,
+    confirm: 'Contratar ahora',
+} as const;
+
+export const SUBSCRIPTION_PENDING_CHANGE = {
+    downgrade: (nextPlan: string, date: string | null) =>
+        date
+            ? `Cambio programado: pasás a ${nextPlan} el ${date}.`
+            : `Cambio programado: pasás a ${nextPlan} en tu próxima renovación.`,
+    upgrade: (plan: string, amount: string, date: string | null) =>
+        date
+            ? `El monto de ${plan} (${amount}) se cobra desde el ${date}.`
+            : `El monto de ${plan} (${amount}) se cobra desde tu próxima renovación.`,
+    /** Pausada: no renueva, así que el cambio no tiene fecha. */
+    paused: (plan: string, operatingPlan: string | null) =>
+        `Tenés un cambio a ${plan} pendiente: queda en suspenso mientras la suscripción esté pausada.${
+            operatingPlan ? ` Mientras tanto operás con ${operatingPlan}.` : ''
+        }`,
+    exceededTitle: 'Con tu uso actual vas a superar estos límites del nuevo plan:',
+    exceededItem: (label: string, used: number, limit: number) =>
+        `${label}: usás ${used}, el plan permite ${limit}`,
+    annul: 'Anular cambio',
+    revert: (previousPlan: string) => `Volver a ${previousPlan}`,
+    annulSuccess: 'Cambio de plan anulado.',
+} as const;
+
+/** Texto del aviso del cambio pendiente; `date` ya formateada. */
+export function pendingPlanChangeMessage(
+    change: PendingPlanChange,
+    date: string | null,
+    { isPaused, hasAccess }: { isPaused: boolean; hasAccess: boolean }
+): string {
+    if (isPaused) {
+        // Upgrade sin cobrar en una pausada con días pagados: opera con el plan de origen.
+        // Con el período vencido opera con el gratis, así que no se nombra ningún plan.
+        return SUBSCRIPTION_PENDING_CHANGE.paused(
+            change.plan,
+            change.tipo === 'upgrade' && hasAccess ? change.plan_desde : null
+        );
+    }
+    return change.tipo === 'downgrade'
+        ? SUBSCRIPTION_PENDING_CHANGE.downgrade(change.plan, date)
+        : SUBSCRIPTION_PENDING_CHANGE.upgrade(change.plan, `${change.monto} ${change.currency}`, date);
+}
 
 export const SUBSCRIPTION_CHECKOUT = {
     title: 'Suscribite con Mercado Pago',

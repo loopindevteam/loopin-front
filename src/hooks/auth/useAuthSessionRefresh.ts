@@ -108,7 +108,7 @@ export function useAuthSessionRefresh({
                 await processFirebaseUser(user);
             }
 
-            let finalRole = sync.role ?? store.getRole();
+            const finalRole = sync.role ?? store.getRole();
             let finalSetup = sync.encargadoSetup ?? store.getEncargadoSetup();
 
             if (finalRole === 'encargado') {

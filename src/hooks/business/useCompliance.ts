@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ComplianceApi } from '@/api/endpoints/compliance';
 import { refreshComplianceAction } from '@/actions/business-features/compliance';
@@ -39,4 +40,20 @@ export function useRefreshCompliance() {
             );
         },
     });
+}
+
+/**
+ * Refresca compliance después de una mutación de billing sin propagar el error:
+ * la mutación ya invalidó billing y el refresh es best-effort.
+ */
+export function useRefreshComplianceQuietly() {
+    const { mutateAsync, isPending } = useRefreshCompliance();
+    const refreshQuietly = useCallback(async () => {
+        try {
+            await mutateAsync();
+        } catch {
+            // Best-effort: compliance se vuelve a pedir al vencer su staleTime.
+        }
+    }, [mutateAsync]);
+    return { refreshQuietly, isPending };
 }
