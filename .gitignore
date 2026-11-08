@@ -59,8 +59,7 @@ ts_errors.txt
 next-env.d.ts
 
 
-# docs
-/docs
+# agentes locales
 .agents/
 
 # Heavy landing videos — use YouTube embed; keep folder via .gitkeep

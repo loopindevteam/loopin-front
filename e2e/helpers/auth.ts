@@ -38,13 +38,28 @@ export async function clearAuthCookies(context: BrowserContext): Promise<void> {
     await context.clearCookies();
 }
 
+type TestEncargadoSetup = 'none' | 'manager_only' | 'complete';
+
+/**
+ * Cookies de sesión como las deja el login real (`setSessionCookies`).
+ * Un encargado va con `encargadoSetup: 'complete'` por defecto: sin eso el proxy lo
+ * manda al wizard de registro.
+ *
+ * El navegador de test no tiene usuario de Firebase: al hidratar, `useAuthSessionSync`
+ * recibe `null` en `onAuthStateChanged` y llama a `POST /api/auth/logout`, que borraría
+ * estas cookies unos cientos de ms después de cargar. El stub de abajo hace que las
+ * cookies sobrevivan; el cliente igual queda UNAUTHENTICATED porque no hay usuario de
+ * Firebase (eso no redirige).
+ */
 export async function setAuthCookies(
     context: BrowserContext,
     role: TestAuthRole,
-    options?: { expired?: boolean }
+    options?: { expired?: boolean; encargadoSetup?: TestEncargadoSetup }
 ): Promise<void> {
     const baseURL = getE2EBaseURL();
     const token = options?.expired ? createExpiredTestJwt() : createTestJwt();
+    const encargadoSetup =
+        role === 'encargado' ? (options?.encargadoSetup ?? 'complete') : undefined;
 
     await context.clearCookies();
     await context.addCookies([
@@ -57,10 +72,17 @@ export async function setAuthCookies(
         },
         {
             name: 'loopin_meta',
-            value: JSON.stringify({ role }),
+            value: JSON.stringify({ role, encargadoSetup }),
             url: baseURL,
             httpOnly: true,
             sameSite: 'Lax',
         },
     ]);
+    await context.route('**/api/auth/logout', (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ok: true }),
+        })
+    );
 }
