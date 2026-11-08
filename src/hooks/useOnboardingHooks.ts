@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback } from "react";
 import { UseFormSetValue } from "react-hook-form";
 import { redirect } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
@@ -90,22 +90,26 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
         }
     }
 
-    // Sincroniza provincia/localidad con el form solo cuando cambian (no en el primer render).
-    const prevProvinciaRef = useRef(selectedProvincia);
-    useEffect(() => {
-        if (selectedProvincia && selectedProvincia !== prevProvinciaRef.current) {
-            prevProvinciaRef.current = selectedProvincia;
-            setValue("provincia", selectedProvincia, { shouldValidate: true });
-        }
-    }, [selectedProvincia, setValue]);
+    // Al elegir provincia/localidad se actualiza el form en el mismo evento, sin un efecto.
+    const handleProvinciaChange = useCallback(
+        (provinciaId: number | null) => {
+            setSelectedProvincia(provinciaId);
+            if (provinciaId) {
+                setValue("provincia", provinciaId, { shouldValidate: true });
+            }
+        },
+        [setSelectedProvincia, setValue]
+    );
 
-    const prevLocalidadRef = useRef(selectedLocalidad);
-    useEffect(() => {
-        if (selectedLocalidad && selectedLocalidad !== prevLocalidadRef.current) {
-            prevLocalidadRef.current = selectedLocalidad;
-            setValue("localidad", selectedLocalidad, { shouldValidate: true });
-        }
-    }, [selectedLocalidad, setValue]);
+    const handleLocalidadChange = useCallback(
+        (localidadId: number | null) => {
+            setSelectedLocalidad(localidadId);
+            if (localidadId) {
+                setValue("localidad", localidadId, { shouldValidate: true });
+            }
+        },
+        [setSelectedLocalidad, setValue]
+    );
 
     // ============================================================================
     // EFFECT: Timeout de emergencia
@@ -151,8 +155,8 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
         localidadOptions,
         selectedProvincia,
         selectedLocalidad,
-        setSelectedProvincia,
-        setSelectedLocalidad,
+        setSelectedProvincia: handleProvinciaChange,
+        setSelectedLocalidad: handleLocalidadChange,
         locationsLoading,
         
         // Handlers
