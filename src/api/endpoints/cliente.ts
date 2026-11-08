@@ -6,8 +6,6 @@ import {
 } from '@/types/clienteCompleto'
 import {
     PaginationParams,
-    SortingParams,
-    FilterParams
 } from '@/types/common.types';
 
 export interface ClienteListResponse {

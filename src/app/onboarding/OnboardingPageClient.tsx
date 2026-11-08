@@ -49,7 +49,6 @@ export default function OnboardingPageClient() {
         handleSubmit,
         formState: { errors, isValid },
         setValue,
-        watch,
     } = useForm<OnboardingData>({
         resolver: zodResolver(onboardingSchema),
         mode: "onChange",
@@ -67,7 +66,7 @@ export default function OnboardingPageClient() {
         hasLoadedFromStorage,
         locationsLoading,
         handleLogout,
-    } = useOnboardingHooks({ setValue, watch });
+    } = useOnboardingHooks({ setValue });
 
     const submitCrearUsuario = async (formData: OnboardingData) => {
         if (!token || !user) {

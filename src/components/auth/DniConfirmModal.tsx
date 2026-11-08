@@ -13,6 +13,7 @@ export interface DniConfirmModalProps {
     onCancel: () => void;
     title?: string;
     description?: string;
+    documentLabel?: string;
 }
 
 export function DniConfirmModal({
@@ -22,6 +23,7 @@ export function DniConfirmModal({
     onCancel,
     title = "¿El DNI es correcto?",
     description = "Revisá bien el DNI antes de continuar. No podrás modificarlo después.",
+    documentLabel = "DNI",
 }: DniConfirmModalProps) {
     const { isMounted, isClosing, handleClose } = useAnimatedModal(open, onCancel);
 
@@ -56,7 +58,7 @@ export function DniConfirmModal({
                     </p>
                 </div>
                 <div className="w-full rounded-[var(--lp-radius-md)] bg-[var(--lp-color-surface-subtle)] px-4 py-3">
-                    <p className="mb-0.5 text-xs text-[var(--lp-color-text-secondary)]">DNI a registrar</p>
+                    <p className="mb-0.5 text-xs text-[var(--lp-color-text-secondary)]">{documentLabel} a registrar</p>
                     <p className="font-mono text-xl font-semibold text-[var(--violet)]">
                         {dni}
                     </p>

@@ -8,7 +8,7 @@ import type {
 import { parseListSearchParamsSync } from '@/lib/server/page/parseListSearchParams';
 import type { UrlParamPatch } from '@/lib/client/useListUrlStateSynced';
 
-export interface UseListUrlStateOfflineOptions extends ListSearchDefaults {}
+export type UseListUrlStateOfflineOptions = ListSearchDefaults;
 
 const noop = () => {};
 

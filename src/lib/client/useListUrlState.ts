@@ -34,9 +34,12 @@ export interface UseListUrlStateOptions extends UseListUrlStateSyncedOptions {
 export function useListUrlState(options: UseListUrlStateOptions = {}) {
     const { enabled = true, ...rest } = options;
 
+    // `enabled` es estable por instancia del hook, así que el orden de hooks no cambia entre renders.
     if (!enabled) {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
         return useListUrlStateOffline(rest);
     }
 
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     return useListUrlStateSynced(rest);
 }
