@@ -90,17 +90,22 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
         }
     }
 
+    // Sincroniza provincia/localidad con el form solo cuando cambian (no en el primer render).
     const prevProvinciaRef = useRef(selectedProvincia);
-    if (selectedProvincia && selectedProvincia !== prevProvinciaRef.current) {
-        prevProvinciaRef.current = selectedProvincia;
-        setValue("provincia", selectedProvincia, { shouldValidate: true });
-    }
+    useEffect(() => {
+        if (selectedProvincia && selectedProvincia !== prevProvinciaRef.current) {
+            prevProvinciaRef.current = selectedProvincia;
+            setValue("provincia", selectedProvincia, { shouldValidate: true });
+        }
+    }, [selectedProvincia, setValue]);
 
     const prevLocalidadRef = useRef(selectedLocalidad);
-    if (selectedLocalidad && selectedLocalidad !== prevLocalidadRef.current) {
-        prevLocalidadRef.current = selectedLocalidad;
-        setValue("localidad", selectedLocalidad, { shouldValidate: true });
-    }
+    useEffect(() => {
+        if (selectedLocalidad && selectedLocalidad !== prevLocalidadRef.current) {
+            prevLocalidadRef.current = selectedLocalidad;
+            setValue("localidad", selectedLocalidad, { shouldValidate: true });
+        }
+    }, [selectedLocalidad, setValue]);
 
     // ============================================================================
     // EFFECT: Timeout de emergencia
