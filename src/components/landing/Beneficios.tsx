@@ -233,7 +233,7 @@ const Beneficios = () => {
         return () => ctx.revert();
     }, []);
 
-    const MAX_WIDTH_CLASS = "max-w-[400px] lg:max-w-[440px]";
+    const MAX_WIDTH_CLASS = "max-w-100 lg:max-w-110";
 
     return (
         <section ref={sectionRef} className="w-full relative py-20 md:py-32 overflow-hidden bg-transparent" id="beneficios">

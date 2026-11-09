@@ -203,7 +203,7 @@ export default function LandingPricingRow({
                                 aria-hidden
                             />
                             <article
-                                className="relative flex h-full flex-col overflow-hidden rounded-[14px] border border-transparent p-6 text-left text-white"
+                                className="relative flex h-full flex-col overflow-hidden rounded-[var(--lp-radius-md)] border border-transparent p-6 text-left text-white"
                                 style={{ background: 'var(--lp-gradient-brand)' }}
                             >
                                 <PlanCardBody

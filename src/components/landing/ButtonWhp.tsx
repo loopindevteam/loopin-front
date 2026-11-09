@@ -94,6 +94,7 @@ const WhatsAppFloat = ({
                         )}
                     </div>
 
+                    {/* eslint-disable-next-line no-restricted-syntax -- verde de marca de WhatsApp (#25D366), no es un color del design system */}
                     <div className="absolute inset-0 rounded-full border-2 border-[#25D366]/30 scale-100 group-active:scale-95 transition-transform duration-150"></div>
                 </button>
             </div>

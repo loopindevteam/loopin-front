@@ -30,9 +30,9 @@ const FeedItem = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-xs font-semibold text-[var(--black)] mb-0.5 truncate">{name}</div>
-          <div className="text-[10px] text-[var(--gray-400)]">{price}</div>
+          <div className="text-xs text-[var(--gray-400)]">{price}</div>
         </div>
-        <div className="text-[10px] font-bold text-[var(--violet)] shrink-0">{points}</div>
+        <div className="text-xs font-bold text-[var(--violet)] shrink-0">{points}</div>
         <m.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -52,7 +52,7 @@ const FeedItem = ({
             repeatDelay: 10.5,
             times: [0, 0.1, 0.3, 0.4]
           }}
-          className="px-3 py-1 rounded-full text-[10px] font-bold transition-all shrink-0 whitespace-nowrap"
+          className="px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 whitespace-nowrap"
         >
           Comprar
         </m.button>
@@ -69,7 +69,7 @@ const FeedItem = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-xs font-semibold text-[var(--black)] mb-0.5 truncate">{name}</div>
-          <div className="text-[10px] text-[var(--gray-400)]">{price}</div>
+          <div className="text-xs text-[var(--gray-400)]">{price}</div>
         </div>
         <m.button
           whileHover={{ scale: 1.05 }}
@@ -85,7 +85,7 @@ const FeedItem = ({
             repeatDelay: 11.6,
             times: [0, 0.2, 0.5, 0.7]
           }}
-          className="px-3 py-1 bg-[var(--rose)] text-white text-[10px] font-bold rounded-full transition-all shrink-0 whitespace-nowrap"
+          className="px-3 py-1 bg-[var(--rose)] text-white text-xs font-bold rounded-full transition-all shrink-0 whitespace-nowrap"
         >
           Canjear
         </m.button>
@@ -101,9 +101,9 @@ const FeedItem = ({
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-xs font-semibold text-[var(--black)] mb-0.5 truncate">{name}</div>
-        <div className="text-[10px] text-[var(--gray-400)]">{price}</div>
+        <div className="text-xs text-[var(--gray-400)]">{price}</div>
       </div>
-      <div className="text-[10px] font-bold text-[var(--violet)] shrink-0">{points}</div>
+      <div className="text-xs font-bold text-[var(--violet)] shrink-0">{points}</div>
     </div>
   );
 };
