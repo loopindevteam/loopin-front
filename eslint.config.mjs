@@ -23,14 +23,18 @@ const eslintConfig = [
       ],
       // Guardrail de design system (loopin-design-system/DESIGN.md §4.2,
       // §20.5, §23): un valor arbitrario de Tailwind ([#7B61FF], [13px])
-      // es exactamente el hex/px suelto que el sistema prohíbe. Al 09/11/2026
-      // hay 130 apariciones preexistentes (la línea de base original, de 114,
-      // está en MIGRATION_BASELINE.md del repo loopin-design-system), por eso
-      // queda en "warn" con un ratchet en --max-warnings (130, todos de esta
-      // regla) en vez de "error": bloquear ya mismo rompería el lint en
-      // archivos que nadie está tocando. El objetivo es que el conteo baje a
-      // medida que se migra — bajar el número del ratchet en package.json cada
+      // es exactamente el hex/px suelto que el sistema prohíbe. Quedan
+      // apariciones preexistentes (la línea de base original, de 114, está en
+      // MIGRATION_BASELINE.md del repo loopin-design-system), por eso queda en
+      // "warn" con un ratchet en --max-warnings de package.json (solo cuenta
+      // warnings de esta regla) en vez de "error": bloquear ya mismo rompería
+      // el lint en archivos que nadie está tocando. El objetivo es que el
+      // conteo baje a medida que se migra — bajar el número del ratchet cada
       // vez que se arregla un lote, nunca subirlo.
+      // Migración (09/11/2026): texto de 9-11px pasa a text-xs (la escala
+      // empieza en 12px); medidas de layout a la escala de --spacing de
+      // Tailwind (base 4px: min-w-35 = 140px), y eslint-disable con motivo
+      // solo donde la medida exacta importa.
       "no-restricted-syntax": [
         "warn",
         {

@@ -60,7 +60,7 @@ export default function AdminBillingSucursalesView() {
                     showDates={false}
                     extra={
                         <>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Plan
                                 <select
                                     value={pla_codigo ?? ''}
@@ -80,7 +80,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Suscripción
                                 <select
                                     value={sus_status ?? ''}
@@ -100,7 +100,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[120px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-30 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Billing
                                 <select
                                     value={billing_status ?? ''}
@@ -120,7 +120,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Orden
                                 <select
                                     value={sort}

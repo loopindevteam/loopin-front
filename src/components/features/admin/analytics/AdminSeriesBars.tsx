@@ -43,19 +43,19 @@ export default function AdminSeriesBars({
                     return (
                         <div
                             key={`${point.periodo}-${point.label ?? ''}`}
-                            className="flex min-w-[28px] flex-1 flex-col items-center gap-1"
+                            className="flex min-w-7 flex-1 flex-col items-center gap-1"
                             title={`${point.label ?? formatAdminDate(point.periodo)}: ${formatValue(point.value)}`}
                         >
-                            <span className="text-[10px] font-semibold text-gray-500">
+                            <span className="text-xs font-semibold text-gray-500">
                                 {formatValue(point.value)}
                             </span>
                             <div className="flex h-36 w-full items-end justify-center rounded-t-md bg-[var(--violet-0)]/40">
                                 <div
-                                    className="w-[70%] max-w-[28px] rounded-t-md bg-[var(--violet)] transition-all"
+                                    className="w-[70%] max-w-7 rounded-t-md bg-[var(--violet)] transition-all"
                                     style={{ height: `${heightPct}%` }}
                                 />
                             </div>
-                            <span className="max-w-full truncate text-[9px] font-medium text-gray-500">
+                            <span className="max-w-full truncate text-xs font-medium text-gray-500">
                                 {point.label ?? formatAdminDate(point.periodo).slice(0, 5)}
                             </span>
                         </div>

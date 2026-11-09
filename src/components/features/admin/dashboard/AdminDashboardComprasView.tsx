@@ -58,7 +58,7 @@ export default function AdminDashboardComprasView() {
                     filtersApi={filtersApi}
                     extra={
                         <>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Granularidad
                                 <select
                                     value={granularidad}
@@ -75,7 +75,7 @@ export default function AdminDashboardComprasView() {
                                     <option value="month">Mes</option>
                                 </select>
                             </label>
-                            <label className="flex min-w-[160px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-40 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Orden ranking
                                 <select
                                     value={sort}

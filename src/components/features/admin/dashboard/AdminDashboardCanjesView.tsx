@@ -58,7 +58,7 @@ export default function AdminDashboardCanjesView() {
                 <AdminAnalyticsFilterBar
                     filtersApi={filtersApi}
                     extra={
-                        <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                        <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                             Granularidad
                             <select
                                 value={granularidad}

@@ -81,7 +81,7 @@ export default function AdminBillingSuscripcionesView() {
                     filtersApi={filtersApi}
                     extra={
                         <>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Plan
                                 <select
                                     value={pla_codigo ?? ''}
@@ -102,7 +102,7 @@ export default function AdminBillingSuscripcionesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Estado
                                 <select
                                     value={sus_status ?? ''}

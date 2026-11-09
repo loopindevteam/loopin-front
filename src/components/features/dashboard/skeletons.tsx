@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const DashboardDateRangeSkeleton = () => (
-    <div className="h-[44px] w-full md:w-64 bg-white border border-[var(--violet-0)] rounded-xl flex items-center px-4 shadow-sm overflow-hidden relative">
+    <div className="h-11 w-full md:w-64 bg-white border border-[var(--violet-0)] rounded-xl flex items-center px-4 shadow-sm overflow-hidden relative">
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[var(--violet-0)] to-transparent -translate-x-full animate-[loading_1.5s_infinite]" />
         <div className="h-5 w-5 rounded bg-[var(--gray-200)] mr-3 opacity-50" />
         <div className="h-3 w-3/4 rounded-full bg-[var(--gray-200)] opacity-50" />

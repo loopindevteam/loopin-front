@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { isValidImageSrc } from "@/utils/imageUrl";
 
 const ACTION_CHIP_BASE =
-    "!min-h-9 !h-9 !min-w-0 !w-full !border-0 !px-3 !py-0 !text-[11px] whitespace-nowrap text-center font-semibold shadow-sm sm:!text-xs";
+    "!min-h-9 !h-9 !min-w-0 !w-full !border-0 !px-3 !py-0 !text-xs whitespace-nowrap text-center font-semibold shadow-sm";
 
 /** Umbral “cerca”: ≤ 25% del costo del producto. */
 const CLOSE_RATIO = 0.25;
@@ -99,7 +99,7 @@ export function ProductCanje({
         >
             <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
                 {showCommerceBadge && suc_nom ? (
-                    <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
+                    <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md">
                         {suc_nom}
                     </span>
                 ) : null}

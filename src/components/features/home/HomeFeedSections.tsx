@@ -77,7 +77,7 @@ function DiscoveryCard({
     <div className="relative aspect-[3/4] h-full w-full overflow-hidden rounded-2xl shadow-md">
       {item.suc_nom ? (
         <div className="absolute left-2 top-2 z-10">
-          <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-[9px] font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md sm:text-[10px]">
+          <span className="max-w-full truncate rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-white/20 backdrop-blur-md">
             {item.suc_nom}
           </span>
         </div>
@@ -104,7 +104,7 @@ function DiscoveryCard({
         <h3 className="line-clamp-2 text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
           {item.pro_nom}
         </h3>
-        <p className="text-[11px] text-white/80">
+        <p className="text-xs text-white/80">
           {item.pro_puntos_canje.toLocaleString('es-AR')} pts · Adherite para canjear
         </p>
         <Button
@@ -112,7 +112,7 @@ function DiscoveryCard({
           fullWidth
           size="sm"
           rounded="full"
-          className="!min-h-9 !h-9 !min-w-0 !w-full !border-0 !px-3 !py-0 !text-[11px] font-semibold shadow-sm sm:!text-xs"
+          className="!min-h-9 !h-9 !min-w-0 !w-full !border-0 !px-3 !py-0 !text-xs font-semibold shadow-sm"
           onClick={onJoin}
         >
           Sumarme
