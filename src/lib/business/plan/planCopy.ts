@@ -13,7 +13,8 @@ export const PLAN_CTA = {
     current: 'Plan actual',
     included: 'Plan incluido',
     subscribe: 'Suscribite',
-    contact: 'Contactanos',
+    /** Plan de una suscripción cancelada que todavía tiene días pagados. */
+    resubscribe: 'Volver a contratar',
     comingSoon: 'Próximamente',
     pendingPayment: 'Pago pendiente',
     /** Plan de una suscripción pausada que ya no es el plan con el que opera. */
@@ -27,13 +28,11 @@ export const PLAN_CTA = {
 
 export const PLAN_PRICE = {
     free: 'Gratis',
-    custom: 'A medida',
 } as const;
 
 export const PLAN_BILLING_HINT = {
     free: 'Sin tarjeta requerida',
     paid: 'Facturación mensual',
-    custom: 'Cotización a medida',
 } as const;
 
 export const PLAN_STATUS = {

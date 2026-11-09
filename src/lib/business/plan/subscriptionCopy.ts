@@ -113,6 +113,14 @@ export const SUBSCRIPTION_PAID_PERIOD_CHECKOUT = {
     confirm: 'Contratar ahora',
 } as const;
 
+/** Cancelada con días pagados que vuelve a contratar el mismo plan: cobra hoy y no descuenta esos días. */
+export const SUBSCRIPTION_RESUBSCRIBE = {
+    title: 'Volver a contratar tu plan',
+    message: (plan: string, periodEnd: string | null) =>
+        `Cancelaste ${plan} y lo seguís teniendo ${periodEnd ? `hasta el ${periodEnd}` : 'hasta el fin del período que ya pagaste'}. Si lo volvés a contratar ahora, Mercado Pago te cobra hoy y los días que te quedan no se descuentan. ¿Continuamos?`,
+    confirm: 'Contratar ahora',
+} as const;
+
 export const SUBSCRIPTION_PENDING_CHANGE = {
     downgrade: (nextPlan: string, date: string | null) =>
         date

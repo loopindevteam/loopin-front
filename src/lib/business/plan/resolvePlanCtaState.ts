@@ -1,6 +1,6 @@
 import type { BillingPlan } from '@/types/domain/billing';
 import type { SubscriptionStatus } from '@/types/domain/billing';
-import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from './constants';
+import { FREE_PLAN_CODE } from './constants';
 import { PLAN_CTA } from './planCopy';
 import type { PlanCtaResolution, PlanCtaState } from './types';
 
@@ -10,6 +10,8 @@ export interface ResolvePlanCtaInput {
     canManageBilling?: boolean;
     subscriptionStatus?: SubscriptionStatus | null;
     subscriptionPlanCode?: string | null;
+    /** Acceso efectivo de la sucursal (`context.hasPaidAccess`), no el de la última suscripción. */
+    hasPaidAccess?: boolean;
     checkoutComingSoon?: boolean;
 }
 
@@ -29,8 +31,6 @@ function labelForState(state: PlanCtaState, checkoutComingSoon: boolean): string
             return PLAN_CTA.included;
         case 'subscribe':
             return checkoutComingSoon ? PLAN_CTA.comingSoon : PLAN_CTA.subscribe;
-        case 'contact':
-            return PLAN_CTA.contact;
         case 'coming_soon':
             return PLAN_CTA.comingSoon;
         case 'disabled':
@@ -50,11 +50,11 @@ export function resolvePlanCtaState({
     canManageBilling = true,
     subscriptionStatus = null,
     subscriptionPlanCode = null,
+    hasPaidAccess = false,
     checkoutComingSoon = false,
 }: ResolvePlanCtaInput): PlanCtaResolution {
     const isCurrent = plan.pla_codigo === currentPlanCode;
     const isFree = plan.pla_codigo === FREE_PLAN_CODE;
-    const isPremium = plan.pla_codigo === PREMIUM_PLAN_CODE;
     const isSubscriptionPlan =
         Boolean(subscriptionPlanCode) &&
         plan.pla_codigo === subscriptionPlanCode &&
@@ -92,6 +92,25 @@ export function resolvePlanCtaState({
             };
         }
 
+        // Opera con días pagados de una cancelada y ninguna suscripción bloquea: puede volver
+        // a contratar este plan antes de que venza el período. El acceso sale del contexto
+        // (compliance) y no de la última suscripción, que puede ser un checkout en `error`.
+        // `none` es la suscripción todavía sin cargar: con acceso pagado siempre hay una.
+        if (
+            isCurrent &&
+            canManageBilling &&
+            hasPaidAccess &&
+            subscriptionStatus != null &&
+            subscriptionStatus !== 'none' &&
+            !hasBlockingSubscription
+        ) {
+            return {
+                state: 'subscribe',
+                label: PLAN_CTA.resubscribe,
+                disabled: false,
+            };
+        }
+
         return {
             state: 'current',
             label: PLAN_CTA.current,
@@ -105,22 +124,6 @@ export function resolvePlanCtaState({
             state: 'disabled',
             label: PLAN_CTA.unavailable,
             disabled: true,
-        };
-    }
-
-    // Empresa es a medida: no checkout MP, solo contacto comercial.
-    if (isPremium) {
-        if (!canManageBilling) {
-            return {
-                state: 'disabled',
-                label: PLAN_CTA.contact,
-                disabled: true,
-            };
-        }
-        return {
-            state: 'contact',
-            label: PLAN_CTA.contact,
-            disabled: false,
         };
     }
 

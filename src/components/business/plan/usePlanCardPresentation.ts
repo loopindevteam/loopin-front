@@ -47,6 +47,7 @@ export function usePlanCardPresentation({
         canManageBilling,
         subscriptionStatus,
         subscriptionPlanCode,
+        hasPaidAccess: context.hasPaidAccess,
     });
 
     const showCurrentBadge =
