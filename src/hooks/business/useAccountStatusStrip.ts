@@ -25,7 +25,10 @@ export function useAccountStatusStrip(enabled = true) {
     const publicationQuery = usePublicationRequests(enabled);
 
     const sucEst = sucursal?.suc_est ?? null;
-    const publicationRequests = publicationQuery.data?.solicitudes ?? [];
+    const publicationRequests = useMemo(
+        () => publicationQuery.data?.solicitudes ?? [],
+        [publicationQuery.data?.solicitudes]
+    );
 
     const items = useMemo(
         () =>

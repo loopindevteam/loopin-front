@@ -24,8 +24,7 @@ function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
     const catalog = plans.filter(
         (p) => p.pla_codigo !== FREE_PLAN_CODE && p.pla_codigo !== PREMIUM_PLAN_CODE
     );
-    const pro = catalog.find((p) => p.pla_codigo === 'loopin_plan_pro');
-    if (pro) return pro.pla_codigo;
+    // El destacado es el plan pago del medio (hoy Crecimiento, entre Inicial y Experto).
     if (catalog.length >= 2) {
         return catalog[Math.floor((catalog.length - 1) / 2)]?.pla_codigo ?? null;
     }

@@ -9,7 +9,8 @@ jest.mock('@/api/client', () => ({
 }));
 
 type MockApiClient = { get: jest.Mock; post: jest.Mock };
-type CanjeServiceWithApi = CanjeService & { api: MockApiClient };
+// `api` es privado en CanjeService: el test lo lee por fuera del tipo.
+type CanjeServiceWithApi = { api: MockApiClient };
 
 describe('CanjeService', () => {
     let canjeService: CanjeService;
@@ -18,7 +19,7 @@ describe('CanjeService', () => {
     beforeEach(() => {
         // Crear instancia fresh para cada test
         canjeService = new CanjeService();
-        mockApiClient = (canjeService as CanjeServiceWithApi).api;
+        mockApiClient = (canjeService as unknown as CanjeServiceWithApi).api;
         jest.clearAllMocks();
     });
 

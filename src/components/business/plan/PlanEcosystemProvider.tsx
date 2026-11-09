@@ -181,6 +181,9 @@ export function PlanEcosystemProvider({
                 dismissedIds,
             });
         },
+        // `dismissVersion` no se lee adentro: cambia al descartar un prompt para que se
+        // vuelva a leer localStorage. Sacarlo dejaría visible el prompt descartado.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         [context, pathname, limitUsage, dismissVersion]
     );
 

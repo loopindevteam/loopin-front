@@ -35,6 +35,9 @@ export function useListUrlState(options: UseListUrlStateOptions = {}) {
     const { enabled = true, ...rest } = options;
 
     // `enabled` es estable por instancia del hook, así que el orden de hooks no cambia entre renders.
+    // Verificado el 09/11/2026: todos los usos lo derivan de props fijas (`Boolean(initialListParams)`
+    // en los hooks de listas, que solo pasan las páginas de /res) o usan el default `true`.
+    // Un uso nuevo que lo haga depender de estado tiene que reestructurar este hook.
     if (!enabled) {
         // eslint-disable-next-line react-hooks/rules-of-hooks
         return useListUrlStateOffline(rest);
