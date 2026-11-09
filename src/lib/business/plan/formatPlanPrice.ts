@@ -1,5 +1,5 @@
 import type { BillingPlan } from '@/types/domain/billing';
-import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from './constants';
+import { FREE_PLAN_CODE } from './constants';
 import { PLAN_PRICE } from './planCopy';
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -35,17 +35,7 @@ function frequencyLabel(
         : `${plan.pla_frecuencia} ${unit}${plan.pla_frecuencia > 1 ? 's' : ''}`;
 }
 
-export function isCustomPricedPlan(
-    plan: Pick<BillingPlan, 'pla_codigo'>
-): boolean {
-    return plan.pla_codigo === PREMIUM_PLAN_CODE;
-}
-
 export function formatPlanPrice(plan: PlanPriceInput): string {
-    if (isCustomPricedPlan(plan)) {
-        return PLAN_PRICE.custom;
-    }
-
     if (plan.pla_precio === 0 || plan.pla_codigo === FREE_PLAN_CODE) {
         return PLAN_PRICE.free;
     }
@@ -56,10 +46,6 @@ export function formatPlanPrice(plan: PlanPriceInput): string {
 export function formatPlanPriceParts(
     plan: PlanPriceInput
 ): { amount: string; suffix: string | null } {
-    if (isCustomPricedPlan(plan)) {
-        return { amount: PLAN_PRICE.custom, suffix: null };
-    }
-
     if (plan.pla_precio === 0 || plan.pla_codigo === FREE_PLAN_CODE) {
         return { amount: PLAN_PRICE.free, suffix: null };
     }

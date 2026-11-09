@@ -5,14 +5,11 @@ import type { BillingPlan } from '@/types/domain/billing';
 import {
     FREE_PLAN_CODE,
     PLAN_BILLING_HINT,
-    PLAN_CTA,
     PLAN_LIMIT_CODES,
     PLAN_LIMIT_LABELS,
     PREMIUM_PLAN_CODE,
     formatPlanLimit,
     formatPlanPriceParts,
-    isCustomPricedPlan,
-    openEnterprisePlanContact,
     sortPlans,
 } from '@/lib/business/plan';
 
@@ -35,6 +32,7 @@ function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
     return catalog[0]?.pla_codigo ?? null;
 }
 
+/** Empresa solo se distingue en lo visual: se contrata como cualquier plan pago. */
 function resolveTone(plan: BillingPlan, featuredCodigo: string | null): PlanVisualTone {
     if (plan.pla_codigo === featuredCodigo) return 'featured';
     if (plan.pla_codigo === PREMIUM_PLAN_CODE) return 'enterprise';
@@ -43,12 +41,10 @@ function resolveTone(plan: BillingPlan, featuredCodigo: string | null): PlanVisu
 
 function marketingLabelFor(plan: BillingPlan): string {
     if (plan.pla_codigo === FREE_PLAN_CODE) return 'Empezar gratis';
-    if (isCustomPricedPlan(plan)) return PLAN_CTA.contact;
     return 'Elegir plan';
 }
 
 function billingHintFor(plan: BillingPlan): string {
-    if (isCustomPricedPlan(plan)) return PLAN_BILLING_HINT.custom;
     if (plan.pla_precio === 0 || plan.pla_codigo === FREE_PLAN_CODE) {
         return PLAN_BILLING_HINT.free;
     }
@@ -81,14 +77,6 @@ function PlanCardBody({
     const features = limitLines(plan);
     const billingHint = billingHintFor(plan);
 
-    const handleSelect = () => {
-        if (isCustomPricedPlan(plan)) {
-            openEnterprisePlanContact();
-            return;
-        }
-        onSelectPlan();
-    };
-
     const ctaClass =
         tone === 'featured'
             ? 'bg-white text-[var(--lp-brand-950)] hover:bg-white/90'
@@ -116,7 +104,7 @@ function PlanCardBody({
 
             <button
                 type="button"
-                onClick={handleSelect}
+                onClick={onSelectPlan}
                 className={`mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ${ctaClass}`}
             >
                 {marketingLabelFor(plan)}

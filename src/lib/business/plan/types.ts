@@ -37,7 +37,6 @@ export type PlanCtaState =
     | 'current'
     | 'included'
     | 'subscribe'
-    | 'contact'
     | 'disabled'
     | 'coming_soon';
 

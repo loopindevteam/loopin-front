@@ -27,27 +27,19 @@ describe('formatPlanPrice', () => {
         ).toBe(PLAN_PRICE.free);
     });
 
-    it('returns Contactanos for empresa custom plan even at zero price', () => {
-        expect(
-            formatPlanPrice({
-                pla_codigo: PREMIUM_PLAN_CODE,
-                pla_precio: 0,
-                pla_moneda: 'ARS',
-                pla_frecuencia: 1,
-                pla_frecuencia_tipo: 'months',
-            })
-        ).toBe(PLAN_PRICE.custom);
-    });
+    it('formats empresa like any paid plan', () => {
+        const empresa = {
+            pla_codigo: PREMIUM_PLAN_CODE,
+            pla_precio: 50000,
+            pla_moneda: 'ARS',
+            pla_frecuencia: 1,
+            pla_frecuencia_tipo: 'months' as const,
+        };
+        expect(formatPlanPrice(empresa)).toContain('50.000');
+        expect(formatPlanPrice(empresa)).toContain('/ mes');
 
-    it('returns Contactanos parts without suffix for empresa', () => {
-        expect(
-            formatPlanPriceParts({
-                pla_codigo: PREMIUM_PLAN_CODE,
-                pla_precio: 0,
-                pla_moneda: 'ARS',
-                pla_frecuencia: 1,
-                pla_frecuencia_tipo: 'months',
-            })
-        ).toEqual({ amount: PLAN_PRICE.custom, suffix: null });
+        const parts = formatPlanPriceParts(empresa);
+        expect(parts.amount).toContain('50.000');
+        expect(parts.suffix).toBe('por mes');
     });
 });

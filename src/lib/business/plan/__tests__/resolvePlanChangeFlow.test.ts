@@ -26,8 +26,10 @@ describe('resolvePlanChangeFlow', () => {
         );
     });
 
-    it('does nothing when the cancelled plan with paid days is selected again', () => {
-        expect(resolvePlanChangeFlow('cancelled', EXPERTO, EXPERTO, true)).toBe('same_plan');
+    it('warns before resubscribing to the cancelled plan that still has paid days', () => {
+        expect(resolvePlanChangeFlow('cancelled', EXPERTO, EXPERTO, true)).toBe(
+            'resubscribe_over_paid_period'
+        );
     });
 
     it('asks to cancel a paused subscription before contracting another plan', () => {

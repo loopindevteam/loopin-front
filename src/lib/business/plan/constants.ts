@@ -1,4 +1,5 @@
 export const FREE_PLAN_CODE = 'loopin_plan_gratis';
+/** Empresa se contrata como cualquier plan pago; el código solo define su estilo destacado. */
 export const PREMIUM_PLAN_CODE = 'loopin_plan_empresa';
 
 export const WARNING_THRESHOLD = 0.8;

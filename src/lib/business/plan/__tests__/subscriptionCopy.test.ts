@@ -1,5 +1,6 @@
 import {
     SUBSCRIPTION_DETAILS,
+    SUBSCRIPTION_RESUBSCRIBE,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
     pendingPlanChangeMessage,
@@ -31,6 +32,15 @@ describe('subscriptionCopy', () => {
         expect(SUBSCRIPTION_DETAILS.operatingPlan).toMatch(/operás/i);
         expect(SUBSCRIPTION_DETAILS.subscriptionPlan).toMatch(/suscripción/i);
         expect(SUBSCRIPTION_DETAILS.panelTitle).toMatch(/Mercado Pago/i);
+    });
+
+    it('warns that resubscribing charges today and keeps no paid days', () => {
+        expect(SUBSCRIPTION_RESUBSCRIBE.message('Plan Empresa', '22/11/2026')).toBe(
+            'Cancelaste Plan Empresa y lo seguís teniendo hasta el 22/11/2026. Si lo volvés a contratar ahora, Mercado Pago te cobra hoy y los días que te quedan no se descuentan. ¿Continuamos?'
+        );
+        expect(SUBSCRIPTION_RESUBSCRIBE.message('Plan Empresa', null)).toMatch(
+            /hasta el fin del período que ya pagaste/
+        );
     });
 
     it('shows the date of a pending change on an active subscription', () => {

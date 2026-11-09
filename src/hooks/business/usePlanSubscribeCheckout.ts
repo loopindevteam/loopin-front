@@ -8,9 +8,8 @@ import {
     useCurrentSubscription,
 } from '@/hooks/business/useBilling';
 import { useRefreshComplianceQuietly } from '@/hooks/business/useCompliance';
-import { FREE_PLAN_CODE, PREMIUM_PLAN_CODE } from '@/lib/business/plan/constants';
+import { FREE_PLAN_CODE } from '@/lib/business/plan/constants';
 import { formatSubscriptionDate } from '@/lib/business/plan/formatSubscriptionDate';
-import { openEnterprisePlanContact } from '@/lib/business/plan/openEnterprisePlanContact';
 import {
     navigateCheckoutWindow,
     openCheckoutPlaceholder,
@@ -22,6 +21,7 @@ import {
     SUBSCRIPTION_CHECKOUT,
     SUBSCRIPTION_PAID_PERIOD_CHECKOUT,
     SUBSCRIPTION_PLAN_CHANGE,
+    SUBSCRIPTION_RESUBSCRIBE,
     SUBSCRIPTION_UPGRADE,
 } from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -29,7 +29,11 @@ import type { BillingPlan } from '@/types/domain/billing';
 import { ApiDomainError } from '@/types/api/domain-error';
 
 /** Flujos que pasan por el diálogo de confirmación antes de cambiar de plan. */
-type ConfirmedPlanChangeFlow = 'change' | 'replace_checkout' | 'checkout_over_paid_period';
+type ConfirmedPlanChangeFlow =
+    | 'change'
+    | 'replace_checkout'
+    | 'checkout_over_paid_period'
+    | 'resubscribe_over_paid_period';
 
 function subscriptionErrorMessage(error: unknown): string {
     if (error instanceof ApiDomainError) {
@@ -82,11 +86,6 @@ export function usePlanSubscribeCheckout() {
         (plan: BillingPlan) => {
             if (plan.pla_codigo === FREE_PLAN_CODE) return;
 
-            if (plan.pla_codigo === PREMIUM_PLAN_CODE) {
-                openEnterprisePlanContact();
-                return;
-            }
-
             const subscription = subscriptionQuery.data?.suscripcion;
             const flow = resolvePlanChangeFlow(
                 subscription?.status,
@@ -107,7 +106,8 @@ export function usePlanSubscribeCheckout() {
             if (
                 flow === 'change' ||
                 flow === 'replace_checkout' ||
-                flow === 'checkout_over_paid_period'
+                flow === 'checkout_over_paid_period' ||
+                flow === 'resubscribe_over_paid_period'
             ) {
                 setUpgradeFlow(flow);
                 setUpgradeTarget(plan);
@@ -133,7 +133,10 @@ export function usePlanSubscribeCheckout() {
     const confirmUpgrade = useCallback(async () => {
         if (!upgradeTarget || !upgradeFlow) return;
 
-        if (upgradeFlow === 'checkout_over_paid_period') {
+        if (
+            upgradeFlow === 'checkout_over_paid_period' ||
+            upgradeFlow === 'resubscribe_over_paid_period'
+        ) {
             setUpgradeTarget(null);
             setUpgradeFlow(null);
             setSelectedPlan(upgradeTarget);
@@ -259,6 +262,13 @@ export function usePlanSubscribeCheckout() {
         upgradeMessage = SUBSCRIPTION_PAID_PERIOD_CHECKOUT.message(
             upgradeCurrentPlanName,
             upgradeNextPlanName,
+            formatSubscriptionDate(subscription?.current_period_end)
+        );
+    } else if (upgradeFlow === 'resubscribe_over_paid_period') {
+        upgradeTitle = SUBSCRIPTION_RESUBSCRIBE.title;
+        upgradeConfirmText = SUBSCRIPTION_RESUBSCRIBE.confirm;
+        upgradeMessage = SUBSCRIPTION_RESUBSCRIBE.message(
+            upgradeCurrentPlanName,
             formatSubscriptionDate(subscription?.current_period_end)
         );
     }

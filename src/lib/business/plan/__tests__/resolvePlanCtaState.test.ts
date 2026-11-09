@@ -75,14 +75,65 @@ describe('resolvePlanCtaState', () => {
         expect(result.disabled).toBe(false);
     });
 
-    it('shows contact CTA for empresa plan without opening subscribe path', () => {
+    it('treats empresa as a regular paid plan', () => {
         const result = resolvePlanCtaState({
-            plan: makePlan(PREMIUM_PLAN_CODE, 0),
+            plan: makePlan(PREMIUM_PLAN_CODE, 50000),
             currentPlanCode: FREE_PLAN_CODE,
         });
-        expect(result.state).toBe('contact');
-        expect(result.label).toBe(PLAN_CTA.contact);
+        expect(result.state).toBe('subscribe');
+        expect(result.label).toBe(PLAN_CTA.subscribe);
         expect(result.disabled).toBe(false);
+    });
+
+    it('lets a cancelled subscription with paid days resubscribe to its plan', () => {
+        const result = resolvePlanCtaState({
+            plan: makePlan(PREMIUM_PLAN_CODE, 50000),
+            currentPlanCode: PREMIUM_PLAN_CODE,
+            subscriptionStatus: 'cancelled',
+            subscriptionPlanCode: PREMIUM_PLAN_CODE,
+            hasPaidAccess: true,
+        });
+        expect(result.state).toBe('subscribe');
+        expect(result.label).toBe(PLAN_CTA.resubscribe);
+        expect(result.disabled).toBe(false);
+    });
+
+    it('keeps resubscribe after a failed checkout leaves the latest subscription in error', () => {
+        // El acceso efectivo sigue siendo el de la cancelada con días pagados.
+        const result = resolvePlanCtaState({
+            plan: makePlan(PREMIUM_PLAN_CODE, 50000),
+            currentPlanCode: PREMIUM_PLAN_CODE,
+            subscriptionStatus: 'error',
+            subscriptionPlanCode: PREMIUM_PLAN_CODE,
+            hasPaidAccess: true,
+        });
+        expect(result.label).toBe(PLAN_CTA.resubscribe);
+        expect(result.disabled).toBe(false);
+    });
+
+    it('keeps the current plan locked when it cannot be resubscribed', () => {
+        const cancelled = {
+            plan: makePlan('loopin_plan_inicial'),
+            currentPlanCode: 'loopin_plan_inicial',
+            subscriptionStatus: 'cancelled' as const,
+            subscriptionPlanCode: 'loopin_plan_inicial',
+            hasPaidAccess: true,
+        };
+        // Sin acceso pagado, sin permiso de billing, con una suscripción que bloquea o con
+        // la suscripción todavía sin cargar.
+        for (const input of [
+            { ...cancelled, hasPaidAccess: false },
+            { ...cancelled, canManageBilling: false },
+            { ...cancelled, subscriptionStatus: 'active' as const },
+            { ...cancelled, subscriptionStatus: 'pending_checkout' as const },
+            { ...cancelled, subscriptionStatus: 'paused' as const },
+            { ...cancelled, subscriptionStatus: 'none' as const },
+            { ...cancelled, subscriptionStatus: null },
+        ]) {
+            const result = resolvePlanCtaState(input);
+            expect(result.label).toBe(PLAN_CTA.current);
+            expect(result.disabled).toBe(true);
+        }
     });
 
     it('shows proximamente when checkout coming soon', () => {

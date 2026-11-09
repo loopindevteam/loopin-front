@@ -7,7 +7,6 @@ export * from './formatPlanPrice';
 export * from './formatSubscriptionDate';
 export * from './findPlanByCode';
 export * from './sortPlans';
-export * from './openEnterprisePlanContact';
 export * from './parseConfigTabParam';
 export * from './buildPlanContext';
 export * from './deriveLimitUsage';
