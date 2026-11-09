@@ -55,7 +55,7 @@ export default function Icon({
     };
 
     const sizeClass =
-        size === "sm" ? "rounded-md p-1.5 [&_svg]:size-[15px]" : "rounded-lg p-2";
+        size === "sm" ? "rounded-md p-1.5 [&_svg]:size-3.75" : "rounded-lg p-2";
 
     return (
         <button

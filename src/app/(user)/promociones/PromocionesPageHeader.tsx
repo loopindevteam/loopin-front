@@ -53,7 +53,7 @@ export default function PromocionesPageHeader({ promoCount }: PromocionesPageHea
                                                 {promoCount}
                                             </span>
                                         </div>
-                                        <p className="text-[10px] text-[var(--lp-color-text-secondary)] sm:text-xs">
+                                        <p className="text-xs text-[var(--lp-color-text-secondary)]">
                                             {promoCount === 1 ? "Promoción" : "Promociones"}{" "}
                                             {promoCount === 1 ? "disponible" : "disponibles"}
                                         </p>

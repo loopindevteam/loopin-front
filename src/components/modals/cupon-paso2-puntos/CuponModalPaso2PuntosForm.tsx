@@ -95,12 +95,12 @@ export const CuponModalPaso2PuntosForm: React.FC<CuponModalPaso2PuntosFormProps>
                         <span className="hidden sm:inline">Generar</span>
                     </button>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
+                <p className="mt-0.5 text-xs text-[var(--lp-color-text-secondary)]">
                     Solo mayúsculas y números · 3 a 40 caracteres · el prefijo de
                     sucursal se agrega solo
                 </p>
                 {!codigoPublicoPrefix ? (
-                    <p className="mt-1 text-[11px] text-[var(--lp-color-warning)]">
+                    <p className="mt-1 text-xs text-[var(--lp-color-warning)]">
                         No se pudo cargar el prefijo de la sucursal. Refrescá la
                         página o revisá los datos del comercio.
                     </p>

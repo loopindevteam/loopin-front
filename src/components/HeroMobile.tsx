@@ -114,7 +114,7 @@ export default function HeroMobile({
                                 <button
                                     type="button"
                                     onClick={goToExplorar}
-                                    className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-[11px] font-medium leading-none min-h-0`}
+                                    className={`${panelGlassBtnClass("default")} rounded-full px-2.5 py-1 text-xs font-medium leading-none min-h-0`}
                                 >
                                     {tituloBloqueMarcas}
                                 </button>

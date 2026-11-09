@@ -73,7 +73,7 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                         <p className="text-lg font-bold text-[var(--lp-color-text)]">
                             {totalTransacciones}
                         </p>
-                        <p className="text-[10px] text-[var(--lp-color-text-secondary)]">
+                        <p className="text-xs text-[var(--lp-color-text-secondary)]">
                             Transacciones
                         </p>
                     </div>
@@ -81,11 +81,11 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                         <p className="text-lg font-bold text-[var(--lp-color-success)]">
                             {totalPuntos}
                         </p>
-                        <p className="text-[10px] text-[var(--lp-color-text-secondary)]">Puntos</p>
+                        <p className="text-xs text-[var(--lp-color-text-secondary)]">Puntos</p>
                     </div>
                     <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-2.5 text-center">
                         <p className="text-lg font-bold text-[var(--lp-color-text)]">{totalCanjes}</p>
-                        <p className="text-[10px] text-[var(--lp-color-text-secondary)]">Canjes</p>
+                        <p className="text-xs text-[var(--lp-color-text-secondary)]">Canjes</p>
                     </div>
                 </div>
 
@@ -132,7 +132,7 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                                         <div className="min-w-0 flex-1">
                                             <div className="mb-1 flex flex-wrap items-center gap-2">
                                                 <span
-                                                    className={`rounded-[var(--lp-radius-md)] px-2 py-0.5 text-[10px] font-semibold ${
+                                                    className={`rounded-[var(--lp-radius-md)] px-2 py-0.5 text-xs font-semibold ${
                                                         rojo
                                                             ? 'bg-[var(--lp-color-danger-surface)] text-[var(--lp-color-danger)]'
                                                             : 'bg-[var(--lp-color-success-surface)] text-[var(--lp-color-success)]'
@@ -140,7 +140,7 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                                                 >
                                                     {item.tra_tip_nom}
                                                 </span>
-                                                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--lp-color-text-secondary)]">
+                                                <span className="inline-flex items-center gap-1 text-xs text-[var(--lp-color-text-secondary)]">
                                                     <Calendar size={12} />
                                                     {formatDateTime(item.his_tar_fecha_trans, 'es-ES')}
                                                 </span>

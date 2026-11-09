@@ -169,7 +169,7 @@ export function OsmMapEmbed({
                 href={buildOsmLinkUrl(coords)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute bottom-2 right-2 rounded-md bg-white/90 px-2 py-1 text-[10px] font-medium text-[var(--violet)] shadow-sm ring-1 ring-black/5 hover:bg-white"
+                className="absolute bottom-2 right-2 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-[var(--violet)] shadow-sm ring-1 ring-black/5 hover:bg-white"
             >
                 Ampliar mapa
             </a>

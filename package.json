@@ -9,7 +9,7 @@
     "build:packages": "pnpm --filter @joapozzo/design-tokens build && pnpm --filter @joapozzo/ui-client build",
     "build:e2e": "node e2e/build.mjs",
     "start": "next start",
-    "lint": "eslint src --max-warnings 52",
+    "lint": "eslint src --max-warnings 0",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",

@@ -46,7 +46,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
         >
             <span
                 aria-hidden
-                className="pointer-events-none absolute -top-24 -right-20 size-[220px] rounded-full bg-white/10 sm:size-[160px] sm:-top-16 sm:-right-14"
+                className="pointer-events-none absolute -top-24 -right-20 size-55 rounded-full bg-white/10 sm:size-40 sm:-top-16 sm:-right-14"
             />
 
             <div className="relative z-10 flex h-full flex-col justify-between">
@@ -55,7 +55,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                         {tarjeta.suc_nom || "Comercio adherido"}
                     </p>
                     <span
-                        className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold tracking-wide sm:px-2.5 sm:py-0.5 sm:text-[10px] ${
+                        className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold tracking-wide sm:px-2.5 sm:py-0.5 ${
                             isActive
                                 ? "bg-emerald-500/25 text-emerald-50"
                                 : "bg-white/15 text-white/80"
@@ -70,7 +70,7 @@ export default function CredencialRest({ tarjeta, cliente }: CredencialRestProps
                 </p>
 
                 {issuedAt ? (
-                    <p className="text-right text-[11px] text-white/70 sm:text-[10px]">
+                    <p className="text-right text-xs text-white/70">
                         Alta {issuedAt}
                     </p>
                 ) : (

@@ -133,10 +133,11 @@ export function FlipCouponTicket({
     };
 
     return (
+        // eslint-disable-next-line no-restricted-syntax -- profundidad del giro 3D: la escala de perspective salta de 800 a 1200px
         <div className={`relative h-36 w-[17rem] perspective-[1000px] ${className}`}>
             <FaceShell isVisible={!flipped} hiddenRotation="-180deg" background={theme.background}>
                 <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-white/90">
+                    <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-white/90">
                         {theme.badgeIcon}
                         <span className="truncate">{theme.badge}</span>
                     </span>
@@ -169,7 +170,7 @@ export function FlipCouponTicket({
 
                 <div className="mt-auto w-full">
                     <div className="mb-0.5 flex items-center justify-center gap-1.5">
-                        <p className="text-[10px] font-semibold tracking-wider text-white/75">
+                        <p className="text-xs font-semibold tracking-wider text-white/75">
                             CODIGO
                         </p>
                         <button
@@ -202,7 +203,7 @@ export function FlipCouponTicket({
 
             <FaceShell isVisible={flipped} hiddenRotation="180deg" background={theme.background}>
                 <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-white/90">DETALLE</span>
+                    <span className="text-xs font-bold text-white/90">DETALLE</span>
                     <button
                         type="button"
                         onClick={toggleFlip}
@@ -215,12 +216,12 @@ export function FlipCouponTicket({
 
                 <div className="mt-1 flex min-h-0 flex-1 flex-col justify-between gap-2">
                     <div className="space-y-1.5">
-                        <p className="flex items-center gap-1 text-[11px] leading-snug text-white/90">
+                        <p className="flex items-center gap-1 text-xs leading-snug text-white/90">
                             <Star size={11} className="shrink-0" aria-hidden />
                             <span className="truncate">Válido en {branchName}</span>
                         </p>
 
-                        <div className="flex items-center justify-between gap-2 text-[10px] leading-snug text-white/85">
+                        <div className="flex items-center justify-between gap-2 text-xs leading-snug text-white/85">
                             <span className="inline-flex min-w-0 items-center gap-1">
                                 <Calendar size={11} className="shrink-0" aria-hidden />
                                 <span className="truncate">Hasta: {expiresLabel}</span>
@@ -231,7 +232,7 @@ export function FlipCouponTicket({
                         </div>
                     </div>
 
-                    <p className="line-clamp-2 text-center text-[9px] leading-snug text-white/70">
+                    <p className="line-clamp-2 text-center text-xs leading-snug text-white/70">
                         {terms?.trim() || "Sin términos y condiciones"}
                     </p>
                 </div>

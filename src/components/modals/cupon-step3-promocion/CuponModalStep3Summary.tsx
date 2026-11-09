@@ -31,7 +31,7 @@ export const CuponModalStep3Summary: React.FC<CuponModalStep3SummaryProps> = ({
                 <span className="text-xl font-bold tracking-tight text-[var(--lp-color-reward)]">
                     {previewDesc}
                 </span>
-                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
+                <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
                     Cupón
                 </span>
             </div>

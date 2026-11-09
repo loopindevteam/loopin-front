@@ -178,7 +178,7 @@ export default function PerfilPageClient() {
                             className="flex w-full items-center gap-2 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-3 text-left transition-colors hover:border-[var(--lp-color-danger-border)] hover:bg-[var(--lp-color-danger-surface)] md:p-4"
                         >
                             <span className="flex shrink-0 items-center justify-center rounded-full bg-[var(--lp-color-danger-surface)] p-2 text-[var(--lp-color-danger)] md:p-2.5">
-                                <LogOut className="size-[18px] md:size-5" strokeWidth={2} />
+                                <LogOut className="size-4.5 md:size-5" strokeWidth={2} />
                             </span>
                             <span className="text-sm font-medium text-[var(--lp-color-danger)] md:text-base">
                                 Cerrar sesión
@@ -236,7 +236,7 @@ export default function PerfilPageClient() {
                                 className="flex w-full items-center gap-2 rounded-[var(--lp-radius-lg)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface)] p-3 text-left transition-colors hover:border-[var(--lp-color-danger-border)] hover:bg-[var(--lp-color-danger-surface)]"
                             >
                                 <span className="flex shrink-0 items-center justify-center rounded-full bg-[var(--lp-color-danger-surface)] p-2 text-[var(--lp-color-danger)]">
-                                    <LogOut className="size-[18px]" strokeWidth={2} />
+                                    <LogOut className="size-4.5" strokeWidth={2} />
                                 </span>
                                 <span className="text-sm font-medium text-[var(--lp-color-danger)]">
                                     Cerrar sesión

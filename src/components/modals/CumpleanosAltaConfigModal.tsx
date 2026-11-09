@@ -242,7 +242,7 @@ export const CumpleanosAltaConfigModal: React.FC<CumpleanosAltaConfigModalProps>
                                         <span className="hidden sm:inline">Generar</span>
                                     </button>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
+                                <p className="mt-0.5 text-xs text-[var(--lp-color-text-secondary)]">
                                     Solo mayúsculas, números y guion · 3 a 50 caracteres
                                 </p>
                             </div>
@@ -381,7 +381,7 @@ export const CumpleanosAltaConfigModal: React.FC<CumpleanosAltaConfigModalProps>
                                 <span className="truncate font-mono text-lg font-bold tracking-tight text-[var(--lp-color-reward)]">
                                     {codigoValue.trim() || 'TUCODIGO'}
                                 </span>
-                                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
+                                <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
                                     Cumpleaños
                                 </span>
                             </div>

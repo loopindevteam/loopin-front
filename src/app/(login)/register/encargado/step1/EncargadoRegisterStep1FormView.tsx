@@ -160,7 +160,7 @@ export function EncargadoRegisterStep1FormView({
                     <YoutubeEmbedPlayer
                         videoId={LOOPIN_INTRO_YOUTUBE_ID}
                         title="Qué es Loopin"
-                        className="mx-auto max-w-[280px]"
+                        className="mx-auto max-w-70"
                     />
                 </div>
             </div>
