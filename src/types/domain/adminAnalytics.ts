@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { exceededLimitSchema } from '@/types/domain/compliance';
 
 /** Scalar values from MySQL aggregates / DECIMAL serialization. */
 export const adminScalarSchema = z.union([
@@ -338,6 +339,51 @@ export const adminBillingPagosResponseSchema = adminEnvelopeSchema(
     adminBillingPagosDataSchema
 );
 
+const adminComplianceSucursalSchema = z
+    .object({
+        neg_id: z.number().int().positive(),
+        suc_id: z.number().int().positive(),
+        neg_nom: z.string(),
+        suc_nom: z.string(),
+    })
+    .strict();
+
+export const adminComplianceJobStatusSchema = z.enum([
+    'en_curso',
+    'terminado',
+    'error',
+    'interrumpido',
+]);
+
+/** Recálculo masivo en segundo plano (`/admin/billing/sucursales/compliance/refresh`). */
+export const adminComplianceJobSchema = z
+    .object({
+        job_id: z.string().min(1),
+        estado: adminComplianceJobStatusSchema,
+        total: z.number().int().nonnegative(),
+        procesadas: z.number().int().nonnegative(),
+        sin_cambios: z.number().int().nonnegative(),
+        levantadas: z.array(adminComplianceSucursalSchema),
+        suspendidas: z.array(
+            adminComplianceSucursalSchema.extend({
+                limites_excedidos: z.array(exceededLimitSchema),
+            })
+        ),
+        errores: z.array(adminComplianceSucursalSchema),
+        iniciado_at: z.string(),
+        actualizado_at: z.string(),
+        terminado_at: z.string().nullable(),
+    })
+    .strict();
+
+/** El POST devuelve el job iniciado (o el que ya corría); el GET, `null` si nunca hubo uno. */
+export const adminComplianceJobResponseSchema = z
+    .object({
+        mensaje: z.string(),
+        data: adminComplianceJobSchema.nullable(),
+    })
+    .strict();
+
 function refineSucRequiresNeg(
     value: { neg_id?: number; suc_id?: number },
     ctx: z.RefinementCtx
@@ -524,3 +570,7 @@ export type BillingSucursalSort = z.infer<typeof billingSucursalSortSchema>;
 export type SuscripcionStatus = z.infer<typeof suscripcionStatusSchema>;
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export type BillingStatus = z.infer<typeof billingStatusSchema>;
+export type AdminComplianceJob = z.infer<typeof adminComplianceJobSchema>;
+export type AdminComplianceJobResponse = z.infer<
+    typeof adminComplianceJobResponseSchema
+>;
