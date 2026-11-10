@@ -3,6 +3,7 @@ import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
+import { useLoginEnteringFeedback } from "@/hooks/useLoginEnteringFeedback";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
 import {
     authBackendUnavailableMessage,
@@ -34,6 +35,7 @@ export function useLoginForm(): UseLoginFormReturn {
     const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
     const [formData, setFormData] = useState<LoginFormData>({ email: "", password: "" });
     const [showPassword, setShowPassword] = useState(false);
+    const { isEntering, startEntering } = useLoginEnteringFeedback();
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({
@@ -59,13 +61,25 @@ export function useLoginForm(): UseLoginFormReturn {
             return;
         }
 
-        const toastId = toast.loading("Iniciando sesión...");
+        // Infinity: el login puede pasar los 4 s del duration global; todas las
+        // salidas de abajo reemplazan este toast.
+        const toastId = toast.loading("Iniciando sesión...", { duration: Infinity });
+        // Al reemplazarlo hay que resetear el duration: react-hot-toast mezcla
+        // las opciones con las del toast anterior y heredaría el Infinity.
+        const replaceLoading = { id: toastId, duration: undefined };
 
         try {
-            await login(formData.email, formData.password, returnPath);
+            const navigated = await login(formData.email, formData.password, returnPath);
+            if (navigated) {
+                // La página se va: el form queda como está hasta desmontarse.
+                startEntering(toastId);
+                return;
+            }
+            // Sin destino (email sin verificar): el modal explica qué hacer y un
+            // "sesión iniciada" lo contradiría.
             setFormData({ email: "", password: "" });
             setShowPassword(false);
-            toast.success("Sesión iniciada correctamente", { id: toastId });
+            toast.dismiss(toastId);
         } catch (error) {
             setFormData((prev) => ({ ...prev, password: "" }));
             setShowPassword(false);
@@ -83,7 +97,7 @@ export function useLoginForm(): UseLoginFormReturn {
             let errorMessage = "Error al iniciar sesión";
 
             if (isAuthBackendUnavailableError(error)) {
-                toast.error(authBackendUnavailableMessage(error), { id: toastId });
+                toast.error(authBackendUnavailableMessage(error), replaceLoading);
                 return;
             }
 
@@ -126,16 +140,17 @@ export function useLoginForm(): UseLoginFormReturn {
                 }
             }
 
-            toast.error(errorMessage, { id: toastId });
+            toast.error(errorMessage, replaceLoading);
         }
     };
 
-    const canSubmit = !isLogginIn && !!formData.email && !!formData.password;
+    const isSubmitting = isLogginIn || isEntering;
+    const canSubmit = !isSubmitting && !!formData.email && !!formData.password;
 
     return {
         formData,
         showPassword,
-        isSubmitting: isLogginIn,
+        isSubmitting,
         handleInputChange,
         handleTogglePassword,
         handleSubmit,

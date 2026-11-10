@@ -107,6 +107,51 @@ describe('getOnboardingRedirectTarget', () => {
         ).toBe('/register/encargado/step2');
     });
 
+    it('keeps a cliente with pending onboarding on the page (no self-redirect loop)', () => {
+        sessionStorage.setItem(ENCARGADO_REGISTER_INTENT_KEY, 'cliente');
+
+        expect(
+            getOnboardingRedirectTarget({
+                hasLoadedFromStorage: true,
+                authLoading: false,
+                needsOnboarding: true,
+                user: { emailVerified: true },
+                token: 'token',
+                hasResolvedFirebaseAuth: true,
+            })
+        ).toBeNull();
+    });
+
+    it('with the cliente track still waits for firebase', () => {
+        sessionStorage.setItem(ENCARGADO_REGISTER_INTENT_KEY, 'cliente');
+
+        expect(
+            getOnboardingRedirectTarget({
+                hasLoadedFromStorage: true,
+                authLoading: false,
+                needsOnboarding: true,
+                user: null,
+                token: 'token',
+                hasResolvedFirebaseAuth: false,
+            })
+        ).toBeNull();
+    });
+
+    it('with the cliente track still sends an unverified user to login', () => {
+        sessionStorage.setItem(ENCARGADO_REGISTER_INTENT_KEY, 'cliente');
+
+        expect(
+            getOnboardingRedirectTarget({
+                hasLoadedFromStorage: true,
+                authLoading: false,
+                needsOnboarding: true,
+                user: { emailVerified: false },
+                token: 'token',
+                hasResolvedFirebaseAuth: true,
+            })
+        ).toBe('/login');
+    });
+
     it('waits for firebase before sending cliente to login', () => {
         expect(
             getOnboardingRedirectTarget({

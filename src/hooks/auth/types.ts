@@ -25,6 +25,4 @@ export interface AuthContextType {
     encargadoSetup: import('@/lib/auth/encargadoSetup').EncargadoSetupStatus | null;
 }
 
-export type AuthRoleResult = AuthRole | null;
-
 export const LOGOUT_IN_PROGRESS_KEY = '__LOGOUT_IN_PROGRESS__';

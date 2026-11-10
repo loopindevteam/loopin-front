@@ -98,10 +98,15 @@ let setupStatusCache: {
 
 const SETUP_STATUS_CACHE_MS = 30_000;
 
-/** Encargado dado de alta (step 2) pero sin negocio/sucursal (step 3 pendiente). */
+/**
+ * Encargado dado de alta (step 2) pero sin negocio/sucursal (step 3 pendiente).
+ * Con `roleVerified` el caller ya validó el rol encargado contra el back y se
+ * saltea esa consulta.
+ */
 export async function getEncargadoSetupStatus(
     token: string,
-    apiBase?: string
+    apiBase?: string,
+    options: { roleVerified?: boolean } = {}
 ): Promise<EncargadoSetupStatus> {
     if (
         setupStatusCache &&
@@ -113,11 +118,9 @@ export async function getEncargadoSetupStatus(
 
     const base = resolveApiBaseUrl(apiBase);
 
-    const isEncargado = await fetchRoleValidation(
-        base,
-        token,
-        '/usuarios/validate_encargado'
-    );
+    const isEncargado =
+        options.roleVerified ||
+        (await fetchRoleValidation(base, token, '/usuarios/validate_encargado'));
     if (!isEncargado) {
         setupStatusCache = { token, status: 'none', cachedAt: Date.now() };
         return 'none';

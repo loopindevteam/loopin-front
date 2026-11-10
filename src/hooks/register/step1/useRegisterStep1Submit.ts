@@ -20,10 +20,10 @@ export type SubmitResult =
     | { type: 'error'; message: string; redirectToLogin?: boolean }
     | { type: 'blocked'; user: User; email: string };
 
-async function sendVerificationEmail(user: User) {
+async function sendVerificationEmail(user: User, loginPath: string) {
     try {
         await sendEmailVerification(user, {
-            url: `${window.location.origin}/login`,
+            url: `${window.location.origin}${loginPath}`,
             handleCodeInApp: false,
         });
         return true;
@@ -37,9 +37,10 @@ async function finishCreatedAccount(
     user: User,
     email: string,
     toastId: string,
-    type: "success" | "blocked"
+    type: "success" | "blocked",
+    loginPath: string
 ): Promise<SubmitResult> {
-    const sent = await sendVerificationEmail(user);
+    const sent = await sendVerificationEmail(user, loginPath);
     await signOut(auth).catch(() => undefined);
 
     toast.success(
@@ -52,7 +53,12 @@ async function finishCreatedAccount(
     return { type, user, email };
 }
 
-export function useRegisterStep1Submit() {
+/**
+ * `loginPath`: login al que vuelve el usuario (link del mail de verificación y
+ * redirecciones). El registro de encargado pasa `/login?flow=encargado`: sin ese
+ * parámetro, el login borra la marca de registro y lo trata como cliente.
+ */
+export function useRegisterStep1Submit({ loginPath = "/login" }: { loginPath?: string } = {}) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
 
@@ -72,7 +78,8 @@ export function useRegisterStep1Submit() {
                 userCredential.user,
                 email,
                 toastId,
-                "success"
+                "success",
+                loginPath
             );
         } catch (error: unknown) {
             logger.error("Error creando cuenta Firebase", error, {
@@ -88,7 +95,7 @@ export function useRegisterStep1Submit() {
                 );
 
                 setTimeout(() => {
-                    router.push("/login");
+                    router.push(loginPath);
                 }, 2000);
 
                 return {
@@ -105,7 +112,8 @@ export function useRegisterStep1Submit() {
                         currentUser,
                         email,
                         toastId,
-                        "blocked"
+                        "blocked",
+                        loginPath
                     );
                 }
 
@@ -115,7 +123,7 @@ export function useRegisterStep1Submit() {
                 });
 
                 setTimeout(() => {
-                    router.push("/login");
+                    router.push(loginPath);
                 }, 2000);
 
                 return {

@@ -43,11 +43,12 @@ export function EmailVerificationModal({
             </button>
 
             <div className="flex flex-col items-center gap-4 pt-1 text-center">
-                <div className="flex size-14 items-center justify-center rounded-full border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)]">
-                    <AlertCircle className="size-7 text-[var(--lp-color-danger)]" />
+                {/* Ámbar de advertencia: es un paso pendiente, no un error (design-system/README.md, Color). */}
+                <div className="flex size-14 items-center justify-center rounded-full border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)]">
+                    <AlertCircle className="size-7 text-[var(--lp-color-warning)]" />
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold text-[var(--lp-color-danger)]">{title}</h3>
+                    <h3 className="text-xl font-bold text-[var(--lp-color-warning)]">{title}</h3>
                     <p className="text-sm text-[var(--lp-color-text-secondary)]">{description}</p>
                 </div>
                 <div className="w-full rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] p-3">

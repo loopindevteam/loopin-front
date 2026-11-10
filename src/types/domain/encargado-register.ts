@@ -4,12 +4,12 @@ import { getDocumentError } from '@/lib/validation/documento';
 
 /**
  * Formulario step 2: username y tyc_version se agregan en el submit.
- * `usu_doc_tipo` es solo de UI (DNI o CUIT): decide cómo se valida `usu_dni` y no se envía al backend.
+ * `usu_doc_tipo` es solo de UI (CUIL o CUIT): decide cómo se valida `usu_dni` y no se envía al backend.
  */
 export const encargadoManagerFormSchema = managerRegistrationRequestSchema
     .omit({ tyc_version: true, usu_username: true })
     .extend({
-        usu_doc_tipo: z.enum(['dni', 'cuit']).default('dni'),
+        usu_doc_tipo: z.enum(['cuil', 'cuit']).default('cuil'),
         es_nom: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres'),
         es_ape: z.string().trim().min(2, 'El apellido debe tener al menos 2 caracteres'),
         acceptedTerms: z.boolean().refine((value) => value === true, {

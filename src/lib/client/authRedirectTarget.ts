@@ -87,9 +87,8 @@ export function getOnboardingRedirectTarget(input: OnboardingAccessInput): strin
         return AUTH_DESTINATION.ENCARGADO_STEP2;
     }
 
-    if (needsOnboarding && registerTrack === 'cliente') {
-        return AUTH_DESTINATION.ONBOARDING;
-    }
+    // Un cliente con onboarding pendiente ya está en /onboarding (esta función
+    // solo la usa esa página): redirigirlo ahí mismo la pedía en loop.
 
     if (!needsOnboarding) {
         return AUTH_DESTINATION.HOME;

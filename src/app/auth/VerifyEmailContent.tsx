@@ -4,14 +4,19 @@ import { useRouter } from 'next/navigation';
 import AuthStatusIcon from './AuthStatusIcon';
 import AuthResultActions from './AuthResultActions';
 import { useVerifyEmailFlow } from './useVerifyEmailFlow';
+import { resolveVerifyEmailLoginPath } from '@/lib/client/verifyEmailLoginPath';
 
 interface VerifyEmailContentProps {
     oobCode: string | null;
+    /** URL de retorno del mail (`continueUrl` de Firebase). */
+    continueUrl: string | null;
 }
 
-export default function VerifyEmailContent({ oobCode }: VerifyEmailContentProps) {
+export default function VerifyEmailContent({ oobCode, continueUrl }: VerifyEmailContentProps) {
     const router = useRouter();
     const { status, error } = useVerifyEmailFlow(oobCode);
+    const goToLogin = () =>
+        router.push(resolveVerifyEmailLoginPath(continueUrl, window.location.origin));
 
     const statusMessage = status === 'processing'
         ? 'Verificando tu email...'
@@ -26,7 +31,7 @@ export default function VerifyEmailContent({ oobCode }: VerifyEmailContentProps)
             <AuthStatusIcon status={status} />
             <p className="text-sm text-[var(--gray-600)] sm:text-base">{statusMessage}</p>
             <div className="w-full">
-                <AuthResultActions status={status} goToLogin={() => router.push('/login')} />
+                <AuthResultActions status={status} goToLogin={goToLogin} />
             </div>
         </div>
     );
