@@ -61,6 +61,16 @@ export function cancelledWithAccessDescription(periodEnd: string | null): string
         : 'Cancelaste la suscripción y no se va a renovar. Seguís con tu plan hasta el fin del período que ya pagaste.';
 }
 
+/** Descripción del panel: una pausada o cancelada con días pagados anuncia hasta cuándo sigue. */
+export function subscriptionStatusDescription(
+    status: SubscriptionStatus,
+    { hasAccess, periodEnd }: { hasAccess: boolean; periodEnd: string | null }
+): string {
+    if (status === 'cancelled' && hasAccess) return cancelledWithAccessDescription(periodEnd);
+    if (status === 'paused' && hasAccess) return pausedWithAccessDescription(periodEnd);
+    return SUBSCRIPTION_STATUS_DESCRIPTIONS[status];
+}
+
 export const SUBSCRIPTION_CANCEL = {
     title: 'Cancelar suscripción',
     message:

@@ -1,3 +1,4 @@
+import { ApiDomainError } from '@/types/api/domain-error';
 import type { SubscriptionStatus } from '@/types/domain/billing';
 
 /** Estados donde tiene sentido ofrecer "sincronizar" contra el proveedor de pago. */
@@ -10,8 +11,19 @@ const SYNCABLE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
     'error',
 ]);
 
+/** Estados donde la suscripción sigue "viva" y se puede cancelar. */
+const CANCELLABLE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
+    'active',
+    'grace_period',
+    'paused',
+]);
+
 export function isSubscriptionSyncable(status: SubscriptionStatus): boolean {
     return SYNCABLE_STATUSES.has(status);
+}
+
+export function isSubscriptionCancellable(status: SubscriptionStatus): boolean {
+    return CANCELLABLE_STATUSES.has(status);
 }
 
 /**
@@ -20,4 +32,13 @@ export function isSubscriptionSyncable(status: SubscriptionStatus): boolean {
  */
 export function canUndoPendingPlanChange(status: SubscriptionStatus): boolean {
     return status === 'active';
+}
+
+/** Mensaje del toast cuando falla una acción sobre la suscripción. */
+export function subscriptionActionErrorMessage(error: unknown, fallback: string): string {
+    if (error instanceof ApiDomainError && error.code === 'RATE_LIMITED') {
+        return 'Demasiados intentos. Esperá un minuto antes de actualizar de nuevo.';
+    }
+    if (error instanceof ApiDomainError) return error.message;
+    return error instanceof Error ? error.message : fallback;
 }

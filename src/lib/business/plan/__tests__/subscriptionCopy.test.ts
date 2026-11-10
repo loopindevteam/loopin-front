@@ -3,7 +3,10 @@ import {
     SUBSCRIPTION_RESUBSCRIBE,
     SUBSCRIPTION_STATUS_DESCRIPTIONS,
     SUBSCRIPTION_STATUS_LABELS,
+    cancelledWithAccessDescription,
+    pausedWithAccessDescription,
     pendingPlanChangeMessage,
+    subscriptionStatusDescription,
 } from '../subscriptionCopy';
 import { subscriptionStatusSchema, type PendingPlanChange } from '@/types/domain/billing';
 
@@ -74,5 +77,28 @@ describe('subscriptionCopy', () => {
         });
         expect(expired).toMatch(/en suspenso/);
         expect(expired).not.toMatch(/operás con/);
+    });
+
+    it('announces until when a paused or cancelled subscription with paid days keeps the plan', () => {
+        const withAccess = { hasAccess: true, periodEnd: '14/12/2026' };
+        expect(subscriptionStatusDescription('cancelled', withAccess)).toBe(
+            cancelledWithAccessDescription('14/12/2026')
+        );
+        expect(subscriptionStatusDescription('paused', withAccess)).toBe(
+            pausedWithAccessDescription('14/12/2026')
+        );
+        expect(subscriptionStatusDescription('active', withAccess)).toBe(
+            SUBSCRIPTION_STATUS_DESCRIPTIONS.active
+        );
+    });
+
+    it('uses the generic description of a paused or cancelled subscription without access', () => {
+        const withoutAccess = { hasAccess: false, periodEnd: '14/12/2026' };
+        expect(subscriptionStatusDescription('cancelled', withoutAccess)).toBe(
+            SUBSCRIPTION_STATUS_DESCRIPTIONS.cancelled
+        );
+        expect(subscriptionStatusDescription('paused', withoutAccess)).toBe(
+            SUBSCRIPTION_STATUS_DESCRIPTIONS.paused
+        );
     });
 });
