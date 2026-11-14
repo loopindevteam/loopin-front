@@ -38,7 +38,15 @@ describe('subscriptionActions', () => {
             status: 429,
         });
         expect(subscriptionActionErrorMessage(rateLimited, 'fallback')).toBe(
-            'Demasiados intentos. Esperá un minuto antes de actualizar de nuevo.'
+            'Demasiados intentos. Esperá un minuto e intentá de nuevo.'
+        );
+        const provider = new ApiDomainError({
+            code: 'PAYMENT_PROVIDER_ERROR',
+            message: 'No se pudo cancelar la suscripcion en Mercado Pago. Intenta nuevamente',
+            status: 502,
+        });
+        expect(subscriptionActionErrorMessage(provider, 'fallback')).toBe(
+            'Mercado Pago no respondió como esperábamos. Intentá de nuevo en unos minutos.'
         );
         const conflict = new ApiDomainError({ code: 'CONFLICT', message: 'No se puede', status: 409 });
         expect(subscriptionActionErrorMessage(conflict, 'fallback')).toBe('No se puede');

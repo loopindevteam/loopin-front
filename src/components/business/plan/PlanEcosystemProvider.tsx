@@ -314,6 +314,7 @@ export function PlanEcosystemProvider({
                 confirmText={checkout.upgradeConfirmText}
                 variant="warning"
                 suppressSuccessToast
+                suppressErrorToast
             />
         </PlanEcosystemContext.Provider>
     );

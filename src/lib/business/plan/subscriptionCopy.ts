@@ -71,6 +71,19 @@ export function subscriptionStatusDescription(
     return SUBSCRIPTION_STATUS_DESCRIPTIONS[status];
 }
 
+/** Feedback del panel de suscripción: estado de carga y toasts de sus acciones. */
+export const SUBSCRIPTION_PANEL_FEEDBACK = {
+    loading: 'Cargando suscripción…',
+    synced: 'Estado actualizado.',
+    syncFailed: 'No se pudo actualizar el estado.',
+    cancelFailed: 'No se pudo cancelar la suscripción.',
+    annulFailed: 'No se pudo anular el cambio de plan.',
+    /** Sirve para cualquier acción del panel: sincronizar, cancelar o anular un cambio. */
+    rateLimited: 'Demasiados intentos. Esperá un minuto e intentá de nuevo.',
+    /** Mercado Pago falló o no respondió (502 del backend). */
+    providerError: 'Mercado Pago no respondió como esperábamos. Intentá de nuevo en unos minutos.',
+} as const;
+
 export const SUBSCRIPTION_CANCEL = {
     title: 'Cancelar suscripción',
     message:

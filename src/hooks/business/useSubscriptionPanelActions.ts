@@ -6,7 +6,7 @@ import { useCancelSubscription, useSyncSubscription } from '@/hooks/business/use
 import { useRefreshComplianceQuietly } from '@/hooks/business/useCompliance';
 import { navigateCheckoutWindow } from '@/lib/business/plan/redirectToInitPoint';
 import { subscriptionActionErrorMessage } from '@/lib/business/plan/subscriptionActions';
-import { SUBSCRIPTION_CHECKOUT } from '@/lib/business/plan/subscriptionCopy';
+import { SUBSCRIPTION_CHECKOUT, SUBSCRIPTION_PANEL_FEEDBACK } from '@/lib/business/plan/subscriptionCopy';
 
 /** Acciones del panel de suscripción: retomar el pago, sincronizar y cancelar. */
 export function useSubscriptionPanelActions() {
@@ -31,18 +31,19 @@ export function useSubscriptionPanelActions() {
             if (result.suscripcion?.status === 'active') {
                 await refreshComplianceQuietly();
             }
-            toast.success('Estado actualizado.');
+            toast.success(SUBSCRIPTION_PANEL_FEEDBACK.synced);
         } catch (error) {
-            toast.error(subscriptionActionErrorMessage(error, 'No se pudo actualizar el estado.'));
+            toast.error(subscriptionActionErrorMessage(error, SUBSCRIPTION_PANEL_FEEDBACK.syncFailed));
         }
     };
 
-    // Se relanza para que ConfirmDialog no se cierre ni muestre el éxito.
+    // Se relanza para que ConfirmDialog no se cierre ni muestre el éxito; el diálogo usa
+    // suppressErrorToast, así que este es el único toast de error.
     const cancel = async () => {
         try {
             await cancelMutation.mutateAsync({});
         } catch (error) {
-            toast.error(subscriptionActionErrorMessage(error, 'No se pudo cancelar la suscripción.'));
+            toast.error(subscriptionActionErrorMessage(error, SUBSCRIPTION_PANEL_FEEDBACK.cancelFailed));
             throw error;
         }
     };

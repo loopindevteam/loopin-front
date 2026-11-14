@@ -302,7 +302,7 @@ describe('SubscriptionStatusPanel', () => {
         fireEvent.click(button(SUBSCRIPTION_ACTIONS.sync)!);
         await waitFor(() =>
             expect(toast.error).toHaveBeenCalledWith(
-                'Demasiados intentos. Esperá un minuto antes de actualizar de nuevo.'
+                'Demasiados intentos. Esperá un minuto e intentá de nuevo.'
             )
         );
     });
@@ -346,6 +346,9 @@ describe('SubscriptionStatusPanel', () => {
         fireEvent.click(button(SUBSCRIPTION_ACTIONS.cancel)!);
         fireEvent.click(await screen.findByRole('button', { name: 'Sí, cancelar' }));
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se puede'));
+        // Un solo toast de error: el del panel. ConfirmDialog no suma su "Error: …".
+        await waitFor(() => expect(button('Sí, cancelar')).toBeEnabled());
+        expect(toast.error).toHaveBeenCalledTimes(1);
 
         // ConfirmDialog cierra con éxito 1500 ms después de una promesa resuelta.
         act(() => {

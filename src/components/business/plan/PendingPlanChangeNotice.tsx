@@ -11,6 +11,7 @@ import {
     subscriptionActionErrorMessage,
 } from '@/lib/business/plan/subscriptionActions';
 import {
+    SUBSCRIPTION_PANEL_FEEDBACK,
     SUBSCRIPTION_PENDING_CHANGE,
     pendingPlanChangeMessage,
 } from '@/lib/business/plan/subscriptionCopy';
@@ -38,7 +39,7 @@ export default function PendingPlanChangeNotice({
             await refreshComplianceQuietly();
             toast.success(response.mensaje || SUBSCRIPTION_PENDING_CHANGE.annulSuccess);
         } catch (error) {
-            toast.error(subscriptionActionErrorMessage(error, 'No se pudo anular el cambio de plan.'));
+            toast.error(subscriptionActionErrorMessage(error, SUBSCRIPTION_PANEL_FEEDBACK.annulFailed));
         }
     };
 
