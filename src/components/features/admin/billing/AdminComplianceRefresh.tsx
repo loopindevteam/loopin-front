@@ -137,9 +137,8 @@ export function AdminComplianceJobSummary({
             <div className="lp-alert__content">
                 <p className="lp-alert__title">{summary.title}</p>
                 <ul className="lp-alert__message space-y-1">
-                    {summary.lines.map((line, index) => (
-                        // Dos sucursales pueden compartir nombre y límites: la lista es estática.
-                        <li key={index}>{line}</li>
+                    {summary.lines.map((line) => (
+                        <li key={line.key}>{line.text}</li>
                     ))}
                 </ul>
             </div>

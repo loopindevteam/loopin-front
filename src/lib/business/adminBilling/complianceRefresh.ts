@@ -59,10 +59,16 @@ export function sucursalRefreshOutcome(
     return { tone: 'warning', message: `${prefix}: excede ${formatExceeded(exceeded)}.` };
 }
 
+/** Una línea del resumen, con una key estable para la lista (dos sucursales pueden llamarse igual). */
+export type ComplianceJobSummaryLine = {
+    key: string;
+    text: string;
+};
+
 export type ComplianceJobSummary = {
     tone: 'success' | 'warning';
     title: string;
-    lines: string[];
+    lines: ComplianceJobSummaryLine[];
 };
 
 export function complianceJobProgressLabel(job: AdminComplianceJob): string {
@@ -96,28 +102,32 @@ function jobTitle(job: AdminComplianceJob): string {
 /** Resumen de un recálculo masivo que ya no está en curso. */
 export function complianceJobSummary(job: AdminComplianceJob): ComplianceJobSummary {
     const { sin_cambios, levantadas, suspendidas, errores } = job;
-    const lines: string[] = [];
+    const lines: ComplianceJobSummaryLine[] = [];
     if (job.estado === 'interrumpido' || job.estado === 'error') {
-        lines.push(
-            'Lo ya procesado quedó guardado. Podés volver a lanzarlo para completar el resto.'
-        );
+        lines.push({
+            key: 'interrumpido',
+            text: 'Lo ya procesado quedó guardado. Podés volver a lanzarlo para completar el resto.',
+        });
     }
     if (levantadas.length > 0) {
-        lines.push(
-            `Suspensión levantada (${levantadas.length}): ${levantadas.map(sucursalLabel).join(', ')}.`
-        );
+        lines.push({
+            key: 'levantadas',
+            text: `Suspensión levantada (${levantadas.length}): ${levantadas.map(sucursalLabel).join(', ')}.`,
+        });
     }
     for (const item of suspendidas) {
-        lines.push(
-            `Quedó suspendida ${sucursalLabel(item)}: excede ${formatExceeded(item.limites_excedidos)}.`
-        );
+        lines.push({
+            key: `suspendida-${item.neg_id}-${item.suc_id}`,
+            text: `Quedó suspendida ${sucursalLabel(item)}: excede ${formatExceeded(item.limites_excedidos)}.`,
+        });
     }
     if (errores.length > 0) {
-        lines.push(
-            `No se pudieron recalcular (${errores.length}): ${errores.map(sucursalLabel).join(', ')}.`
-        );
+        lines.push({
+            key: 'errores',
+            text: `No se pudieron recalcular (${errores.length}): ${errores.map(sucursalLabel).join(', ')}.`,
+        });
     }
-    lines.push(`Sin cambios: ${sin_cambios}.`);
+    lines.push({ key: 'sin-cambios', text: `Sin cambios: ${sin_cambios}.` });
 
     const finishedClean =
         job.estado === 'terminado' && suspendidas.length === 0 && errores.length === 0;

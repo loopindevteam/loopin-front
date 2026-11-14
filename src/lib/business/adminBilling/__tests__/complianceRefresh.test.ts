@@ -129,7 +129,7 @@ describe('complianceJobSummary', () => {
         expect(complianceJobSummary(job())).toEqual({
             tone: 'success',
             title: 'Se recalcularon 3 sucursales',
-            lines: ['Sin cambios: 3.'],
+            lines: [{ key: 'sin-cambios', text: 'Sin cambios: 3.' }],
         });
     });
 
@@ -160,10 +160,13 @@ describe('complianceJobSummary', () => {
         // De las 3, una dio error: el título cuenta solo las recalculadas.
         expect(summary.title).toBe('Se recalcularon 2 sucursales');
         expect(summary.lines).toEqual([
-            'Suspensión levantada (1): Burgueses · Centro.',
-            'Quedó suspendida Kiosco · Norte: excede Productos publicados (usa 8, el plan permite 5).',
-            'No se pudieron recalcular (1): Bar · Sur.',
-            'Sin cambios: 0.',
+            { key: 'levantadas', text: 'Suspensión levantada (1): Burgueses · Centro.' },
+            {
+                key: 'suspendida-5-1',
+                text: 'Quedó suspendida Kiosco · Norte: excede Productos publicados (usa 8, el plan permite 5).',
+            },
+            { key: 'errores', text: 'No se pudieron recalcular (1): Bar · Sur.' },
+            { key: 'sin-cambios', text: 'Sin cambios: 0.' },
         ]);
     });
 
@@ -173,6 +176,23 @@ describe('complianceJobSummary', () => {
         );
         expect(summary.tone).toBe('warning');
         expect(summary.title).toBe('El recálculo se cortó en 12 de 64 sucursales');
-        expect(summary.lines[0]).toMatch(/quedó guardado/);
+        expect(summary.lines[0]).toEqual(expect.objectContaining({ key: 'interrumpido' }));
+        expect(summary.lines[0].text).toMatch(/quedó guardado/);
+    });
+
+    it('keys every line uniquely even when two suspended sucursales share the name', () => {
+        const twin = { neg_nom: 'Kiosco', suc_nom: 'Norte', limites_excedidos: EXCEEDED };
+        const summary = complianceJobSummary(
+            job({
+                sin_cambios: 0,
+                suspendidas: [
+                    { neg_id: 5, suc_id: 1, ...twin },
+                    { neg_id: 9, suc_id: 3, ...twin },
+                ],
+            })
+        );
+        const keys = summary.lines.map((line) => line.key);
+        expect(new Set(keys).size).toBe(keys.length);
+        expect(summary.lines[0].text).toBe(summary.lines[1].text);
     });
 });
