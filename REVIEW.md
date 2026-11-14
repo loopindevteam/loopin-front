@@ -121,12 +121,12 @@ Costo de referencia con `high`: entre 160 y 250k tokens y entre 12 y 15 minutos 
 - Tests para cada fix. Correr las suites que correspondan:
   - **Back:** `env\Scripts\python.exe -m pytest` desde la raíz de `Loopin/`.
   - **Front:** `pnpm test`, más tsc y lint sobre los archivos tocados. Si Node o pnpm no
-    están en el PATH, agregarlos solo para el comando (en esta máquina, ver
-    `PENDIENTES.md` §2 si existe).
+    están en el PATH, agregarlos solo para el comando (en esta máquina, ver la sección
+    "Entorno local" del `AGENTS.md` del workspace).
 - **Verificar con `git diff` que cada edición quedó.** Si un archivo es CRLF, un reemplazo
   por script puede no aplicarse sin dar error. Preferir la herramienta Edit.
 - Actualizar la documentación que corresponda (en el back, la tabla está en
-  `agent-rules.md`) y `PENDIENTES.md` si existe.
+  `agent-rules.md`).
 
 ### 2.4 Pedir verificación
 
@@ -177,7 +177,7 @@ Restricciones que valen siempre:
 
 - **Acceso a bases:** las de `Loopin/AGENTS.md`, sección de acceso a bases. En producción,
   solo lecturas.
-- **En el workspace completo:** también las de `PENDIENTES.md` §1.
+- **En el workspace completo:** también las del `AGENTS.md` de la raíz del workspace.
 - **Nunca commitear** sin que el usuario lo pida.
 
 ---
@@ -256,4 +256,4 @@ Después:
 - los tests corridos;
 - lo que quedó pendiente;
 - si corresponde, la recomendación: otra ronda o no, el motivo y el alcance;
-- el recordatorio del orden de deploy, si hay uno vigente en `PENDIENTES.md`.
+- el recordatorio del orden de deploy, si hay uno pendiente.

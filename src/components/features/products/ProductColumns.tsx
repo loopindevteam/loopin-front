@@ -195,7 +195,7 @@ export const createProductoColumns = (
                 const { Icon, className } = getTipoProductoBadge(label, row.original.pro_tip_id);
                 return (
                     <span
-                        className={`inline-flex items-center gap-1.5 max-w-[220px] px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}
+                        className={`inline-flex items-center gap-1.5 max-w-55 px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}
                     >
                         <Icon className="w-3.5 h-3.5 shrink-0 opacity-90" aria-hidden />
                         <span className="truncate">{label}</span>

@@ -77,16 +77,16 @@ export default function Filters() {
                 <div className="mt-2 rounded-lg border bg-gray-50 p-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] font-medium text-gray-700 sm:text-xs">Filtros activos:</span>
+                            <span className="text-xs font-medium text-gray-700">Filtros activos:</span>
 
                             {searchTerm && (
-                                <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-700 sm:text-xs">
+                                <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-xs text-rose-700">
                                     Búsqueda: &quot;{searchTerm}&quot;
                                 </span>
                             )}
 
                             {pointsSortOrder !== 'none' && (
-                                <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] text-blue-700 sm:text-xs">
+                                <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
                                     Puntos: {pointsSortOrder === 'asc' ? 'Menor a mayor' : 'Mayor a menor'}
                                 </span>
                             )}

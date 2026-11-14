@@ -58,7 +58,7 @@ export default function AdminDashboardCrecimientoView() {
                     filtersApi={filtersApi}
                     extra={
                         <>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Granularidad
                                 <select
                                     value={granularidad}
@@ -75,7 +75,7 @@ export default function AdminDashboardCrecimientoView() {
                                     <option value="month">Mes</option>
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Rol
                                 <select
                                     value={tip_id ?? ''}

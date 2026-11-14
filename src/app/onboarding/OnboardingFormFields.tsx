@@ -97,6 +97,33 @@ export function FechaNacimientoField({
     );
 }
 
+/**
+ * Salida al registro de negocio. La marca de "encargado" vive en el navegador
+ * (sessionStorage y cookie de 24 h): si se perdió (otro dispositivo, navegador
+ * cerrado, login sin ?flow=encargado), el usuario cae acá y puede elegir.
+ */
+export function RegistroNegocioAviso({
+    onClick,
+    disabled,
+}: {
+    onClick: () => void;
+    disabled: boolean;
+}) {
+    return (
+        <div className="mb-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)] p-3 text-sm text-[var(--lp-color-text-secondary)]">
+            ¿Querés registrar tu comercio?{" "}
+            <button
+                type="button"
+                onClick={onClick}
+                disabled={disabled}
+                className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline disabled:opacity-50"
+            >
+                Continuar como negocio
+            </button>
+        </div>
+    );
+}
+
 export function OnboardingFormActions({
     isLoading,
     isValid,

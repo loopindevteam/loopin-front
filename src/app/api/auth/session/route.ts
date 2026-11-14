@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import type { AuthCookieData } from '@/types/auth';
 import { parseAuthUserProfile } from '@/types/auth';
 import {
     clearSessionCookies,
@@ -8,27 +7,46 @@ import {
     setSessionCookies,
 } from '@/lib/server/auth/session-cookie';
 import { getJwtEmail, isJwtExpired } from '@/lib/server/auth/jwt';
-import { resolveApiRole } from '@/lib/server/auth/resolveApiRole';
+import { resolveApiAccess, type ApiAccess } from '@/lib/server/auth/resolveApiRole';
 import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 import { serverFetch } from '@/lib/server/api/serverFetch';
-import { isApiHttpError } from '@/types/api-error';
+import { isApiHttpError, toUserFacingMessage } from '@/types/api-error';
 import { sessionSyncRequestSchema } from '@/lib/server/auth/session-contract';
 import { logger } from '@/utils/logger';
 
-async function fetchProfileSafe(token: string) {
+/**
+ * Perfil para el login: `unavailable` distingue un back caído (red, timeout,
+ * 5xx) de un perfil inexistente o inválido, que el cliente trata distinto.
+ * Nunca rechaza; el error vuelve en `error` y lo loguea quien lo use.
+ */
+async function fetchProfileForSession(token: string): Promise<{
+    profile: ReturnType<typeof parseAuthUserProfile>;
+    unavailable: boolean;
+    error?: unknown;
+}> {
     try {
         const data = await serverFetch<unknown>('/usuarios/ver_perfil', {
             method: 'GET',
             token,
             cache: 'no-store',
         });
-        return parseAuthUserProfile(data);
+        return { profile: parseAuthUserProfile(data), unavailable: false };
     } catch (error) {
-        logger.error('Failed to load profile during session sync', error, {
-            category: 'auth',
-        });
-        return undefined;
+        const unavailable = !isApiHttpError(error) || error.status >= 500;
+        return { profile: undefined, unavailable, error };
     }
+}
+
+function logProfileError(error: unknown) {
+    logger.error('Failed to load profile during session sync', error, {
+        category: 'auth',
+    });
+}
+
+async function fetchProfileSafe(token: string) {
+    const result = await fetchProfileForSession(token);
+    if (result.error) logProfileError(result.error);
+    return result.profile;
 }
 
 export async function GET() {
@@ -69,9 +87,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-    let body: Pick<AuthCookieData, 'token'>;
+    let body: unknown;
     try {
-        body = (await request.json()) as Pick<AuthCookieData, 'token'>;
+        body = await request.json();
     } catch {
         return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
     }
@@ -83,35 +101,64 @@ export async function POST(request: NextRequest) {
             { status: 400 }
         );
     }
-    const { token } = parsedBody.data;
+    const { token, registerTrack } = parsedBody.data;
 
     if (isJwtExpired(token)) {
         await clearSessionCookies();
         return NextResponse.json({ error: 'token expired' }, { status: 401 });
     }
 
-    let role;
+    // El perfil sale junto con la resolución del rol (ver_perfil acepta
+    // cualquier rol activo) y se descarta si no hay rol: ahorra una ida y
+    // vuelta al back en cada login.
+    const profileRequest = fetchProfileForSession(token);
+
+    let access: ApiAccess;
     try {
-        role = await resolveApiRole(token);
+        access = await resolveApiAccess(token, { registerTrack });
     } catch (error) {
         if (isApiHttpError(error) && error.status === 401) {
             await clearSessionCookies();
             return NextResponse.json({ error: 'invalid token' }, { status: 401 });
         }
         logger.error('session validation failed', error, { category: 'auth' });
-        return NextResponse.json({ error: 'session validation failed' }, { status: 502 });
+        // El detalle de un 5xx del back (p. ej. "en mantenimiento") llega al usuario.
+        const detail =
+            isApiHttpError(error) && error.status >= 500
+                ? toUserFacingMessage(error.message, '')
+                : '';
+        return NextResponse.json(
+            detail
+                ? { error: 'session validation failed', detail }
+                : { error: 'session validation failed' },
+            { status: 502 }
+        );
     }
-    let profile: ReturnType<typeof parseAuthUserProfile>;
+    const { userExists, role } = access;
 
-    if (role) {
-        profile = await fetchProfileSafe(token);
-    }
+    const [profileResult, encargadoSetup] = role
+        ? await Promise.all([
+              profileRequest,
+              role === 'encargado'
+                  ? getEncargadoSetupStatus(token, undefined, { roleVerified: true })
+                  : Promise.resolve(undefined),
+          ])
+        : [undefined, undefined];
+    if (profileResult?.error) logProfileError(profileResult.error);
+    const profile = profileResult?.profile;
+    const profileUnavailable = profileResult?.unavailable ?? false;
 
     const userEmail = getJwtEmail(token);
-    const encargadoSetup =
-        role === 'encargado' ? await getEncargadoSetupStatus(token) : undefined;
 
     await setSessionCookies(token, { role, profile, userEmail, encargadoSetup });
 
-    return NextResponse.json({ ok: true, role, profile, userEmail, encargadoSetup });
+    return NextResponse.json({
+        ok: true,
+        userExists,
+        role,
+        profile,
+        profileUnavailable,
+        userEmail,
+        encargadoSetup,
+    });
 }

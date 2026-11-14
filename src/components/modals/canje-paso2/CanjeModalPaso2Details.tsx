@@ -104,7 +104,7 @@ export const CanjeModalPaso2Details: React.FC<CanjeModalPaso2DetailsProps> = ({
             </div>
         ) : null}
 
-        <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] px-3 py-2 text-[11px] leading-snug text-[var(--lp-color-text-secondary)]">
+        <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-warning-border)] bg-[var(--lp-color-warning-surface)] px-3 py-2 text-xs leading-snug text-[var(--lp-color-text-secondary)]">
             Al confirmar, el canje se procesa de inmediato y no se puede deshacer.
         </p>
     </div>

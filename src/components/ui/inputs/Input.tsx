@@ -75,7 +75,7 @@ const iconStyles = {
     outline: "text-[var(--lp-color-text-secondary)]",
     minimal: "text-[var(--lp-color-text-secondary)]",
     /** Modal violeta: icono claro y un poco más grande para buen contraste */
-    modal: "text-white opacity-95 [&_svg]:size-[18px] [&_svg]:shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]",
+    modal: "text-white opacity-95 [&_svg]:size-4.5 [&_svg]:shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]",
     desktop: "text-[var(--lp-color-text-secondary)]",
     onBrand: "text-white/80",
     disabled: "text-[var(--gray-400)]",

@@ -15,7 +15,7 @@ const PHONE_DELAY = 0.85;
 
 const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
     return (
-        <div className="w-full flex justify-center z-20 sm:-mt-8 h-[280px] sm:h-[400px] overflow-hidden">
+        <div className="w-full flex justify-center z-20 sm:-mt-8 h-70 sm:h-100 overflow-hidden">
             <m.div
                 initial={{ y: "40%", opacity: 0, scale: 0.94 }}
                 animate={
@@ -31,7 +31,7 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
                 className="relative w-full h-full flex justify-center max-w-full overflow-visible"
             >
                 <m.div
-                    className="relative w-[260px] sm:w-[380px] md:w-[420px] h-[700px] sm:h-[800px] bg-[var(--white)] border-[10px] sm:border-[14px] border-[var(--black)] rounded-[2.5rem] sm:rounded-[3.5rem] shadow-2xl overflow-hidden z-20"
+                    className="relative w-65 sm:w-95 md:w-105 h-175 sm:h-200 bg-[var(--white)] border-10 sm:border-14 border-[var(--black)] rounded-[2.5rem] sm:rounded-[3.5rem] shadow-2xl overflow-hidden z-20"
                     style={{ clipPath: "inset(0 0 50% 0)" }}
                     initial={{ scale: 0.96, opacity: 0 }}
                     animate={
@@ -49,7 +49,7 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
                         <div className="w-24 sm:w-28 h-4 sm:h-5 bg-zinc-800 rounded-full mb-1.5 sm:mb-2" />
                     </div>
 
-                    <div className="w-full h-full bg-[#FAFAFA] pt-12 sm:pt-14 px-5 sm:px-6 flex flex-col relative">
+                    <div className="w-full h-full bg-[var(--lp-neutral-50)] pt-12 sm:pt-14 px-5 sm:px-6 flex flex-col relative">
                         <PointsCard />
                         <ProductFeed
                             listVariants={listVariants}

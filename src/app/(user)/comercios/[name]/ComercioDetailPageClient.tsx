@@ -74,6 +74,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/25 px-3 py-1.5 text-sm font-bold text-white"
                                 aria-label={`${puntos} puntos`}
                             >
+                                {/* eslint-disable-next-line no-restricted-syntax -- amarillo de la estrella de puntos sobre el hero; no hay token amarillo (el más cercano, data-gold, es marrón) */}
                                 <Star className="size-4 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
                                 <span className="tabular-nums">
                                     {puntos.toLocaleString("es-AR")}
@@ -110,7 +111,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
                         <div className="min-w-0 flex-1">
                             <p
                                 data-hero-expand
-                                className="truncate text-[11px] text-white/75"
+                                className="truncate text-xs text-white/75"
                             >
                                 {sucursal.rub_nom ?? "Comercio"}
                             </p>
@@ -122,6 +123,7 @@ export default function ComercioDetailPageClient({ sucursal }: ComercioDetailPag
 
                     <div data-hero-expand className="w-full">
                         <p className="flex items-center justify-center gap-2.5 text-4xl font-bold tracking-tight text-white drop-shadow-sm">
+                            {/* eslint-disable-next-line no-restricted-syntax -- amarillo de la estrella de puntos sobre el hero; no hay token amarillo (el más cercano, data-gold, es marrón) */}
                             <Star className="size-8 shrink-0 fill-[#FFCF5C] text-[#FFCF5C]" />
                             <span className="tabular-nums">
                                 {puntos.toLocaleString("es-AR")}

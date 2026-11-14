@@ -46,13 +46,13 @@ export const CuponModalPaso2PuntosPreview: React.FC<CuponModalPaso2PuntosPreview
                         [&_.lp-coupon-card]:!p-3
                         [&_.lp-coupon-card__title]:!text-base
                         [&_.lp-coupon-card__title]:!leading-tight
-                        [&_.lp-coupon-card__eyebrow]:!text-[9px]
-                        [&_.lp-coupon-card__meta]:!text-[11px]
+                        [&_.lp-coupon-card__eyebrow]:!text-xs
+                        [&_.lp-coupon-card__meta]:!text-xs
                         [&_.lp-coupon-card__code]:!py-1.5
                         [&_.lp-coupon-card__code]:!text-xs
                         [&_.lp-coupon-card__header]:!mb-0
                         [&_.lp-reward-card__footer]:!mt-0
-                        [&_.lp-reward-card__footer]:!text-[10px]
+                        [&_.lp-reward-card__footer]:!text-xs
                         [&_.lp-coupon-card__divider]:!my-0.5"
                 >
                     <CuponTicketCard
@@ -79,7 +79,7 @@ export const CuponModalPaso2PuntosPreview: React.FC<CuponModalPaso2PuntosPreview
                 </div>
             </div>
 
-            <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-success-border)] bg-[var(--lp-color-success-surface)] px-3 py-2 text-[11px] leading-snug text-[var(--lp-color-text-secondary)]">
+            <p className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-success-border)] bg-[var(--lp-color-success-surface)] px-3 py-2 text-xs leading-snug text-[var(--lp-color-text-secondary)]">
                 Los puntos se acreditan en la tarjeta del cliente al canjear el código, hasta
                 agotar los usos.
             </p>

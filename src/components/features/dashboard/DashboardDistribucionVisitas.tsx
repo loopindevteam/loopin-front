@@ -36,7 +36,7 @@ export const DashboardDistribucionVisitas: React.FC<Props> = ({ distribucion }) 
             </h3>
 
             {total === 0 ? (
-                <div className="flex min-h-[150px] flex-1 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
+                <div className="flex min-h-38 flex-1 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
                     <span className="text-sm font-medium">Sin visitas reportadas</span>
                 </div>
             ) : (

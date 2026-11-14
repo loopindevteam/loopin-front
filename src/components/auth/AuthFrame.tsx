@@ -170,9 +170,11 @@ export function AuthShell({
                 </div>
             </div>
 
-            {/* Contenido del form — un solo mount */}
-            <div className="auth-shell__panel relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:mt-0 sm:items-center sm:justify-center sm:rounded-none sm:px-8 sm:py-10 sm:shadow-none md:px-8 md:py-12 lg:px-10 lg:py-16 xl:px-16">
-                <div className="auth-shell__content mx-auto flex w-full max-w-md flex-1 flex-col sm:max-w-lg sm:flex-none">
+            {/* Contenido del form — un solo mount. Se centra con my-auto y no con
+                justify-center: con un form más alto que el panel (step 3 de
+                encargado), justify-center saca el título por arriba del scroll. */}
+            <div className="auth-shell__panel relative z-10 -mt-4 flex min-h-0 flex-1 flex-col items-stretch overflow-y-auto rounded-t-[2.5rem] bg-[var(--lp-color-surface-raised,#FFFFFF)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_-12px_32px_rgb(27_24_32_/_10%)] sm:mt-0 sm:items-center sm:rounded-none sm:px-8 sm:py-10 sm:shadow-none md:px-8 md:py-12 lg:px-10 lg:py-16 xl:px-16">
+                <div className="auth-shell__content mx-auto flex w-full max-w-md flex-1 flex-col sm:my-auto sm:max-w-lg sm:flex-none">
                     {title ? (
                         <h1 className="mb-1.5 text-left text-xl font-semibold text-[var(--violet)] sm:mb-3 sm:text-center sm:text-2xl lg:text-2xl xl:text-3xl">
                             {title}

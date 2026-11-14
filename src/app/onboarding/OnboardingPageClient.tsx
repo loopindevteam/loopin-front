@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { createUser } from "@/api/usuariosFetch";
 import { useAuth } from "@/hooks/useAuth";
+import { useLoginEnteringFeedback } from "@/hooks/useLoginEnteringFeedback";
 import {
     useOnboardingHooks,
     onboardingSchema,
@@ -23,8 +24,10 @@ import {
     FechaNacimientoField,
     NombreApellidoFields,
     OnboardingFormActions,
+    RegistroNegocioAviso,
 } from "./OnboardingFormFields";
 import { generateUsernameFromName } from "@/lib/auth/generateUsername";
+import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 
 const ONBOARDING_TITLES = {
     mobileTitle: "¡Último paso!",
@@ -43,6 +46,12 @@ export default function OnboardingPageClient() {
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [termsError, setTermsError] = useState<string | null>(null);
     const terminosQuery = useTerminosActual(true);
+    // Perfil creado y navegando al home: el form sigue ocupado hasta llegar.
+    const { isEntering, startEntering } = useLoginEnteringFeedback(
+        "¡Perfil completado! Bienvenido a Loopin"
+    );
+    const isBusy = isLoading || isEntering;
+    const { goToStep2: goToBusinessRegister } = useEncargadoRegisterNavigation();
 
     const {
         control,
@@ -64,6 +73,7 @@ export default function OnboardingPageClient() {
     const {
         authLoading,
         hasLoadedFromStorage,
+        isRedirecting,
         locationsLoading,
         handleLogout,
     } = useOnboardingHooks({ setValue });
@@ -87,7 +97,10 @@ export default function OnboardingPageClient() {
         setTermsError(null);
 
         setIsLoading(true);
-        const toastId = toast.loading("Completando tu perfil...");
+        // Infinity: alta + sesión pueden pasar los 4 s del duration global. Las
+        // salidas de error pasan su duration explícito y la de éxito pasa a
+        // "Entrando…" hasta que llega el home.
+        const toastId = toast.loading("Completando tu perfil...", { duration: Infinity });
 
         try {
             const fechaNacimiento = new Date(formData.fechaNacimiento)
@@ -130,10 +143,7 @@ export default function OnboardingPageClient() {
 
             try {
                 await completeOnboarding();
-                toast.success("¡Perfil completado exitosamente! Bienvenido a Loopin", {
-                    id: toastId,
-                    duration: 2000,
-                });
+                startEntering(toastId);
             } catch (onboardingError: unknown) {
                 const onboardingErrorMessage =
                     onboardingError instanceof Error
@@ -180,7 +190,7 @@ export default function OnboardingPageClient() {
         setPendingFormData(null);
     };
 
-    if (!hasLoadedFromStorage || authLoading) {
+    if (!hasLoadedFromStorage || authLoading || isRedirecting) {
         return (
             <div className="flex h-screen items-center justify-center bg-[var(--lp-color-canvas)] p-6">
                 <div className="flex flex-col items-center gap-4">
@@ -211,6 +221,8 @@ export default function OnboardingPageClient() {
                 description="Revisá bien el DNI antes de continuar. No podrás modificarlo después de crear tu perfil."
             />
 
+            <RegistroNegocioAviso onClick={goToBusinessRegister} disabled={isBusy} />
+
             <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-4">
                 <NombreApellidoFields control={control} errors={errors} />
                 <DniFields control={control} errors={errors} />
@@ -229,12 +241,12 @@ export default function OnboardingPageClient() {
                             termsError ??
                             (terminosQuery.isError ? TERMINOS_COPY.termsUnavailable : null)
                         }
-                        disabled={isLoading}
+                        disabled={isBusy}
                     />
                 </div>
 
                 <OnboardingFormActions
-                    isLoading={isLoading}
+                    isLoading={isBusy}
                     isValid={
                         isValid && acceptedTerms && Boolean(terminosQuery.data?.data.version)
                     }

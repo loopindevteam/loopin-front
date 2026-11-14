@@ -404,7 +404,7 @@ const About = () => {
                                                 : "border-transparent [&.is-active]:border-[var(--violet)]/20 [&.is-active]:bg-[color-mix(in_srgb,var(--violet)_5%,white)]"
                                             }`}
                                     >
-                                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--violet)] md:text-xs">
+                                        <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--violet)]">
                                             Paso {item.step}
                                             <span className="text-[var(--violet)]/40 md:hidden">
                                                 {" "}·{" "}

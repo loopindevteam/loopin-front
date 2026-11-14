@@ -103,7 +103,7 @@ export const DashboardSecondaryMetrics: React.FC<Props> = ({
                     />
                 </div>
                 <p
-                    className="flex justify-between text-[11px] font-bold text-[var(--lp-color-text-secondary)]"
+                    className="flex justify-between text-xs font-bold text-[var(--lp-color-text-secondary)]"
                     title="Puntos debitados al emitir cupones en el período (historial de tarjeta), no el costo vigente del producto"
                 >
                     <span>{formatMetricNumber(puntosCanjeados || 0)} debitados</span>

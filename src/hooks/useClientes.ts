@@ -78,9 +78,13 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
             : { enabled: false }
     );
 
-    const effectiveListParams = syncUrl
-        ? urlState.effectiveListParams
-        : { limite: initialLimite, search: '', order: 'asc' as const };
+    const effectiveListParams = useMemo(
+        () =>
+            syncUrl
+                ? urlState.effectiveListParams
+                : { limite: initialLimite, search: '', order: 'asc' as const },
+        [syncUrl, urlState.effectiveListParams, initialLimite]
+    );
 
     const activosFromUrl = syncUrl
         ? urlState.getParam('activos') !== '0'

@@ -248,6 +248,7 @@ export function ClienteCompraSearchField({
                                     <button
                                         type="button"
                                         role="option"
+                                        aria-selected={false}
                                         disabled={disabled}
                                         onClick={() => selectResult(item)}
                                         className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-[var(--lp-color-surface-subtle)] disabled:opacity-50"

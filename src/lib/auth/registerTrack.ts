@@ -3,6 +3,8 @@ export type RegisterTrack = 'cliente' | 'encargado';
 export const REGISTER_TRACK_KEY = 'loopin_register_intent';
 export const ENCARGADO_REGISTER_FLOW_QUERY = 'encargado';
 export const CLIENTE_REGISTER_FLOW_QUERY = 'cliente';
+/** Login que conserva el registro de negocio: sin `flow`, el login borra la marca. */
+export const ENCARGADO_REGISTER_LOGIN_PATH = `/login?flow=${ENCARGADO_REGISTER_FLOW_QUERY}`;
 
 /** @deprecated use REGISTER_TRACK_KEY */
 export const ENCARGADO_REGISTER_INTENT_KEY = REGISTER_TRACK_KEY;

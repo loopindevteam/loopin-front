@@ -25,7 +25,10 @@ export default function AuthContent() {
                 brandEyebrow={AUTH_BRAND_COPY.verifyEmail.eyebrow}
                 brandHeadline={[...AUTH_BRAND_COPY.verifyEmail.headline]}
             >
-                <VerifyEmailContent oobCode={oobCode} />
+                <VerifyEmailContent
+                    oobCode={oobCode}
+                    continueUrl={searchParams.get('continueUrl')}
+                />
             </AuthLayout>
         );
     }

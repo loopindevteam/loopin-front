@@ -24,8 +24,7 @@ function resolveFeaturedCodigo(plans: BillingPlan[]): string | null {
     const catalog = plans.filter(
         (p) => p.pla_codigo !== FREE_PLAN_CODE && p.pla_codigo !== PREMIUM_PLAN_CODE
     );
-    const pro = catalog.find((p) => p.pla_codigo === 'loopin_plan_pro');
-    if (pro) return pro.pla_codigo;
+    // El destacado es el plan pago del medio (hoy Crecimiento, entre Inicial y Experto).
     if (catalog.length >= 2) {
         return catalog[Math.floor((catalog.length - 1) / 2)]?.pla_codigo ?? null;
     }
@@ -151,10 +150,10 @@ function PlanCardBody({
 
 function shellClassForTone(tone: PlanVisualTone, layoutClass: string): string {
     if (tone === 'featured') {
-        return `relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-[2px] shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)] ${layoutClass}`;
+        return `relative z-[1] scale-[1.02] overflow-hidden rounded-2xl p-0.5 shadow-[0_0_48px_-8px_rgba(91,33,182,0.55)] ${layoutClass}`;
     }
     if (tone === 'enterprise') {
-        return `relative flex h-full flex-col rounded-2xl border border-white/15 bg-[#0c0c0e] p-6 text-left text-white shadow-[0_12px_40px_-16px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-white/25 ${layoutClass}`;
+        return `relative flex h-full flex-col rounded-2xl border border-white/15 bg-[var(--lp-neutral-950)] p-6 text-left text-white shadow-[0_12px_40px_-16px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-white/25 ${layoutClass}`;
     }
     // ghost / tint
     return `relative flex h-full flex-col rounded-2xl border border-white/20 bg-white/10 p-6 text-left text-white backdrop-blur-sm transition-colors duration-300 hover:border-white/35 hover:bg-white/15 ${layoutClass}`;
@@ -204,7 +203,7 @@ export default function LandingPricingRow({
                                 aria-hidden
                             />
                             <article
-                                className="relative flex h-full flex-col overflow-hidden rounded-[14px] border border-transparent p-6 text-left text-white"
+                                className="relative flex h-full flex-col overflow-hidden rounded-[var(--lp-radius-md)] border border-transparent p-6 text-left text-white"
                                 style={{ background: 'var(--lp-gradient-brand)' }}
                             >
                                 <PlanCardBody

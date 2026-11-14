@@ -29,6 +29,7 @@ export const adminQueryKeys = {
     },
     billing: {
         root: ['admin', 'billing'] as const,
+        complianceRefresh: () => ['admin', 'billing', 'compliance-refresh'] as const,
         sucursales: (params?: Record<string, unknown>) =>
             params
                 ? (['admin', 'billing', 'sucursales', params] as const)

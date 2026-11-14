@@ -102,7 +102,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                         <SafeImage
                             src={logoUrl}
                             alt="Logo del comercio"
-                            className="h-[120px] w-[120px] object-contain"
+                            className="h-30 w-30 object-contain"
                             width={120}
                             height={120}
                             sizes={IMAGE_SIZES.configLogoPreview}
@@ -110,7 +110,7 @@ export const ConfiguracionLogoCard: React.FC<ConfiguracionLogoCardProps> = ({
                             key={logoUrl}
                         />
                     ) : (
-                        <div className="flex h-[120px] w-[120px] flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
+                        <div className="flex h-30 w-30 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
                             <Camera className="mb-1 size-7" />
                             <span className="text-xs">Sin logo</span>
                         </div>

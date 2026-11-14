@@ -13,6 +13,9 @@ interface WhatsAppFloatProps {
 
 const WHATSAPP_MESSAGE = "Quiero sumar Loopin App a mi comercio";
 
+// eslint-disable-next-line no-restricted-syntax -- verde de marca de WhatsApp, no es un color del design system
+const WHATSAPP_BRAND_CLASSES = "bg-gradient-to-br from-[#25D366] to-[#128C7E] focus:ring-[#25D366]/30";
+
 const WhatsAppFloat = ({
     message = WHATSAPP_MESSAGE,
     number = "5493512100595",
@@ -66,11 +69,11 @@ const WhatsAppFloat = ({
                     className={`
                         whatsapp-button
                         ${isHovered ? 'floating' : 'pulsing'}
-                        w-16 h-16 bg-gradient-to-br from-[#25D366] to-[#128C7E] 
+                        w-16 h-16 ${WHATSAPP_BRAND_CLASSES}
                         text-white rounded-full shadow-2xl
                         flex items-center justify-center
                         hover:shadow-3xl
-                        focus:outline-none focus:ring-4 focus:ring-[#25D366]/30
+                        focus:outline-none focus:ring-4
                         disabled:opacity-70 disabled:cursor-not-allowed
                         relative overflow-hidden
                         group
@@ -94,6 +97,7 @@ const WhatsAppFloat = ({
                         )}
                     </div>
 
+                    {/* eslint-disable-next-line no-restricted-syntax -- verde de marca de WhatsApp (#25D366), no es un color del design system */}
                     <div className="absolute inset-0 rounded-full border-2 border-[#25D366]/30 scale-100 group-active:scale-95 transition-transform duration-150"></div>
                 </button>
             </div>

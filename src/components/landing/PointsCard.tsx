@@ -12,7 +12,7 @@ const PointsCard = () => {
           <span className="text-sm opacity-90 font-medium">pts</span>
         </div>
       </div>
-      <div className="text-[10px] opacity-70">Chef Resto</div>
+      <div className="text-xs opacity-70">Chef Resto</div>
 
       {/* Decor shapes */}
       <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-xl" />

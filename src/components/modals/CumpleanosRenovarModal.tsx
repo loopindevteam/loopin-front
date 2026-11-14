@@ -214,7 +214,7 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
                                 <span className="hidden sm:inline">Generar</span>
                             </button>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[var(--lp-color-text-secondary)]">
+                        <p className="mt-0.5 text-xs text-[var(--lp-color-text-secondary)]">
                             Solo mayúsculas, números y guion · 3 a 50 caracteres
                         </p>
                     </div>

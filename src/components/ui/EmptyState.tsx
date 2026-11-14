@@ -10,7 +10,7 @@ interface EmptyStateProps {
 export default function EmptyState({ icon: Icon, message, className = "", compact = false }: EmptyStateProps) {
     if (compact) {
         return (
-            <div className={`flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-6 min-w-[220px] ${className}`}>
+            <div className={`flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-6 min-w-55 ${className}`}>
                 <Icon size={28} className="shrink-0 text-gray-300" aria-hidden />
                 <p className="text-sm text-gray-400">{message}</p>
             </div>

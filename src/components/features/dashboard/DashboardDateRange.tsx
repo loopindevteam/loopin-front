@@ -98,7 +98,7 @@ export const DashboardDateRange: React.FC<Props> = ({ range, setRange, errorDate
                         onChange={(e) => setLocalDesde(e.target.value)}
                         onBlur={handleApply}
                         aria-label="Fecha desde"
-                        className="relative z-10 w-[115px] cursor-pointer bg-transparent text-sm font-medium text-[var(--lp-color-text)] outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:z-20"
+                        className="relative z-10 w-29 cursor-pointer bg-transparent text-sm font-medium text-[var(--lp-color-text)] outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:z-20"
                     />
                 </label>
 
@@ -118,7 +118,7 @@ export const DashboardDateRange: React.FC<Props> = ({ range, setRange, errorDate
                         onChange={(e) => setLocalHasta(e.target.value)}
                         onBlur={handleApply}
                         aria-label="Fecha hasta"
-                        className="relative z-10 w-[115px] cursor-pointer bg-transparent text-sm font-medium text-[var(--lp-color-text)] outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:z-20"
+                        className="relative z-10 w-29 cursor-pointer bg-transparent text-sm font-medium text-[var(--lp-color-text)] outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:z-20"
                     />
                 </label>
             </div>

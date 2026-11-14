@@ -84,7 +84,7 @@ export default function HistorialTarjetaTransactionList({
                     >
                         <div
                             className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-                                esSuma ? "bg-[#E7F7EF]" : "bg-[#FCEBEC]"
+                                esSuma ? "bg-[var(--lp-color-success-surface)]" : "bg-[var(--lp-color-danger-surface)]"
                             }`}
                         >
                             {esSuma ? (
@@ -114,8 +114,8 @@ export default function HistorialTarjetaTransactionList({
                                 <span
                                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                                         esSuma
-                                            ? "bg-[#E7F7EF] text-[var(--lp-color-success,#167A56)]"
-                                            : "bg-[#FCEBEC] text-[var(--lp-color-danger,#BA2744)]"
+                                            ? "bg-[var(--lp-color-success-surface)] text-[var(--lp-color-success,#167A56)]"
+                                            : "bg-[var(--lp-color-danger-surface)] text-[var(--lp-color-danger,#BA2744)]"
                                     }`}
                                 >
                                     {pointsLabel}

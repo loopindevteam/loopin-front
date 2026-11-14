@@ -30,7 +30,7 @@ export default function CallToActionContent({
     return (
         <div ref={sectionRef} className="relative z-10 w-full">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
-                <div className="order-1 lg:order-1 hidden lg:flex items-center justify-center h-full min-h-[500px] lg:min-h-[600px] xl:min-h-[700px] overflow-visible">
+                <div className="order-1 lg:order-1 hidden lg:flex items-center justify-center h-full min-h-125 lg:min-h-150 xl:min-h-175 overflow-visible">
                     <div
                         ref={imageDesktopRef}
                         className="flex items-center justify-center w-full h-full"
