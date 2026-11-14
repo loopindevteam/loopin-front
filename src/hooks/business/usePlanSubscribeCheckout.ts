@@ -17,9 +17,11 @@ import {
 } from '@/lib/business/plan/redirectToInitPoint';
 import { resolvePlanChangeFlow } from '@/lib/business/plan/resolvePlanChangeFlow';
 import { resolvePlanChangeTiming } from '@/lib/business/plan/resolvePlanChangeTiming';
+import { subscriptionActionErrorMessage } from '@/lib/business/plan/subscriptionActions';
 import {
     SUBSCRIPTION_CHECKOUT,
     SUBSCRIPTION_PAID_PERIOD_CHECKOUT,
+    SUBSCRIPTION_PANEL_FEEDBACK,
     SUBSCRIPTION_PLAN_CHANGE,
     SUBSCRIPTION_RESUBSCRIBE,
     SUBSCRIPTION_UPGRADE,
@@ -62,11 +64,6 @@ function planChangeErrorMessage(error: unknown): string {
         return error.message;
     }
     return error instanceof Error ? error.message : 'No se pudo cambiar el plan.';
-}
-
-function cancelErrorMessage(error: unknown): string {
-    if (error instanceof ApiDomainError) return error.message;
-    return error instanceof Error ? error.message : 'No se pudo cancelar la suscripción.';
 }
 
 export function usePlanSubscribeCheckout() {
@@ -168,7 +165,7 @@ export function usePlanSubscribeCheckout() {
             setUpgradeFlow(null);
             setSelectedPlan(nextPlan);
         } catch (error) {
-            toast.error(cancelErrorMessage(error));
+            toast.error(subscriptionActionErrorMessage(error, SUBSCRIPTION_PANEL_FEEDBACK.cancelFailed));
             throw error;
         }
     }, [cancelMutation, changePlanMutation, refreshComplianceQuietly, upgradeFlow, upgradeTarget]);

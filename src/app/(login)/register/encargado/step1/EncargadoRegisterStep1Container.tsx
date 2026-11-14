@@ -10,7 +10,10 @@ import { usePasswordVisibility } from '@/hooks/register/step1/usePasswordVisibil
 import { useEmailResendCooldown } from '@/hooks/register/step1/useEmailResendCooldown';
 import { useEncargadoRegisterEmailVerification } from '@/hooks/register/encargado/useEncargadoRegisterEmailVerification';
 import { useEncargadoRegisterNavigation } from '@/hooks/register/encargado/useEncargadoRegisterNavigation';
-import { setEncargadoRegisterIntent } from '@/lib/auth/registerIntent';
+import {
+    ENCARGADO_REGISTER_LOGIN_PATH,
+    setEncargadoRegisterIntent,
+} from '@/lib/auth/registerIntent';
 import toast from 'react-hot-toast';
 
 export function EncargadoRegisterStep1Container() {
@@ -21,7 +24,9 @@ export function EncargadoRegisterStep1Container() {
 
     const form = useRegisterStep1Form();
     const passwordVisibility = usePasswordVisibility();
-    const { submit, isLoading: isSubmitting } = useRegisterStep1Submit();
+    const { submit, isLoading: isSubmitting } = useRegisterStep1Submit({
+        loginPath: ENCARGADO_REGISTER_LOGIN_PATH,
+    });
     const emailCooldown = useEmailResendCooldown();
     const verification = useEncargadoRegisterEmailVerification(
         showVerification ? registeredUser : null,
@@ -60,7 +65,8 @@ export function EncargadoRegisterStep1Container() {
                         emailCooldown.forceCooldown(5 * 60 * 1000);
                     }
                 }}
-                onGoToLogin={goToLogin}
+                // La cuenta recién creada sigue en el registro de negocio.
+                onGoToLogin={() => goToLogin({ registerFlow: true })}
                 onGoToHome={goToHome}
             />
         );

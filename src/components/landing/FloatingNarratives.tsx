@@ -7,7 +7,7 @@ const FloatingNarratives = () => {
   return (
     <>
       {/* Mobile Version - Contained within phone bounds */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[260px] sm:hidden h-[350px] z-30 pointer-events-none overflow-visible" style={{ maxWidth: 'calc(100vw - 2rem)' }}>
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-65 sm:hidden h-87.5 z-30 pointer-events-none overflow-visible" style={{ maxWidth: 'calc(100vw - 2rem)' }}>
         {/* 1. "Compra" - Bottom Right Edge - Adjusted to stay within bounds */}
         <FloatingNarrative
           delay={2}
@@ -78,7 +78,7 @@ const FloatingNarratives = () => {
       </div>
 
       {/* Desktop Version - Overflowing for depth */}
-      <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[380px] md:w-[420px] h-[400px] z-30 pointer-events-none overflow-visible">
+      <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-95 md:w-105 h-100 z-30 pointer-events-none overflow-visible">
         {/* 1. "Compra" - Bottom Right Edge */}
         <FloatingNarrative
           delay={2}

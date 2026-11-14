@@ -37,7 +37,7 @@ function PerfilItemCardInner({ text, icon: Icon, url, compact = false }: PerfilI
                 {text}
             </h2>
             <span className="shrink-0 text-[var(--lp-color-text-secondary)] transition-transform duration-300 group-hover:rotate-12">
-                <MoveUpRight className="size-[18px] md:size-5" strokeWidth={2} />
+                <MoveUpRight className="size-4.5 md:size-5" strokeWidth={2} />
             </span>
         </Link>
     );

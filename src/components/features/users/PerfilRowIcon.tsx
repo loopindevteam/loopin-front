@@ -16,7 +16,7 @@ export function PerfilRowIcon({ icon: Icon, tone = "editable" }: PerfilRowIconPr
         <span
             className={`flex shrink-0 items-center justify-center rounded-full p-2 transition-colors duration-300 md:p-2.5 ${TONE_CLASSES[tone]}`}
         >
-            <Icon className="size-[18px] md:size-5" strokeWidth={2} aria-hidden />
+            <Icon className="size-4.5 md:size-5" strokeWidth={2} aria-hidden />
         </span>
     );
 }

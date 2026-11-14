@@ -16,6 +16,8 @@ interface ConfirmDialogProps {
     variant?: 'danger' | 'warning' | 'info';
     /** El caller muestra su propio feedback de éxito */
     suppressSuccessToast?: boolean;
+    /** El caller muestra su propio toast de error (y relanza para que el diálogo quede abierto) */
+    suppressErrorToast?: boolean;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -28,6 +30,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     cancelText = 'Cancelar',
     variant = 'danger',
     suppressSuccessToast = false,
+    suppressErrorToast = false,
 }) => {
     const { isMounted, isClosing, handleClose, isVisible } = useAnimatedModal(isOpen, onClose);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -62,7 +65,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         } catch (error) {
             // Si hay error, resetear estado y mostrar error inmediatamente
             setIsDeleting(false);
-            
+            if (suppressErrorToast) return;
+
             // Extraer mensaje de error o usar uno genérico
             const errorMessage = error instanceof Error 
                 ? error.message 

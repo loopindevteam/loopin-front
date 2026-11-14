@@ -42,7 +42,7 @@ export default function AdminDashboardOperacionesView() {
                 <AdminAnalyticsFilterBar
                     filtersApi={filtersApi}
                     extra={
-                        <label className="flex min-w-[160px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                        <label className="flex min-w-40 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                             Tipo solicitud
                             <select
                                 value={id_tip_sol ?? ''}

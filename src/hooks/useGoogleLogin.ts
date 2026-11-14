@@ -2,6 +2,7 @@ import toast from "react-hot-toast";
 import { useSearchParams } from "next/navigation";
 import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
+import { useLoginEnteringFeedback } from "@/hooks/useLoginEnteringFeedback";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
 import {
     authBackendUnavailableMessage,
@@ -14,13 +15,17 @@ import {
  */
 export function useGoogleLogin() {
     const { loginWithGoogle, isLoggingInWithGoogle } = useAuth();
+    const { isEntering, startEntering } = useLoginEnteringFeedback();
     const searchParams = useSearchParams();
     const returnPath = sanitizeAuthReturnPath(searchParams.get("from"));
 
     const handleGoogleLogin = async () => {
         try {
-            await loginWithGoogle(returnPath);
-            toast.success("Sesión iniciada con Google");
+            const navigated = await loginWithGoogle(returnPath);
+            // Sin destino (email sin verificar) no hay toast: lo explica el modal.
+            if (navigated) {
+                startEntering();
+            }
         } catch (error) {
             logger.error("❌ Error en Google login:", error);
 
@@ -56,6 +61,6 @@ export function useGoogleLogin() {
 
     return {
         handleGoogleLogin,
-        isLoggingInWithGoogle,
+        isLoggingInWithGoogle: isLoggingInWithGoogle || isEntering,
     };
 }

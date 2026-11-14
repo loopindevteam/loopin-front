@@ -74,7 +74,7 @@ export default function AdminSidebar() {
                     return (
                         <div key={group} className="mb-2">
                             {isExpanded ? (
-                                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                                <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-white/50">
                                     {groupLabels[group]}
                                 </p>
                             ) : null}

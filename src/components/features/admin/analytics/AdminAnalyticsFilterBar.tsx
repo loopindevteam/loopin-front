@@ -37,7 +37,7 @@ export default function AdminAnalyticsFilterBar({
             <div className="flex flex-wrap items-end gap-3">
                 {showDates ? (
                     <>
-                        <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                        <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                             {copy.fechaDesde}
                             <input
                                 type="date"
@@ -50,7 +50,7 @@ export default function AdminAnalyticsFilterBar({
                                 className="rounded-xl border border-[var(--violet-0)] bg-white px-3 py-2 text-sm font-medium text-gray-900"
                             />
                         </label>
-                        <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                        <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                             {copy.fechaHasta}
                             <input
                                 type="date"
@@ -66,7 +66,7 @@ export default function AdminAnalyticsFilterBar({
                     </>
                 ) : null}
 
-                <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                <label className="flex min-w-45 flex-1 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                     {copy.negocio}
                     <select
                         value={filters.neg_id ?? ''}
@@ -90,7 +90,7 @@ export default function AdminAnalyticsFilterBar({
                     </select>
                 </label>
 
-                <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                <label className="flex min-w-45 flex-1 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                     {copy.sucursal}
                     <select
                         value={filters.suc_id ?? ''}

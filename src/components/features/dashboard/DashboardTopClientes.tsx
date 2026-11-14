@@ -25,7 +25,7 @@ export const DashboardTopClientes: React.FC<Props> = ({ clientes }) => {
             </h3>
 
             {list.length === 0 ? (
-                <div className="flex min-h-[150px] flex-1 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
+                <div className="flex min-h-38 flex-1 flex-col items-center justify-center text-[var(--lp-color-text-secondary)]">
                     <span className="text-sm font-medium">Sin clientes en este período</span>
                 </div>
             ) : (
@@ -67,7 +67,7 @@ export const DashboardTopClientes: React.FC<Props> = ({ clientes }) => {
                                         className="h-full rounded-full bg-[var(--lp-color-action-primary)] transition-colors group-hover:bg-[var(--lp-color-action-primary-hover)]"
                                     />
                                 </div>
-                                <div className="text-right text-[11px] font-medium text-[var(--lp-color-text-secondary)]">
+                                <div className="text-right text-xs font-medium text-[var(--lp-color-text-secondary)]">
                                     {cliente.cantidad_compras} compras
                                 </div>
                             </div>

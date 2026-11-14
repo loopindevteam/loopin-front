@@ -1,51 +1,36 @@
 import { useCallback, useRef, type MutableRefObject } from 'react';
 import { auth } from '@/auth/firebase';
 import { signOut, type User } from 'firebase/auth';
-import { getUserProfile, validateUser } from '@/api/usuariosFetch';
 import { logger } from '@/utils/logger';
 import { authCookies } from '@/utils/authCookies';
-import { parseAuthUserProfile } from '@/types/auth';
-import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
+import { syncServerSession } from '@/lib/auth/syncServerSession';
+import { applySyncedSessionToStore } from '@/lib/auth/applySyncedSession';
+import { getRegisterTrack } from '@/lib/auth/registerTrack';
 import { isJwtExpired } from '@/lib/server/auth/jwt';
 import {
     AuthBackendUnavailableError,
     AUTH_BACKEND_UNAVAILABLE_MESSAGE,
 } from '@/lib/auth/authBackendError';
 import type { useAuthStore } from '@/stores/useAuthStore';
-import type { AuthRoleResult } from './types';
 
 type AuthStore = ReturnType<typeof useAuthStore.getState>;
 
 interface UseAuthFirebaseUserOptions {
     store: AuthStore;
     processingUsersRef: MutableRefObject<Set<string>>;
-    validateUserRole: (token: string) => Promise<AuthRoleResult>;
-}
-
-function isExplicitUserMissing(response: {
-    ok: boolean;
-    status: number;
-    data: unknown;
-}): boolean {
-    if (response.data === false) return true;
-    if (response.status === 404) return true;
-    return response.ok && response.data !== true;
 }
 
 export function useAuthFirebaseUser({
     store,
     processingUsersRef,
-    validateUserRole,
 }: UseAuthFirebaseUserOptions) {
-    const validateUserRoleRef = useRef(validateUserRole);
-    validateUserRoleRef.current = validateUserRole;
+    // Procesamiento en curso por email: login() y onAuthStateChanged procesan
+    // al mismo usuario a la vez; la segunda llamada espera a la primera en vez
+    // de volver con el store todavía vacío.
+    const inFlightRef = useRef(new Map<string, Promise<void>>());
 
-    return useCallback(async (firebaseUser: User) => {
+    const processUser = useCallback(async (firebaseUser: User) => {
         const userEmail = firebaseUser.email || '';
-
-        if (processingUsersRef.current.has(userEmail)) {
-            return;
-        }
 
         processingUsersRef.current.add(userEmail);
 
@@ -62,14 +47,27 @@ export function useAuthFirebaseUser({
             const token = await firebaseUser.getIdToken(
                 !existingToken || isJwtExpired(existingToken)
             );
-            const userExistsResponse = await validateUser(token);
 
-            if (isExplicitUserMissing(userExistsResponse)) {
-                await authCookies.setAuthData({
-                    token,
-                    userEmail: firebaseUser.email || '',
-                });
+            // El Route Handler valida existencia, rol, perfil y setup contra el
+            // back (en paralelo) y deja la cookie; acá solo se aplica el resultado.
+            const sync = await syncServerSession(
+                { token },
+                { registerTrack: getRegisterTrack() }
+            );
 
+            if (!sync.ok) {
+                if (sync.status === 401) {
+                    throw new Error(
+                        'No pudimos validar tu cuenta. Intentá nuevamente.'
+                    );
+                }
+                throw new AuthBackendUnavailableError(
+                    sync.detail ?? AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+                    sync.status ?? 502
+                );
+            }
+
+            if (sync.userExists === false) {
                 store.setState({
                     type: 'NEEDS_ONBOARDING',
                     firebaseUser,
@@ -78,59 +76,25 @@ export function useAuthFirebaseUser({
                 return;
             }
 
-            if (!userExistsResponse.ok || userExistsResponse.data !== true) {
-                throw new Error(
-                    'No pudimos validar tu cuenta. Intentá nuevamente.'
-                );
-            }
-
-            const userRole = await validateUserRoleRef.current(token);
-
-            if (!userRole) {
+            if (!sync.role) {
                 logger.error('Usuario existe pero sin rol válido', undefined, { category: 'auth' });
                 await signOut(auth);
                 throw new Error('Usuario sin permisos válidos');
             }
 
-            const profileResponse = await getUserProfile(token);
-            if (profileResponse.status >= 500) {
-                throw new AuthBackendUnavailableError(
-                    AUTH_BACKEND_UNAVAILABLE_MESSAGE,
-                    profileResponse.status
-                );
-            }
-
-            const profile = profileResponse.ok
-                ? parseAuthUserProfile(profileResponse.data)
-                : undefined;
-
-            if (!profile) {
+            if (!sync.profile) {
+                if (sync.profileUnavailable) {
+                    throw new AuthBackendUnavailableError(
+                        AUTH_BACKEND_UNAVAILABLE_MESSAGE,
+                        502
+                    );
+                }
                 logger.error('No se pudo cargar el perfil del usuario', undefined, { category: 'auth' });
                 await signOut(auth);
                 throw new Error('Error al cargar tu perfil. Intentá nuevamente.');
             }
 
-            const encargadoSetup =
-                userRole === 'encargado'
-                    ? await getEncargadoSetupStatus(token)
-                    : null;
-            store.setEncargadoSetup(encargadoSetup);
-
-            await authCookies.setAuthData({
-                token,
-                role: userRole,
-                profile,
-                userEmail: firebaseUser.email || '',
-                encargadoSetup: encargadoSetup ?? undefined,
-            });
-
-            store.setState({
-                type: 'AUTHENTICATED',
-                firebaseUser,
-                token,
-                role: userRole,
-                profile,
-            });
+            applySyncedSessionToStore(store, token, sync, firebaseUser);
         } catch (error) {
             logger.error('Error procesando usuario', error, { category: 'auth' });
 
@@ -154,4 +118,24 @@ export function useAuthFirebaseUser({
             }, 1000);
         }
     }, [store, processingUsersRef]);
+
+    return useCallback((firebaseUser: User): Promise<void> => {
+        const userEmail = firebaseUser.email || '';
+
+        const inFlight = inFlightRef.current.get(userEmail);
+        if (inFlight) {
+            return inFlight;
+        }
+
+        // Terminó hace menos de 1 s: no se reprocesa.
+        if (processingUsersRef.current.has(userEmail)) {
+            return Promise.resolve();
+        }
+
+        const promise = processUser(firebaseUser).finally(() => {
+            inFlightRef.current.delete(userEmail);
+        });
+        inFlightRef.current.set(userEmail, promise);
+        return promise;
+    }, [processUser, processingUsersRef]);
 }

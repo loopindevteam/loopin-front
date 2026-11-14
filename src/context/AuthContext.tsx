@@ -7,15 +7,12 @@ import {
     useAuthLogin,
     useAuthLogout,
     useAuthOnboarding,
-    useAuthRoleValidation,
     useAuthSessionRefresh,
     useAuthSessionSync,
     type AuthContextType,
 } from "@/hooks/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const store = useAuthStore();
@@ -24,11 +21,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         processingUsersRef.current = new Set<string>();
     }
 
-    const validateUserRole = useAuthRoleValidation(API_BASE_URL);
     const processFirebaseUser = useAuthFirebaseUser({
         store,
         processingUsersRef,
-        validateUserRole,
     });
 
     const logout = useAuthLogout({ store, processingUsersRef });

@@ -173,4 +173,25 @@ describe('getEncargadoSetupStatus', () => {
             'complete'
         );
     });
+
+    it('skips validate_encargado when the caller already verified the role', async () => {
+        const fetchMock = jest.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.endsWith('/encargado_sucursal/sucursal')) {
+                return new Response(
+                    JSON.stringify({ sucursal: { suc_id: 42 } }),
+                    { status: 200 }
+                );
+            }
+            return new Response('not found', { status: 404 });
+        });
+        global.fetch = fetchMock as typeof fetch;
+
+        await expect(
+            getEncargadoSetupStatus('token', 'https://api.test', { roleVerified: true })
+        ).resolves.toBe('complete');
+        expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
+            'https://api.test/encargado_sucursal/sucursal',
+        ]);
+    });
 });

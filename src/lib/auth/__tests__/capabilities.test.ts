@@ -17,7 +17,11 @@ describe('business role capabilities', () => {
         expect(hasCapability('operativo', 'manage_staff')).toBe(false);
     });
 
-    it('limits admin to manual moderation', () => {
-        expect(capabilitiesForRole('admin')).toEqual(['moderate_publication']);
+    it('limits admin to manual moderation and billing status refresh', () => {
+        expect(capabilitiesForRole('admin')).toEqual([
+            'moderate_publication',
+            'refresh_billing_status',
+        ]);
+        expect(hasCapability('encargado', 'refresh_billing_status')).toBe(false);
     });
 });

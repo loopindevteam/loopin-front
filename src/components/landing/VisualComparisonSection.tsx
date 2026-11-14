@@ -106,6 +106,7 @@ const VisualComparisonSection = () => {
 
     return (
         <section ref={sectionRef} className="w-full bg-transparent pt-8 md:pt-12 pb-16 md:pb-24 px-4 overflow-hidden min-h-screen snap-start relative">
+            {/* eslint-disable-next-line no-restricted-syntax -- brillo decorativo: la escala de blur termina en blur-3xl (64px) y este se vería más nítido */}
             <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-[var(--violet)]/5 blur-[120px] rounded-full pointer-events-none z-0" />
             <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center">
 
@@ -120,15 +121,15 @@ const VisualComparisonSection = () => {
                 <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-16 max-w-5xl">
 
                     {/* Card 1: Anticuado (Aged/Cold Look) */}
-                    <div ref={leftCardRef} className="relative group overflow-hidden rounded-3xl bg-[#F0F0F2] border border-[#E0E0E2] min-h-[320px] md:min-h-[400px] flex flex-col items-center justify-end px-6 pt-10 pb-0 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
+                    <div ref={leftCardRef} className="relative group overflow-hidden rounded-3xl bg-[var(--lp-neutral-100)] border border-[var(--lp-neutral-200)] min-h-80 md:min-h-100 flex flex-col items-center justify-end px-6 pt-10 pb-0 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
                         {/* Badge */}
-                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[#D4D4D6] rounded-full text-xs font-semibold text-[#6E6E73] uppercase tracking-wide whitespace-nowrap z-10 shadow-sm border border-[#C5C5C7]">
+                        <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[var(--lp-neutral-300)] rounded-full text-xs font-semibold text-[var(--lp-neutral-500)] uppercase tracking-wide whitespace-nowrap z-10 shadow-sm border border-[var(--lp-neutral-300)]">
                             <XCircleIcon size={14} />
                             Anticuado
                         </div>
 
                         {/* Image Container */}
-                        <div className="relative w-full max-w-[280px] md:max-w-[320px] aspect-[4/5] flex items-end justify-center pointer-events-none">
+                        <div className="relative w-full max-w-70 md:max-w-80 aspect-[4/5] flex items-end justify-center pointer-events-none">
                             <div ref={leftImgRef} className="relative w-full h-full transform translate-y-8 flex items-end justify-center">
                                 <Image
                                     src="/imgs/biletera.png"
@@ -142,7 +143,7 @@ const VisualComparisonSection = () => {
                     </div>
 
                     {/* Card 2: Moderno (Digital/Violet Look) */}
-                    <div ref={rightCardRef} className="relative group overflow-hidden rounded-3xl bg-gradient-to-b from-[#F7F5FF] to-[var(--violet)]/10 border border-[var(--violet)]/20 min-h-[320px] md:min-h-[400px] flex flex-col items-center justify-end px-6 pt-10 pb-0 shadow-lg shadow-[var(--violet)]/5 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
+                    <div ref={rightCardRef} className="relative group overflow-hidden rounded-3xl bg-gradient-to-b from-[var(--lp-brand-50)] to-[var(--violet)]/10 border border-[var(--violet)]/20 min-h-80 md:min-h-100 flex flex-col items-center justify-end px-6 pt-10 pb-0 shadow-lg shadow-[var(--violet)]/5 hover:scale-[1.02] transition-transform duration-500 ease-out origin-bottom">
                         {/* Badge */}
                         <div className="absolute top-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 bg-[var(--violet)] text-white rounded-full text-xs font-semibold uppercase tracking-wide whitespace-nowrap z-10 shadow-sm shadow-[var(--violet)]/30">
                             <CheckCircle2 size={14} />
@@ -150,7 +151,7 @@ const VisualComparisonSection = () => {
                         </div>
 
                         {/* Image Container */}
-                        <div className="relative w-full max-w-[280px] md:max-w-[320px] aspect-[4/5] flex items-end justify-center pointer-events-none">
+                        <div className="relative w-full max-w-70 md:max-w-80 aspect-[4/5] flex items-end justify-center pointer-events-none">
                             <div ref={rightImgRef} className="relative w-full h-full transform translate-y-8 z-10">
                                 <Image
                                     src="/imgs/mobile.png"
@@ -161,7 +162,7 @@ const VisualComparisonSection = () => {
                                 />
                             </div>
                             {/* Glow effect behind mobile */}
-                            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[60%] bg-[var(--violet)]/20 blur-[60px] rounded-full pointer-events-none -z-10"></div>
+                            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[60%] bg-[var(--violet)]/20 blur-3xl rounded-full pointer-events-none -z-10"></div>
                         </div>
                     </div>
 
@@ -190,7 +191,7 @@ const VisualComparisonSection = () => {
                                     <h4 className="text-lg font-bold text-[var(--black)] mb-2">
                                         {card.title}
                                     </h4>
-                                    <p className="text-[15px] text-[var(--gray-500)] max-w-[300px] leading-relaxed">
+                                    <p className="text-base text-[var(--gray-500)] max-w-75 leading-relaxed">
                                         {card.description}
                                     </p>
                                 </div>

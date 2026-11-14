@@ -1,12 +1,16 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { UseFormSetValue } from "react-hook-form";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLocationForm } from "./useLocationForm";
 import { useAuth } from "./useAuth";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
 import { z } from "zod";
 import { getOnboardingRedirectTarget } from "@/lib/client/authRedirectTarget";
+import {
+    clearPostLoginNavigation,
+    isPostLoginNavigationPending,
+} from "@/lib/auth/postLoginNavigation";
 
 export const onboardingSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -25,6 +29,7 @@ interface UseOnboardingHooksProps {
 }
 
 export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
+    const router = useRouter();
     const {
         isLoading: authLoading,
         needsOnboarding,
@@ -76,7 +81,20 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
         }
     }, [logout]);
 
-    if (hasLoadedFromStorage && !authLoading) {
+    // Una marca de una navegación anterior no frena el guard de esta visita.
+    useEffect(() => {
+        clearPostLoginNavigation();
+    }, []);
+
+    // Mientras el guard redirige, la página muestra el spinner: el form (con el
+    // aviso que escribe la marca de encargado) no queda interactivo. Es estado
+    // seteado en el effect porque recién ahí la marca de una visita anterior
+    // ya está limpia.
+    const [isRedirecting, setIsRedirecting] = useState(false);
+
+    useEffect(() => {
+        // completeOnboarding ya navega al destino: no repetirlo.
+        if (isPostLoginNavigationPending()) return;
         const target = getOnboardingRedirectTarget({
             hasLoadedFromStorage,
             authLoading,
@@ -86,9 +104,10 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
             hasResolvedFirebaseAuth,
         });
         if (target) {
-            redirect(target);
+            setIsRedirecting(true);
+            router.replace(target);
         }
-    }
+    }, [authLoading, hasLoadedFromStorage, hasResolvedFirebaseAuth, needsOnboarding, router, token, user]);
 
     // Al elegir provincia/localidad se actualiza el form en el mismo evento, sin un efecto.
     const handleProvinciaChange = useCallback(
@@ -149,7 +168,8 @@ export const useOnboardingHooks = ({ setValue }: UseOnboardingHooksProps) => {
         user,
         token,
         hasLoadedFromStorage,
-        
+        isRedirecting,
+
         // Location state
         provinciaOptions,
         localidadOptions,

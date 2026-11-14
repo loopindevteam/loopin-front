@@ -20,7 +20,7 @@ describe('useUserProfile', () => {
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    } as ReturnType<typeof useAuth>);
+    } as unknown as ReturnType<typeof useAuth>);
   });
 
   test('userData es null cuando no hay perfil en auth', () => {
@@ -62,7 +62,7 @@ describe('useUserProfile', () => {
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    } as ReturnType<typeof useAuth>);
+    } as unknown as ReturnType<typeof useAuth>);
 
     const { result } = renderHook(() => useUserProfile());
 
@@ -102,7 +102,7 @@ describe('useUserProfile', () => {
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    } as ReturnType<typeof useAuth>);
+    } as unknown as ReturnType<typeof useAuth>);
 
     const { result } = renderHook(() => useUserProfile());
 
@@ -136,7 +136,7 @@ describe('useUserProfile', () => {
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    } as ReturnType<typeof useAuth>);
+    } as unknown as ReturnType<typeof useAuth>);
 
     const { result } = renderHook(() => useUserProfile());
 
@@ -154,7 +154,7 @@ describe('useUserProfile', () => {
       login: jest.fn(),
       logout: jest.fn(),
       register: jest.fn(),
-    } as ReturnType<typeof useAuth>);
+    } as unknown as ReturnType<typeof useAuth>);
 
     const { result } = renderHook(() => useUserProfile());
 

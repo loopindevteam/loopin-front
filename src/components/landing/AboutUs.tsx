@@ -89,7 +89,7 @@ const PhoneMockup = ({ videoSrc, className = "" }: PhoneMockupProps) => {
                 aria-hidden
             />
 
-            <div className="relative mx-auto w-[280px] sm:w-[300px] lg:w-[340px] aspect-[9/18] bg-black rounded-[3rem] p-[10px] ring-1 ring-white/15 shadow-[0_30px_80px_-20px_rgba(91,33,182,0.45)]">
+            <div className="relative mx-auto w-70 sm:w-75 lg:w-85 aspect-[9/18] bg-black rounded-[3rem] p-2.5 ring-1 ring-white/15 shadow-[0_30px_80px_-20px_rgba(91,33,182,0.45)]">
                 <div className="pointer-events-none absolute inset-0 z-20 rounded-[3rem] shadow-[inset_0_0_20px_rgba(255,255,255,0.1)]" />
                 <div className="relative z-10 h-full w-full overflow-hidden rounded-[2.3rem] bg-black">
                     <video
@@ -246,7 +246,7 @@ const TeamVisionSection = () => {
                                     active={countersActive}
                                     className="block text-2xl font-bold tracking-tight text-[var(--violet)] sm:text-3xl md:text-4xl"
                                 />
-                                <span className="mt-1.5 block text-[10px] font-medium uppercase leading-snug tracking-wide text-[var(--gray-500)] sm:text-xs">
+                                <span className="mt-1.5 block text-xs font-medium uppercase leading-snug tracking-wide text-[var(--gray-500)]">
                                     {stat.label}
                                 </span>
                             </div>

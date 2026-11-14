@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
 import AdminAnalyticsError from '@/components/features/admin/analytics/AdminAnalyticsError';
 import AdminAnalyticsFilterBar from '@/components/features/admin/analytics/AdminAnalyticsFilterBar';
@@ -8,8 +9,18 @@ import AdminCurrencyGroup from '@/components/features/admin/analytics/AdminCurre
 import AdminKpiGrid from '@/components/features/admin/analytics/AdminKpiGrid';
 import AdminRankingTable from '@/components/features/admin/analytics/AdminRankingTable';
 import AdminSectionHeader from '@/components/features/admin/analytics/AdminSectionHeader';
+import {
+    AdminComplianceJobSummary,
+    AdminComplianceRefreshProgress,
+    AdminRefreshAllButton,
+    AdminSucursalRefreshButton,
+} from '@/components/features/admin/billing/AdminComplianceRefresh';
 import { useAdminAnalyticsFilters } from '@/hooks/admin/useAdminAnalyticsFilters';
-import { useAdminBillingSucursales } from '@/hooks/admin/useAdminBilling';
+import {
+    useAdminBillingSucursales,
+    useAdminComplianceRefreshJob,
+} from '@/hooks/admin/useAdminBilling';
+import { ADMIN_COMPLIANCE_REFRESH_COPY } from '@/lib/business/adminBilling/complianceRefresh';
 import {
     formatAdminDateTime,
     formatAdminMetric,
@@ -46,6 +57,14 @@ export default function AdminBillingSucursalesView() {
     });
 
     const items = query.data?.data.items ?? [];
+    const refreshJob = useAdminComplianceRefreshJob();
+    const [dismissedJobId, setDismissedJobId] = useState<string | null>(null);
+    const finishedJob =
+        refreshJob.watchedJob &&
+        !refreshJob.isRunning &&
+        refreshJob.watchedJob.job_id !== dismissedJobId
+            ? refreshJob.watchedJob
+            : null;
 
     return (
         <EncargadoPageShell>
@@ -54,13 +73,28 @@ export default function AdminBillingSucursalesView() {
                     title="Billing · Sucursales"
                     description="Plan efectivo, acceso pago y estado de billing por sucursal."
                     meta={query.data?.meta}
+                    actions={
+                        <AdminRefreshAllButton
+                            isRunning={refreshJob.isRunning}
+                            onStart={() => refreshJob.start.mutateAsync()}
+                        />
+                    }
                 />
+                {refreshJob.isRunning && refreshJob.job ? (
+                    <AdminComplianceRefreshProgress job={refreshJob.job} />
+                ) : null}
+                {finishedJob ? (
+                    <AdminComplianceJobSummary
+                        job={finishedJob}
+                        onDismiss={() => setDismissedJobId(finishedJob.job_id)}
+                    />
+                ) : null}
                 <AdminAnalyticsFilterBar
                     filtersApi={filtersApi}
                     showDates={false}
                     extra={
                         <>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Plan
                                 <select
                                     value={pla_codigo ?? ''}
@@ -80,7 +114,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Suscripción
                                 <select
                                     value={sus_status ?? ''}
@@ -100,7 +134,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[120px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-30 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Billing
                                 <select
                                     value={billing_status ?? ''}
@@ -120,7 +154,7 @@ export default function AdminBillingSucursalesView() {
                                     ))}
                                 </select>
                             </label>
-                            <label className="flex min-w-[140px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                            <label className="flex min-w-35 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                                 Orden
                                 <select
                                     value={sort}
@@ -280,6 +314,16 @@ export default function AdminBillingSucursalesView() {
                                                       'next_payment_date'
                                                   )
                                         ),
+                                },
+                                {
+                                    id: 'accion',
+                                    header: ADMIN_COMPLIANCE_REFRESH_COPY.column,
+                                    cell: (row) => (
+                                        <AdminSucursalRefreshButton
+                                            negId={metricNumber(row, 'neg_id')}
+                                            sucId={metricNumber(row, 'suc_id')}
+                                        />
+                                    ),
                                 },
                             ]}
                             footer={

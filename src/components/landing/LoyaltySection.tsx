@@ -237,7 +237,7 @@ const LoyaltySection = () => {
                             mismo sistema.
                             <span
                                 aria-hidden
-                                className="absolute -bottom-1 left-0 w-full h-[2px] bg-[var(--violet)] opacity-30 rounded-full"
+                                className="absolute -bottom-1 left-0 w-full h-0.5 bg-[var(--violet)] opacity-30 rounded-full"
                             />
                         </span>
                     </span>
@@ -245,7 +245,9 @@ const LoyaltySection = () => {
             </div>
 
             {/* Decorative background — continúa visualmente hacia la sección siguiente */}
+            {/* eslint-disable-next-line no-restricted-syntax -- brillo decorativo: la escala de blur termina en blur-3xl (64px) y este se vería más nítido */}
             <div className="absolute top-[30%] left-[-10%] w-[30%] h-[30%] bg-[var(--violet)]/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+            {/* eslint-disable-next-line no-restricted-syntax -- brillo decorativo: la escala de blur termina en blur-3xl (64px) y este se vería más nítido */}
             <div className="absolute bottom-[-5%] right-[10%] w-[25%] h-[25%] bg-[var(--violet)]/5 blur-[100px] rounded-full pointer-events-none z-0"></div>
         </section>
     );

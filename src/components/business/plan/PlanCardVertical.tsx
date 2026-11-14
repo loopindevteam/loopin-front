@@ -52,7 +52,7 @@ export default function PlanCardVertical({
             <div className={`mb-4 rounded-[var(--lp-radius-md)] p-4 ${headerClass}`}>
                 <div className="mb-3 flex items-start justify-between gap-2">
                     <span
-                        className={`inline-flex rounded-[var(--lp-radius-md)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
+                        className={`inline-flex rounded-[var(--lp-radius-md)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${
                             inverted
                                 ? 'bg-white/15 text-white'
                                 : 'bg-[var(--lp-color-surface)] text-[var(--lp-color-text)]'

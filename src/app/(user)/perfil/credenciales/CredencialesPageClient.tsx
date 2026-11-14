@@ -62,7 +62,7 @@ export default function CredencialesPageClient() {
                         <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
                             <CreditCard className="size-4 shrink-0 text-white" aria-hidden />
                             <div className="min-w-0">
-                                <p className="text-[10px] text-white/70">Activas</p>
+                                <p className="text-xs text-white/70">Activas</p>
                                 <p className="text-sm font-bold text-white">{activasCount}</p>
                             </div>
                         </div>

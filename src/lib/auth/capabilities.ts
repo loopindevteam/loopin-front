@@ -8,7 +8,8 @@ export type AuthCapability =
     | 'manage_staff'
     | 'manage_business'
     | 'manage_publication'
-    | 'moderate_publication';
+    | 'moderate_publication'
+    | 'refresh_billing_status';
 
 const ROLE_CAPABILITIES: Record<AuthRole, readonly AuthCapability[]> = {
     cliente: [],
@@ -28,6 +29,7 @@ const ROLE_CAPABILITIES: Record<AuthRole, readonly AuthCapability[]> = {
     ],
     admin: [
         'moderate_publication',
+        'refresh_billing_status',
     ],
 };
 

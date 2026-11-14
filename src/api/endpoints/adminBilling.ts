@@ -2,6 +2,7 @@ import { parseContract } from '@/api/contract';
 import { buildAdminSearchParams } from '@/api/adminQuery';
 import { resolveApiTransport, type ApiTransport } from '@/api/transport';
 import {
+    adminComplianceJobResponseSchema,
     adminBillingPagosQuerySchema,
     adminBillingPagosResponseSchema,
     adminBillingSucursalesQuerySchema,
@@ -15,6 +16,7 @@ import {
     type AdminBillingSucursalesResponse,
     type AdminBillingSuscripcionesQuery,
     type AdminBillingSuscripcionesResponse,
+    type AdminComplianceJobResponse,
     type AdminSubscriptionDetailResponse,
 } from '@/types/domain/adminAnalytics';
 
@@ -35,6 +37,14 @@ export class AdminBillingApi {
                 `/admin/billing/sucursales${buildAdminSearchParams(params)}`
             ),
             'GET /admin/billing/sucursales'
+        );
+    }
+
+    async getComplianceRefreshStatus(): Promise<AdminComplianceJobResponse> {
+        return parseContract(
+            adminComplianceJobResponseSchema,
+            await this.api.get('/admin/billing/sucursales/compliance/refresh'),
+            'GET /admin/billing/sucursales/compliance/refresh'
         );
     }
 

@@ -156,7 +156,7 @@ export function LocationPicker({
                         {searching ? 'Buscando…' : 'Ubicar'}
                     </button>
                 </div>
-                <p className="mt-1 text-[11px] text-[var(--lp-color-text-secondary)]">
+                <p className="mt-1 text-xs text-[var(--lp-color-text-secondary)]">
                     La dirección visible se obtiene del pin. Sin pin, el local no
                     aparece en el mapa.
                 </p>

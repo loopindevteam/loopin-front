@@ -135,7 +135,7 @@ export default function HistorialTarjetaPageClient({
                                 {commerceName}
                             </h1>
                             <div data-hero-expand className="space-y-0.5">
-                                <p className="truncate text-[11px] text-white/75">
+                                <p className="truncate text-xs text-white/75">
                                     Credencial
                                 </p>
                                 <p className="text-sm text-white/80">
@@ -153,13 +153,13 @@ export default function HistorialTarjetaPageClient({
                         className="grid w-full grid-cols-2 gap-2 pt-1"
                     >
                         <div className="rounded-xl bg-white/15 px-3 py-2 text-center">
-                            <p className="text-[10px] text-white/70">Sumados</p>
+                            <p className="text-xs text-white/70">Sumados</p>
                             <p className="text-sm font-bold text-white">
                                 +{formatPuntosEnteros(totalPuntos)}
                             </p>
                         </div>
                         <div className="rounded-xl bg-white/15 px-3 py-2 text-center">
-                            <p className="text-[10px] text-white/70">Usados</p>
+                            <p className="text-xs text-white/70">Usados</p>
                             <p className="text-sm font-bold text-white">
                                 -{formatPuntosEnteros(puntosUsados)}
                             </p>

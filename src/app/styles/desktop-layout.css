@@ -99,15 +99,17 @@
   .auth-shell__panel {
     margin-top: 0;
     align-items: center;
-    justify-content: center;
     overflow-y: auto;
     border-radius: 0;
     box-shadow: none;
   }
 
+  /* Centrado vertical con margin auto y no con justify-content: un form más
+     alto que el panel (step 3 de encargado) quedaría cortado arriba del scroll. */
   .auth-shell__content {
     flex: none;
     max-width: 32rem;
+    margin-block: auto;
   }
 
   .auth-shell__content > h1,

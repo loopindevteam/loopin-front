@@ -9,7 +9,7 @@ import { isValidImageSrc } from "@/utils/imageUrl";
 import { PromoOfferRibbon } from "./PromoOfferRibbon";
 
 const PROMO_DISCOUNT_BADGE_CLASS =
-    "max-w-[min(100%,8rem)] rounded-md px-2 py-1 text-[10px] sm:text-xs font-extrabold leading-none shadow-md ring-1 ring-white/40 bg-gradient-to-br from-[var(--rose)] to-[var(--rose-400)] text-white";
+    "max-w-[min(100%,8rem)] rounded-md px-2 py-1 text-xs sm:text-xs font-extrabold leading-none shadow-md ring-1 ring-white/40 bg-gradient-to-br from-[var(--rose)] to-[var(--rose-400)] text-white";
 
 export function ProductPromocional({ codigoPromocional }: { codigoPromocional: CodigoPromocional }) {
     const { cod_prom_nom, pro_url_foto, suc_nom, cod_prom_desc } = codigoPromocional;
@@ -42,7 +42,7 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
 
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-50 sm:aspect-[5/4]">
                 <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1.5">
-                    <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--violet)] shadow-sm sm:text-[10px]">
+                    <span className="max-w-full truncate rounded-md bg-[var(--violet-100)] px-1.5 py-0.5 text-xs font-semibold text-[var(--violet)] shadow-sm">
                         {suc_nom}
                     </span>
                 </div>
@@ -81,7 +81,7 @@ export function ProductPromocional({ codigoPromocional }: { codigoPromocional: C
                 variant="promocion"
                 fullWidth
                 size="sm"
-                className="!px-3 !py-1.5 !text-[11px] w-full shrink-0 whitespace-nowrap rounded-md text-center font-medium sm:!py-2 sm:!text-xs"
+                className="!px-3 !py-1.5 !text-xs w-full shrink-0 whitespace-nowrap rounded-md text-center font-medium sm:!py-2"
                 onClick={handleVerDetalles}
             >
                 Ver oferta

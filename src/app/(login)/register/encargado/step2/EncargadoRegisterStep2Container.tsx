@@ -27,14 +27,14 @@ import {
     type DocumentType,
 } from '@/lib/validation/documento';
 
-const DOCUMENT_TYPES: DocumentType[] = ['dni', 'cuit'];
+const DOCUMENT_TYPES: DocumentType[] = ['cuil', 'cuit'];
 const DOCUMENT_PLACEHOLDER: Record<DocumentType, string> = {
-    dni: '12345678',
-    cuit: '20123456786',
+    cuil: '20123456786',
+    cuit: '30123456781',
 };
 
 export function EncargadoRegisterStep2Container() {
-    const { goToLogin, goToStep3 } = useEncargadoRegisterNavigation();
+    const { goToLogin, goToStep3, goToClienteOnboarding } = useEncargadoRegisterNavigation();
     const {
         token,
         emailNotVerified,
@@ -51,7 +51,7 @@ export function EncargadoRegisterStep2Container() {
     const { submit, isLoading } = useEncargadoManagerSubmit();
     const terminosQuery = useTerminosActual(access === 'ready');
     const [showDniConfirm, setShowDniConfirm] = useState(false);
-    const docType: DocumentType = form.watch('usu_doc_tipo') ?? 'dni';
+    const docType: DocumentType = form.watch('usu_doc_tipo') ?? 'cuil';
     const docLabel = DOCUMENT_TYPE_LABEL[docType];
     const [pendingData, setPendingData] = useState<EncargadoManagerFormValues | null>(null);
 
@@ -119,9 +119,9 @@ export function EncargadoRegisterStep2Container() {
             <DniConfirmModal
                 open={showDniConfirm}
                 dni={pendingData?.usu_dni ?? ''}
-                documentLabel={DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']}
-                title={`¿El ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']} es correcto?`}
-                description={`Revisá bien el ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'dni']} antes de continuar. No podrás modificarlo después.`}
+                documentLabel={DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'cuil']}
+                title={`¿El ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'cuil']} es correcto?`}
+                description={`Revisá bien el ${DOCUMENT_TYPE_LABEL[pendingData?.usu_doc_tipo ?? 'cuil']} antes de continuar. No podrás modificarlo después.`}
                 onConfirm={confirmSubmit}
                 onCancel={() => {
                     setShowDniConfirm(false);
@@ -199,7 +199,7 @@ export function EncargadoRegisterStep2Container() {
                                 {...field}
                                 onChange={(event) =>
                                     field.onChange(
-                                        onlyDigits(event.target.value).slice(0, docType === 'cuit' ? 11 : 8)
+                                        onlyDigits(event.target.value).slice(0, 11)
                                     )
                                 }
                                 type="text"
@@ -208,11 +208,7 @@ export function EncargadoRegisterStep2Container() {
                                 placeholder={DOCUMENT_PLACEHOLDER[docType]}
                                 icon={<IdCard size={18} />}
                                 label={docLabel}
-                                helpText={
-                                    docType === 'cuit'
-                                        ? 'Solo números, sin guiones (11 dígitos)'
-                                        : 'Solo números, sin puntos (7 u 8 dígitos)'
-                                }
+                                helpText="Solo números, sin guiones (11 dígitos)"
                                 error={form.errors.usu_dni?.message}
                             />
                         )}
@@ -264,6 +260,20 @@ export function EncargadoRegisterStep2Container() {
                 >
                     Continuar
                 </Button>
+
+                {/* Espejo del aviso del onboarding de cliente: sale del registro de
+                    negocio antes de crear el usuario encargado. */}
+                <p className="text-center text-sm text-[var(--lp-color-text-secondary)]">
+                    ¿No querés registrar un comercio?{" "}
+                    <button
+                        type="button"
+                        onClick={goToClienteOnboarding}
+                        disabled={isLoading}
+                        className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline disabled:opacity-50"
+                    >
+                        Volver
+                    </button>
+                </p>
             </form>
 
             <AuthFooter

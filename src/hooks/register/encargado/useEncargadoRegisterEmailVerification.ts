@@ -7,7 +7,10 @@ import { sendEmailVerification } from 'firebase/auth';
 import { logger } from '@/utils/logger';
 import { asFirebaseAuthError } from '@/types/api-error';
 import { useEncargadoRegisterNavigation } from './useEncargadoRegisterNavigation';
-import { setEncargadoRegisterIntent } from '@/lib/auth/registerIntent';
+import {
+    ENCARGADO_REGISTER_LOGIN_PATH,
+    setEncargadoRegisterIntent,
+} from '@/lib/auth/registerIntent';
 
 export function useEncargadoRegisterEmailVerification(
     user: User | null,
@@ -71,7 +74,7 @@ export function useEncargadoRegisterEmailVerification(
 
         try {
             await sendEmailVerification(user, {
-                url: `${window.location.origin}/login?flow=encargado`,
+                url: `${window.location.origin}${ENCARGADO_REGISTER_LOGIN_PATH}`,
                 handleCodeInApp: false,
             });
 

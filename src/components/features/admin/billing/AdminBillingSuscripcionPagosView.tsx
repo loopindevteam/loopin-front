@@ -67,7 +67,7 @@ export default function AdminBillingSuscripcionPagosView({ susId }: Props) {
                 />
 
                 <div className="flex flex-wrap gap-3 rounded-[1.25rem] border border-[var(--violet-0)] bg-white p-4 shadow-sm">
-                    <label className="flex min-w-[160px] flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
+                    <label className="flex min-w-40 flex-col gap-1 text-xs font-semibold text-[var(--violet)]">
                         Estado de pago
                         <select
                             value={payment_status ?? ''}

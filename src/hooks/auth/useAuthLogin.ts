@@ -2,12 +2,13 @@ import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, googleProvider } from '@/auth/firebase';
 import { signInWithEmailAndPassword, signInWithPopup, type User } from 'firebase/auth';
-import { countLogin, validateUser } from '@/api/usuariosFetch';
+import { countLogin } from '@/api/usuariosFetch';
 import { logger } from '@/utils/logger';
 import { getRegisterTrack, clearEncargadoRegisterIntent } from '@/lib/auth/registerTrack';
 import { resolvePostLoginTarget } from '@/lib/register/resolvePostLoginTarget';
 import { AUTH_DESTINATION } from '@/lib/auth/resolveAuthDestination';
 import { sanitizeAuthReturnPath } from '@/lib/client/authReturnPath';
+import { markPostLoginNavigation } from '@/lib/auth/postLoginNavigation';
 import type { useAuthStore } from '@/stores/useAuthStore';
 
 type AuthStore = ReturnType<typeof useAuthStore.getState>;
@@ -17,11 +18,12 @@ interface UseAuthLoginOptions {
     processFirebaseUser: (firebaseUser: User) => Promise<void>;
 }
 
-async function redirectAfterAuth(
+/** Navega al destino post-login. Devuelve `true` si navegó. */
+function redirectAfterAuth(
     store: AuthStore,
     router: ReturnType<typeof useRouter>,
     returnPath?: string | null
-) {
+): boolean {
     const registerTrack = typeof window !== 'undefined' ? getRegisterTrack() : null;
     const userRole = store.getRole();
     const encargadoSetup = store.getEncargadoSetup();
@@ -39,15 +41,30 @@ async function redirectAfterAuth(
     const destination =
         safeReturn && target && safeReturn === target ? safeReturn : target;
 
-    if (destination) {
-        if (
-            destination === AUTH_DESTINATION.DASHBOARD ||
-            destination === AUTH_DESTINATION.HOME
-        ) {
-            clearEncargadoRegisterIntent();
-        }
-        router.replace(destination);
+    if (!destination) {
+        return false;
     }
+
+    if (
+        destination === AUTH_DESTINATION.DASHBOARD ||
+        destination === AUTH_DESTINATION.HOME
+    ) {
+        clearEncargadoRegisterIntent();
+    }
+    markPostLoginNavigation();
+    router.replace(destination);
+    return true;
+}
+
+/** Último acceso y cantidad de accesos: no bloquea el cartel ni la navegación. */
+function countLoginInBackground(store: AuthStore, errorMessage: string) {
+    const token = store.getToken();
+    if (!store.isAuthenticated() || !token) {
+        return;
+    }
+    void countLogin(token).catch((error: unknown) => {
+        logger.error(errorMessage, error, { category: 'auth' });
+    });
 }
 
 export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions) {
@@ -67,28 +84,19 @@ export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions
                     email,
                     password
                 );
-                const token = await userCredential.user.getIdToken(true);
 
+                // Si onAuthStateChanged ya empezó a procesar al usuario, esto
+                // espera a que termine: el store queda listo antes de navegar.
                 await processFirebaseUser(userCredential.user);
 
                 if (typeof window !== 'undefined') {
                     sessionStorage.setItem('recentLogin', 'true');
                 }
 
-                await redirectAfterAuth(store, router, returnPath);
+                const navigated = redirectAfterAuth(store, router, returnPath);
+                countLoginInBackground(store, 'Error contabilizando login');
 
-                try {
-                    const userExistsResponse = await validateUser(token);
-                    if (userExistsResponse.data === true) {
-                        await countLogin(token);
-                    }
-                } catch (error) {
-                    logger.error('Error contabilizando login', error, {
-                        category: 'auth',
-                    });
-                }
-
-                return true;
+                return navigated;
             } catch (error: unknown) {
                 throw error;
             } finally {
@@ -109,7 +117,6 @@ export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions
                 const popupPromise = signInWithPopup(auth, googleProvider);
                 store.setIsLoggingInWithGoogle(true);
                 const result = await popupPromise;
-                await result.user.getIdToken(true);
 
                 await processFirebaseUser(result.user);
 
@@ -117,18 +124,10 @@ export function useAuthLogin({ store, processFirebaseUser }: UseAuthLoginOptions
                     sessionStorage.setItem('recentLogin', 'true');
                 }
 
-                await redirectAfterAuth(store, router, returnPath);
+                const navigated = redirectAfterAuth(store, router, returnPath);
+                countLoginInBackground(store, 'Error contabilizando login con Google');
 
-                try {
-                    const token = store.getToken();
-                    if (token) await countLogin(token);
-                } catch (error) {
-                    logger.error('Error contabilizando login con Google', error, {
-                        category: 'auth',
-                    });
-                }
-
-                return true;
+                return navigated;
             } catch (error: unknown) {
                 logger.error('Error en login con Google', error, { category: 'auth' });
                 throw error;

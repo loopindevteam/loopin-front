@@ -276,7 +276,7 @@ export const EditarCuponPromocionModal: React.FC<EditarCuponPromocionModalProps>
                         </div>
 
                         <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-reward-border)] bg-[var(--lp-color-reward-surface)] p-3">
-                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--lp-color-reward)]/70">
                                 Vista ticket
                             </p>
                             <p className="mt-1 text-xl font-bold tracking-tight text-[var(--lp-color-reward)]">

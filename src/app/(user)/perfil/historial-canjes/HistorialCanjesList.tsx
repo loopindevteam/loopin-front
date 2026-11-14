@@ -77,11 +77,11 @@ export default function HistorialCanjesList({
                             className="relative flex h-36 w-full flex-col justify-start gap-1 px-4 py-3 shadow-lg"
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-white/90">
+                                <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-white/90">
                                     <Ticket size={12} aria-hidden className="shrink-0" />
                                     <span className="truncate">CANJEADO</span>
                                 </span>
-                                <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
+                                <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white/90">
                                     Completado
                                 </span>
                             </div>
@@ -93,13 +93,13 @@ export default function HistorialCanjesList({
                             </div>
 
                             <div className="mt-auto w-full">
-                                <p className="mb-0.5 text-center text-[10px] font-semibold tracking-wider text-white/75">
+                                <p className="mb-0.5 text-center text-xs font-semibold tracking-wider text-white/75">
                                     {ticketValue ? "TICKET" : "ESTADO"}
                                 </p>
                                 <p className="mx-auto max-w-[90%] truncate text-center font-mono text-base font-bold tracking-wider">
                                     {ticketValue ?? "Completado"}
                                 </p>
-                                <p className="mt-1 truncate text-center text-[10px] leading-snug text-white/80">
+                                <p className="mt-1 truncate text-center text-xs leading-snug text-white/80">
                                     Canjeado el {dateLabel}
                                 </p>
                             </div>
