@@ -4,6 +4,7 @@ import SpinnerLoader from '../ui/SpinerLoader';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { useModalA11y } from '@/hooks/useModalA11y';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '@/types/api-error';
 
 interface ConfirmDialogProps {
     isOpen: boolean;
@@ -67,12 +68,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             setIsDeleting(false);
             if (suppressErrorToast) return;
 
-            // Extraer mensaje de error o usar uno genérico
-            const errorMessage = error instanceof Error 
-                ? error.message 
-                : 'Ha ocurrido un error inesperado';
-                
-            toast.error(`Error: ${errorMessage}`);
+            toast.error(
+                getErrorMessage(error, 'No pudimos completar la acción. Intentá de nuevo en unos minutos.')
+            );
         }
     };
 

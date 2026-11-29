@@ -1,5 +1,7 @@
 export interface ApiErrorBody {
     detail?: unknown;
+    /** Resumen legible que el backend agrega a los 422 de validación. */
+    mensaje?: string;
     message?: string;
     error?: string;
 }
@@ -30,6 +32,59 @@ export function isApiHttpError(error: unknown): error is ApiHttpError {
     return error instanceof ApiHttpError;
 }
 
+export const GENERIC_ERROR_MESSAGE =
+    'Tuvimos un problema y no pudimos completar la operación. Intentá de nuevo en unos minutos.';
+
+export const NETWORK_ERROR_MESSAGE =
+    'No pudimos conectarnos con Loopin. Revisá tu conexión a internet e intentá de nuevo.';
+
+export const TIMEOUT_ERROR_MESSAGE =
+    'Loopin tardó demasiado en responder. Revisá si el cambio se guardó antes de volver a intentar.';
+
+/** Mensaje por defecto para un status HTTP cuando la API no manda uno legible. */
+export function messageForHttpStatus(status: number): string {
+    switch (status) {
+        case 400:
+        case 422:
+            return 'Revisá los datos ingresados e intentá de nuevo.';
+        case 401:
+            return 'Tu sesión venció. Iniciá sesión de nuevo.';
+        case 403:
+            return 'No tenés permisos para realizar esta acción.';
+        case 404:
+            return 'No encontramos lo que buscabas. Puede que se haya eliminado o que el dato no sea correcto.';
+        case 409:
+            return 'No pudimos completar la acción porque los datos cambiaron. Recargá la página e intentá de nuevo.';
+        case 413:
+            return 'El archivo es demasiado grande.';
+        case 429:
+            return 'Hiciste demasiados intentos seguidos. Esperá un minuto y volvé a intentar.';
+        case 502:
+        case 503:
+        case 504:
+            return 'El servicio no está disponible en este momento. Intentá de nuevo en unos minutos.';
+        default:
+            return GENERIC_ERROR_MESSAGE;
+    }
+}
+
+function isNetworkErrorMessage(normalized: string): boolean {
+    return (
+        normalized.startsWith('network error:') ||
+        normalized.includes('failed to fetch') ||
+        normalized === 'load failed' ||
+        normalized.includes('networkerror when attempting to fetch resource') ||
+        normalized.includes('network request failed')
+    );
+}
+
+function isTimeoutErrorMessage(normalized: string): boolean {
+    return (
+        normalized.startsWith('api timeout after') ||
+        normalized.includes('signal timed out')
+    );
+}
+
 /**
  * Mensajes internos de Next/runtime que no deben mostrarse al usuario
  * (p. ej. digests de Server Components / Server Actions en producción).
@@ -45,31 +100,48 @@ export function isNonUserFacingErrorMessage(message: string): boolean {
         normalized.includes('omitted in production') ||
         normalized.includes('omitted in production builds') ||
         normalized.includes('internal server error') ||
+        normalized.startsWith('rate limit exceeded') ||
         /^http\s+\d{3}$/i.test(normalized) ||
-        /^error:\s*http\s+\d{3}$/i.test(normalized)
+        /^error:\s*http\s+\d{3}$/i.test(normalized) ||
+        /^http error! status: \d{3}$/i.test(normalized) ||
+        isNetworkErrorMessage(normalized) ||
+        isTimeoutErrorMessage(normalized)
     );
 }
 
 /** Devuelve un mensaje seguro para UI; nunca expone digests ni textos internos. */
 export function toUserFacingMessage(
     message: string | null | undefined,
-    fallback = 'Error desconocido'
+    fallback = GENERIC_ERROR_MESSAGE
 ): string {
-    if (!message?.trim() || isNonUserFacingErrorMessage(message)) {
+    const normalized = typeof message === 'string' ? message.trim().toLowerCase() : '';
+    if (isNetworkErrorMessage(normalized)) return NETWORK_ERROR_MESSAGE;
+    if (isTimeoutErrorMessage(normalized)) return TIMEOUT_ERROR_MESSAGE;
+    if (normalized.startsWith('rate limit exceeded')) return messageForHttpStatus(429);
+    if (typeof message !== 'string' || !normalized || isNonUserFacingErrorMessage(message)) {
         return fallback;
     }
     return message.trim();
+}
+
+function validationIssueMessage(item: unknown): string {
+    if (item && typeof item === 'object' && 'msg' in item) {
+        const msg = (item as { msg?: unknown }).msg;
+        return typeof msg === 'string' ? msg.trim() : '';
+    }
+    if (typeof item === 'string') return item.trim();
+    return '';
 }
 
 /**
  * Extrae texto legible del `detail` de FastAPI (string | validación | objeto tipado).
  */
 export function resolveApiDetailMessage(
-    errorData: { detail?: unknown; message?: string; error?: string },
+    errorData: ApiErrorBody,
     status: number,
     fallback?: string
 ): string {
-    const defaultFallback = fallback ?? `HTTP ${status}`;
+    const defaultFallback = fallback ?? messageForHttpStatus(status);
     const detail = errorData.detail;
 
     if (detail !== undefined && detail !== null) {
@@ -78,23 +150,11 @@ export function resolveApiDetailMessage(
         }
 
         if (Array.isArray(detail) && detail.length > 0) {
-            const parts = detail.map((item: unknown) => {
-                if (item && typeof item === 'object' && 'msg' in item) {
-                    const o = item as { msg?: string; loc?: unknown[] };
-                    const loc = Array.isArray(o.loc)
-                        ? o.loc.filter((x) => x !== 'body').join(' › ')
-                        : '';
-                    const m = o.msg ?? '';
-                    return loc ? `${loc}: ${m}` : m;
-                }
-                if (typeof item === 'string') return item;
-                try {
-                    return JSON.stringify(item);
-                } catch {
-                    return String(item);
-                }
-            });
-            const joined = parts.filter(Boolean).join('; ');
+            // El backend resume los 422 en `mensaje`, con el nombre del campo.
+            if (typeof errorData.mensaje === 'string' && errorData.mensaje.trim()) {
+                return errorData.mensaje.trim();
+            }
+            const joined = [...new Set(detail.map(validationIssueMessage).filter(Boolean))].join(' ');
             if (joined) return joined;
         } else if (typeof detail === 'object') {
             const record = detail as {
@@ -112,6 +172,9 @@ export function resolveApiDetailMessage(
         }
     }
 
+    if (typeof errorData.mensaje === 'string' && errorData.mensaje.trim()) {
+        return errorData.mensaje.trim();
+    }
     if (typeof errorData.message === 'string' && errorData.message.trim()) {
         return errorData.message.trim();
     }
@@ -122,7 +185,19 @@ export function resolveApiDetailMessage(
     return defaultFallback;
 }
 
-export function getErrorMessage(error: unknown, fallback = "Error desconocido"): string {
+/** Código tipado (`detail.code`) de una respuesta de error de la API, si lo trae. */
+export function getApiErrorCode(error: unknown): string | null {
+    if (!error || typeof error !== 'object') return null;
+    const record = error as { code?: unknown; detail?: unknown; data?: { detail?: unknown } };
+    const detail = record.detail ?? record.data?.detail;
+    if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+        const code = (detail as { code?: unknown }).code;
+        if (typeof code === 'string') return code;
+    }
+    return null;
+}
+
+export function getErrorMessage(error: unknown, fallback = GENERIC_ERROR_MESSAGE): string {
     if (error instanceof Error) {
         return toUserFacingMessage(error.message, fallback);
     }

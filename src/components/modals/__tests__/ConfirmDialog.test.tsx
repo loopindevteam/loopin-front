@@ -26,7 +26,8 @@ describe('ConfirmDialog', () => {
     it('shows its own error toast when the confirmation fails', async () => {
         const onConfirm = renderRejecting();
 
-        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Error: No se puede'));
+        // Muestra el mensaje del error tal cual, sin el prefijo "Error: ".
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se puede'));
         expect(onConfirm).toHaveBeenCalledTimes(1);
     });
 

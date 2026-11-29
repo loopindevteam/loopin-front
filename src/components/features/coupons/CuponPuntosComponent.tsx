@@ -9,6 +9,7 @@ import { X, Gift, CheckCircle, AlertCircle, Award } from "lucide-react";
 import type { CanjeResponse } from "@/types/canje";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
+import { getErrorMessage } from "@/types/api-error";
 
 interface CanjeSuccessResponse {
     mensaje: string;
@@ -110,9 +111,9 @@ const CuponPuntosModal = () => {
             setShowSuccess(true);
             setErrorMessage("");
         } catch (error: unknown) {
-            const err = error as { detail?: string; message?: string };
-            const errorMsg = err.detail || err.message || "Error al canjear el cupón";
-            setErrorMessage(errorMsg);
+            setErrorMessage(
+                getErrorMessage(error, "No pudimos canjear el cupón. Intentá de nuevo.")
+            );
             setShowSuccess(false);
         }
     };

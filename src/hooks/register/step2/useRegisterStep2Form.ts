@@ -39,6 +39,8 @@ export interface UseRegisterStep2FormReturn {
     setFechaNacimiento: (value: string) => void;
     getFormData: () => Step2Data;
     validate: () => Promise<boolean>;
+    /** Marca un campo con el error que devolvió el backend (p. ej. DNI ya registrado). */
+    setServerError: (field: keyof Step2Data, message: string) => void;
 }
 
 export function useRegisterStep2Form(
@@ -50,6 +52,7 @@ export function useRegisterStep2Form(
     const {
         formState: { errors, isValid },
         setValue,
+        setError,
         watch,
         trigger,
     } = useForm<Step2Data>({
@@ -145,5 +148,9 @@ export function useRegisterStep2Form(
         setFechaNacimiento,
         getFormData,
         validate: validateForm,
+        // Al editar el campo, la validación del schema reemplaza este error.
+        setServerError: (field, message) => {
+            setError(field, { type: "server", message });
+        },
     };
 }

@@ -6,7 +6,8 @@ import {
 
 /** Lanza `ApiHttpError` preservando `detail.code` de respuestas multipart. */
 export async function throwMultipartHttpError(response: Response): Promise<never> {
-    let errorData: ApiErrorBody = { detail: `HTTP ${response.status}` };
+    // Sin cuerpo JSON, `resolveApiDetailMessage` usa el mensaje por status.
+    let errorData: ApiErrorBody = {};
     try {
         errorData = (await response.json()) as ApiErrorBody;
     } catch {

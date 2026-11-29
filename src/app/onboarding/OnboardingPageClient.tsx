@@ -28,6 +28,20 @@ import {
 } from "./OnboardingFormFields";
 import { generateUsernameFromName } from "@/lib/auth/generateUsername";
 import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
+import {
+    CLIENTE_REGISTRO_FALLBACK,
+    classifyClienteRegistroFailure,
+    type ClienteRegistroField,
+} from "@/lib/register/clienteRegistroError";
+import { getErrorMessage } from "@/types/api-error";
+
+const ONBOARDING_FIELDS = ["nombre", "apellido", "dni", "celular", "fechaNacimiento"] as const;
+
+function isOnboardingField(
+    field: ClienteRegistroField
+): field is (typeof ONBOARDING_FIELDS)[number] {
+    return (ONBOARDING_FIELDS as readonly string[]).includes(field);
+}
 
 const ONBOARDING_TITLES = {
     mobileTitle: "¡Último paso!",
@@ -58,6 +72,7 @@ export default function OnboardingPageClient() {
         handleSubmit,
         formState: { errors, isValid },
         setValue,
+        setError,
     } = useForm<OnboardingData>({
         resolver: zodResolver(onboardingSchema),
         mode: "onChange",
@@ -127,36 +142,39 @@ export default function OnboardingPageClient() {
             );
 
             if (!res.ok) {
-                const errorMessage =
-                    res.data?.detail ||
-                    res.data?.error ||
-                    res.data?.message ||
-                    "Error desconocido al crear el usuario";
+                const failure = classifyClienteRegistroFailure(res.status, res.data);
 
-                toast.error(errorMessage, { id: toastId, duration: 5000 });
-
-                if (errorMessage.toLowerCase().includes("dni")) {
-                    setValue("dni", "", { shouldValidate: false });
+                // Si el alta ya estaba hecha, se sigue como si hubiera salido bien.
+                if (failure.kind !== "already-registered") {
+                    toast.error(failure.message, { id: toastId, duration: 6000 });
+                    if (failure.kind === "field" && isOnboardingField(failure.field)) {
+                        setError(failure.field, { type: "server", message: failure.fieldMessage });
+                    } else if (failure.kind === "terms") {
+                        setAcceptedTerms(false);
+                        setTermsError(failure.message);
+                        void terminosQuery.refetch();
+                    }
+                    return;
                 }
-                return;
             }
 
             try {
                 await completeOnboarding();
                 startEntering(toastId);
             } catch (onboardingError: unknown) {
-                const onboardingErrorMessage =
-                    onboardingError instanceof Error
-                        ? onboardingError.message
-                        : "Error al finalizar el proceso";
-                toast.error(onboardingErrorMessage, { id: toastId, duration: 5000 });
+                toast.error(
+                    getErrorMessage(
+                        onboardingError,
+                        "Tu perfil se guardó, pero no pudimos iniciar tu sesión. Volvé a iniciar sesión."
+                    ),
+                    { id: toastId, duration: 6000 }
+                );
             }
         } catch (error: unknown) {
-            const generalErrorMessage =
-                error instanceof Error
-                    ? error.message
-                    : "Error inesperado al completar el perfil";
-            toast.error(generalErrorMessage, { id: toastId, duration: 5000 });
+            toast.error(getErrorMessage(error, CLIENTE_REGISTRO_FALLBACK), {
+                id: toastId,
+                duration: 6000,
+            });
         } finally {
             setIsLoading(false);
         }

@@ -19,6 +19,7 @@ import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/pl
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import { logger } from '@/utils/logger';
+import { getErrorMessage } from '@/types/api-error';
 
 interface VentaTableProps extends UseVentasConfig {
     className?: string;
@@ -77,27 +78,20 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 throw error;
             }
 
-            let errorMessage = 'Error al registrar la venta';
-
-            if (error && typeof error === 'object') {
-                const err = error as {
-                    code?: string;
-                    detail?: string;
-                    data?: { detail?: string };
-                    message?: string;
-                };
-                if (err.code === 'CARD_INACTIVE') {
-                    errorMessage =
-                        'La tarjeta del cliente está inactiva en esta sucursal.';
-                } else if (err.code === 'USER_INACTIVE') {
-                    errorMessage = 'El cliente fue dado de baja.';
-                } else if (err.detail) {
-                    errorMessage = err.detail;
-                } else if (err.data?.detail) {
-                    errorMessage = err.data.detail;
-                } else if (err.message) {
-                    errorMessage = err.message;
-                }
+            const code =
+                error && typeof error === 'object'
+                    ? (error as { code?: unknown }).code
+                    : undefined;
+            let errorMessage: string;
+            if (code === 'CARD_INACTIVE') {
+                errorMessage = 'La tarjeta del cliente está inactiva en esta sucursal.';
+            } else if (code === 'USER_INACTIVE') {
+                errorMessage = 'El cliente fue dado de baja.';
+            } else {
+                errorMessage = getErrorMessage(
+                    error,
+                    'No pudimos registrar la venta. Intentá de nuevo en unos minutos.'
+                );
             }
 
             showToast(errorMessage, 'error', 200);
@@ -151,18 +145,10 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 400
             );
         } catch (error: unknown) {
-            let errorMessage = 'Error al anular la venta';
-
-            if (error && typeof error === 'object') {
-                const err = error as { detail?: string; data?: { detail?: string }; message?: string };
-                if (err.detail) {
-                    errorMessage = err.detail;
-                } else if (err.data?.detail) {
-                    errorMessage = err.data.detail;
-                } else if (err.message) {
-                    errorMessage = err.message;
-                }
-            }
+            const errorMessage = getErrorMessage(
+                error,
+                'No pudimos anular la venta. Intentá de nuevo en unos minutos.'
+            );
 
             logger.error('Error al anular compra', error, { category: 'api', errorMessage });
             showToast(errorMessage, 'error', 200);

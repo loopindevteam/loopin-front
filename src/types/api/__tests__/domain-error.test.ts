@@ -1,5 +1,6 @@
 import { ApiHttpError } from '@/types/api-error';
 import { toApiDomainError } from '@/types/api/domain-error';
+import { resolvePlanUpgradeRequiredPrompt } from '@/lib/business/plan/handlePlanLimitMutationError';
 
 describe('toApiDomainError', () => {
     it.each([
@@ -15,6 +16,28 @@ describe('toApiDomainError', () => {
         );
         expect(mapped.code).toBe(code);
         expect(mapped.status).toBe(status);
+    });
+
+    it('maps the typed unverified email 403 without treating it as a plan error', () => {
+        const mensaje =
+            'Verificá tu email antes de continuar: abrí el enlace que te mandamos por correo.';
+        const error = new ApiHttpError(mensaje, 403, {
+            detail: { code: 'EMAIL_NOT_VERIFIED', mensaje },
+        });
+
+        const mapped = toApiDomainError(error);
+
+        expect(mapped.code).toBe('EMAIL_NOT_VERIFIED');
+        expect(mapped.message).toBe(mensaje);
+        expect(resolvePlanUpgradeRequiredPrompt(error, 'cupon_promocion')).toBeNull();
+    });
+
+    it('keeps reading the unverified email text of the previous backend', () => {
+        const message = 'Correo electronico no verificado';
+        const error = new ApiHttpError(message, 403, { detail: message });
+
+        expect(toApiDomainError(error).code).toBe('EMAIL_NOT_VERIFIED');
+        expect(resolvePlanUpgradeRequiredPrompt(error, 'cupon_promocion')).toBeNull();
     });
 
     it('maps IMAGE_CONTENT_REJECTED by typed detail.code', () => {

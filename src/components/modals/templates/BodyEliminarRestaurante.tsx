@@ -7,6 +7,7 @@ import SpinnerLoader from "@/components/ui/SpinerLoader";
 import toast from "react-hot-toast";
 import { useUserProfile } from "@/hooks/userProfile";
 import { logger } from "@/utils/logger";
+import { getErrorMessage } from "@/types/api-error";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 
@@ -46,7 +47,9 @@ export default function ModalConfirmationBody({ handleClose }: Props) {
             handleClose();
         } catch (error) {
             logger.error("Error al eliminar restaurante", error, { category: "api" });
-            toast.error("Hubo un error al eliminar el negocio");
+            toast.error(
+                getErrorMessage(error, "No pudimos quitar el comercio. Intentá de nuevo en unos minutos.")
+            );
             setLoading(false);
         } finally {
             setLoading(false);

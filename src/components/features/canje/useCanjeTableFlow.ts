@@ -6,6 +6,7 @@ import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionRes
 import { useToast } from '@/hooks/useToast';
 import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import { logger } from '@/utils/logger';
+import { resolveCanjeValidationError } from '@/lib/business/canje/resolveCanjeValidationError';
 
 interface CanjeValidationData {
     codigo: string;
@@ -141,13 +142,15 @@ export function useCanjeTableFlow({
             try {
                 await validarCodigoCliente(data.codigo, data.dni);
                 validacionExitosa = true;
-            } catch (_errorCliente) {
+            } catch (errorCliente) {
                 try {
                     await validarCodigoPromocion(data.codigo, data.dni);
                     validacionExitosa = true;
-                } catch (_errorPromocion) {
-                    const mensajeError =
-                        'Código no válido. Verificá el código y DNI ingresados.';
+                } catch (errorPromocion) {
+                    const mensajeError = resolveCanjeValidationError(
+                        errorCliente,
+                        errorPromocion
+                    );
                     setError(mensajeError);
                     showToast(mensajeError, 'error');
                     return;

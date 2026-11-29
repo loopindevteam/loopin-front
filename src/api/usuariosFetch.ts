@@ -30,18 +30,19 @@ export const createUser = async (
             body: JSON.stringify(data),
         });
 
-        const result = await res.json();
+        const result = await parseJsonBody(res);
 
         return {
             status: res.status,
             ok: res.ok,
-            data: result
+            data: (result && typeof result === "object" ? result : {}) as FetchJsonErrorData,
         };
 
     } catch (error: unknown) {
         logger.error("Error al crear usuario", error, { category: "api" });
+        // Sin respuesta del servidor (red caída o timeout): status 0.
         return {
-            status: 500,
+            status: 0,
             ok: false,
             data: { error: getErrorMessage(error) }
         };

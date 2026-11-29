@@ -60,7 +60,7 @@ export class ApiClient {
       throw new ApiDomainError({
         code: codeFromStatus(response.status),
         status: response.status,
-        message: extractMessage(data) ?? 'Error de API',
+        message: extractMessage(data) ?? GENERIC_ERROR_MESSAGE,
         detail: data,
         raw: data,
       });
@@ -92,11 +92,25 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+const GENERIC_ERROR_MESSAGE =
+  'Tuvimos un problema y no pudimos completar la operación. Intentá de nuevo en unos minutos.';
+
+function nonEmpty(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+/**
+ * Mensaje para el usuario: `detail` de texto, `detail.mensaje` de los errores
+ * tipados o el `mensaje` que el backend agrega a los 422. Un cuerpo que no es
+ * JSON (HTML de un proxy, "Internal Server Error") no se muestra.
+ */
 function extractMessage(data: unknown): string | undefined {
-  if (typeof data === 'string') return data;
   if (!data || typeof data !== 'object') return undefined;
   const detail = 'detail' in data ? data.detail : undefined;
-  if (typeof detail === 'string') return detail;
-  const message = 'mensaje' in data ? data.mensaje : undefined;
-  return typeof message === 'string' ? message : undefined;
+  const fromDetail =
+    nonEmpty(detail) ??
+    (detail && typeof detail === 'object' && !Array.isArray(detail) && 'mensaje' in detail
+      ? nonEmpty(detail.mensaje)
+      : undefined);
+  return fromDetail ?? nonEmpty('mensaje' in data ? data.mensaje : undefined);
 }

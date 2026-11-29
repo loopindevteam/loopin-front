@@ -1,4 +1,11 @@
-import { ApiHttpError, isApiHttpError, toUserFacingMessage } from './api-error';
+import {
+    ApiHttpError,
+    GENERIC_ERROR_MESSAGE,
+    NETWORK_ERROR_MESSAGE,
+    getApiErrorCode,
+    isApiHttpError,
+    toUserFacingMessage,
+} from './api-error';
 
 export type ApiDomainErrorCode =
     | 'UNAUTHENTICATED'
@@ -98,18 +105,12 @@ function getFastApiFieldErrors(detail: unknown): ApiFieldErrors | undefined {
     };
 }
 
-function getTypedDetailCode(detail: unknown): string | null {
-    if (!detail || typeof detail !== 'object') return null;
-    const code = (detail as { code?: unknown }).code;
-    return typeof code === 'string' ? code : null;
-}
-
 export function toApiDomainError(error: unknown): ApiDomainError {
     if (error instanceof ApiDomainError) return error;
 
     if (isApiHttpError(error)) {
         let code: ApiDomainErrorCode = 'UNKNOWN';
-        const typedCode = getTypedDetailCode(error.detail);
+        const typedCode = getApiErrorCode({ detail: error.detail });
 
         if (error.status === 401) code = 'UNAUTHENTICATED';
         else if (typedCode === 'PLAN_LIMIT_REACHED') code = 'PLAN_LIMIT_REACHED';
@@ -128,7 +129,11 @@ export function toApiDomainError(error: unknown): ApiDomainError {
             code = 'TYC_VERSION_OUTDATED';
         } else if (typedCode === 'TYC_NOT_CONFIGURED') {
             code = 'TYC_NOT_CONFIGURED';
-        } else if (error.status === 403 && messageIncludes(error, 'no verificado')) {
+        } else if (
+            typedCode === 'EMAIL_NOT_VERIFIED' ||
+            // Texto del back anterior al detail tipado; se borra en la Fase 8.
+            (error.status === 403 && messageIncludes(error, 'no verificado'))
+        ) {
             code = 'EMAIL_NOT_VERIFIED';
         } else if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
             code = 'FEATURE_NOT_INCLUDED';
@@ -175,7 +180,7 @@ export function toApiDomainError(error: unknown): ApiDomainError {
     ) {
         return new ApiDomainError({
             code: 'NETWORK_ERROR',
-            message: 'No se pudo conectar con el servidor',
+            message: NETWORK_ERROR_MESSAGE,
             cause: error,
         });
     }
@@ -184,7 +189,7 @@ export function toApiDomainError(error: unknown): ApiDomainError {
         code: 'UNKNOWN',
         message: toUserFacingMessage(
             error instanceof Error ? error.message : undefined,
-            'Error desconocido'
+            GENERIC_ERROR_MESSAGE
         ),
         cause: error,
     });

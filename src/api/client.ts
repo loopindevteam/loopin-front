@@ -1,101 +1,49 @@
 import { auth } from '@/auth/firebase';
 import { logger } from '@/utils/logger';
-import { ApiHttpError, isApiHttpError, type ApiErrorBody } from '@/types/api-error';
+import {
+    ApiHttpError,
+    isApiHttpError,
+    messageForHttpStatus,
+    resolveApiDetailMessage,
+    type ApiErrorBody,
+} from '@/types/api-error';
 import { API_FETCH_TIMEOUT_MS, apiFetchSignal } from '@/lib/api/fetchTimeout';
 import { clearServerSession } from '@/lib/auth/syncServerSession';
 
 const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL || '';
 
-/** Convierte `detail` de FastAPI (string | array de validación | objeto) en texto legible para toasts y Error.message */
-function formatHttpErrorMessage(
-    errorData: { detail?: unknown; message?: string },
-    status: number,
-    fallback: string
-): string {
-    const detail = errorData.detail;
-
-    if (detail !== undefined && detail !== null) {
-        if (typeof detail === 'string' && detail.trim()) {
-            return detail;
-        }
-        if (Array.isArray(detail) && detail.length > 0) {
-            const parts = detail.map((item: unknown) => {
-                if (item && typeof item === 'object' && 'msg' in item) {
-                    const o = item as { msg?: string; loc?: unknown[] };
-                    const loc = Array.isArray(o.loc)
-                        ? o.loc.filter((x) => x !== 'body').join(' › ')
-                        : '';
-                    const m = o.msg ?? '';
-                    return loc ? `${loc}: ${m}` : m;
-                }
-                if (typeof item === 'string') return item;
-                try {
-                    return JSON.stringify(item);
-                } catch {
-                    return String(item);
-                }
-            });
-            const joined = parts.filter(Boolean).join('; ');
-            if (joined) return joined;
-        } else if (typeof detail === 'object') {
-            const record = detail as { mensaje?: unknown; message?: unknown; detail?: unknown };
-            if (typeof record.mensaje === 'string' && record.mensaje.trim()) {
-                return record.mensaje;
-            }
-            if (typeof record.message === 'string' && record.message.trim()) {
-                return record.message;
-            }
-            try {
-                return JSON.stringify(detail);
-            } catch {
-                return fallback;
-            }
-        } else if (String(detail).trim()) {
-            return String(detail);
-        }
-    }
-
-    if (errorData.message && typeof errorData.message === 'string' && errorData.message.trim()) {
-        return errorData.message;
-    }
-
-    return fallback || `HTTP error! status: ${status}`;
-}
-
 function throwApiHttpError(response: Response, errorData: ApiErrorBody): never {
     if (response.status === 401) {
-        const detail =
-            typeof errorData.detail === 'string' ? errorData.detail : undefined;
+        // El 401 de texto del token es genérico: se usa el mensaje de sesión
+        // vencida. Los 401 tipados (p. ej. RECENT_LOGIN_REQUIRED) traen su
+        // propio `mensaje`.
+        const typedDetail =
+            errorData.detail && typeof errorData.detail === 'object'
+                ? resolveApiDetailMessage(errorData, 401)
+                : undefined;
         throw new ApiHttpError(
-            detail || 'No autorizado. Por favor, inicia sesión nuevamente.',
+            typedDetail || messageForHttpStatus(401),
             401,
             errorData
         );
     }
 
-    if (response.status === 403) {
-        throw new ApiHttpError(
-            formatHttpErrorMessage(
-                errorData,
-                response.status,
-                'No tienes permisos para realizar esta acción.'
-            ),
-            403,
-            errorData,
-            response
-        );
-    }
-
     throw new ApiHttpError(
-        formatHttpErrorMessage(
-            errorData,
-            response.status,
-            `HTTP error! status: ${response.status}`
-        ),
+        resolveApiDetailMessage(errorData, response.status),
         response.status,
         errorData,
         response
     );
+}
+
+async function readErrorBody(response: Response): Promise<ApiErrorBody> {
+    try {
+        const body = (await response.json()) as unknown;
+        return body && typeof body === 'object' ? (body as ApiErrorBody) : {};
+    } catch {
+        // Cuerpo vacío o no JSON (proxy, HTML): se usa el mensaje por status.
+        return {};
+    }
 }
 
 export class ApiClient {
@@ -157,13 +105,7 @@ export class ApiClient {
             const response = await fetch(url, config);
 
             if (!response.ok) {
-                let errorData: ApiErrorBody;
-
-                try {
-                    errorData = (await response.json()) as ApiErrorBody;
-                } catch {
-                    errorData = { detail: `HTTP error! status: ${response.status}` };
-                }
+                const errorData = await readErrorBody(response);
 
                 if (response.status === 401) {
                     await clearServerSession();
@@ -211,13 +153,7 @@ export class ApiClient {
             const response = await fetch(url, config);
 
             if (!response.ok) {
-                let errorData: ApiErrorBody;
-
-                try {
-                    errorData = (await response.json()) as ApiErrorBody;
-                } catch {
-                    errorData = { detail: `HTTP error! status: ${response.status}` };
-                }
+                const errorData = await readErrorBody(response);
 
                 if (response.status === 401) {
                     await clearServerSession();

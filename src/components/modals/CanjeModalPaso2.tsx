@@ -6,6 +6,7 @@ import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { logger } from '@/utils/logger';
+import { getErrorMessage } from '@/types/api-error';
 import { CanjeModalPaso2Details } from '@/components/modals/canje-paso2/CanjeModalPaso2Details';
 import {
     FlowModalBody,
@@ -43,16 +44,9 @@ export const CanjeModalPaso2: React.FC<CanjeModalPaso2Props> = ({
             setSubmitError(null);
             await onConfirmar();
         } catch (err: unknown) {
-            let errorMessage = 'Error al confirmar el canje';
-            const error = err as {
-                response?: { data?: { detail?: string } };
-                detail?: string;
-                message?: string;
-            };
-            if (error.response?.data?.detail) errorMessage = error.response.data.detail;
-            else if (error.detail) errorMessage = error.detail;
-            else if (error.message) errorMessage = error.message;
-            setSubmitError(errorMessage);
+            setSubmitError(
+                getErrorMessage(err, 'No pudimos confirmar el canje. Intentá de nuevo.')
+            );
             logger.error('Error al confirmar canje', err, { category: 'api' });
         }
     };

@@ -11,7 +11,7 @@ import { useTerminosActual } from "@/hooks/business/useTerminos";
 import { TERMINOS_COPY } from "@/lib/business/terminos/terminosCopy";
 
 export function RegisterStep2Container() {
-    const { goToStep1, goToLogin, goToHome } = useRegisterNavigation();
+    const { goToStep1, goToLogin, goToHome, resetAndGoToLogin } = useRegisterNavigation();
     const { canRender, setRegistrationSuccess } = useRegisterStep2Guard();
     const {
         provinciaOptions,
@@ -34,6 +34,7 @@ export function RegisterStep2Container() {
         setLocalidad,
         setFechaNacimiento,
         getFormData,
+        setServerError,
     } = useRegisterStep2Form(selectedProvincia, selectedLocalidad);
     const { isLoading, submit } = useRegisterStep2Submit();
     const terminosQuery = useTerminosActual(canRender);
@@ -54,14 +55,24 @@ export function RegisterStep2Container() {
         const formData = getFormData();
         await submit(
             formData,
-            () => {
-                setRegistrationSuccess(true);
-                setTimeout(() => {
+            {
+                onSuccess: () => {
+                    setRegistrationSuccess(true);
+                    setTimeout(() => {
+                        goToLogin();
+                    }, 200);
+                },
+                onSessionLost: resetAndGoToLogin,
+                onFieldError: setServerError,
+                onAlreadyRegistered: () => {
+                    setRegistrationSuccess(true);
                     goToLogin();
-                }, 200);
-            },
-            () => {
-                goToStep1();
+                },
+                onTermsRejected: (message) => {
+                    setAcceptedTerms(false);
+                    setTermsError(message);
+                    void terminosQuery.refetch();
+                },
             },
             { tycVersion, acceptedTerms }
         );
