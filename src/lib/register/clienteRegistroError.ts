@@ -1,6 +1,7 @@
 import {
     getApiErrorCode,
     messageForHttpStatus,
+    readApiErrorInfo,
     resolveApiDetailMessage,
     type ApiErrorBody,
 } from '@/types/api-error';
@@ -37,18 +38,14 @@ const BACKEND_FIELDS: Record<string, ClienteRegistroField> = {
     cli_fecha_nac: 'fechaNacimiento',
 };
 
+/** Primer campo rechazado que corresponde a un dato del formulario. */
 function firstFieldIssue(
-    detail: unknown
+    body: ApiErrorBody
 ): { field: ClienteRegistroField; message: string } | null {
-    if (!Array.isArray(detail)) return null;
-
-    for (const issue of detail) {
-        if (!issue || typeof issue !== 'object') continue;
-        const { loc, msg } = issue as { loc?: unknown; msg?: unknown };
-        if (!Array.isArray(loc) || typeof msg !== 'string' || !msg.trim()) continue;
-        const backendField = [...loc].reverse().find((part) => typeof part === 'string');
-        const field = typeof backendField === 'string' ? BACKEND_FIELDS[backendField] : undefined;
-        if (field) return { field, message: msg.trim() };
+    for (const { campo, detail } of readApiErrorInfo(body).fieldErrors) {
+        // `usuario.usu_dni` -> `usu_dni`
+        const field = BACKEND_FIELDS[campo.split('.').pop() ?? ''];
+        if (field) return { field, message: detail };
     }
     return null;
 }
@@ -59,12 +56,12 @@ export function classifyClienteRegistroFailure(
     body: ApiErrorBody | null | undefined
 ): ClienteRegistroFailure {
     const data = body ?? {};
-    // El 401 del token llega como texto técnico; el de sesión vencida lo explica.
+    const code = getApiErrorCode(data);
+    // El 401 genérico del token se explica como sesión vencida.
     const message =
-        status === 401 && typeof data.detail === 'string'
+        status === 401 && (code === null || code === 'UNAUTHENTICATED')
             ? messageForHttpStatus(401)
             : resolveApiDetailMessage(data, status, CLIENTE_REGISTRO_FALLBACK);
-    const code = getApiErrorCode({ detail: data.detail });
 
     switch (code) {
         case 'DNI_ALREADY_REGISTERED':
@@ -81,7 +78,7 @@ export function classifyClienteRegistroFailure(
             break;
     }
 
-    const issue = firstFieldIssue(data.detail);
+    const issue = firstFieldIssue(data);
     if (issue) {
         return { kind: 'field', field: issue.field, fieldMessage: issue.message, message };
     }

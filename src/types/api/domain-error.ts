@@ -2,9 +2,10 @@ import {
     ApiHttpError,
     GENERIC_ERROR_MESSAGE,
     NETWORK_ERROR_MESSAGE,
-    getApiErrorCode,
     isApiHttpError,
     toUserFacingMessage,
+    type ApiErrorCode,
+    type ApiProblemFieldError,
 } from './api-error';
 
 export type ApiDomainErrorCode =
@@ -41,6 +42,10 @@ export class ApiDomainError extends Error {
     readonly body?: unknown;
     readonly fieldErrors?: ApiFieldErrors;
     readonly cause?: unknown;
+    /** Código del back (`PLAN_LIMIT_REACHED`, `NOT_FOUND`...); `code` es la categoría. */
+    readonly apiCode: string | null;
+    readonly params?: Record<string, unknown>;
+    readonly requestId: string | null;
 
     constructor(options: {
         code: ApiDomainErrorCode;
@@ -50,6 +55,9 @@ export class ApiDomainError extends Error {
         body?: unknown;
         fieldErrors?: ApiFieldErrors;
         cause?: unknown;
+        apiCode?: string | null;
+        params?: Record<string, unknown>;
+        requestId?: string | null;
     }) {
         super(options.message);
         this.name = 'ApiDomainError';
@@ -59,6 +67,9 @@ export class ApiDomainError extends Error {
         this.body = options.body;
         this.fieldErrors = options.fieldErrors;
         this.cause = options.cause;
+        this.apiCode = options.apiCode ?? null;
+        this.params = options.params;
+        this.requestId = options.requestId ?? null;
     }
 
     static invalidResponse(
@@ -75,99 +86,108 @@ export class ApiDomainError extends Error {
     }
 }
 
+/**
+ * Códigos del back con categoría propia. El resto se categoriza por status
+ * (`categoryForStatus`).
+ */
+const CATEGORY_BY_API_CODE: Partial<Record<ApiErrorCode | 'FEATURE_NOT_INCLUDED', ApiDomainErrorCode>> = {
+    PLAN_LIMIT_REACHED: 'PLAN_LIMIT_REACHED',
+    PLAN_FEATURE_NOT_AVAILABLE: 'FEATURE_NOT_INCLUDED',
+    FEATURE_NOT_INCLUDED: 'FEATURE_NOT_INCLUDED',
+    IMAGE_CONTENT_REJECTED: 'IMAGE_CONTENT_REJECTED',
+    IMAGE_MODERATION_UNAVAILABLE: 'IMAGE_MODERATION_UNAVAILABLE',
+    TYC_ACCEPTANCE_REQUIRED: 'TYC_ACCEPTANCE_REQUIRED',
+    TYC_VERSION_OUTDATED: 'TYC_VERSION_OUTDATED',
+    TYC_NOT_CONFIGURED: 'TYC_NOT_CONFIGURED',
+    EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
+    CARD_INACTIVE: 'CARD_INACTIVE',
+    USER_INACTIVE: 'USER_INACTIVE',
+};
+
+function categoryForStatus(status: number): ApiDomainErrorCode {
+    if (status === 403) return 'FORBIDDEN';
+    if (status === 404) return 'NOT_FOUND';
+    if (status === 409) return 'CONFLICT';
+    if (status === 400 || status === 422) return 'VALIDATION_ERROR';
+    if (status === 429) return 'RATE_LIMITED';
+    if (status === 502) return 'PAYMENT_PROVIDER_ERROR';
+    return 'UNKNOWN';
+}
+
 function messageIncludes(error: ApiHttpError, value: string): boolean {
     return error.message.toLocaleLowerCase('es').includes(value);
 }
 
-function getFastApiFieldErrors(detail: unknown): ApiFieldErrors | undefined {
-    if (!Array.isArray(detail)) return undefined;
+/** Códigos que el back asigna por status a un error que solo traía texto. */
+const STATUS_DEFAULT_API_CODES = new Set<string>([
+    'BAD_REQUEST',
+    'VALIDATION_ERROR',
+    'FORBIDDEN',
+    'NOT_FOUND',
+    'CONFLICT',
+    'SERVICE_UNAVAILABLE',
+]);
 
-    const fieldErrors: Record<string, string[]> = {};
-    const formErrors: string[] = [];
-
-    for (const issue of detail) {
-        if (!issue || typeof issue !== 'object') continue;
-        const record = issue as { loc?: unknown; msg?: unknown };
-        const message = typeof record.msg === 'string' ? record.msg : 'Valor inválido';
-        const path = Array.isArray(record.loc)
-            ? record.loc.filter((part) => part !== 'body').map(String).join('.')
-            : '';
-        if (!path) {
-            formErrors.push(message);
-            continue;
-        }
-        fieldErrors[path] = [...(fieldErrors[path] ?? []), message];
+/**
+ * Textos del back que todavía no mandan un código propio. Solo aplican si la
+ * respuesta no trae código o trae el genérico de su status. Se borran en la
+ * Fase 8 del plan de errores.
+ */
+function legacyCategoryFromMessage(error: ApiHttpError): ApiDomainErrorCode | null {
+    if (error.status === 403 && messageIncludes(error, 'no verificado')) return 'EMAIL_NOT_VERIFIED';
+    if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
+        return 'FEATURE_NOT_INCLUDED';
     }
+    if (error.status === 409 && messageIncludes(error, 'limite')) return 'PLAN_LIMIT_REACHED';
+    return null;
+}
 
-    return {
-        ...(formErrors.length ? { formErrors } : {}),
-        ...(Object.keys(fieldErrors).length ? { fieldErrors } : {}),
-    };
+function categoryFor(error: ApiHttpError): ApiDomainErrorCode {
+    if (error.status === 401) return 'UNAUTHENTICATED';
+    const byCode = error.apiCode
+        ? CATEGORY_BY_API_CODE[error.apiCode as keyof typeof CATEGORY_BY_API_CODE]
+        : undefined;
+    if (byCode) return byCode;
+    if (!error.apiCode || STATUS_DEFAULT_API_CODES.has(error.apiCode)) {
+        const legacy = legacyCategoryFromMessage(error);
+        if (legacy) return legacy;
+    }
+    return categoryForStatus(error.status);
+}
+
+function toApiFieldErrors(fieldErrors: ApiProblemFieldError[]): ApiFieldErrors | undefined {
+    if (fieldErrors.length === 0) return undefined;
+    const byField: Record<string, string[]> = {};
+    for (const { campo, detail } of fieldErrors) {
+        byField[campo] = [...(byField[campo] ?? []), detail];
+    }
+    return { fieldErrors: byField };
 }
 
 export function toApiDomainError(error: unknown): ApiDomainError {
     if (error instanceof ApiDomainError) return error;
 
     if (isApiHttpError(error)) {
-        let code: ApiDomainErrorCode = 'UNKNOWN';
-        const typedCode = getApiErrorCode({ detail: error.detail });
-
-        if (error.status === 401) code = 'UNAUTHENTICATED';
-        else if (typedCode === 'PLAN_LIMIT_REACHED') code = 'PLAN_LIMIT_REACHED';
-        else if (
-            typedCode === 'PLAN_FEATURE_NOT_AVAILABLE' ||
-            typedCode === 'FEATURE_NOT_INCLUDED'
-        ) {
-            code = 'FEATURE_NOT_INCLUDED';
-        } else if (typedCode === 'IMAGE_CONTENT_REJECTED') {
-            code = 'IMAGE_CONTENT_REJECTED';
-        } else if (typedCode === 'IMAGE_MODERATION_UNAVAILABLE') {
-            code = 'IMAGE_MODERATION_UNAVAILABLE';
-        } else if (typedCode === 'TYC_ACCEPTANCE_REQUIRED') {
-            code = 'TYC_ACCEPTANCE_REQUIRED';
-        } else if (typedCode === 'TYC_VERSION_OUTDATED') {
-            code = 'TYC_VERSION_OUTDATED';
-        } else if (typedCode === 'TYC_NOT_CONFIGURED') {
-            code = 'TYC_NOT_CONFIGURED';
-        } else if (
-            typedCode === 'EMAIL_NOT_VERIFIED' ||
-            // Texto del back anterior al detail tipado; se borra en la Fase 8.
-            (error.status === 403 && messageIncludes(error, 'no verificado'))
-        ) {
-            code = 'EMAIL_NOT_VERIFIED';
-        } else if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
-            code = 'FEATURE_NOT_INCLUDED';
-        } else if (error.status === 403) code = 'FORBIDDEN';
-        else if (error.status === 404) code = 'NOT_FOUND';
-        else if (error.status === 409 && messageIncludes(error, 'limite')) {
-            code = 'PLAN_LIMIT_REACHED';
-        } else if (typedCode === 'CARD_INACTIVE') {
-            code = 'CARD_INACTIVE';
-        } else if (typedCode === 'USER_INACTIVE') {
-            code = 'USER_INACTIVE';
-        } else if (error.status === 409) code = 'CONFLICT';
-        else if (error.status === 400 || error.status === 422) code = 'VALIDATION_ERROR';
-        else if (error.status === 429) code = 'RATE_LIMITED';
-        else if (error.status === 502) code = 'PAYMENT_PROVIDER_ERROR';
-        else if (error.status === 503 && typedCode === 'TYC_NOT_CONFIGURED') {
-            code = 'TYC_NOT_CONFIGURED';
-        } else if (error.status === 503) code = 'UNKNOWN';
-
-        const typedMessage =
+        // En la forma anterior, `detail.mensaje` gana sobre el mensaje armado por
+        // el cliente; en Problem Details, `error.message` ya es el `detail`.
+        const legacyMensaje =
             error.detail &&
             typeof error.detail === 'object' &&
             typeof (error.detail as { mensaje?: unknown }).mensaje === 'string'
                 ? String((error.detail as { mensaje: string }).mensaje)
-                : error.message;
+                : null;
 
         return new ApiDomainError({
-            code,
-            message: typedMessage,
+            code: categoryFor(error),
+            message: legacyMensaje ?? error.message,
             status: error.status,
             detail: error.detail,
             body: error.data,
-            fieldErrors: getFastApiFieldErrors(error.detail),
+            fieldErrors: toApiFieldErrors(error.fieldErrors),
             cause: error,
+            apiCode: error.apiCode,
+            params: error.params,
+            requestId: error.requestId,
         });
     }
 

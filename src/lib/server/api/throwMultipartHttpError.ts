@@ -4,7 +4,7 @@ import {
     type ApiErrorBody,
 } from '@/types/api-error';
 
-/** Lanza `ApiHttpError` preservando `detail.code` de respuestas multipart. */
+/** Lanza `ApiHttpError` con el código y el mensaje de una respuesta multipart. */
 export async function throwMultipartHttpError(response: Response): Promise<never> {
     // Sin cuerpo JSON, `resolveApiDetailMessage` usa el mensaje por status.
     let errorData: ApiErrorBody = {};

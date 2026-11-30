@@ -6,6 +6,10 @@ export class ApiDomainError extends Error {
   readonly detail?: unknown;
   readonly fieldErrors?: ApiDomainErrorPayload['fieldErrors'];
   readonly raw?: unknown;
+  /** Código del back (`PLAN_LIMIT_REACHED`, `NOT_FOUND`...); `code` es la categoría. */
+  readonly apiCode: string | null;
+  readonly params?: Record<string, unknown>;
+  readonly requestId: string | null;
 
   constructor(payload: ApiDomainErrorPayload) {
     super(payload.message);
@@ -15,20 +19,12 @@ export class ApiDomainError extends Error {
     this.detail = payload.detail;
     this.fieldErrors = payload.fieldErrors;
     this.raw = payload.raw;
+    this.apiCode = payload.apiCode ?? null;
+    this.params = payload.params;
+    this.requestId = payload.requestId ?? null;
   }
 }
 
 export function isApiDomainError(error: unknown): error is ApiDomainError {
   return error instanceof ApiDomainError;
-}
-
-export function codeFromStatus(status: number): ApiDomainErrorCode {
-  if (status === 401) return 'UNAUTHENTICATED';
-  if (status === 403) return 'FORBIDDEN';
-  if (status === 404) return 'NOT_FOUND';
-  if (status === 409) return 'CONFLICT';
-  if (status === 422) return 'VALIDATION_ERROR';
-  if (status === 429) return 'RATE_LIMITED';
-  if (status === 502) return 'PAYMENT_PROVIDER_ERROR';
-  return 'UNKNOWN';
 }

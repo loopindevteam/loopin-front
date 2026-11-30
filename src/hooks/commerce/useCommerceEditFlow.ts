@@ -21,6 +21,7 @@ import {
 } from '@/lib/business/commerce';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { unwrapActionResult } from '@/types/api/action-result';
+import { getApiErrorCode } from '@/types/api/api-error';
 import { ApiDomainError } from '@/types/api/domain-error';
 
 export function useCommerceEditFlow() {
@@ -106,12 +107,7 @@ export function useCommerceEditFlow() {
 
     const resolveSaveError = (error: unknown): string => {
         if (error instanceof ApiDomainError) {
-            const code =
-                error.detail &&
-                typeof error.detail === 'object' &&
-                typeof (error.detail as { code?: unknown }).code === 'string'
-                    ? (error.detail as { code: string }).code
-                    : null;
+            const code = getApiErrorCode(error);
 
             if (code === 'LOCATION_FIELDS_REQUIRED') {
                 return 'Si modificás la ubicación, enviá dirección, latitud y longitud juntas.';

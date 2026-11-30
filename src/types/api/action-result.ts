@@ -17,6 +17,10 @@ export interface ActionErrorPayload {
     detail?: unknown;
     body?: unknown;
     fieldErrors?: ApiFieldErrors;
+    /** Código del back; `code` es la categoría para la UI. */
+    apiCode?: string | null;
+    params?: Record<string, unknown>;
+    requestId?: string | null;
 }
 
 export type ActionResult<T> =
@@ -44,6 +48,9 @@ export async function toActionResult<T>(
                 detail: domainError.detail,
                 body: domainError.body,
                 fieldErrors: domainError.fieldErrors,
+                apiCode: domainError.apiCode,
+                params: domainError.params,
+                requestId: domainError.requestId,
             },
         };
     }

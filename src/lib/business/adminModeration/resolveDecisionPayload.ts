@@ -25,23 +25,10 @@ export function resolveDecisionPayload(
 
 export function resolveAdminDecisionErrorMessage(error: unknown): string {
     if (error instanceof ApiDomainError) {
-        if (
-            error.code === 'PLAN_LIMIT_REACHED' ||
-            (error.status === 409 &&
-                typeof error.detail === 'object' &&
-                error.detail != null &&
-                (error.detail as { code?: string }).code === 'PLAN_LIMIT_REACHED')
-        ) {
+        if (error.code === 'PLAN_LIMIT_REACHED') {
             return ADMIN_MODERATION_COPY.toasts.limit409;
         }
-        if (
-            error.code === 'FEATURE_NOT_INCLUDED' ||
-            (error.status === 403 &&
-                typeof error.detail === 'object' &&
-                error.detail != null &&
-                (error.detail as { code?: string }).code ===
-                    'PLAN_FEATURE_NOT_AVAILABLE')
-        ) {
+        if (error.code === 'FEATURE_NOT_INCLUDED') {
             return ADMIN_MODERATION_COPY.toasts.feature403;
         }
         if (error.status === 409) {

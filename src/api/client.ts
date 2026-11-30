@@ -2,6 +2,7 @@ import { auth } from '@/auth/firebase';
 import { logger } from '@/utils/logger';
 import {
     ApiHttpError,
+    getApiErrorCode,
     isApiHttpError,
     messageForHttpStatus,
     resolveApiDetailMessage,
@@ -14,15 +15,12 @@ const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL || '';
 
 function throwApiHttpError(response: Response, errorData: ApiErrorBody): never {
     if (response.status === 401) {
-        // El 401 de texto del token es genérico: se usa el mensaje de sesión
-        // vencida. Los 401 tipados (p. ej. RECENT_LOGIN_REQUIRED) traen su
-        // propio `mensaje`.
-        const typedDetail =
-            errorData.detail && typeof errorData.detail === 'object'
-                ? resolveApiDetailMessage(errorData, 401)
-                : undefined;
+        // El 401 genérico del token se muestra como sesión vencida. Los 401 con
+        // código propio (p. ej. RECENT_LOGIN_REQUIRED) traen su mensaje.
+        const code = getApiErrorCode(errorData);
+        const hasOwnMessage = code !== null && code !== 'UNAUTHENTICATED';
         throw new ApiHttpError(
-            typedDetail || messageForHttpStatus(401),
+            hasOwnMessage ? resolveApiDetailMessage(errorData, 401) : messageForHttpStatus(401),
             401,
             errorData
         );
