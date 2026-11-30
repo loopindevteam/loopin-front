@@ -7,6 +7,54 @@ import {
 import { PLAN_UPGRADE_REQUIRED_COPY } from '../planCopy';
 
 describe('handlePlanLimitMutationError', () => {
+    it('ignores a 409 or 403 whose back code is not a plan code', () => {
+        const conflict = new ApiDomainError({
+            code: 'CONFLICT',
+            message: 'Los datos cambiaron.',
+            status: 409,
+            apiCode: 'CONFLICT',
+        });
+        const forbidden = new ApiDomainError({
+            code: 'FORBIDDEN',
+            message: 'No tenés permisos.',
+            status: 403,
+            apiCode: 'FORBIDDEN',
+        });
+
+        expect(isPlanLimitMutationError(conflict)).toBe(false);
+        expect(isPlanLimitMutationError(forbidden)).toBe(false);
+    });
+
+    it('uses the limit reported by the back in params', () => {
+        const message = resolvePlanLimitMutationMessage(
+            new ApiDomainError({
+                code: 'PLAN_LIMIT_REACHED',
+                message: 'Alcanzaste el límite de tu plan.',
+                status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
+                params: { limite_codigo: 'cupones_puntos_activos_max', limite_valor: 3 },
+            }),
+            'producto'
+        );
+
+        expect(message).toContain('Cupones de puntos');
+    });
+
+    it('keeps the context label when params has an unknown limit', () => {
+        const message = resolvePlanLimitMutationMessage(
+            new ApiDomainError({
+                code: 'PLAN_LIMIT_REACHED',
+                message: 'Alcanzaste el límite de tu plan.',
+                status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
+                params: { limite_codigo: 'otro_limite' },
+            }),
+            'venta'
+        );
+
+        expect(message).toContain('Ventas por mes');
+    });
+
     it('detects plan limit errors', () => {
         expect(
             isPlanLimitMutationError(

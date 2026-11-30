@@ -265,15 +265,28 @@ export function withSupportCode(message: string, requestId: string | null | unde
 }
 
 /**
+ * Un 401 sin código o con `UNAUTHENTICATED` es el token vencido o inválido.
+ * Los 401 con código propio (`RECENT_LOGIN_REQUIRED`) traen su mensaje.
+ */
+function isSessionExpired(errorData: ApiErrorBody, status: number): boolean {
+    if (status !== 401) return false;
+    const code = readApiErrorInfo(errorData).code;
+    return code === null || code === 'UNAUTHENTICATED';
+}
+
+/**
  * Mensaje para el usuario de una respuesta de error: el `detail` de Problem
  * Details (con el código para soporte si es un error interno) o, en la forma
  * anterior, el `detail` de texto, `detail.mensaje` o el resumen de un 422.
+ * Un 401 de sesión siempre se explica como sesión vencida.
  */
 export function resolveApiDetailMessage(
     errorData: ApiErrorBody,
     status: number,
     fallback?: string
 ): string {
+    if (isSessionExpired(errorData, status)) return messageForHttpStatus(401);
+
     const defaultFallback = fallback ?? messageForHttpStatus(status);
 
     if (isApiProblem(errorData)) {

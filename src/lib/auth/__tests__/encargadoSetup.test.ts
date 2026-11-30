@@ -50,6 +50,14 @@ describe('isEncargadoDashboardNotReadyError', () => {
         const error = new ApiHttpError('Not found', 404, { detail: 'Cupón no encontrado' });
         expect(isEncargadoDashboardNotReadyError(error)).toBe(false);
     });
+
+    it('decides by the back code, without depending on the text', () => {
+        const pending = new ApiHttpError('Terminá de registrar tu comercio.', 404, { type: 'urn:loopin:error:x', title: 't', status: 404, code: 'ENCARGADO_SETUP_PENDING', detail: 'Terminá de registrar tu comercio.' });
+        const other = new ApiHttpError('Encargado no encontrado', 404, { type: 'urn:loopin:error:x', title: 't', status: 404, code: 'USER_NOT_REGISTERED', detail: 'Encargado no encontrado' });
+
+        expect(isEncargadoDashboardNotReadyError(pending)).toBe(true);
+        expect(isEncargadoDashboardNotReadyError(other)).toBe(false);
+    });
 });
 
 describe('isEncargadoBusinessAlreadyExistsError', () => {
@@ -59,6 +67,34 @@ describe('isEncargadoBusinessAlreadyExistsError', () => {
             message: 'El encargado ya tiene un negocio asignado',
             status: 400,
             detail: 'El encargado ya tiene un negocio asignado',
+        });
+        expect(isEncargadoBusinessAlreadyExistsError(error)).toBe(true);
+    });
+
+    it('decides by the back code when the action sends one', () => {
+        const exists = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'Tu cuenta ya tiene un comercio registrado.',
+            status: 400,
+            apiCode: 'BUSINESS_ALREADY_EXISTS',
+        });
+        const otherError = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'El negocio existente no se puede editar.',
+            status: 400,
+            apiCode: 'INVALID_ADDRESS',
+        });
+
+        expect(isEncargadoBusinessAlreadyExistsError(exists)).toBe(true);
+        expect(isEncargadoBusinessAlreadyExistsError(otherError)).toBe(false);
+    });
+
+    it('falls back to the text when the back only sends the generic code', () => {
+        const error = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'El encargado ya tiene un negocio asignado',
+            status: 400,
+            apiCode: 'BAD_REQUEST',
         });
         expect(isEncargadoBusinessAlreadyExistsError(error)).toBe(true);
     });

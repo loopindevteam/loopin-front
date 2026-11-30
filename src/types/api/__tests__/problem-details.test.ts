@@ -143,6 +143,31 @@ describe('Problem Details parsing', () => {
         expect(isApiErrorCode('PLAN_LIMIT_REACHED')).toBe(true);
         expect(isApiErrorCode('NO_EXISTE')).toBe(false);
     });
+
+    it('explains a session 401 as an expired session, in every shape', () => {
+        const expired = 'Tu sesión venció. Iniciá sesión de nuevo.';
+        const bodies: ApiErrorBody[] = [
+            problem({ code: 'UNAUTHENTICATED', status: 401, detail: 'Token inválido' }),
+            { detail: 'Token invalido o expirado' },
+            {},
+        ];
+
+        for (const body of bodies) {
+            expect(resolveApiDetailMessage(body, 401, 'Fallback del formulario')).toBe(expired);
+        }
+    });
+
+    it('keeps the message of a 401 with its own code', () => {
+        const body = problem({
+            code: 'RECENT_LOGIN_REQUIRED',
+            status: 401,
+            detail: 'Por seguridad, volvé a iniciar sesión para reactivar tu cuenta.',
+        });
+
+        expect(resolveApiDetailMessage(body, 401)).toBe(
+            'Por seguridad, volvé a iniciar sesión para reactivar tu cuenta.'
+        );
+    });
 });
 
 describe('toApiDomainError with Problem Details', () => {

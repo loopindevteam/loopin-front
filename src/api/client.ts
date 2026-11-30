@@ -2,9 +2,7 @@ import { auth } from '@/auth/firebase';
 import { logger } from '@/utils/logger';
 import {
     ApiHttpError,
-    getApiErrorCode,
     isApiHttpError,
-    messageForHttpStatus,
     resolveApiDetailMessage,
     type ApiErrorBody,
 } from '@/types/api-error';
@@ -14,18 +12,6 @@ import { clearServerSession } from '@/lib/auth/syncServerSession';
 const URI_API = process.env.NEXT_PUBLIC_API_BASE_URL || '';
 
 function throwApiHttpError(response: Response, errorData: ApiErrorBody): never {
-    if (response.status === 401) {
-        // El 401 genérico del token se muestra como sesión vencida. Los 401 con
-        // código propio (p. ej. RECENT_LOGIN_REQUIRED) traen su mensaje.
-        const code = getApiErrorCode(errorData);
-        const hasOwnMessage = code !== null && code !== 'UNAUTHENTICATED';
-        throw new ApiHttpError(
-            hasOwnMessage ? resolveApiDetailMessage(errorData, 401) : messageForHttpStatus(401),
-            401,
-            errorData
-        );
-    }
-
     throw new ApiHttpError(
         resolveApiDetailMessage(errorData, response.status),
         response.status,
@@ -105,7 +91,9 @@ export class ApiClient {
             if (!response.ok) {
                 const errorData = await readErrorBody(response);
 
-                if (response.status === 401) {
+                // Sin token (sin usuario o con el refresh caído) el 401 no dice
+                // nada de la sesión del server: no se la borra.
+                if (response.status === 401 && token) {
                     await clearServerSession();
                 }
                 throwApiHttpError(response, errorData);
@@ -153,7 +141,9 @@ export class ApiClient {
             if (!response.ok) {
                 const errorData = await readErrorBody(response);
 
-                if (response.status === 401) {
+                // Sin token (sin usuario o con el refresh caído) el 401 no dice
+                // nada de la sesión del server: no se la borra.
+                if (response.status === 401 && token) {
                     await clearServerSession();
                 }
                 throwApiHttpError(response, errorData);

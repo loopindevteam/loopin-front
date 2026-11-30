@@ -12,31 +12,10 @@ import {
     findStaffLimitUsage,
     isStaffMemberSelf,
     resolveStaffLimitGate,
+    resolveStaffStatusError,
     STAFF_LIST_COPY,
 } from '@/lib/business/staff';
-import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
-import { ApiDomainError } from '@/types/api/domain-error';
 import type { BusinessStaffMember } from '@/types/domain/staff';
-
-function resolveStatusError(error: unknown, activating: boolean): string {
-    if (error instanceof ApiDomainError) {
-        if (error.status === 502 || error.status === 503) {
-            return STAFF_LIST_COPY.syncRetry;
-        }
-        if (error.status === 409) {
-            if (activating) {
-                return (
-                    resolvePlanLimitMutationMessage(error, 'staff') ??
-                    error.message
-                );
-            }
-            return error.message || STAFF_LIST_COPY.lastEncargado;
-        }
-        return error.message;
-    }
-    if (error instanceof Error) return error.message;
-    return 'No se pudo actualizar el usuario';
-}
 
 export function useStaffListFlow() {
     const listQuery = useStaffList(true);
@@ -104,7 +83,7 @@ export function useStaffListFlow() {
                 );
                 await refreshCompliance?.();
             } catch (error) {
-                toast.error(resolveStatusError(error, usu_activo));
+                toast.error(resolveStaffStatusError(error, usu_activo));
             } finally {
                 setPendingId(null);
             }

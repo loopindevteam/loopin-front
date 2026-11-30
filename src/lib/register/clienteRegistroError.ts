@@ -1,6 +1,5 @@
 import {
     getApiErrorCode,
-    messageForHttpStatus,
     readApiErrorInfo,
     resolveApiDetailMessage,
     type ApiErrorBody,
@@ -57,11 +56,7 @@ export function classifyClienteRegistroFailure(
 ): ClienteRegistroFailure {
     const data = body ?? {};
     const code = getApiErrorCode(data);
-    // El 401 genérico del token se explica como sesión vencida.
-    const message =
-        status === 401 && (code === null || code === 'UNAUTHENTICATED')
-            ? messageForHttpStatus(401)
-            : resolveApiDetailMessage(data, status, CLIENTE_REGISTRO_FALLBACK);
+    const message = resolveApiDetailMessage(data, status, CLIENTE_REGISTRO_FALLBACK);
 
     switch (code) {
         case 'DNI_ALREADY_REGISTERED':
