@@ -1377,15 +1377,6 @@ module.exports = {
   max-width: none;
 }
 
-/* Landing: shell RSC visible until client GSAP layer mounts */
-html.landing-client-active .landing-static-shell {
-  display: none;
-}
-
-html:not(.landing-client-active) .landing-static-shell + * {
-  display: none;
-}
-
 /* Custom GSAP cursor (desktop / fine pointer only) */
 .loopin-custom-cursor {
   display: none;
