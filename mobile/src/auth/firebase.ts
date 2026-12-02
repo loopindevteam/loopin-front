@@ -1,11 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import {
-  getReactNativePersistence,
-  initializeAuth,
-  type Auth,
-} from '@firebase/auth';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Auth } from 'firebase/auth';
 import { env } from '@/config/env';
+import { createFirebaseAuth } from './firebaseAuth';
 
 let authInstance: Auth | null = null;
 
@@ -52,13 +48,11 @@ export function getFirebaseAuth(): Auth {
   if (authInstance) return authInstance;
 
   const app = getFirebaseApp();
-
-  // `initializeAuth` (no `getAuth`) para que la sesión persista entre
-  // reinicios de la app vía AsyncStorage — con `getAuth` a secas, Firebase
-  // Auth queda en memoria únicamente en React Native y se pierde la sesión
-  // cada vez que se cierra la app.
-  authInstance = initializeAuth(app, {
-    persistence: getReactNativePersistence(AsyncStorage),
-  });
+  authInstance = createFirebaseAuth(app);
   return authInstance;
+}
+
+/** @internal Test hook — reset singleton between unit tests. */
+export function resetFirebaseAuthForTests() {
+  authInstance = null;
 }

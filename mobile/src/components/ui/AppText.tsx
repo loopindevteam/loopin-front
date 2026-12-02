@@ -1,9 +1,11 @@
 import type { PropsWithChildren } from 'react';
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 import { colors, typography } from '@/theme/tokens';
 
+export type AppTextVariant = keyof typeof typography;
+
 type AppTextProps = PropsWithChildren<TextProps> & {
-  variant?: 'title' | 'subtitle' | 'body' | 'bodyMedium' | 'caption';
+  variant?: AppTextVariant;
   muted?: boolean;
 };
 
@@ -19,7 +21,7 @@ export function AppText({
       {...props}
       style={[
         styles.base,
-        typography[variant],
+        typography[variant] as TextStyle,
         muted ? styles.muted : null,
         style,
       ]}

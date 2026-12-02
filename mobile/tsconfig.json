@@ -13,17 +13,22 @@
       "@loopin/api-contracts": [
         "../packages/api-contracts/src/index.ts"
       ],
+      "@loopin/app-constants": [
+        "../packages/app-constants/src/index.ts"
+      ],
       "@loopin/auth-core": [
         "../packages/auth-core/src/index.ts"
       ],
-      "@loopin/design-tokens": [
+      "@joapozzo/design-tokens": [
         "../packages/design-tokens/src/index.ts"
       ],
       "@loopin/query-core": [
         "../packages/query-core/src/index.ts"
+      ],
+      "zod": [
+        "node_modules/zod"
       ]
-    },
-    "jsx": "react-jsx"
+    }
   },
   "include": [
     "app/**/*.ts",
