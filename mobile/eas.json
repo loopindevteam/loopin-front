@@ -1,61 +1,33 @@
 {
   "cli": {
-    "version": ">= 13.0.0",
-    "appVersionSource": "local"
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://fabulous-clarity-testing.up.railway.app",
-        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDjRzxjSsoOQgyghy2wCn0cufksaw4nVG8",
-        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "testloopinservices.firebaseapp.com",
-        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "testloopinservices",
-        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "testloopinservices.firebasestorage.app",
-        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "631866053733",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:631866053733:web:4a6d6e90934040fd95a28c"
+        "APP_VARIANT": "development"
+      },
+      "ios": {
+        "simulator": false
       }
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://fabulous-clarity-testing.up.railway.app",
-        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDjRzxjSsoOQgyghy2wCn0cufksaw4nVG8",
-        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "testloopinservices.firebaseapp.com",
-        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "testloopinservices",
-        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "testloopinservices.firebasestorage.app",
-        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "631866053733",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:631866053733:web:4a6d6e90934040fd95a28c"
+        "APP_VARIANT": "preview"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "TODO: URL del backend de PRODUCCIÓN (no la de testing/Railway) — completar antes de armar el primer build de producción",
-        "EXPO_PUBLIC_FIREBASE_API_KEY": "TODO: credenciales del proyecto Firebase de PRODUCCIÓN, con com.loopin.app ya registrado como app iOS/Android",
-        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "TODO",
-        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "TODO",
-        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "TODO",
-        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "TODO",
-        "EXPO_PUBLIC_FIREBASE_APP_ID": "TODO"
+        "APP_VARIANT": "production"
       }
     }
   },
   "submit": {
-    "production": {
-      "ios": {
-        "appleId": "TODO: completar con el Apple ID de la cuenta de developer",
-        "ascAppId": "TODO: completar con el App Store Connect App ID",
-        "appleTeamId": "TODO: completar con el Team ID de Apple Developer"
-      },
-      "android": {
-        "serviceAccountKeyPath": "./google-service-account.json",
-        "track": "internal"
-      }
-    }
+    "production": {}
   }
 }

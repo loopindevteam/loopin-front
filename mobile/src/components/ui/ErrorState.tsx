@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
-import { spacing } from '@/theme/tokens';
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { Card } from './Card';
+import { Stack } from './Stack';
 
 type ErrorStateProps = {
   title?: string;
@@ -17,22 +17,16 @@ export function ErrorState({
   onAction,
 }: ErrorStateProps) {
   return (
-    <View style={styles.root}>
-      <AppText variant="subtitle">{title}</AppText>
-      <AppText muted>{message}</AppText>
-      {actionLabel && onAction ? (
-        <Button variant="secondary" onPress={() => void onAction()}>
-          {actionLabel}
-        </Button>
-      ) : null}
-    </View>
+    <Card elevated>
+      <Stack gap="lg">
+        <AppText variant="subtitle">{title}</AppText>
+        <AppText muted>{message}</AppText>
+        {actionLabel && onAction ? (
+          <Button variant="secondary" onPress={() => void onAction()}>
+            {actionLabel}
+          </Button>
+        ) : null}
+      </Stack>
+    </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: spacing.lg,
-  },
-});

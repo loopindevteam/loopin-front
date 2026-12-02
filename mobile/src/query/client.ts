@@ -7,9 +7,11 @@ export const queryClient = new QueryClient({
       retry: 2,
       refetchOnReconnect: true,
       refetchOnWindowFocus: false,
+      networkMode: 'online',
     },
     mutations: {
       retry: 0,
+      networkMode: 'online',
     },
   },
 });
