@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { duration, easing, motionDuration, stagger } from '@/theme/motion';
 import Svg, { G, Path, Rect } from 'react-native-svg';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -59,8 +58,8 @@ const LETTERS: LetterShape[] = [
   },
 ];
 
-/** Duración total del intro (~landing: 1 + 0.4 + 0.15 + 0.8 + stagger). */
-export const BRAND_INTRO_MS = 2400;
+/** The white splash stays up until this intro finishes. Keep it short. */
+export const BRAND_INTRO_MS = 1100;
 
 type AnimatedLoopinLogoProps = {
   onIntroComplete?: () => void;
@@ -95,40 +94,38 @@ export function AnimatedLoopinLogo({
   );
 
   useEffect(() => {
+    const draw = Easing.out(Easing.cubic);
     const letterTimings = letterAnims.map(({ progress }, index) =>
       Animated.timing(progress, {
         toValue: 1,
-        duration: motionDuration(duration.slow * 2),
-        delay: motionDuration(index * stagger),
-        easing: Easing.out(Easing.back(1.2)),
+        duration: 280,
+        delay: index * 30,
+        easing: draw,
         useNativeDriver: false,
       })
     );
 
     const timeline = Animated.sequence([
-      // Fase 1: dibujar infinito
       Animated.timing(dashOffset, {
         toValue: 0,
-        duration: motionDuration(duration.slow * 3),
-        easing: easing.standard,
+        duration: 520,
+        easing: draw,
         useNativeDriver: false,
       }),
       Animated.parallel([
         Animated.timing(fillOpacity, {
           toValue: 1,
-          duration: motionDuration(duration.slow),
-          easing: easing.enter,
+          duration: 180,
+          easing: draw,
           useNativeDriver: false,
         }),
         Animated.timing(strokeOpacity, {
           toValue: 0,
-          duration: motionDuration(duration.slow),
-          easing: easing.exit,
+          duration: 180,
+          easing: draw,
           useNativeDriver: false,
         }),
       ]),
-      Animated.delay(motionDuration(duration.fast)),
-      // Fase 2: letras
       Animated.parallel(letterTimings),
     ]);
 

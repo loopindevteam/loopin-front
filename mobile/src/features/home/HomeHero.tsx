@@ -5,7 +5,6 @@ import { BirthdayGiftModal } from './BirthdayGiftModal';
 import type { BirthdayCouponViewModel } from '@/features/coupons/birthdayCouponMapper';
 import { CommerceLogo } from '@/features/commerce/CommerceLogo';
 import type { CommerceListItemViewModel } from '@/features/commerce/commerceMapper';
-import { duration, easing, motionDuration, stagger } from '@/theme/motion';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 const LOGO_ITEM_WIDTH = 78;
@@ -55,7 +54,6 @@ export function HomeHero({
   onExplorePress,
 }: HomeHeroProps) {
   const marqueeX = useRef(new Animated.Value(0)).current;
-  const rowReveal = useRef(new Animated.Value(0)).current;
   const [giftOpen, setGiftOpen] = useState(false);
   const showPoints = typeof commercePoints === 'number';
   const identitySubtitle =
@@ -71,16 +69,6 @@ export function HomeHero({
     [visibleCommerces]
   );
   const loopWidth = visibleCommerces.length * STEP;
-
-  useEffect(() => {
-    Animated.timing(rowReveal, {
-      toValue: 1,
-      duration: motionDuration(duration.slow),
-      delay: motionDuration(stagger),
-      easing: easing.enter,
-      useNativeDriver: true,
-    }).start();
-  }, [rowReveal]);
 
   useEffect(() => {
     if (visibleCommerces.length <= 1) {
@@ -138,16 +126,7 @@ export function HomeHero({
           </Inline>
         }
         expandedContent={
-          <Animated.View
-            style={{
-              opacity: rowReveal,
-              transform: [
-                {
-                  translateY: rowReveal.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }),
-                },
-              ],
-            }}
-          >
+          <View>
             <Pressable
               accessibilityRole="button"
               onPress={onExplorePress}
@@ -183,7 +162,7 @@ export function HomeHero({
                 })}
               </Animated.View>
             </View>
-          </Animated.View>
+          </View>
         }
       />
 
@@ -234,6 +213,8 @@ const styles = StyleSheet.create({
   },
   explorePillText: { color: colors.surface, fontWeight: '600' },
   marqueeClip: {
+    height: 72,
+    justifyContent: 'center',
     overflow: 'hidden',
     width: '100%',
   },
