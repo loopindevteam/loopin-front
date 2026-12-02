@@ -39,7 +39,8 @@ export function CommerceLogo({
 
   const showImage = Boolean(logoUrl) && !imageError;
   const borderWidth = 3;
-  const innerSize = size - borderWidth * 2;
+  const inset = showImage ? 4 : 0;
+  const innerSize = size - borderWidth * 2 - inset * 2;
 
   return (
     <View
@@ -52,7 +53,7 @@ export function CommerceLogo({
           borderWidth,
           backgroundColor: showImage ? colors.surface : 'transparent',
           borderColor: selected ? '#FFCF5C' : 'transparent',
-          padding: showImage ? 4 : 0,
+          padding: inset,
         },
         style,
       ]}
@@ -63,7 +64,7 @@ export function CommerceLogo({
           contentFit="contain"
           onError={() => setImageError(true)}
           source={{ uri: logoUrl! }}
-          style={styles.image}
+          style={{ width: innerSize, height: innerSize }}
           transition={140}
         />
       ) : (
@@ -85,9 +86,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  image: {
-    height: '100%',
-    width: '100%',
   },
 });

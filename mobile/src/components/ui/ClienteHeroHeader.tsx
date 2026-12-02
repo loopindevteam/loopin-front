@@ -6,7 +6,6 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetworkStatus } from '@/network';
-import { duration, easing, motionDuration } from '@/theme/motion';
 import { colors, gradients, radius, resolveBrandColor, spacing } from '@/theme/tokens';
 import { AnimatedCountText } from './AnimatedCountText';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -102,22 +101,14 @@ export function ClienteHeroHeader({
   const [topRowHeight, setTopRowHeight] = useState(COMPACT_TOP_ROW_MIN);
   const [eyebrowHeight, setEyebrowHeight] = useState(hasEyebrow ? 17 : 0);
   const [subtitleHeight, setSubtitleHeight] = useState(hasSubtitle ? 17 : 0);
-  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 108 : 0);
+  // Tall enough for the home logo row on the first frame. A short guess gets
+  // clipped by overflow:hidden and then locked, so the logos stay cut off.
+  const [expandedBlockHeight, setExpandedBlockHeight] = useState(hasExpanded ? 200 : 0);
   const topRowLocked = useRef(false);
   const eyebrowLocked = useRef(false);
   const subtitleLocked = useRef(false);
   const expandedPeakHeight = useRef(0);
   const [expandedInteractive, setExpandedInteractive] = useState(true);
-  const mountReveal = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(mountReveal, {
-      toValue: 1,
-      duration: motionDuration(duration.slow),
-      easing: easing.enter,
-      useNativeDriver: true,
-    }).start();
-  }, [mountReveal]);
 
   const supportingCollapse =
     (hasEyebrow ? eyebrowHeight + SUPPORTING_GAP : 0) +
@@ -218,19 +209,7 @@ export function ClienteHeroHeader({
           { maxHeight: bodyMaxHeight, paddingBottom: bodyPaddingBottom },
         ]}
       >
-       <Animated.View
-        style={{
-          opacity: mountReveal,
-          transform: [
-            {
-              translateY: mountReveal.interpolate({
-                inputRange: [0, 1],
-                outputRange: [16, 0],
-              }),
-            },
-          ],
-        }}
-       >
+       <View>
         <View
           onLayout={(event) => {
             if (topRowLocked.current) return;
@@ -424,7 +403,7 @@ export function ClienteHeroHeader({
             {expandedContent}
           </Animated.View>
         ) : null}
-       </Animated.View>
+       </View>
        </Animated.View>
     </Animated.View>
     </View>
