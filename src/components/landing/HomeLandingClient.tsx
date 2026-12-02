@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+import EmprendeBanner from "@/components/landing/EmprendeBanner";
 import QueEsLoopin from "@/components/landing/QueEsLoopin";
 import LoyaltySection from "@/components/landing/LoyaltySection";
 import VisualComparisonSection from "@/components/landing/VisualComparisonSection";
@@ -18,13 +19,11 @@ import { useModal } from "@/components/landing/hooks/useModal";
 import WhatsAppFloat from "@/components/landing/ButtonWhp";
 import SmoothScrollProvider from "@/components/landing/SmootScrollProvider";
 import CustomCursor from "@/components/landing/CustomCursor";
-import { useEffect } from "react";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 import type { BillingPlan } from "@/types/domain/billing";
 
 /**
- * Capa interactiva de la landing (GSAP + Lenis + ScrollTrigger).
- * Se monta sobre el shell RSC y lo oculta al hidratar.
+ * Landing interactiva (GSAP + Lenis + ScrollTrigger).
  */
 export default function HomeLandingClient({
     plans,
@@ -34,14 +33,6 @@ export default function HomeLandingClient({
     const { isOpen, closeModal } = useModal();
     const isHydrated = useIsHydrated();
 
-    useEffect(() => {
-        if (!isHydrated) return;
-        document.documentElement.classList.add("landing-client-active");
-        return () => {
-            document.documentElement.classList.remove("landing-client-active");
-        };
-    }, [isHydrated]);
-
     if (!isHydrated) return null;
 
     return (
@@ -50,6 +41,7 @@ export default function HomeLandingClient({
                 <Animated />
                 <Navbar />
                 <Hero />
+                <EmprendeBanner />
                 <QueEsLoopin />
                 <LoyaltySection />
                 <VisualComparisonSection />

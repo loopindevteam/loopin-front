@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import HomeLandingShell from '@/components/landing/HomeLandingShell';
 import HomeLandingClient from '@/components/landing/HomeLandingClient';
 import { getLandingPlans } from '@/lib/server/queries/landing-plans';
 import { LANDING_PLANS_FALLBACK } from '@/lib/landing/plansFallback';
@@ -32,13 +31,10 @@ export default function Home() {
     const plansPromise = getLandingPlans();
 
     return (
-        <>
-            <HomeLandingShell />
-            <Suspense
-                fallback={<HomeLandingClient plans={LANDING_PLANS_FALLBACK} />}
-            >
-                <LandingPlansBridge plansPromise={plansPromise} />
-            </Suspense>
-        </>
+        <Suspense
+            fallback={<HomeLandingClient plans={LANDING_PLANS_FALLBACK} />}
+        >
+            <LandingPlansBridge plansPromise={plansPromise} />
+        </Suspense>
     );
 }
