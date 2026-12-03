@@ -5,9 +5,11 @@ import { Repeat, BarChart3, TrendingUp } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
     scrollRevealStart,
+    shouldDeferReveal,
     SCROLL_REVEAL,
 } from "./hooks/scrollReveal";
 
@@ -152,13 +154,15 @@ const Beneficios = () => {
     const benefitRowRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
-            gsap.set([headerTitleRef.current, headerParagraphRef.current], {
-                opacity: 0,
-                y: 20
-            });
+            if (shouldDeferReveal(sectionRef.current)) {
+                gsap.set([headerTitleRef.current, headerParagraphRef.current], {
+                    opacity: 0,
+                    y: 20
+                });
+            }
 
             const headerTimeline = gsap.timeline({
                 scrollTrigger: onceInViewTrigger(sectionRef.current),
@@ -184,19 +188,21 @@ const Beneficios = () => {
                 const visualCell = rowRef.querySelector('.benefit-visual') as HTMLElement;
                 const textCell = rowRef.querySelector('.benefit-text') as HTMLElement;
 
-                if (visualCell) {
-                    gsap.set(visualCell, {
-                        x: index % 2 === 0 ? -50 : 50,
-                        opacity: 0,
-                        scale: 0.95
-                    });
-                }
+                if (shouldDeferReveal(rowRef)) {
+                    if (visualCell) {
+                        gsap.set(visualCell, {
+                            x: index % 2 === 0 ? -50 : 50,
+                            opacity: 0,
+                            scale: 0.95
+                        });
+                    }
 
-                if (textCell) {
-                    gsap.set(textCell, {
-                        x: index % 2 === 0 ? 50 : -50,
-                        opacity: 0
-                    });
+                    if (textCell) {
+                        gsap.set(textCell, {
+                            x: index % 2 === 0 ? 50 : -50,
+                            opacity: 0
+                        });
+                    }
                 }
 
                 const rowTimeline = gsap.timeline({

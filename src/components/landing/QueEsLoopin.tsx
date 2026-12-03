@@ -11,8 +11,10 @@ import {
     YoutubeEmbedPlayer,
 } from "@/components/media/YoutubeEmbedPlayer";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -36,7 +38,7 @@ export default function QueEsLoopin() {
 
     useEffect(() => {
         if (!sectionRef.current) return;
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
             const targets = [
@@ -46,7 +48,9 @@ export default function QueEsLoopin() {
                 videoWrapRef.current,
             ].filter(Boolean);
 
-            gsap.set(targets, { opacity: 0, y: 24 });
+            if (shouldDeferReveal(sectionRef.current)) {
+                gsap.set(targets, { opacity: 0, y: 24 });
+            }
 
             const tl = gsap.timeline({
                 scrollTrigger: onceInViewTrigger(sectionRef.current),
@@ -108,7 +112,7 @@ export default function QueEsLoopin() {
         <section
             ref={sectionRef}
             id="que-hacemos"
-            className="relative z-10 w-full snap-start px-4 py-12 sm:px-6 sm:py-14 md:px-8 md:py-16 !min-h-0 sm:!min-h-0"
+            className="relative z-10 w-full px-4 py-12 sm:px-6 sm:py-14 md:px-8 md:py-16 !min-h-0 sm:!min-h-0"
             style={{ background: "var(--lp-gradient-brand)" }}
         >
             <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-5 text-center sm:gap-6 md:max-w-6xl md:gap-8 lg:max-w-7xl">
