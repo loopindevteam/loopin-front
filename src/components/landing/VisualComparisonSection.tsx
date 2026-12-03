@@ -6,7 +6,7 @@ import { IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FileWarning, XCircle, CheckCircle2, XCircle as XCircleIcon, LucideIcon } from "lucide-react";
-import { onceInViewTrigger, prefersReducedMotion, SCROLL_REVEAL } from "./hooks/scrollReveal";
+import { isCompactLanding, onceInViewTrigger, prefersReducedMotion, shouldDeferReveal, SCROLL_REVEAL } from "./hooks/scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,13 +42,15 @@ const VisualComparisonSection = () => {
     const featuresRef = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
-            gsap.set(titleRef.current, { opacity: 0, y: 30 });
-            gsap.set([leftCardRef.current, rightCardRef.current], { opacity: 0, y: 40 });
-            gsap.set([leftImgRef.current, rightImgRef.current], { opacity: 0, y: 120, scale: 1 });
-            gsap.set(featuresRef.current.filter(Boolean), { opacity: 0, y: 20 });
+            if (shouldDeferReveal(sectionRef.current)) {
+                gsap.set(titleRef.current, { opacity: 0, y: 30 });
+                gsap.set([leftCardRef.current, rightCardRef.current], { opacity: 0, y: 40 });
+                gsap.set([leftImgRef.current, rightImgRef.current], { opacity: 0, y: 120, scale: 1 });
+                gsap.set(featuresRef.current.filter(Boolean), { opacity: 0, y: 20 });
+            }
 
             const mainTimeline = gsap.timeline({
                 scrollTrigger: onceInViewTrigger(sectionRef.current),
@@ -105,7 +107,7 @@ const VisualComparisonSection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-transparent pt-8 md:pt-12 pb-16 md:pb-24 px-4 overflow-hidden min-h-screen snap-start relative">
+        <section ref={sectionRef} className="w-full bg-transparent pt-8 md:pt-12 pb-16 md:pb-24 px-4 overflow-hidden min-h-0 md:min-h-screen relative">
             {/* eslint-disable-next-line no-restricted-syntax -- brillo decorativo: la escala de blur termina en blur-3xl (64px) y este se vería más nítido */}
             <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-[var(--violet)]/5 blur-[120px] rounded-full pointer-events-none z-0" />
             <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center">

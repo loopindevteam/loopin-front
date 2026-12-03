@@ -1,7 +1,7 @@
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
     return (
       <div
-        className="w-full min-h-screen overflow-x-hidden snap-y snap-mandatory"
+        className="w-full min-h-screen overflow-x-hidden"
         style={{
           '--background': '#ffffff',
           '--white': '#f9f9f9',

@@ -6,8 +6,10 @@ import { fixedSizePx, IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -35,23 +37,25 @@ const LoyaltySection = () => {
     useEffect(() => {
         const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
-            if (titleRef.current) {
-                gsap.set(titleRef.current, { opacity: 0, y: 24 });
-            }
-            if (bridgeRef.current) {
-                gsap.set(bridgeRef.current, { opacity: 0, y: 18 });
-            }
-            if (!isDesktop && sliderRef.current) {
-                gsap.set(sliderRef.current, { opacity: 0, y: 18 });
-            }
-            if (isDesktop) {
-                gsap.set(logosRef.current.filter(Boolean), {
-                    opacity: 0,
-                    scale: 0.5,
-                });
+            if (shouldDeferReveal(sectionRef.current)) {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, { opacity: 0, y: 24 });
+                }
+                if (bridgeRef.current) {
+                    gsap.set(bridgeRef.current, { opacity: 0, y: 18 });
+                }
+                if (!isDesktop && sliderRef.current) {
+                    gsap.set(sliderRef.current, { opacity: 0, y: 18 });
+                }
+                if (isDesktop) {
+                    gsap.set(logosRef.current.filter(Boolean), {
+                        opacity: 0,
+                        scale: 0.5,
+                    });
+                }
             }
 
             const tl = gsap.timeline({
@@ -123,7 +127,7 @@ const LoyaltySection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-transparent pt-12 md:pt-16 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
+        <section ref={sectionRef} className="w-full bg-transparent pt-12 md:pt-16 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen flex flex-col">
 
             {/* --- Main Block: Authority --- */}
             <div className="relative w-full max-w-7xl mx-auto h-auto md:flex-1 flex flex-col justify-center items-center px-4 py-8 md:py-0">

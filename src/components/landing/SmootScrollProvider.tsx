@@ -25,7 +25,9 @@ export default function SmoothScrollProvider({
     children,
 }: SmoothScrollProviderProps) {
     useEffect(() => {
-        if (prefersReducedMotion()) {
+        const finePointer = window.matchMedia("(pointer: fine)").matches;
+        const desktop = window.matchMedia("(min-width: 768px)").matches;
+        if (prefersReducedMotion() || !finePointer || !desktop) {
             return;
         }
 
@@ -44,9 +46,11 @@ export default function SmoothScrollProvider({
 
         gsap.ticker.add(onTick);
         gsap.ticker.lagSmoothing(0);
+        ScrollTrigger.refresh();
 
         return () => {
             gsap.ticker.remove(onTick);
+            gsap.ticker.lagSmoothing(500, 33);
             if (window.__loopinLenis === lenis) {
                 delete window.__loopinLenis;
             }

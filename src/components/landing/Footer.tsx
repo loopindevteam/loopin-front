@@ -8,7 +8,9 @@ import { FaTiktok } from "react-icons/fa";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+    isCompactLanding,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -40,7 +42,7 @@ const Footer = () => {
     const iconRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
     useEffect(() => {
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
         if (!footerRef.current) return;
 
         const ctx = gsap.context(() => {
@@ -51,9 +53,11 @@ const Footer = () => {
             const icons = iconRefs.current.filter(Boolean) as HTMLAnchorElement[];
 
             const blocks = [logo, text, iconsWrap, bottom].filter(Boolean);
-            gsap.set(blocks, { opacity: 0, y: 22 });
-            if (icons.length > 0) {
-                gsap.set(icons, { opacity: 0, y: 14, scale: 0.9 });
+            if (shouldDeferReveal(footerRef.current, FOOTER_START)) {
+                gsap.set(blocks, { opacity: 0, y: 22 });
+                if (icons.length > 0) {
+                    gsap.set(icons, { opacity: 0, y: 14, scale: 0.9 });
+                }
             }
 
             const tl = gsap.timeline({
