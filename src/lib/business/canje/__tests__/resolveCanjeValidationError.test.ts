@@ -37,6 +37,55 @@ describe('resolveCanjeValidationError', () => {
         ).toBe('El cliente se encuentra dado de baja');
     });
 
+    it('shows the coupon reason when the other validation only says not found', () => {
+        const yaCanjeado = new ApiDomainError({
+            code: 'CONFLICT',
+            status: 409,
+            message: 'Este cupón ya se canjeó.',
+            apiCode: 'COUPON_ALREADY_REDEEMED',
+        });
+        const promoNoEncontrada = new ApiDomainError({
+            code: 'NOT_FOUND',
+            status: 404,
+            message: 'No encontramos esa promoción en tu sucursal.',
+            apiCode: 'PROMO_NOT_FOUND',
+        });
+
+        expect(resolveCanjeValidationError(yaCanjeado, promoNoEncontrada)).toBe(
+            'Este cupón ya se canjeó.'
+        );
+    });
+
+    it('treats both typed not-found codes as an unknown code', () => {
+        const cupon = new ApiDomainError({
+            code: 'NOT_FOUND',
+            status: 404,
+            message: 'No encontramos ese código para el DNI ingresado.',
+            apiCode: 'COUPON_NOT_FOUND',
+        });
+        const promo = new ApiDomainError({
+            code: 'NOT_FOUND',
+            status: 404,
+            message: 'No encontramos esa promoción en tu sucursal.',
+            apiCode: 'PROMO_NOT_FOUND',
+        });
+
+        expect(resolveCanjeValidationError(cupon, promo)).toBe(CANJE_CODIGO_NO_ENCONTRADO);
+    });
+
+    it('shows the DNI message when the client does not exist (404 with its own code)', () => {
+        const dni = new ApiDomainError({
+            code: 'NOT_FOUND',
+            status: 404,
+            message: 'No hay ningún cliente registrado con ese DNI.',
+            apiCode: 'CLIENT_NOT_FOUND',
+        });
+
+        expect(resolveCanjeValidationError(dni, dni)).toBe(
+            'No hay ningún cliente registrado con ese DNI.'
+        );
+    });
+
     it('reports connection problems instead of an invalid code', () => {
         expect(
             resolveCanjeValidationError(

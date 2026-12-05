@@ -14,6 +14,7 @@ import { VentaFormModalContainer } from '@/components/modals/VentaFormModal';
 import { createCompraColumns } from './VentaColumns';
 import { useToast } from '@/hooks/useToast';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
+import { resolveVentaError } from '@/lib/business/ventas/resolveVentaError';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -78,23 +79,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 throw error;
             }
 
-            const code =
-                error && typeof error === 'object'
-                    ? (error as { code?: unknown }).code
-                    : undefined;
-            let errorMessage: string;
-            if (code === 'CARD_INACTIVE') {
-                errorMessage = 'La tarjeta del cliente está inactiva en esta sucursal.';
-            } else if (code === 'USER_INACTIVE') {
-                errorMessage = 'El cliente fue dado de baja.';
-            } else {
-                errorMessage = getErrorMessage(
-                    error,
-                    'No pudimos registrar la venta. Intentá de nuevo en unos minutos.'
-                );
-            }
-
-            showToast(errorMessage, 'error', 200);
+            showToast(resolveVentaError(error).message, 'error', 200);
             throw error;
         }
     };

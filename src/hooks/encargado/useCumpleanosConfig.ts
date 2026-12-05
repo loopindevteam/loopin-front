@@ -6,6 +6,7 @@ import {
     renovarCumpleAction,
 } from '@/actions/encargado/cupones';
 import { updateProductoPhotoAction } from '@/actions/encargado/productos';
+import { isCumpleanosSinConfigurar } from '@/lib/business/promotions/isCumpleanosSinConfigurar';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { toApiDomainError } from '@/types/api/domain-error';
 import { unwrapActionResult } from '@/types/api/action-result';
@@ -25,7 +26,7 @@ export function useCumpleanosConfig(enabled = true) {
                 return response.data;
             } catch (error) {
                 const domain = toApiDomainError(error);
-                if (domain.code === 'NOT_FOUND') return null;
+                if (isCumpleanosSinConfigurar(domain)) return null;
                 throw domain;
             }
         },
