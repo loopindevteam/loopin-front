@@ -3,6 +3,7 @@ import React, { useId, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { LIMITS, maxLengthMessage } from '@/lib/validation/limits';
 import { ArrowLeft, Cake, Hash, Shuffle, Users } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
@@ -42,7 +43,10 @@ const altaSchema = z.object({
         .trim()
         .min(1, 'Ingresá una descripción')
         .max(50, 'Máximo 50 caracteres'),
-    cod_prom_tyc: z.string().max(2000, 'Máximo 2000 caracteres').optional(),
+    cod_prom_tyc: z
+        .string()
+        .max(LIMITS.promoTerms, maxLengthMessage('Los términos y condiciones', LIMITS.promoTerms))
+        .optional(),
 });
 
 type FormData = z.infer<typeof altaSchema>;

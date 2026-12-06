@@ -3,6 +3,7 @@ import React, { useId, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { LIMITS, maxLengthMessage } from '@/lib/validation/limits';
 import { ArrowLeft, Cake, Hash, RefreshCw, Shuffle } from 'lucide-react';
 import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
@@ -34,8 +35,14 @@ const renovarSchema = z.object({
         .positive('Debe ser mayor que cero')
         .max(100000, 'Máximo 100.000 usos'),
     cod_prom_nom: z.string().max(120, 'Máximo 120 caracteres').optional(),
-    cod_prom_desc: z.string().max(300, 'Máximo 300 caracteres').optional(),
-    cod_prom_tyc: z.string().max(2000, 'Máximo 2000 caracteres').optional(),
+    cod_prom_desc: z
+        .string()
+        .max(LIMITS.promoDescription, maxLengthMessage('La descripción', LIMITS.promoDescription))
+        .optional(),
+    cod_prom_tyc: z
+        .string()
+        .max(LIMITS.promoTerms, maxLengthMessage('Los términos y condiciones', LIMITS.promoTerms))
+        .optional(),
 });
 
 type FormData = z.infer<typeof renovarSchema>;

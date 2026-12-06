@@ -8,6 +8,7 @@ import { useRegister } from "@/context/RegisterContext";
 import { Step2Data } from "./useRegisterStep2Form";
 import { TERMINOS_COPY } from "@/lib/business/terminos/terminosCopy";
 import { generateUsernameFromName } from "@/lib/auth/generateUsername";
+import { normalizePhoneAr } from "@/lib/validation/phone";
 import {
     CLIENTE_REGISTRO_FALLBACK,
     classifyClienteRegistroFailure,
@@ -89,20 +90,24 @@ export function useRegisterStep2Submit(): UseRegisterStep2SubmitReturn {
             }
 
             const fechaNacimiento = new Date(formData.fechaNacimiento).toISOString().split('T')[0];
+            // El formulario guarda lo que escribió la persona (no la salida de Zod):
+            // el back mide el largo antes de sacar los espacios.
+            const nombre = formData.nombre.trim();
+            const apellido = formData.apellido.trim();
 
             const dataToSave = {
                 usuario: {
                     // El usuario no elige el username: lleva sufijo para que dos
                     // personas con el mismo nombre y apellido no choquen.
-                    usu_username: generateUsernameFromName(formData.nombre, formData.apellido),
-                    usu_cel: formData.celular,
-                    usu_dni: formData.dni,
+                    usu_username: generateUsernameFromName(nombre, apellido),
+                    usu_cel: normalizePhoneAr(formData.celular) ?? formData.celular,
+                    usu_dni: formData.dni.trim(),
                     usu_loc_id: formData.localidad,
                     tyc_version: options.tycVersion.trim(),
                 },
                 cliente: {
-                    cli_nom: formData.nombre,
-                    cli_ape: formData.apellido,
+                    cli_nom: nombre,
+                    cli_ape: apellido,
                     cli_fecha_nac: fechaNacimiento
                 }
             };

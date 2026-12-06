@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { phoneField } from '@/lib/validation/phone';
 
 export const managerRegistrationRequestSchema = z.object({
     usu_username: z.string().trim().min(1),
-    usu_cel: z.string().trim().default(''),
+    usu_cel: phoneField().default(''),
     usu_dni: z.string().trim().min(1),
     usu_loc_id: z.number().int().positive().default(9999),
     tyc_version: z.string().trim().min(1),
