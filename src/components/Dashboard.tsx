@@ -62,7 +62,8 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
                 </div>
             </div>
 
-            {(errorDates || errorHistorical) && (
+            {/* Las fechas inválidas se avisan junto al selector: reintentar no las corrige. */}
+            {((errorDates && errorDates.code !== "INVALID_DATES") || errorHistorical) && (
                 <div className="flex shrink-0 flex-col items-start justify-between gap-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 md:flex-row md:items-center">
                     <p className="text-sm font-medium text-[var(--lp-color-danger)]">
                         Hubo un problema al cargar algunos datos recientes o históricos.
@@ -70,7 +71,7 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
                     <button
                         type="button"
                         onClick={() => {
-                            if (errorDates) refetchDates();
+                            if (errorDates && errorDates.code !== "INVALID_DATES") refetchDates();
                             if (errorHistorical) refetchHistorical();
                         }}
                         className={cn(panelToolbarBtnClass("primary"), "gap-1.5")}

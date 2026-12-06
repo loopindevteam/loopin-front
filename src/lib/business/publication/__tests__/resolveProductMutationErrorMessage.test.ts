@@ -26,6 +26,19 @@ describe('resolveProductMutationErrorMessage', () => {
         ).toBe(PRODUCT_PUBLICATION_REASONS.editConflict);
     });
 
+    it('shows the reason of a coded conflict', () => {
+        expect(
+            resolveProductMutationErrorMessage(
+                new ApiDomainError({
+                    code: 'CONFLICT',
+                    message: 'El producto está en revisión. Esperá a que se resuelva para modificarlo.',
+                    status: 409,
+                    apiCode: 'PRODUCT_UNDER_REVIEW',
+                })
+            )
+        ).toBe('El producto está en revisión. Esperá a que se resuelva para modificarlo.');
+    });
+
     it('maps image content rejected by typed code', () => {
         expect(
             resolveProductMutationErrorMessage(

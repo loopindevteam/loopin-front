@@ -10,9 +10,9 @@ import {
     PRODUCT_PUBLICATION_REASONS,
     resolveCreatedProductId,
     resolveProductMutationErrorMessage,
+    shouldRefreshAfterPublishError,
 } from '@/lib/business/publication';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
-import { ApiDomainError } from '@/types/api/domain-error';
 import type { Product, CreateProductResponse } from '@/types/product';
 import type { ProductoUpdateData } from '@/hooks/useProductos';
 import type {
@@ -82,7 +82,7 @@ export function useProductoTableFlow({
                 throw publishError instanceof Error ? publishError : new Error(planLimitMessage);
             }
 
-            if (publishError instanceof ApiDomainError && publishError.status === 400) {
+            if (shouldRefreshAfterPublishError(publishError)) {
                 // Solo recovery: mutation puede haber dejado cache inconsistente.
                 void refresh();
             }

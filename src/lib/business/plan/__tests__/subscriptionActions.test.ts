@@ -2,8 +2,15 @@ import {
     canUndoPendingPlanChange,
     isSubscriptionCancellable,
     isSubscriptionSyncable,
+    planChangeErrorMessage,
     subscriptionActionErrorMessage,
+    subscriptionCheckoutErrorMessage,
 } from '../subscriptionActions';
+import {
+    SUBSCRIPTION_CHECKOUT,
+    SUBSCRIPTION_PANEL_FEEDBACK,
+    SUBSCRIPTION_PLAN_CHANGE,
+} from '../subscriptionCopy';
 import { ApiDomainError } from '@/types/api/domain-error';
 
 describe('subscriptionActions', () => {
@@ -52,5 +59,59 @@ describe('subscriptionActions', () => {
         expect(subscriptionActionErrorMessage(conflict, 'fallback')).toBe('No se puede');
         expect(subscriptionActionErrorMessage(new Error('Falló'), 'fallback')).toBe('Falló');
         expect(subscriptionActionErrorMessage('raro', 'fallback')).toBe('fallback');
+    });
+
+    it('shows what failed in Mercado Pago when the back sends the code', () => {
+        const provider = new ApiDomainError({
+            code: 'PAYMENT_PROVIDER_ERROR',
+            message: 'No pudimos cancelar la suscripción en Mercado Pago. Intentá de nuevo en unos minutos.',
+            status: 502,
+            apiCode: 'PAYMENT_PROVIDER_ERROR',
+        });
+        expect(subscriptionActionErrorMessage(provider, 'fallback')).toBe(provider.message);
+        // Un 502 con el código genérico del status es un back anterior.
+        const legacy = new ApiDomainError({
+            code: 'PAYMENT_PROVIDER_ERROR',
+            message: 'No se pudo cancelar',
+            status: 502,
+            apiCode: 'SERVICE_UNAVAILABLE',
+        });
+        expect(subscriptionActionErrorMessage(legacy, 'fallback')).toBe(
+            SUBSCRIPTION_PANEL_FEEDBACK.providerError
+        );
+    });
+
+    it('explains why a checkout was blocked instead of a generic conflict', () => {
+        const paused = new ApiDomainError({
+            code: 'CONFLICT',
+            message: 'Tenés una suscripción pausada en Mercado Pago. Cancelala antes de contratar otro plan.',
+            status: 409,
+            apiCode: 'SUBSCRIPTION_PAUSED',
+        });
+        expect(subscriptionCheckoutErrorMessage(paused)).toBe(paused.message);
+
+        const legacy = new ApiDomainError({
+            code: 'CONFLICT',
+            message: 'La sucursal ya tiene una suscripcion activa o pendiente',
+            status: 409,
+        });
+        expect(subscriptionCheckoutErrorMessage(legacy)).toBe(SUBSCRIPTION_CHECKOUT.alreadySubscribed);
+        expect(subscriptionCheckoutErrorMessage('raro')).toBe(SUBSCRIPTION_CHECKOUT.failed);
+    });
+
+    it('shows the reason of a rejected plan change', () => {
+        const notActive = new ApiDomainError({
+            code: 'CONFLICT',
+            message: 'Solo podés cambiar de plan con una suscripción activa.',
+            status: 409,
+            apiCode: 'SUBSCRIPTION_NOT_ACTIVE',
+        });
+        expect(planChangeErrorMessage(notActive)).toBe(notActive.message);
+        const legacyProvider = new ApiDomainError({
+            code: 'PAYMENT_PROVIDER_ERROR',
+            message: 'No se pudo actualizar',
+            status: 502,
+        });
+        expect(planChangeErrorMessage(legacyProvider)).toBe(SUBSCRIPTION_PLAN_CHANGE.providerError);
     });
 });

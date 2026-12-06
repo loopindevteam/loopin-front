@@ -118,15 +118,32 @@ function messageIncludes(error: ApiHttpError, value: string): boolean {
     return error.message.toLocaleLowerCase('es').includes(value);
 }
 
-/** Códigos que el back asigna por status a un error que solo traía texto. */
+/**
+ * Códigos que el back asigna por status a un error que solo traía texto
+ * (`_STATUS_DEFAULT_CODES` de `error_codes.py`, más `SERVICE_UNAVAILABLE` para el
+ * resto de los 5xx).
+ */
 const STATUS_DEFAULT_API_CODES = new Set<string>([
     'BAD_REQUEST',
-    'VALIDATION_ERROR',
+    'UNAUTHENTICATED',
     'FORBIDDEN',
     'NOT_FOUND',
+    'METHOD_NOT_ALLOWED',
     'CONFLICT',
+    'VALIDATION_ERROR',
+    'RATE_LIMITED',
+    'INTERNAL_ERROR',
     'SERVICE_UNAVAILABLE',
 ]);
+
+/**
+ * Si el error trae un código propio del catálogo. Sin código, o con el genérico de su
+ * status, viene de un back anterior y cada consumidor aplica su fallback. Se simplifica
+ * en la Fase 8 del plan de errores.
+ */
+export function hasOwnApiCode(apiCode: string | null | undefined): boolean {
+    return Boolean(apiCode) && !STATUS_DEFAULT_API_CODES.has(apiCode as string);
+}
 
 /**
  * Textos del back que todavía no mandan un código propio. Solo aplican si la
@@ -148,7 +165,7 @@ function categoryFor(error: ApiHttpError): ApiDomainErrorCode {
         ? CATEGORY_BY_API_CODE[error.apiCode as keyof typeof CATEGORY_BY_API_CODE]
         : undefined;
     if (byCode) return byCode;
-    if (!error.apiCode || STATUS_DEFAULT_API_CODES.has(error.apiCode)) {
+    if (!hasOwnApiCode(error.apiCode)) {
         const legacy = legacyCategoryFromMessage(error);
         if (legacy) return legacy;
     }

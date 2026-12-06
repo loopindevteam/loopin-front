@@ -187,6 +187,25 @@ describe('resolveAdminDecisionErrorMessage', () => {
         ).toBe(ADMIN_MODERATION_COPY.toasts.feature403);
     });
 
+    it('shows the reason of a coded conflict instead of the plan limit', () => {
+        expect(
+            resolveAdminDecisionErrorMessage(
+                new ApiDomainError({
+                    message: 'Esta solicitud ya fue revisada. Recargá la lista para ver cómo quedó.',
+                    status: 409,
+                    code: 'CONFLICT',
+                    apiCode: 'PUBLICATION_REQUEST_RESOLVED',
+                })
+            )
+        ).toBe('Esta solicitud ya fue revisada. Recargá la lista para ver cómo quedó.');
+        // Back anterior: un 409 sin código propio era el límite del plan.
+        expect(
+            resolveAdminDecisionErrorMessage(
+                new ApiDomainError({ message: 'x', status: 409, code: 'CONFLICT' })
+            )
+        ).toBe(ADMIN_MODERATION_COPY.toasts.limit409);
+    });
+
     it('falls back to domain message', () => {
         expect(
             resolveAdminDecisionErrorMessage(

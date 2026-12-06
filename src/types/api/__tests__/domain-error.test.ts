@@ -1,5 +1,5 @@
 import { ApiHttpError } from '@/types/api-error';
-import { toApiDomainError } from '@/types/api/domain-error';
+import { hasOwnApiCode, toApiDomainError } from '@/types/api/domain-error';
 import { resolvePlanUpgradeRequiredPrompt } from '@/lib/business/plan/handlePlanLimitMutationError';
 
 describe('toApiDomainError', () => {
@@ -109,5 +109,32 @@ describe('toApiDomainError', () => {
         expect(mapped.fieldErrors?.fieldErrors?.payer_email).toEqual([
             'value is not a valid email address',
         ]);
+    });
+});
+
+describe('hasOwnApiCode', () => {
+    it('is false without code or with the generic code of any status', () => {
+        for (const code of [
+            null,
+            undefined,
+            '',
+            'BAD_REQUEST',
+            'UNAUTHENTICATED',
+            'FORBIDDEN',
+            'NOT_FOUND',
+            'METHOD_NOT_ALLOWED',
+            'CONFLICT',
+            'VALIDATION_ERROR',
+            'RATE_LIMITED',
+            'INTERNAL_ERROR',
+            'SERVICE_UNAVAILABLE',
+        ]) {
+            expect(hasOwnApiCode(code)).toBe(false);
+        }
+    });
+
+    it('is true for a code of the catalog', () => {
+        expect(hasOwnApiCode('PRODUCT_UNDER_REVIEW')).toBe(true);
+        expect(hasOwnApiCode('PAYMENT_PROVIDER_ERROR')).toBe(true);
     });
 });
