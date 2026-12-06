@@ -79,7 +79,11 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 throw error;
             }
 
-            showToast(resolveVentaError(error).message, 'error', 200);
+            // Si el modal marca todo el motivo en sus campos, sin toast.
+            const resolution = resolveVentaError(error);
+            if (!resolution.fullyMarked) {
+                showToast(resolution.message, 'error', 200);
+            }
             throw error;
         }
     };

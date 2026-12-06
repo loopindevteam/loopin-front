@@ -127,10 +127,25 @@ export function useRegisterStep2Submit(): UseRegisterStep2SubmitReturn {
                     return;
                 }
 
-                toast.error(failure.message, { id: toastId, duration: 6000 });
+                if (failure.kind === "session") {
+                    toast.error(SESSION_LOST_MESSAGE, { id: toastId });
+                    callbacks.onSessionLost();
+                    return;
+                }
+
                 if (failure.kind === "field") {
-                    callbacks.onFieldError(failure.field, failure.fieldMessage);
-                } else if (failure.kind === "terms") {
+                    // Los inputs de este paso no se registran en react-hook-form: no hay
+                    // foco ni scroll al campo, que puede quedar fuera de la pantalla. Por
+                    // eso el toast sale además de marcar cada dato.
+                    toast.error(failure.message, { id: toastId, duration: 6000 });
+                    failure.fields.forEach(({ field, message }) =>
+                        callbacks.onFieldError(field, message)
+                    );
+                    return;
+                }
+
+                toast.error(failure.message, { id: toastId, duration: 6000 });
+                if (failure.kind === "terms") {
                     callbacks.onTermsRejected(failure.message);
                 }
                 return;

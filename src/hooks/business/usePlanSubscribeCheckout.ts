@@ -32,6 +32,10 @@ import {
 } from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { BillingPlan } from '@/types/domain/billing';
+import { isFullyMarked } from '@/lib/forms/applyServerErrors';
+
+/** El email del pagador es el único dato del checkout que el usuario puede corregir. */
+export const CHECKOUT_SERVER_FIELDS = { payer_email: 'payer_email' } as const;
 
 /** Flujos que pasan por el diálogo de confirmación antes de cambiar de plan. */
 type ConfirmedPlanChangeFlow =
@@ -176,7 +180,10 @@ export function usePlanSubscribeCheckout() {
                 setSelectedPlan(null);
             } catch (error) {
                 checkoutWindow?.close();
-                toast.error(subscriptionCheckoutErrorMessage(error));
+                // Si el back rechazó solo el email, el modal lo marca: sin toast.
+                if (!isFullyMarked(error, CHECKOUT_SERVER_FIELDS)) {
+                    toast.error(subscriptionCheckoutErrorMessage(error));
+                }
                 throw error;
             }
         },

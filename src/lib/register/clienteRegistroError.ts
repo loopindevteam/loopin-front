@@ -1,10 +1,11 @@
 import {
+    ApiHttpError,
     getApiErrorCode,
-    readApiErrorInfo,
     resolveApiDetailMessage,
     type ApiErrorBody,
 } from '@/types/api-error';
 import { TERMINOS_COPY } from '@/lib/business/terminos/terminosCopy';
+import { mapServerFieldErrors, type ServerFieldError } from '@/lib/forms/applyServerErrors';
 
 /** Campos del alta de cliente (paso 2 del registro y onboarding). */
 export type ClienteRegistroField =
@@ -16,8 +17,10 @@ export type ClienteRegistroField =
     | 'fechaNacimiento';
 
 export type ClienteRegistroFailure =
-    /** Un dato del formulario hay que corregirlo: el usuario sigue en la pantalla. */
-    | { kind: 'field'; field: ClienteRegistroField; fieldMessage: string; message: string }
+    /** Datos del formulario para corregir: el usuario sigue en la pantalla. */
+    | { kind: 'field'; fields: ServerFieldError<ClienteRegistroField>[]; message: string }
+    /** El back no aceptó la sesión (401): hay que volver a iniciar sesión. */
+    | { kind: 'session'; message: string }
     /** La cuenta ya terminó el alta antes: hay que iniciar sesión. */
     | { kind: 'already-registered'; message: string }
     /** Los términos cambiaron o no están disponibles: hay que volver a aceptarlos. */
@@ -27,6 +30,7 @@ export type ClienteRegistroFailure =
 export const CLIENTE_REGISTRO_FALLBACK =
     'No pudimos completar tu registro. Intentá de nuevo en unos minutos.';
 
+/** Campo del back (con o sin `usuario.`/`cliente.`) -> campo del formulario. */
 const BACKEND_FIELDS: Record<string, ClienteRegistroField> = {
     usu_dni: 'dni',
     cli_dni: 'dni',
@@ -37,18 +41,6 @@ const BACKEND_FIELDS: Record<string, ClienteRegistroField> = {
     cli_fecha_nac: 'fechaNacimiento',
 };
 
-/** Primer campo rechazado que corresponde a un dato del formulario. */
-function firstFieldIssue(
-    body: ApiErrorBody
-): { field: ClienteRegistroField; message: string } | null {
-    for (const { campo, detail } of readApiErrorInfo(body).fieldErrors) {
-        // `usuario.usu_dni` -> `usu_dni`
-        const field = BACKEND_FIELDS[campo.split('.').pop() ?? ''];
-        if (field) return { field, message: detail };
-    }
-    return null;
-}
-
 /** Traduce el rechazo de `POST /usuarios/cliente` en lo que tiene que hacer la pantalla. */
 export function classifyClienteRegistroFailure(
     status: number,
@@ -58,9 +50,17 @@ export function classifyClienteRegistroFailure(
     const code = getApiErrorCode(data);
     const message = resolveApiDetailMessage(data, status, CLIENTE_REGISTRO_FALLBACK);
 
+    if (status === 401) return { kind: 'session', message };
+
+    const fields = mapServerFieldErrors(new ApiHttpError(message, status, data), BACKEND_FIELDS);
+
     switch (code) {
         case 'DNI_ALREADY_REGISTERED':
-            return { kind: 'field', field: 'dni', fieldMessage: message, message };
+            return {
+                kind: 'field',
+                fields: fields.length > 0 ? fields : [{ field: 'dni', message }],
+                message,
+            };
         case 'USER_ALREADY_REGISTERED':
             return { kind: 'already-registered', message };
         case 'TYC_VERSION_OUTDATED':
@@ -73,10 +73,7 @@ export function classifyClienteRegistroFailure(
             break;
     }
 
-    const issue = firstFieldIssue(data);
-    if (issue) {
-        return { kind: 'field', field: issue.field, fieldMessage: issue.message, message };
-    }
+    if (fields.length > 0) return { kind: 'field', fields, message };
 
     return { kind: 'message', message };
 }

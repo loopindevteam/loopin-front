@@ -44,7 +44,12 @@ export function useEncargadoManagerSubmit() {
     const submit = async (
         formData: EncargadoManagerFormValues,
         onSuccess: () => void,
-        options?: { profileOnly?: boolean; tycVersion?: string }
+        options?: {
+            profileOnly?: boolean;
+            tycVersion?: string;
+            /** Marca en el formulario los datos que rechazó el back; `true` si marcó todos. */
+            applyFieldErrors?: (error: unknown) => boolean;
+        }
     ) => {
         setIsLoading(true);
         const toastId = toast.loading(
@@ -100,6 +105,11 @@ export function useEncargadoManagerSubmit() {
             );
             onSuccess();
         } catch (error: unknown) {
+            if (options?.applyFieldErrors?.(error)) {
+                // El formulario marca cada dato: no hace falta repetirlo en un toast.
+                toast.dismiss(toastId);
+                throw error;
+            }
             const message =
                 error instanceof Error ? error.message : 'Error al registrar encargado';
             toast.error(message, { id: toastId });
@@ -121,6 +131,8 @@ export function useEncargadoBusinessSubmit() {
         callbacks: {
             onSuccess: () => void;
             onBusinessAlreadyExists?: () => void;
+            /** Marca en el formulario los datos que rechazó el back; `true` si marcó todos. */
+            applyFieldErrors?: (error: unknown) => boolean;
         }
     ) => {
         const profile =
@@ -172,6 +184,11 @@ export function useEncargadoBusinessSubmit() {
                 toast.dismiss(toastId);
                 callbacks.onBusinessAlreadyExists?.();
                 return;
+            }
+
+            if (callbacks.applyFieldErrors?.(error)) {
+                toast.dismiss(toastId);
+                throw error;
             }
 
             const message =

@@ -167,10 +167,12 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
         } catch (error) {
             setIsConfirmandoVenta(false);
             setShowConfirmacion(false);
-            const { message, field } = resolveVentaError(error);
-            if (field) {
-                // Vuelve al formulario con el dato marcado para corregirlo.
-                setError(field, { type: 'server', message });
+            const { message, fields } = resolveVentaError(error);
+            if (fields.length > 0) {
+                // Vuelve al formulario con los datos marcados para corregirlos.
+                fields.forEach(({ field, message: fieldMessage }, index) => {
+                    setError(field, { type: 'server', message: fieldMessage }, { shouldFocus: index === 0 });
+                });
                 return;
             }
             setSubmitError(message);

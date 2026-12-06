@@ -28,6 +28,15 @@ import type { RecargarCuponPayload } from '@/components/modals/RecargarCuponModa
 import { ESTADO_OPTIONS, parseEstadoCuponEncargado } from './cuponTableConstants';
 import { CuponModalState } from './CuponTableModals';
 import type { CuponUpdatePayload } from '@/hooks/useCuponMutations';
+import type { ServerFieldMap } from '@/lib/forms/applyServerErrors';
+import {
+    marksFormField,
+    PROMOCION_ALTA_SERVER_FIELDS,
+    PROMOCION_BENEFICIO_SERVER_FIELDS,
+    PROMOCION_EDICION_SERVER_FIELDS,
+    PUNTOS_ALTA_SERVER_FIELDS,
+    RECARGA_SERVER_FIELDS,
+} from '@/lib/business/promotions/couponServerFields';
 
 export interface UseCuponTableFlowParams {
     tipoVista: 'todos' | 'promocional' | 'puntos';
@@ -156,9 +165,12 @@ export function useCuponTableFlow({
     const resolveAndToastCuponError = (
         error: unknown,
         limitContext: 'cupon_promocion' | 'cupon_puntos',
-        fallbackMessage: string
+        fallbackMessage: string,
+        /** Campos que marca el modal: si el error es de uno, no hace falta el toast. */
+        formFields: ServerFieldMap[] = []
     ): void => {
         if (openPlanUpgradeIfNeeded(error, limitContext)) return;
+        if (marksFormField(error, ...formFields)) return;
         const planLimitMessage = resolvePlanLimitMutationMessage(error, limitContext);
         showToast(planLimitMessage ?? getErrorMessage(error, fallbackMessage), 'error', 200);
     };
@@ -187,7 +199,8 @@ export function useCuponTableFlow({
             resolveAndToastCuponError(
                 submitError,
                 limitContext,
-                'Error al crear el cupón promocional'
+                'Error al crear el cupón promocional',
+                [PROMOCION_ALTA_SERVER_FIELDS, PROMOCION_BENEFICIO_SERVER_FIELDS]
             );
             throw submitError;
         }
@@ -218,7 +231,8 @@ export function useCuponTableFlow({
             resolveAndToastCuponError(
                 submitError,
                 'cupon_puntos',
-                'Error al crear el cupón de puntos'
+                'Error al crear el cupón de puntos',
+                [PUNTOS_ALTA_SERVER_FIELDS]
             );
             throw submitError;
         }
@@ -322,7 +336,8 @@ export function useCuponTableFlow({
             resolveAndToastCuponError(
                 recargaError,
                 limitContext,
-                'Error al recargar el cupón'
+                'Error al recargar el cupón',
+                [RECARGA_SERVER_FIELDS]
             );
             throw recargaError;
         }
@@ -366,7 +381,8 @@ export function useCuponTableFlow({
             resolveAndToastCuponError(
                 editError,
                 'cupon_promocion',
-                'Error al editar el cupón promocional'
+                'Error al editar el cupón promocional',
+                [PROMOCION_EDICION_SERVER_FIELDS, PROMOCION_BENEFICIO_SERVER_FIELDS]
             );
             throw editError;
         }

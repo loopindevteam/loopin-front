@@ -20,6 +20,8 @@ import {
 import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
 import { useSucEncargadoStore } from '@/stores/useSucEncargado';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+import { PUNTOS_ALTA_SERVER_FIELDS } from '@/lib/business/promotions/couponServerFields';
 
 const puntosSchema = z.object({
     cod_pun_publico: z
@@ -91,6 +93,7 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         watch,
     } = useForm<FormData>({
         resolver: zodResolver(puntosSchema),
@@ -143,6 +146,8 @@ export const CuponModalStep2Puntos: React.FC<CuponModalStep2PuntosProps> = ({
             logger.error('Error al crear cupón de puntos', error, {
                 category: 'api',
             });
+            // El flujo no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, PUNTOS_ALTA_SERVER_FIELDS);
         }
     };
 

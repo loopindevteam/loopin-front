@@ -28,6 +28,18 @@ import { useEncargadoRegisterDraft } from '@/context/EncargadoRegisterContext';
 import { clearEncargadoRegisterIntent } from '@/lib/auth/registerIntent';
 import { clearEncargadoSetupStatusCache } from '@/lib/auth/encargadoSetup';
 import { LocationPicker } from '@/components/maps/LocationPicker';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+
+/** Campos del alta de comercio que el back puede rechazar y están en pantalla. */
+const BUSINESS_SERVER_FIELDS = {
+    neg_nom: 'negocio.neg_nom',
+    suc_nom: 'sucursal.suc_nom',
+    suc_dir: 'sucursal.suc_dir',
+    // La ubicación se corrige desde la dirección y el pin del mismo campo.
+    suc_lat: 'sucursal.suc_dir',
+    suc_lng: 'sucursal.suc_dir',
+    suc_cel: 'sucursal.suc_cel',
+} as const;
 
 export function EncargadoRegisterStep3Container() {
     const { goToLogin } = useEncargadoRegisterNavigation();
@@ -167,6 +179,8 @@ export function EncargadoRegisterStep3Container() {
             onBusinessAlreadyExists: () => {
                 setShowBusinessExistsModal(true);
             },
+            applyFieldErrors: (error) =>
+                applyServerErrors(error, form.setError, BUSINESS_SERVER_FIELDS),
         });
     });
 

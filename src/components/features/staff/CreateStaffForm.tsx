@@ -18,8 +18,10 @@ import StaffRoleSelector from './StaffRoleSelector';
 import {
     STAFF_FORM,
     generateStaffPassword,
+    STAFF_SERVER_FIELDS,
     type StaffLimitGate,
 } from '@/lib/business/staff';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
 import { useCreateStaffForm } from '@/hooks/staff/useCreateStaffForm';
 import type { StaffFormValues } from '@/lib/business/staff';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
@@ -59,7 +61,12 @@ export default function CreateStaffForm({
     return (
         <form
             onSubmit={form.handleSubmit(async (values) => {
-                await onSubmit(values);
+                try {
+                    await onSubmit(values);
+                } catch (error) {
+                    // El flujo ya dejó el aviso general; acá se marcan los campos.
+                    applyServerErrors(error, form.setError, STAFF_SERVER_FIELDS);
+                }
             })}
             className="flex min-h-0 flex-1 flex-col"
         >

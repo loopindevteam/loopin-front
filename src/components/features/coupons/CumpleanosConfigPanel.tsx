@@ -33,6 +33,10 @@ import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
 import type { RenovarCumpleRequest } from '@/types/codigos';
 import { isProductoTipoCumpleanos, type Product } from '@/types/product';
+import {
+    CUMPLEANOS_SERVER_FIELDS,
+    marksFormField,
+} from '@/lib/business/promotions/couponServerFields';
 
 const PRODUCTO_PUBLICADO_EST_ID = 9;
 const ACCEPTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg']);
@@ -125,7 +129,10 @@ export const CumpleanosConfigPanel: React.FC<{
             await renovarMutation.mutateAsync(data);
             showToast('Cupón de cumpleaños renovado correctamente', 'success');
         } catch (err) {
-            showToast(getErrorMessage(err), 'error');
+            // Si el error es de un campo, el modal lo marca: sin toast.
+            if (!marksFormField(err, CUMPLEANOS_SERVER_FIELDS)) {
+                showToast(getErrorMessage(err), 'error');
+            }
             throw err;
         }
     };
@@ -170,7 +177,7 @@ export const CumpleanosConfigPanel: React.FC<{
             const upgrade = resolvePlanUpgradeRequiredPrompt(err, 'producto_cumpleanos');
             if (upgrade) {
                 showToast(upgrade.message, 'error');
-            } else {
+            } else if (!marksFormField(err, CUMPLEANOS_SERVER_FIELDS)) {
                 showToast(
                     resolvePlanLimitMutationMessage(err, 'producto_cumpleanos') ||
                         getErrorMessage(err),

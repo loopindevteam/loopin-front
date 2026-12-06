@@ -9,6 +9,8 @@ import { useAnimatedModal } from '@/hooks/useAnimatedModal';
 import { formatPlanPrice } from '@/lib/business/plan';
 import { SUBSCRIPTION_CHECKOUT } from '@/lib/business/plan/subscriptionCopy';
 import type { BillingPlan } from '@/types/domain/billing';
+import { serverFieldMessage } from '@/lib/forms/applyServerErrors';
+import { CHECKOUT_SERVER_FIELDS } from '@/hooks/business/usePlanSubscribeCheckout';
 
 interface SubscribeCheckoutModalProps {
     plan: BillingPlan | null;
@@ -55,8 +57,11 @@ export default function SubscribeCheckoutModal({
         setError(null);
         try {
             await onConfirm(trimmed);
-        } catch {
-            // El hook ya muestra toast.
+        } catch (submitError) {
+            // Si el back rechazó el email, va debajo del campo; si no, el hook
+            // ya mostró el toast.
+            const emailError = serverFieldMessage(submitError, CHECKOUT_SERVER_FIELDS);
+            if (emailError) setError(emailError);
         }
     };
 

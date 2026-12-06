@@ -6,7 +6,10 @@ import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionRes
 import { useToast } from '@/hooks/useToast';
 import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
 import { logger } from '@/utils/logger';
-import { resolveCanjeValidationError } from '@/lib/business/canje/resolveCanjeValidationError';
+import {
+    resolveCanjeValidationError,
+    type CanjeValidationFailure,
+} from '@/lib/business/canje/resolveCanjeValidationError';
 
 interface CanjeValidationData {
     codigo: string;
@@ -132,7 +135,10 @@ export function useCanjeTableFlow({
         }
     };
 
-    const handlePaso1Submit = async (data: CanjeValidationData) => {
+    /** Devuelve el motivo si va en un campo del formulario: lo marca el modal. */
+    const handlePaso1Submit = async (
+        data: CanjeValidationData
+    ): Promise<CanjeValidationFailure | void> => {
         try {
             setError(null);
             formDataPaso1Ref.current = data;
@@ -147,12 +153,13 @@ export function useCanjeTableFlow({
                     await validarCodigoPromocion(data.codigo, data.dni);
                     validacionExitosa = true;
                 } catch (errorPromocion) {
-                    const mensajeError = resolveCanjeValidationError(
+                    const failure = resolveCanjeValidationError(
                         errorCliente,
                         errorPromocion
                     );
-                    setError(mensajeError);
-                    showToast(mensajeError, 'error');
+                    if (failure.field) return failure;
+                    setError(failure.message);
+                    showToast(failure.message, 'error');
                     return;
                 }
             }

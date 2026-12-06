@@ -13,7 +13,7 @@ describe('classifyClienteRegistroFailure', () => {
             classifyClienteRegistroFailure(400, {
                 detail: { code: 'DNI_ALREADY_REGISTERED', mensaje, campo: 'usu_dni' },
             })
-        ).toEqual({ kind: 'field', field: 'dni', fieldMessage: mensaje, message: mensaje });
+        ).toEqual({ kind: 'field', fields: [{ field: 'dni', message: mensaje }], message: mensaje });
     });
 
     it('sends to login when the account already finished the sign up', () => {
@@ -52,8 +52,7 @@ describe('classifyClienteRegistroFailure', () => {
             })
         ).toEqual({
             kind: 'field',
-            field: 'fechaNacimiento',
-            fieldMessage: 'La fecha de nacimiento debe ser una fecha válida.',
+            fields: [{ field: 'fechaNacimiento', message: 'La fecha de nacimiento debe ser una fecha válida.' }],
             message: 'La fecha de nacimiento debe ser una fecha válida.',
         });
     });
@@ -81,7 +80,30 @@ describe('classifyClienteRegistroFailure', () => {
     it('explains a rejected token instead of showing the backend text', () => {
         expect(
             classifyClienteRegistroFailure(401, { detail: 'Token invalido o expirado' })
-        ).toEqual({ kind: 'message', message: 'Tu sesión venció. Iniciá sesión de nuevo.' });
+        ).toEqual({ kind: 'session', message: 'Tu sesión venció. Iniciá sesión de nuevo.' });
+    });
+
+    it('marks every rejected field, once each', () => {
+        expect(
+            classifyClienteRegistroFailure(422, {
+                type: 'urn:loopin:error:validation-error',
+                status: 422,
+                code: 'VALIDATION_ERROR',
+                detail: 'Revisá los datos.',
+                errors: [
+                    { campo: 'cliente.cli_nom', code: 'VALIDATION_ERROR', detail: 'Ingresá tu nombre.' },
+                    { campo: 'usuario.usu_cel', code: 'VALIDATION_ERROR', detail: 'Revisá el celular.' },
+                    { campo: 'usuario.usu_username', code: 'VALIDATION_ERROR', detail: 'Otro.' },
+                ],
+            })
+        ).toEqual({
+            kind: 'field',
+            fields: [
+                { field: 'nombre', message: 'Ingresá tu nombre.' },
+                { field: 'celular', message: 'Revisá el celular.' },
+            ],
+            message: 'Revisá los datos.',
+        });
     });
 
     describe('with Problem Details', () => {
@@ -106,7 +128,7 @@ describe('classifyClienteRegistroFailure', () => {
                         errors: [{ campo: 'usu_dni', code: 'DNI_ALREADY_REGISTERED', detail: mensaje }],
                     })
                 )
-            ).toEqual({ kind: 'field', field: 'dni', fieldMessage: mensaje, message: mensaje });
+            ).toEqual({ kind: 'field', fields: [{ field: 'dni', message: mensaje }], message: mensaje });
         });
 
         it('maps a nested 422 field to the form field', () => {
@@ -123,8 +145,7 @@ describe('classifyClienteRegistroFailure', () => {
                 )
             ).toEqual({
                 kind: 'field',
-                field: 'fechaNacimiento',
-                fieldMessage: mensaje,
+                fields: [{ field: 'fechaNacimiento', message: mensaje }],
                 message: mensaje,
             });
         });
@@ -141,7 +162,7 @@ describe('classifyClienteRegistroFailure', () => {
         it('explains an expired session', () => {
             expect(
                 classifyClienteRegistroFailure(401, problem('UNAUTHENTICATED', 401, 'Token vencido'))
-            ).toEqual({ kind: 'message', message: 'Tu sesión venció. Iniciá sesión de nuevo.' });
+            ).toEqual({ kind: 'session', message: 'Tu sesión venció. Iniciá sesión de nuevo.' });
         });
 
         it('adds the support code to an internal error', () => {

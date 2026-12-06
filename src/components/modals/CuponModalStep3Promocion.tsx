@@ -10,6 +10,11 @@ import SpinnerLoader from '@/components/ui/SpinerLoader';
 import { useAdjustOnOpen } from '@/hooks/useAdjustOnOpen';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import { logger } from '@/utils/logger';
+import { applyServerErrors, serverFieldMessage } from '@/lib/forms/applyServerErrors';
+import {
+    PROMOCION_ALTA_SERVER_FIELDS,
+    PROMOCION_BENEFICIO_SERVER_FIELDS,
+} from '@/lib/business/promotions/couponServerFields';
 import { buildCodPromNom } from '@/utils/imageUrl';
 import { CuponModalStep3BenefitSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3BenefitSection';
 import { CuponModalStep3Summary } from '@/components/modals/cupon-step3-promocion/CuponModalStep3Summary';
@@ -108,6 +113,7 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         watch
     } = useForm<FormData>({
         resolver: zodResolver(promocionSchema),
@@ -200,6 +206,12 @@ export const CuponModalStep3Promocion: React.FC<CuponModalStep3PromocionProps> =
             onClose();
         } catch (error) {
             logger.error('Error al crear cupón promoción', error, { category: 'api' });
+            // El flujo no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, PROMOCION_ALTA_SERVER_FIELDS);
+            const benefitMessage = serverFieldMessage(error, PROMOCION_BENEFICIO_SERVER_FIELDS);
+            if (benefitMessage) {
+                dispatchBenefit({ type: 'setBenefitError', value: benefitMessage });
+            }
         }
     };
 

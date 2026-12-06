@@ -17,6 +17,7 @@ import { useEncargadoManagerForm } from '@/hooks/register/encargado/useEncargado
 import { useEncargadoManagerSubmit } from '@/hooks/register/encargado/useEncargadoRegisterSubmit';
 import { useEncargadoRegisterNavigation } from '@/hooks/register/encargado/useEncargadoRegisterNavigation';
 import { getEncargadoStepAccess } from '@/lib/register/encargado/encargadoStepAccess';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
 import { useEncargadoRegisterResume } from '@/hooks/register/encargado/useEncargadoRegisterResume';
 import { useAuth } from '@/hooks/useAuth';
 import { useTerminosActual } from '@/hooks/business/useTerminos';
@@ -99,6 +100,11 @@ export function EncargadoRegisterStep2Container() {
         try {
             await submit(pendingData, goToStep3, {
                 tycVersion: terminosQuery.data?.data.version,
+                applyFieldErrors: (error) =>
+                    applyServerErrors(error, form.setError, {
+                        usu_dni: 'usu_dni',
+                        usu_cel: 'usu_cel',
+                    }),
             });
         } catch {
             // toast handled in submit

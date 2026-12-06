@@ -43,6 +43,9 @@ function isOnboardingField(
     return (ONBOARDING_FIELDS as readonly string[]).includes(field);
 }
 
+const ONBOARDING_SESSION_LOST_MESSAGE =
+    "Tu sesión se cerró. Iniciá sesión de nuevo para terminar tu perfil.";
+
 const ONBOARDING_TITLES = {
     mobileTitle: "¡Último paso!",
     mobileSubtitle: "Completá tu perfil para empezar a acumular puntos",
@@ -95,7 +98,7 @@ export default function OnboardingPageClient() {
 
     const submitCrearUsuario = async (formData: OnboardingData) => {
         if (!token || !user) {
-            toast.error("Error de sesión. Inicia sesión nuevamente");
+            toast.error(ONBOARDING_SESSION_LOST_MESSAGE);
             await handleLogout();
             return;
         }
@@ -144,12 +147,30 @@ export default function OnboardingPageClient() {
             if (!res.ok) {
                 const failure = classifyClienteRegistroFailure(res.status, res.data);
 
+                if (failure.kind === "session") {
+                    toast.error(ONBOARDING_SESSION_LOST_MESSAGE, { id: toastId, duration: 6000 });
+                    await handleLogout();
+                    return;
+                }
                 // Si el alta ya estaba hecha, se sigue como si hubiera salido bien.
                 if (failure.kind !== "already-registered") {
+                    // Solo los campos que el onboarding muestra (no manda localidad ni celular).
+                    const fields =
+                        failure.kind === "field"
+                            ? failure.fields.flatMap(({ field, message }) =>
+                                  isOnboardingField(field) ? [{ field, message }] : []
+                              )
+                            : [];
+                    if (fields.length > 0) {
+                        // El formulario marca cada dato: no hace falta repetirlo en un toast.
+                        toast.dismiss(toastId);
+                        fields.forEach(({ field, message }, index) => {
+                            setError(field, { type: "server", message }, { shouldFocus: index === 0 });
+                        });
+                        return;
+                    }
                     toast.error(failure.message, { id: toastId, duration: 6000 });
-                    if (failure.kind === "field" && isOnboardingField(failure.field)) {
-                        setError(failure.field, { type: "server", message: failure.fieldMessage });
-                    } else if (failure.kind === "terms") {
+                    if (failure.kind === "terms") {
                         setAcceptedTerms(false);
                         setTermsError(failure.message);
                         void terminosQuery.refetch();

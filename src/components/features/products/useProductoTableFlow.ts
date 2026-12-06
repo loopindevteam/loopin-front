@@ -9,7 +9,6 @@ import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshCons
 import {
     PRODUCT_PUBLICATION_REASONS,
     resolveCreatedProductId,
-    resolveProductMutationErrorMessage,
     shouldRefreshAfterPublishError,
 } from '@/lib/business/publication';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
@@ -200,8 +199,9 @@ export function useProductoTableFlow({
 
         } catch (error) {
             logger.error('❌ Error en handleFormSubmit:', error);
-            // Toast lo muestra el modal; no pintar ErrorMessage en la tabla.
-            throw new Error(resolveProductMutationErrorMessage(error));
+            // El modal marca el campo o muestra el toast: se relanza el error
+            // original para que conserve los campos que rechazó el back.
+            throw error;
         }
     };
 

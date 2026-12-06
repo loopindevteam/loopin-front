@@ -22,6 +22,7 @@ import { cn } from '@/utils/utils';
 import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
 import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
+import type { CanjeValidationFailure } from '@/lib/business/canje/resolveCanjeValidationError';
 
 const codigoSchema = z.object({
     codigo: z
@@ -39,7 +40,10 @@ type FormData = z.infer<typeof codigoSchema>;
 interface CanjeModalPaso1Props {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: { codigo: string; dni: string; nroTicket: string }) => Promise<void>;
+    /** Si el motivo es de un campo, lo devuelve para marcarlo en el formulario. */
+    onSubmit: (
+        data: { codigo: string; dni: string; nroTicket: string }
+    ) => Promise<CanjeValidationFailure | void>;
     isLoading?: boolean;
     error?: string | null;
 }
@@ -68,6 +72,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         clearErrors,
     } = useForm<FormData>({
         resolver: zodResolver(codigoSchema),
@@ -94,11 +99,18 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 
         try {
             setSubmitError(null);
-            await onSubmit({
+            const failure = await onSubmit({
                 codigo: data.codigo,
                 dni: dniForAlta,
                 nroTicket: data.nroTicket,
             });
+            if (failure?.field) {
+                setError(
+                    failure.field,
+                    { type: 'server', message: failure.message },
+                    { shouldFocus: true }
+                );
+            }
         } catch (err: unknown) {
             let errorMessage = 'Error al validar el código';
             if (err && typeof err === 'object') {

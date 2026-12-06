@@ -21,6 +21,16 @@ import {
 } from './types';
 import { logger } from '@/utils/logger';
 import { resolveProductMutationErrorMessage } from '@/lib/business/publication';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+
+/** Campos del producto que el back puede rechazar y el formulario muestra. */
+const PRODUCT_SERVER_FIELDS = {
+    pro_nom: 'pro_nom',
+    pro_puntos_canje: 'pro_puntos_canje',
+    pro_cantidad_disp: 'pro_cantidad_disp',
+    pro_tyc: 'pro_tyc',
+    foto: 'foto',
+} as const;
 
 const ACCEPTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg']);
 const MAX_IMAGE_BYTES = 5_000_000;
@@ -293,7 +303,10 @@ export const useProductFormModal = ({
             }
         } catch (error) {
             logger.error('Error al enviar formulario', error, { category: 'api' });
-            toast.error(resolveProductMutationErrorMessage(error));
+            // Si el back marcó un dato, el formulario lo muestra: sin toast.
+            if (!applyServerErrors(error, setError, PRODUCT_SERVER_FIELDS)) {
+                toast.error(resolveProductMutationErrorMessage(error));
+            }
             throw error;
         }
     };

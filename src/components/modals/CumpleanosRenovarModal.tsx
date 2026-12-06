@@ -21,6 +21,8 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+import { CUMPLEANOS_SERVER_FIELDS } from '@/lib/business/promotions/couponServerFields';
 
 const renovarSchema = z.object({
     cod_prom_publico: z
@@ -109,6 +111,7 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
     } = useForm<FormData>({
         resolver: zodResolver(renovarSchema),
         defaultValues: buildDefaultValues(config),
@@ -143,6 +146,8 @@ export const CumpleanosRenovarModal: React.FC<CumpleanosRenovarModalProps> = ({
             onClose();
         } catch (error) {
             logger.error('Error al renovar cupón de cumpleaños', error, { category: 'api' });
+            // El panel no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, CUMPLEANOS_SERVER_FIELDS);
         }
     };
 

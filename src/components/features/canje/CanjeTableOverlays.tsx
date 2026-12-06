@@ -7,6 +7,7 @@ import React from 'react';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 
 import { CanjeModalPaso1 } from '@/components/modals/CanjeModalPaso1';
+import type { CanjeValidationFailure } from '@/lib/business/canje/resolveCanjeValidationError';
 
 import { CanjeModalPaso2 } from '@/components/modals/CanjeModalPaso2';
 
@@ -46,7 +47,9 @@ interface CanjeTableOverlaysProps {
 
     onClosePaso1: () => void;
 
-    onPaso1Submit: (data: { codigo: string; dni: string; nroTicket: string }) => Promise<void>;
+    onPaso1Submit: (
+        data: { codigo: string; dni: string; nroTicket: string }
+    ) => Promise<CanjeValidationFailure | void>;
 
     onClosePaso2: () => void;
 

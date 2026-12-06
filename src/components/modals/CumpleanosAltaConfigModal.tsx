@@ -20,6 +20,8 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+import { CUMPLEANOS_SERVER_FIELDS } from '@/lib/business/promotions/couponServerFields';
 
 const altaSchema = z.object({
     cod_prom_publico: z
@@ -99,6 +101,7 @@ export const CumpleanosAltaConfigModal: React.FC<CumpleanosAltaConfigModalProps>
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         watch,
     } = useForm<FormData>({
         resolver: zodResolver(altaSchema),
@@ -157,6 +160,8 @@ export const CumpleanosAltaConfigModal: React.FC<CumpleanosAltaConfigModalProps>
             logger.error('Error al crear cupón de cumpleaños', error, {
                 category: 'api',
             });
+            // El panel no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, CUMPLEANOS_SERVER_FIELDS);
         }
     };
 

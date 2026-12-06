@@ -23,7 +23,7 @@ jest.mock('@/context/RegisterContext', () => ({
 }));
 jest.mock('react-hot-toast', () => ({
     __esModule: true,
-    default: { loading: jest.fn(() => 't'), success: jest.fn(), error: jest.fn() },
+    default: { loading: jest.fn(() => 't'), success: jest.fn(), error: jest.fn(), dismiss: jest.fn() },
 }));
 
 const mockedCreateUser = createUser as jest.MockedFunction<typeof createUser>;
@@ -87,7 +87,22 @@ describe('useRegisterStep2Submit', () => {
         expect(callbacks.onFieldError).toHaveBeenCalledWith('dni', mensaje);
         expect(mockedAuth.currentUser?.delete).not.toHaveBeenCalled();
         expect(callbacks.onSuccess).not.toHaveBeenCalled();
+        // Sin foco ni scroll en este paso, el toast acompaña al campo marcado.
         expect(toast.error).toHaveBeenCalledWith(mensaje, expect.anything());
+    });
+
+    it('sends to the login when the back rejects the session', async () => {
+        mockedCreateUser.mockResolvedValue({
+            ok: false,
+            status: 401,
+            data: { detail: 'Token invalido o expirado' },
+        } as never);
+        const callbacks = makeCallbacks();
+
+        await submit(callbacks);
+
+        expect(callbacks.onSessionLost).toHaveBeenCalled();
+        expect(callbacks.onFieldError).not.toHaveBeenCalled();
     });
 
     it('sends an already registered account to the login', async () => {

@@ -10,6 +10,7 @@ import type { CanjeResponse } from "@/types/canje";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 import { getErrorMessage } from "@/types/api-error";
+import { serverFieldMessage } from "@/lib/forms/applyServerErrors";
 
 interface CanjeSuccessResponse {
     mensaje: string;
@@ -44,6 +45,8 @@ const CuponPuntosModal = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [successData, setSuccessData] = useState<CanjeSuccessResponse | null>(null);
     const [errorMessage, setErrorMessage] = useState("");
+    /** Motivo del back sobre el código (agotado, vencido, ya canjeado): va debajo del campo. */
+    const [codigoError, setCodigoError] = useState("");
 
     const isModalOpen = useModalStore((state) => state.modalType === "cupon-puntos");
     const closeModal = useModalStore((state) => state.closeModal);
@@ -59,6 +62,7 @@ const CuponPuntosModal = () => {
     const resetModalState = () => {
         setCodigo("");
         setErrorMessage("");
+        setCodigoError("");
         setShowSuccess(false);
         setSuccessData(null);
     };
@@ -96,6 +100,7 @@ const CuponPuntosModal = () => {
     const handleSubmit = async (e?: React.FormEvent | React.KeyboardEvent) => {
         e?.preventDefault();
 
+        setCodigoError("");
         const validation = validatePointsCode(codigo);
         if (!validation.ok) {
             setErrorMessage(validation.error);
@@ -111,9 +116,15 @@ const CuponPuntosModal = () => {
             setShowSuccess(true);
             setErrorMessage("");
         } catch (error: unknown) {
-            setErrorMessage(
-                getErrorMessage(error, "No pudimos canjear el cupón. Intentá de nuevo.")
-            );
+            const fieldMessage = serverFieldMessage(error, { cod_pun_publico: "codigo" });
+            if (fieldMessage) {
+                setCodigoError(fieldMessage);
+                setErrorMessage("");
+            } else {
+                setErrorMessage(
+                    getErrorMessage(error, "No pudimos canjear el cupón. Intentá de nuevo.")
+                );
+            }
             setShowSuccess(false);
         }
     };
@@ -157,8 +168,14 @@ const CuponPuntosModal = () => {
                             placeholder="Ej: PUNTOS123 o A1B2-PUNTOS100"
                             helpText="Ingresá el código completo tal como figura en tu ticket."
                             value={codigo}
-                            onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-                            error={errorMessage && !codigo.trim() ? "Campo requerido" : ""}
+                            onChange={(e) => {
+                                setCodigo(e.target.value.toUpperCase());
+                                setCodigoError("");
+                            }}
+                            error={
+                                codigoError ||
+                                (errorMessage && !codigo.trim() ? "Campo requerido" : "")
+                            }
                             disabled={isCanjeandoPuntos}
                             onKeyDown={(e) => {
                                 if (e.key === "Enter") {
