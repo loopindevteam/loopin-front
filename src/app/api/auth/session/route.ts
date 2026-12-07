@@ -12,6 +12,7 @@ import { getEncargadoSetupStatus } from '@/lib/auth/encargadoSetup';
 import { serverFetch } from '@/lib/server/api/serverFetch';
 import { isApiHttpError, toUserFacingMessage } from '@/types/api-error';
 import { sessionSyncRequestSchema } from '@/lib/server/auth/session-contract';
+import { rejectCrossSite } from '@/lib/server/auth/same-origin';
 import { logger } from '@/utils/logger';
 
 /**
@@ -87,6 +88,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+    const forbidden = rejectCrossSite(request);
+    if (forbidden) return forbidden;
+
     let body: unknown;
     try {
         body = await request.json();

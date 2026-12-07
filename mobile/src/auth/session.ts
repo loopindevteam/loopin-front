@@ -1,74 +1,165 @@
-import { ApiDomainError, apiErrorMessage, type ClienteApi } from '@loopin/api-client';
-import type { User } from '@firebase/auth';
-import { firebaseAuthErrorCode, firebaseAuthErrorMessage } from '@loopin/auth-core';
-
-const SESSION_VALIDATION_FALLBACK =
-  'No pudimos validar tu sesión. Intentá de nuevo en unos minutos.';
+import { AuthApi, ApiDomainError, type ClienteApi } from '@loopin/api-client';
+import { getRoleAccessDeniedMessage, isRoleAllowed } from '@loopin/auth-core';
+import type { User } from 'firebase/auth';
+import type { TerminosEstadoData } from '@loopin/api-contracts';
 
 export type MobileAuthStatus =
   | 'checking'
   | 'signed_out'
   | 'validating'
   | 'cliente'
+  | 'encargado'
+  | 'needs_tyc'
+  | 'inactive'
   | 'forbidden'
   | 'error';
 
 export type MobileSessionValidationResult =
   | { status: 'cliente'; user: User }
+  | { status: 'encargado'; user: User; role: 'encargado' | 'operativo' }
+  | { status: 'needs_tyc'; user: User; terminos: TerminosEstadoData }
+  | { status: 'inactive'; user: User; reason: string }
   | { status: 'forbidden'; reason: string; user: User }
   | { status: 'signed_out'; reason: string }
   | { status: 'error'; reason: string; error: unknown; user: User };
 
-export async function validateClienteSession(
+/**
+ * 1) email verificado
+ * 2) POST /usuarios/login → distingue inexistente (404), inactivo (ACCOUNT_INACTIVE) y activo
+ * 3) GET /usuarios/validate_cliente + whitelist mobile
+ * 4) Si no es cliente, `AuthApi.resolveRole()` — puede resolver encargado/operativo
+ * 5) GET /usuarios/terminos/estado → gate si requiere_aceptacion (sólo cliente)
+ */
+export async function validateMobileSession(
   user: User,
   api: ClienteApi,
-  options: { recordLogin?: boolean } = {}
+  authApi: AuthApi,
+  _options: { recordLogin?: boolean } = {}
 ): Promise<MobileSessionValidationResult> {
   try {
+    if (!user.emailVerified) {
+      return {
+        status: 'forbidden',
+        reason: 'Correo electronico no verificado',
+        user,
+      };
+    }
+
     await user.getIdToken();
 
-    if (options.recordLogin) {
+    try {
       await api.recordLogin();
+    } catch (error) {
+      if (error instanceof ApiDomainError && error.status === 404) {
+        return {
+          status: 'forbidden',
+          reason: 'Completá tu registro para continuar.',
+          user,
+        };
+      }
+
+      if (error instanceof ApiDomainError && error.code === 'ACCOUNT_INACTIVE') {
+        return {
+          status: 'inactive',
+          reason:
+            error.message ||
+            'La cuenta se encuentra desactivada. ¿Querés reactivarla?',
+          user,
+        };
+      }
+
+      if (error instanceof ApiDomainError && error.status === 401) {
+        return {
+          status: 'signed_out',
+          reason: 'La sesión expiró. Volvé a iniciar sesión.',
+        };
+      }
+
+      // Un 403/404 acá puede significar "no es cliente" — se resuelve el rol real abajo.
     }
 
     const isCliente = await api.validateCliente();
 
     if (isCliente) {
+      try {
+        const terminos = await api.getTerminosEstado();
+        if (terminos.data.requiere_aceptacion) {
+          return {
+            status: 'needs_tyc',
+            user,
+            terminos: terminos.data,
+          };
+        }
+      } catch (error) {
+        if (error instanceof ApiDomainError && error.code === 'TYC_NOT_CONFIGURED') {
+          return {
+            status: 'error',
+            reason: 'Los términos no están disponibles temporalmente. Intentá más tarde.',
+            error,
+            user,
+          };
+        }
+        throw error;
+      }
+
       return { status: 'cliente', user };
+    }
+
+    const resolvedRole = await authApi.resolveRole();
+
+    if (resolvedRole === 'encargado' || resolvedRole === 'operativo') {
+      if (!isRoleAllowed('mobile', resolvedRole)) {
+        return {
+          status: 'forbidden',
+          reason: getRoleAccessDeniedMessage('mobile', resolvedRole),
+          user,
+        };
+      }
+      return { status: 'encargado', user, role: resolvedRole };
     }
 
     return {
       status: 'forbidden',
-      reason: 'Tu cuenta no tiene rol cliente para usar esta app.',
+      reason: getRoleAccessDeniedMessage('mobile', resolvedRole ?? null),
       user,
     };
   } catch (error) {
     if (error instanceof ApiDomainError && error.status === 401) {
       return {
         status: 'signed_out',
-        reason: 'Tu sesión venció. Iniciá sesión de nuevo.',
+        reason: 'La sesión expiró. Volvé a iniciar sesión.',
+      };
+    }
+
+    if (error instanceof ApiDomainError && error.status === 404) {
+      return {
+        status: 'forbidden',
+        reason: 'Completá tu registro para continuar.',
+        user,
+      };
+    }
+
+    if (error instanceof ApiDomainError && error.code === 'ACCOUNT_INACTIVE') {
+      return {
+        status: 'inactive',
+        reason:
+          error.message ||
+          'La cuenta se encuentra desactivada. ¿Querés reactivarla?',
+        user,
       };
     }
 
     if (error instanceof ApiDomainError && error.status === 403) {
       return {
         status: 'forbidden',
-        reason: error.message || 'Tu cuenta no tiene acceso a la app cliente.',
+        reason: error.message || getRoleAccessDeniedMessage('mobile'),
         user,
       };
     }
 
     return {
       status: 'error',
-      // El mensaje de la API ya es para el usuario (sin conexión o una
-      // respuesta inesperada no se muestran crudas); un error de Firebase se
-      // traduce por código.
-      reason:
-        error instanceof ApiDomainError || error instanceof TypeError
-          ? apiErrorMessage(error, SESSION_VALIDATION_FALLBACK)
-          : firebaseAuthErrorCode(error)
-            ? firebaseAuthErrorMessage(error, 'session')
-            : SESSION_VALIDATION_FALLBACK,
+      reason: error instanceof Error ? error.message : 'No se pudo validar la sesión.',
       error,
       user,
     };

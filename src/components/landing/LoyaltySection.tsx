@@ -6,8 +6,10 @@ import { fixedSizePx, IMAGE_SIZES } from "@/lib/next-image/imageSizes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -35,23 +37,25 @@ const LoyaltySection = () => {
     useEffect(() => {
         const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
-            if (titleRef.current) {
-                gsap.set(titleRef.current, { opacity: 0, y: 24 });
-            }
-            if (bridgeRef.current) {
-                gsap.set(bridgeRef.current, { opacity: 0, y: 18 });
-            }
-            if (!isDesktop && sliderRef.current) {
-                gsap.set(sliderRef.current, { opacity: 0, y: 18 });
-            }
-            if (isDesktop) {
-                gsap.set(logosRef.current.filter(Boolean), {
-                    opacity: 0,
-                    scale: 0.5,
-                });
+            if (shouldDeferReveal(sectionRef.current)) {
+                if (titleRef.current) {
+                    gsap.set(titleRef.current, { opacity: 0, y: 24 });
+                }
+                if (bridgeRef.current) {
+                    gsap.set(bridgeRef.current, { opacity: 0, y: 18 });
+                }
+                if (!isDesktop && sliderRef.current) {
+                    gsap.set(sliderRef.current, { opacity: 0, y: 18 });
+                }
+                if (isDesktop) {
+                    gsap.set(logosRef.current.filter(Boolean), {
+                        opacity: 0,
+                        scale: 0.5,
+                    });
+                }
             }
 
             const tl = gsap.timeline({
@@ -83,9 +87,9 @@ const LoyaltySection = () => {
                         0.35 + i * SCROLL_REVEAL.staggerTight
                     );
                     gsap.to(logo, {
-                        y: "random(-36, 36)",
-                        x: "random(-22, 22)",
-                        rotation: "random(-10, 10)",
+                        y: "random(-12, 12)",
+                        x: "random(-8, 8)",
+                        rotation: "random(-4, 4)",
                         duration: "random(2.2, 3.5)",
                         repeat: -1,
                         yoyo: true,
@@ -123,7 +127,7 @@ const LoyaltySection = () => {
     };
 
     return (
-        <section ref={sectionRef} className="w-full bg-transparent pt-12 md:pt-16 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen snap-start flex flex-col">
+        <section ref={sectionRef} className="w-full bg-transparent pt-12 md:pt-16 pb-8 md:pb-10 px-4 overflow-hidden relative md:h-screen flex flex-col">
 
             {/* --- Main Block: Authority --- */}
             <div className="relative w-full max-w-7xl mx-auto h-auto md:flex-1 flex flex-col justify-center items-center px-4 py-8 md:py-0">
@@ -146,14 +150,14 @@ const LoyaltySection = () => {
                     </div>
 
                     {/* 3. CENTER LEFT (YPF) - Further out */}
-                    <div ref={addToLogosRef} className="absolute top-[40%] left-[0%] md:left-[2%] lg:left-[2%] will-change-transform">
+                    <div ref={addToLogosRef} className="absolute top-[40%] left-[4%] md:left-[8%] lg:left-[8%] will-change-transform">
                         <div className="relative w-18 h-14 md:w-20 md:h-16 lg:w-28 lg:h-24 grayscale-[20%] opacity-90">
                             <Image src="/logos/ypf-logo.png" alt="YPF" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
                     </div>
 
                     {/* 4. CENTER RIGHT (Farmacity) - Further out */}
-                    <div ref={addToLogosRef} className="absolute top-[42%] right-[0%] md:right-[2%] lg:right-[2%] will-change-transform">
+                    <div ref={addToLogosRef} className="absolute top-[42%] right-[4%] md:right-[8%] lg:right-[8%] will-change-transform">
                         <div className="relative w-28 h-14 md:w-32 md:h-16 lg:w-44 lg:h-24 grayscale-[20%] opacity-90">
                             <Image src="/logos/farmacity-logo.png" alt="Farmacity" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
@@ -167,7 +171,7 @@ const LoyaltySection = () => {
                     </div>
 
                     {/* 6. BOTTOM RIGHT (Grido) - Further out */}
-                    <div ref={addToLogosRef} className="absolute bottom-[-5%] md:bottom-[5%] right-[5%] md:right-[12%] lg:right-[15%] will-change-transform">
+                    <div ref={addToLogosRef} className="absolute bottom-[4%] md:bottom-[10%] right-[5%] md:right-[12%] lg:right-[15%] will-change-transform">
                         <div className="relative w-18 h-18 md:w-20 md:h-20 lg:w-28 lg:h-28 grayscale-[20%] opacity-90">
                             <Image src="/logos/grido-logo.png" alt="Grido" fill sizes={IMAGE_SIZES.brandSliderDesktop} className="object-contain drop-shadow-sm" />
                         </div>
@@ -193,38 +197,19 @@ const LoyaltySection = () => {
                 </div>
             </div>
 
-            {/* --- Mobile Slider - Horizontal Infinite Scroll --- */}
-            <div ref={sliderRef} className="block md:hidden w-full mt-8 mb-8 relative z-10 overflow-hidden">
-                <div className="relative w-full">
-                    {/* Slider Track - Infinite Loop */}
-                    <div className="flex animate-slide-infinite" style={{ width: 'max-content' }}>
-                        {/* Render multiple sets for seamless infinite loop */}
-                        {[...Array(4)].map((_, setIndex) => (
-                            logos.map((logo, logoIndex) => (
-                                <div
-                                    key={`logo-${setIndex}-${logoIndex}`}
-                                    className="flex-shrink-0 flex items-center justify-center"
-                                    style={{ 
-                                        width: '120px', 
-                                        height: '96px',
-                                        paddingLeft: '24px',
-                                        paddingRight: '24px'
-                                    }}
-                                >
-                                    <div className="relative w-20 h-20 grayscale-[20%] opacity-90">
-                                        <Image
-                                            src={logo.src}
-                                            alt={logo.alt}
-                                            fill
-                                            className="object-contain drop-shadow-sm"
-                                            sizes={fixedSizePx(80)}
-                                        />
-                                    </div>
-                                </div>
-                            ))
-                        ))}
+            {/* Mobile: las 6 marcas enteras, sin carrusel que las recorte */}
+            <div ref={sliderRef} className="grid grid-cols-3 gap-x-4 gap-y-6 w-full max-w-md mx-auto mt-8 mb-8 px-2 relative z-10 md:hidden">
+                {logos.map((logo) => (
+                    <div key={logo.alt} className="relative h-16 w-full">
+                        <Image
+                            src={logo.src}
+                            alt={logo.alt}
+                            fill
+                            className="object-contain"
+                            sizes={fixedSizePx(140)}
+                        />
                     </div>
-                </div>
+                ))}
             </div>
 
             {/* --- Bridge Phrase - Compacted Margins --- */}

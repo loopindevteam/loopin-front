@@ -17,6 +17,31 @@ export function prefersReducedMotion(): boolean {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Mobile: el contenido entra visible. No se oculta esperando a ScrollTrigger. */
+export function isCompactLanding(): boolean {
+    return window.matchMedia("(max-width: 767px)").matches;
+}
+
+/**
+ * True cuando el nodo todavía está debajo de la línea de disparo y se puede
+ * ocultar. Si ya cruzó esa línea, hay que dejarlo visible: el trigger puede
+ * no volver a correr.
+ */
+export function shouldDeferReveal(
+    trigger: Element | null,
+    start?: string
+): boolean {
+    if (!trigger || prefersReducedMotion() || isCompactLanding()) return false;
+    const ratio = revealLineRatio(start ?? scrollRevealStart());
+    return trigger.getBoundingClientRect().top > window.innerHeight * ratio;
+}
+
+function revealLineRatio(start: string): number {
+    const match = /top\s+(\d+(?:\.\d+)?)%/.exec(start);
+    if (!match) return 0.55;
+    return Number(match[1]) / 100;
+}
+
 export const SCROLL_REVEAL_EASE = "power2.out";
 
 /** Duraciones / stagger más lentos para que el reveal se perciba. */

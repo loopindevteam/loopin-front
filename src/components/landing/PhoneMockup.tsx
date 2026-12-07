@@ -17,12 +17,8 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
     return (
         <div className="w-full flex justify-center z-20 sm:-mt-8 h-70 sm:h-100 overflow-hidden">
             <m.div
-                initial={{ y: "40%", opacity: 0, scale: 0.94 }}
-                animate={
-                    shouldAnimate
-                        ? { y: 0, opacity: 1, scale: 1 }
-                        : { y: "40%", opacity: 0, scale: 0.94 }
-                }
+                initial={{ y: 12, opacity: 1, scale: 1 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
                 transition={{
                     duration: 0.9,
                     ease: [0.16, 1, 0.3, 1],
@@ -33,12 +29,8 @@ const PhoneMockup = ({ shouldAnimate, listVariants }: PhoneMockupProps) => {
                 <m.div
                     className="relative w-65 sm:w-95 md:w-105 h-175 sm:h-200 bg-[var(--white)] border-10 sm:border-14 border-[var(--black)] rounded-[2.5rem] sm:rounded-[3.5rem] shadow-2xl overflow-hidden z-20"
                     style={{ clipPath: "inset(0 0 50% 0)" }}
-                    initial={{ scale: 0.96, opacity: 0 }}
-                    animate={
-                        shouldAnimate
-                            ? { scale: 1, opacity: 1 }
-                            : { scale: 0.96, opacity: 0 }
-                    }
+                    initial={{ scale: 1, opacity: 1 }}
+                    animate={{ scale: 1, opacity: 1 }}
                     transition={{
                         duration: 0.75,
                         ease: [0.16, 1, 0.3, 1],

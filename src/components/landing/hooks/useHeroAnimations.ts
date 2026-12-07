@@ -39,7 +39,7 @@ const HERO_BADGE_VARIANTS: Variants = {
 };
 
 const HERO_H1_VARIANTS: Variants = {
-    hidden: { opacity: 0, y: 28 },
+    hidden: { opacity: 1, y: 12 },
     visible: {
         opacity: 1,
         y: 0,
@@ -48,7 +48,7 @@ const HERO_H1_VARIANTS: Variants = {
 };
 
 const HERO_PARAGRAPH_VARIANTS: Variants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 1, y: 12 },
     visible: {
         opacity: 1,
         y: 0,
@@ -57,7 +57,7 @@ const HERO_PARAGRAPH_VARIANTS: Variants = {
 };
 
 const HERO_BUTTON_VARIANTS: Variants = {
-    hidden: { opacity: 0, y: 16, scale: 0.97 },
+    hidden: { opacity: 1, y: 10, scale: 1 },
     visible: {
         opacity: 1,
         y: 0,
@@ -99,7 +99,8 @@ export const useHeroAnimations = ({
     useEffect(() => {
         if (
             typeof window !== "undefined" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+                window.matchMedia("(max-width: 767px)").matches)
         ) {
             setShouldAnimate(true);
             return;

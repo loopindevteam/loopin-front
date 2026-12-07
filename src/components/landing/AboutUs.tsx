@@ -5,8 +5,10 @@ import Section from "./Section";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -115,7 +117,7 @@ const TeamVisionSection = () => {
     const [countersActive, setCountersActive] = useState(false);
 
     useEffect(() => {
-        if (prefersReducedMotion()) {
+        if (prefersReducedMotion() || isCompactLanding()) {
             setCountersActive(true);
             return;
         }
@@ -126,11 +128,14 @@ const TeamVisionSection = () => {
             const phone = phoneRef.current;
             if (!copy || !stats || !phone) return;
 
-            gsap.set([copy, stats, phone], { opacity: 0, y: 28 });
-
             const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
 
             if (isDesktop) {
+                if (shouldDeferReveal(sectionRef.current)) {
+                    gsap.set([copy, stats, phone], { opacity: 0, y: 28 });
+                } else {
+                    setCountersActive(true);
+                }
                 const tl = gsap.timeline({
                     scrollTrigger: onceInViewTrigger(sectionRef.current),
                     onComplete: () => setCountersActive(true),
@@ -157,6 +162,15 @@ const TeamVisionSection = () => {
                     ease: SCROLL_REVEAL_EASE,
                 }, 0.52);
             } else {
+                if (shouldDeferReveal(copy)) {
+                    gsap.set([copy, stats], { opacity: 0, y: 28 });
+                } else {
+                    setCountersActive(true);
+                }
+                if (shouldDeferReveal(phone)) {
+                    gsap.set(phone, { opacity: 0, y: 28 });
+                }
+
                 const copyTl = gsap.timeline({
                     scrollTrigger: onceInViewTrigger(copy),
                 });

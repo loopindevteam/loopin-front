@@ -7,11 +7,13 @@ import { Users, Star, Gift, ArrowRight, Settings, type LucideIcon } from "lucide
 import Button from "@/components/ui/buttons/Button";
 import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
     scrollRevealStart,
+    shouldDeferReveal,
 } from "./hooks/scrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -85,7 +87,7 @@ const About = () => {
             const contents = contentRefs.current.filter(Boolean) as HTMLDivElement[];
             const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
-            if (prefersReducedMotion()) {
+            if (prefersReducedMotion() || isCompactLanding()) {
                 gsap.set(
                     [
                         titleRef.current,
@@ -127,21 +129,31 @@ const About = () => {
             const entranceFractions = getNodeFractions();
             const firstFraction = entranceFractions[0] ?? 0;
 
-            gsap.set(titleRef.current, { opacity: 0, y: 20, filter: "blur(4px)" });
-            gsap.set(introRef.current, { opacity: 0, y: 12 });
-            gsap.set(lineBaseRef.current, { opacity: 0 });
-            gsap.set(lineFillRef.current, {
-                scaleX: isDesktop ? 0 : 1,
-                scaleY: isDesktop ? 1 : 0,
-                opacity: 1,
-                transformOrigin: isDesktop ? "left center" : "top center",
+            if (shouldDeferReveal(titleRef.current)) {
+                gsap.set(titleRef.current, { opacity: 0, y: 20, filter: "blur(4px)" });
+                gsap.set(introRef.current, { opacity: 0, y: 12 });
+            }
+            if (lineBaseRef.current && shouldDeferReveal(lineBaseRef.current)) {
+                gsap.set(lineBaseRef.current, { opacity: 0 });
+                gsap.set(lineFillRef.current, {
+                    scaleX: isDesktop ? 0 : 1,
+                    scaleY: isDesktop ? 1 : 0,
+                    opacity: 1,
+                    transformOrigin: isDesktop ? "left center" : "top center",
+                });
+            }
+            steps.forEach((step, i) => {
+                if (!shouldDeferReveal(step)) return;
+                gsap.set(step, { opacity: 0, y: 18 });
+                if (nodes[i]) gsap.set(nodes[i], { scale: 0.7, opacity: 0 });
+                if (contents[i]) gsap.set(contents[i], { opacity: 0, y: 8 });
             });
-            gsap.set(steps, { opacity: 0, y: 18 });
-            gsap.set(nodes, { scale: 0.7, opacity: 0 });
-            gsap.set(contents, { opacity: 0, y: 8 });
             if (pulseRef.current) gsap.set(pulseRef.current, { scale: 1, opacity: 0 });
-            gsap.set(closingTextRef.current, { opacity: 0, y: 12 });
-            gsap.set(ctaRef.current, { opacity: 0, y: 10, scale: 0.97 });
+            const closingTrigger = closingTextRef.current ?? ctaRef.current;
+            if (shouldDeferReveal(closingTrigger)) {
+                gsap.set(closingTextRef.current, { opacity: 0, y: 12 });
+                gsap.set(ctaRef.current, { opacity: 0, y: 10, scale: 0.97 });
+            }
 
             const startSpotlightLoop = () => {
                 const fractions = getNodeFractions();
@@ -315,7 +327,7 @@ const About = () => {
         <section
             ref={sectionRef}
             id="about"
-            className="relative w-full snap-start overflow-hidden px-4 py-16 md:py-24 lg:py-28"
+            className="relative w-full overflow-hidden px-4 py-16 md:py-24 lg:py-28"
         >
             <div className="mx-auto flex w-full max-w-6xl flex-col items-center">
                 <header className="mb-12 max-w-3xl text-center md:mb-16">

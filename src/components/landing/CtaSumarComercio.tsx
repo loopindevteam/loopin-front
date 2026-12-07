@@ -12,8 +12,10 @@ import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEn
 import type { BillingPlan } from "@/types/domain/billing";
 import { LANDING_PLANS_FALLBACK } from "@/lib/landing/plansFallback";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -48,7 +50,7 @@ const CtaSumarComercio = ({
     const buttonRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
             if (!contentRef.current) return;
@@ -63,7 +65,9 @@ const CtaSumarComercio = ({
 
             if (steps.length === 0) return;
 
-            gsap.set(steps, { opacity: 0, y: 28 });
+            if (shouldDeferReveal(contentRef.current)) {
+                gsap.set(steps, { opacity: 0, y: 28 });
+            }
 
             const tl = gsap.timeline({
                 scrollTrigger: onceInViewTrigger(contentRef.current),

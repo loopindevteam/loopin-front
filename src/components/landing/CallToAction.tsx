@@ -9,8 +9,10 @@ import CallToActionBackground from "@/components/landing/CallToActionBackground"
 import CallToActionContent from "@/components/landing/CallToActionContent";
 import { useEncargadoRegisterNavigation } from "@/hooks/register/encargado/useEncargadoRegisterNavigation";
 import {
+    isCompactLanding,
     onceInViewTrigger,
     prefersReducedMotion,
+    shouldDeferReveal,
     SCROLL_REVEAL,
     SCROLL_REVEAL_EASE,
 } from "./hooks/scrollReveal";
@@ -29,7 +31,7 @@ const CallToAction = () => {
     const imageMobileRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        if (prefersReducedMotion()) return;
+        if (prefersReducedMotion() || isCompactLanding()) return;
 
         const ctx = gsap.context(() => {
             const mm = gsap.matchMedia();
@@ -41,8 +43,10 @@ const CallToAction = () => {
                 const buttons = buttonsRef.current;
                 if (!title || !text || !buttons) return;
 
-                gsap.set([title, text, buttons], { opacity: 0, y: 28 });
-                if (image) gsap.set(image, { opacity: 0, scale: 0.95 });
+                if (shouldDeferReveal(sectionRef.current)) {
+                    gsap.set([title, text, buttons], { opacity: 0, y: 28 });
+                    if (image) gsap.set(image, { opacity: 0, scale: 0.95 });
+                }
 
                 const tl = gsap.timeline({
                     scrollTrigger: onceInViewTrigger(sectionRef.current),
@@ -100,8 +104,10 @@ const CallToAction = () => {
                 const image = imageMobileRef.current;
                 if (!title || !text || !buttons) return;
 
-                gsap.set([title, text, buttons], { opacity: 0, y: 24 });
-                if (image) gsap.set(image, { opacity: 0, y: 40, scale: 0.96 });
+                if (shouldDeferReveal(sectionRef.current)) {
+                    gsap.set([title, text, buttons], { opacity: 0, y: 24 });
+                    if (image) gsap.set(image, { opacity: 0, y: 40, scale: 0.96 });
+                }
 
                 const tl = gsap.timeline({
                     scrollTrigger: onceInViewTrigger(sectionRef.current),
@@ -162,7 +168,7 @@ const CallToAction = () => {
         <Section
             id="cta-section"
             variant="transparent"
-            className="relative overflow-x-hidden overflow-y-visible min-h-screen flex items-center"
+            className="relative overflow-x-hidden overflow-y-visible min-h-0 md:min-h-screen flex items-center"
             padding="lg"
         >
             <CallToActionBackground />

@@ -5,6 +5,7 @@ App mobile Expo para el alcance inicial cliente-only.
 Antes de implementar, leer:
 
 - `../docs/MOBILE_CLIENT_APP_PLAN.md`
+- `../docs/MOBILE_LOCAL_SMOKE_GUIDE.md`
 - `../AGENTS.md`
 
 Reglas principales:
@@ -42,5 +43,18 @@ La app ya tiene:
 - Guard cliente para tabs.
 - Pantalla de acceso no permitido.
 - Logout con limpieza de React Query.
+- React Query persistente con `expo-sqlite`.
+- Estado online/offline con NetInfo.
+- Prefetch post-auth de perfil y cupones de cumpleaños.
+- Helper para bloquear acciones sensibles sin conexión.
+- Sesión Firebase persistida en dispositivo con `@react-native-async-storage/async-storage`.
 
-Nota: esta versión usa el Firebase JS SDK disponible en el proyecto. La persistencia nativa fina de sesión queda para una fase posterior si adoptamos un adapter compatible o React Native Firebase.
+## Validaciones
+
+```bash
+pnpm --ignore-workspace --dir mobile run typecheck
+pnpm --ignore-workspace --dir mobile run test
+pnpm --ignore-workspace --dir mobile exec expo install --check
+```
+
+La sesión de Firebase Auth se persiste en iOS/Android con AsyncStorage; al reabrir la app deberías entrar directo si el token sigue válido y el usuario es cliente.
