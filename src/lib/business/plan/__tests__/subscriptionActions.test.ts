@@ -90,12 +90,6 @@ describe('subscriptionActions', () => {
         });
         expect(subscriptionCheckoutErrorMessage(paused)).toBe(paused.message);
 
-        const legacy = new ApiDomainError({
-            code: 'CONFLICT',
-            message: 'La sucursal ya tiene una suscripcion activa o pendiente',
-            status: 409,
-        });
-        expect(subscriptionCheckoutErrorMessage(legacy)).toBe(SUBSCRIPTION_CHECKOUT.alreadySubscribed);
         expect(subscriptionCheckoutErrorMessage('raro')).toBe(SUBSCRIPTION_CHECKOUT.failed);
     });
 

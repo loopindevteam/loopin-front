@@ -4,71 +4,29 @@ import {
 } from '@/lib/register/clienteRegistroError';
 import { TERMINOS_COPY } from '@/lib/business/terminos/terminosCopy';
 import { NETWORK_ERROR_MESSAGE } from '@/types/api-error';
+import { apiProblem } from '@/test-utils/apiProblem';
 
 describe('classifyClienteRegistroFailure', () => {
-    it('points to the DNI field when it is already registered', () => {
-        const mensaje = 'Ya hay una cuenta registrada con este DNI. Revisá que el número sea correcto.';
-
-        expect(
-            classifyClienteRegistroFailure(400, {
-                detail: { code: 'DNI_ALREADY_REGISTERED', mensaje, campo: 'usu_dni' },
-            })
-        ).toEqual({ kind: 'field', fields: [{ field: 'dni', message: mensaje }], message: mensaje });
-    });
-
     it('sends to login when the account already finished the sign up', () => {
+        const mensaje = 'Tu cuenta ya está registrada. Iniciá sesión para continuar.';
         expect(
-            classifyClienteRegistroFailure(400, {
-                detail: {
-                    code: 'USER_ALREADY_REGISTERED',
-                    mensaje: 'Tu cuenta ya está registrada. Iniciá sesión para continuar.',
-                },
-            })
-        ).toEqual({
-            kind: 'already-registered',
-            message: 'Tu cuenta ya está registrada. Iniciá sesión para continuar.',
-        });
-    });
-
-    it('asks to accept the terms again when they changed', () => {
-        expect(
-            classifyClienteRegistroFailure(409, {
-                detail: { code: 'TYC_VERSION_OUTDATED', mensaje: 'Version desactualizada' },
-            })
-        ).toEqual({ kind: 'terms', message: TERMINOS_COPY.versionOutdated });
-    });
-
-    it('maps a 422 field to the form field and keeps the summary', () => {
-        expect(
-            classifyClienteRegistroFailure(422, {
-                detail: [
-                    {
-                        loc: ['body', 'cliente', 'cli_fecha_nac'],
-                        msg: 'La fecha de nacimiento debe ser una fecha válida.',
-                        type: 'date_parsing',
-                    },
-                ],
-                mensaje: 'La fecha de nacimiento debe ser una fecha válida.',
-            })
-        ).toEqual({
-            kind: 'field',
-            fields: [{ field: 'fechaNacimiento', message: 'La fecha de nacimiento debe ser una fecha válida.' }],
-            message: 'La fecha de nacimiento debe ser una fecha válida.',
-        });
+            classifyClienteRegistroFailure(400, apiProblem(400, 'USER_ALREADY_REGISTERED', mensaje))
+        ).toEqual({ kind: 'already-registered', message: mensaje });
     });
 
     it('shows the backend message for other rejections', () => {
+        const mensaje = 'No pudimos generar el nombre de usuario. Volvé a intentar.';
+        expect(
+            classifyClienteRegistroFailure(400, apiProblem(400, 'USERNAME_TAKEN', mensaje))
+        ).toEqual({ kind: 'message', message: mensaje });
+    });
+
+    it('does not read the previous shapes of the back', () => {
         expect(
             classifyClienteRegistroFailure(400, {
-                detail: {
-                    code: 'USERNAME_TAKEN',
-                    mensaje: 'No pudimos generar el nombre de usuario. Volvé a intentar.',
-                },
+                detail: { code: 'DNI_ALREADY_REGISTERED', mensaje: 'x', campo: 'usu_dni' },
             })
-        ).toEqual({
-            kind: 'message',
-            message: 'No pudimos generar el nombre de usuario. Volvé a intentar.',
-        });
+        ).toEqual({ kind: 'message', message: CLIENTE_REGISTRO_FALLBACK });
     });
 
     it('keeps the connection message when there was no response', () => {

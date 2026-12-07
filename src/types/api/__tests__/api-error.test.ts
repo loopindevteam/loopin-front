@@ -9,6 +9,7 @@ import {
     resolveApiDetailMessage,
     toUserFacingMessage,
 } from '@/types/api-error';
+import { apiProblem } from '@/test-utils/apiProblem';
 
 describe('user-facing error sanitization', () => {
     it('detects Next.js Server Components digest messages', () => {
@@ -42,18 +43,13 @@ describe('user-facing error sanitization', () => {
         ).toBe('Error al crear el cupón');
     });
 
-    it('resolveApiDetailMessage prefers detail.mensaje', () => {
+    it('resolveApiDetailMessage uses the Problem Details detail', () => {
         expect(
             resolveApiDetailMessage(
-                {
-                    detail: {
-                        code: 'PLAN_LIMIT_REACHED',
-                        mensaje: 'Se alcanzó el límite de tu plan',
-                    },
-                },
+                apiProblem(409, 'PLAN_LIMIT_REACHED', 'Alcanzaste el límite de tu plan.'),
                 409
             )
-        ).toBe('Se alcanzó el límite de tu plan');
+        ).toBe('Alcanzaste el límite de tu plan.');
     });
 });
 
@@ -89,33 +85,29 @@ describe('technical messages never reach the UI', () => {
 });
 
 describe('resolveApiDetailMessage', () => {
-    it('prefers the validation summary sent by the backend', () => {
+    it('shows the validation summary of a 422', () => {
         expect(
             resolveApiDetailMessage(
-                {
-                    detail: [
-                        { loc: ['body', 'usuario', 'usu_dni'], msg: 'Falta completar el DNI.', type: 'missing' },
+                apiProblem(422, 'VALIDATION_ERROR', 'Falta completar el DNI.', {
+                    errors: [
+                        { campo: 'usuario.usu_dni', code: 'VALIDATION_ERROR', detail: 'Falta completar el DNI.' },
                     ],
-                    mensaje: 'Falta completar el DNI.',
-                },
+                }),
                 422
             )
         ).toBe('Falta completar el DNI.');
     });
 
-    it('joins validation messages without technical field paths', () => {
-        const message = resolveApiDetailMessage(
-            {
-                detail: [
-                    { loc: ['body', 'usuario', 'usu_dni'], msg: 'Falta completar el DNI.' },
-                    { loc: ['body', 'cliente', 'cli_nom'], msg: 'Falta completar el nombre.' },
-                ],
-            },
-            422
-        );
-
-        expect(message).toBe('Falta completar el DNI. Falta completar el nombre.');
-        expect(message).not.toContain('usu_dni');
+    it('does not read the previous shapes of the back', () => {
+        expect(
+            resolveApiDetailMessage(
+                { detail: [{ loc: ['body', 'usu_dni'], msg: 'Falta completar el DNI.' }] },
+                422
+            )
+        ).toBe(messageForHttpStatus(422));
+        expect(
+            resolveApiDetailMessage({ detail: { code: 'X', mensaje: 'Texto viejo' } }, 409)
+        ).toBe(messageForHttpStatus(409));
     });
 
     it('falls back to a status message without a readable body', () => {
@@ -127,14 +119,14 @@ describe('resolveApiDetailMessage', () => {
 });
 
 describe('getApiErrorCode', () => {
-    it('reads the typed code from errors and raw bodies', () => {
-        expect(getApiErrorCode({ detail: { code: 'DNI_ALREADY_REGISTERED', mensaje: 'x' } })).toBe(
+    it('reads the code from errors and Problem Details bodies', () => {
+        expect(getApiErrorCode(apiProblem(409, 'DNI_ALREADY_REGISTERED', 'x'))).toBe(
             'DNI_ALREADY_REGISTERED'
         );
-        expect(getApiErrorCode({ data: { detail: { code: 'USER_INACTIVE' } } })).toBe(
+        expect(getApiErrorCode({ data: apiProblem(403, 'USER_INACTIVE', 'x') })).toBe(
             'USER_INACTIVE'
         );
-        expect(getApiErrorCode({ detail: [{ msg: 'x' }] })).toBeNull();
+        expect(getApiErrorCode({ detail: { code: 'USER_INACTIVE', mensaje: 'x' } })).toBeNull();
         expect(getApiErrorCode(null)).toBeNull();
     });
 });

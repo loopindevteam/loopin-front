@@ -49,15 +49,16 @@ describe('ApiClient errors', () => {
     });
   });
 
-  it('keeps reading the previous typed detail', async () => {
+  it('does not read the previous typed detail', async () => {
     const error = await requestError(
       fakeFetch(409, { detail: { code: 'USER_INACTIVE', mensaje: 'El cliente se dio de baja.' } })
     );
 
     expect(error).toMatchObject({
       code: 'CONFLICT',
-      apiCode: 'USER_INACTIVE',
-      message: 'El cliente se dio de baja.',
+      apiCode: null,
+      message:
+        'Tuvimos un problema y no pudimos completar la operación. Intentá de nuevo en unos minutos.',
     });
   });
 

@@ -29,21 +29,6 @@ async function invalidateStaff(queryClient: ReturnType<typeof useQueryClient>) {
     ]);
 }
 
-export function useBusinessUserProfile(enabled = true) {
-    return useQuery({
-        queryKey: businessQueryKeys.staff.profile(),
-        queryFn: async () => {
-            try {
-                return await staffApi.getProfile();
-            } catch (error) {
-                throw toApiDomainError(error);
-            }
-        },
-        enabled,
-        staleTime: STALE_DEFAULT,
-    });
-}
-
 export function useCreateBusinessUser() {
     const queryClient = useQueryClient();
     return useMutation({

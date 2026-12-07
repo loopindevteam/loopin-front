@@ -36,17 +36,12 @@ const CONTEXT_LIMIT_CODE: Partial<Record<PlanLimitMutationContext, PlanLimitCode
 
 const PLAN_API_CODES = new Set(['PLAN_LIMIT_REACHED', 'PLAN_FEATURE_NOT_AVAILABLE']);
 
+/**
+ * Solo los códigos de plan abren el modal de upgrade: un 409 o 403 con otro
+ * código (datos que cambiaron, sin permisos) no.
+ */
 function isPlanLimitDomainError(error: ApiDomainError): boolean {
-    // Con código del back, solo cuentan los de plan: un 409 o 403 con otro
-    // código (datos que cambiaron, sin permisos) no abre el modal de upgrade.
-    if (error.apiCode) return PLAN_API_CODES.has(error.apiCode);
-    // Back anterior al contrato de errores: se infiere por la categoría.
-    return (
-        error.code === 'PLAN_LIMIT_REACHED' ||
-        error.code === 'CONFLICT' ||
-        error.code === 'FEATURE_NOT_INCLUDED' ||
-        error.code === 'FORBIDDEN'
-    );
+    return error.apiCode != null && PLAN_API_CODES.has(error.apiCode);
 }
 
 function isPlanLimitCode(value: unknown): value is PlanLimitCode {
@@ -60,28 +55,6 @@ function limitLabelFor(domain: ApiDomainError, context: PlanLimitMutationContext
     return limitCode ? getPlanLimitLabel(limitCode) : 'tu plan';
 }
 
-/** Errores de Server Actions suelen llegar sin clase; inferimos por mensaje. */
-function inferPlanLimitDomainFromMessage(error: Error): ApiDomainError | null {
-    const msg = error.message.toLocaleLowerCase('es');
-    if (msg.includes('no esta disponible') || msg.includes('no está disponible')) {
-        return new ApiDomainError({
-            code: 'FEATURE_NOT_INCLUDED',
-            message: error.message,
-            status: 403,
-            cause: error,
-        });
-    }
-    if (msg.includes('limite') || msg.includes('límite')) {
-        return new ApiDomainError({
-            code: 'PLAN_LIMIT_REACHED',
-            message: error.message,
-            status: 409,
-            cause: error,
-        });
-    }
-    return null;
-}
-
 function normalizePlanLimitError(error: unknown): ApiDomainError | null {
     if (error instanceof ApiDomainError) {
         return isPlanLimitDomainError(error) ? error : null;
@@ -90,10 +63,6 @@ function normalizePlanLimitError(error: unknown): ApiDomainError | null {
     if (isApiHttpError(error)) {
         const domain = toApiDomainError(error);
         return isPlanLimitDomainError(domain) ? domain : null;
-    }
-
-    if (error instanceof Error) {
-        return inferPlanLimitDomainFromMessage(error);
     }
 
     return null;
@@ -110,7 +79,7 @@ export function resolvePlanLimitMutationMessage(
     const domain = normalizePlanLimitError(error);
     if (!domain) return null;
 
-    if (domain.code === 'FEATURE_NOT_INCLUDED' || domain.code === 'FORBIDDEN') {
+    if (domain.code === 'FEATURE_NOT_INCLUDED') {
         return domain.message;
     }
 
@@ -125,7 +94,7 @@ export function resolvePlanUpgradeRequiredPrompt(
     const domain = normalizePlanLimitError(error);
     if (!domain) return null;
 
-    if (domain.code === 'FEATURE_NOT_INCLUDED' || domain.code === 'FORBIDDEN') {
+    if (domain.code === 'FEATURE_NOT_INCLUDED') {
         return {
             kind: 'feature',
             title: PLAN_UPGRADE_REQUIRED_COPY.title,

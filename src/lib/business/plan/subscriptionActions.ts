@@ -1,4 +1,4 @@
-import { ApiDomainError, hasOwnApiCode } from '@/types/api/domain-error';
+import { ApiDomainError } from '@/types/api/domain-error';
 import type { SubscriptionStatus } from '@/types/domain/billing';
 import {
     SUBSCRIPTION_CHECKOUT,
@@ -43,7 +43,7 @@ export function canUndoPendingPlanChange(status: SubscriptionStatus): boolean {
  * Mensaje del toast cuando falla una acción sobre la suscripción.
  *
  * Con `PAYMENT_PROVIDER_ERROR` el back dice qué no pudo hacer en Mercado Pago. Un 502 sin
- * ese código (back anterior) traía un texto sin tildes: se muestra `providerFallback`.
+ * ese código no viene del back (por ejemplo, del proxy): se muestra `providerFallback`.
  */
 export function subscriptionActionErrorMessage(
     error: unknown,
@@ -62,18 +62,8 @@ export function subscriptionActionErrorMessage(
     return error instanceof Error && error.message ? error.message : fallback;
 }
 
-/**
- * Toast de un alta que falló. El back dice el motivo (pausada, pago reciente, cobro en
- * curso...); un 409 sin código propio viene de un back anterior.
- */
+/** Toast de un alta que falló: el back dice el motivo (pausada, pago reciente, cobro en curso...). */
 export function subscriptionCheckoutErrorMessage(error: unknown): string {
-    if (
-        error instanceof ApiDomainError &&
-        error.code === 'CONFLICT' &&
-        !hasOwnApiCode(error.apiCode)
-    ) {
-        return SUBSCRIPTION_CHECKOUT.alreadySubscribed;
-    }
     return subscriptionActionErrorMessage(
         error,
         SUBSCRIPTION_CHECKOUT.failed,

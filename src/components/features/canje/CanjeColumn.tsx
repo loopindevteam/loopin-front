@@ -52,8 +52,6 @@ const colEncargado: ColumnDef<CanjeUnificado> = {
 };
 
 export const createCanjeColumns = (
-     
-    onDelete: (canje: CanjeUnificado) => void,
     tipoVista?: TipoHistorialCanje
 ): ColumnDef<CanjeUnificado>[] => {
     const esVistaPuntos = tipoVista === 'puntos';

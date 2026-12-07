@@ -196,8 +196,6 @@ export const SUBSCRIPTION_CHECKOUT = {
     opened: 'Completá el pago en Mercado Pago. Cuando vuelvas a esta pestaña, actualizamos el plan.',
     popupBlocked: 'Permití ventanas emergentes para abrir Mercado Pago.',
     failed: 'No se pudo iniciar la suscripción.',
-    /** Back anterior sin código propio: cualquier 409 al contratar. */
-    alreadySubscribed: 'Ya tenés una suscripción activa o pendiente.',
     providerError: 'Mercado Pago no pudo procesar la solicitud. Intentá más tarde.',
 } as const;
 

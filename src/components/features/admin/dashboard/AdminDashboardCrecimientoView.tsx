@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
-import AdminAnalyticsError from '@/components/features/admin/analytics/AdminAnalyticsError';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import AdminAnalyticsFilterBar from '@/components/features/admin/analytics/AdminAnalyticsFilterBar';
 import AdminAnalyticsLoading from '@/components/features/admin/analytics/AdminAnalyticsLoading';
 import AdminKpiGrid from '@/components/features/admin/analytics/AdminKpiGrid';
@@ -101,9 +101,11 @@ export default function AdminDashboardCrecimientoView() {
 
                 {query.isLoading ? <AdminAnalyticsLoading /> : null}
                 {query.isError ? (
-                    <AdminAnalyticsError
+                    <QueryErrorState
+                        title="No pudimos cargar el crecimiento"
                         error={query.error}
                         onRetry={() => void query.refetch()}
+                        isRetrying={query.isFetching}
                     />
                 ) : null}
 

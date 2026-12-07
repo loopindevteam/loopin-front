@@ -10,12 +10,9 @@ describe('isCumpleanosSinConfigurar', () => {
         expect(isCumpleanosSinConfigurar(notFound('BIRTHDAY_PROMO_MISSING'))).toBe(true);
     });
 
-    it('keeps the plain 404 of a back without its own code as an empty state', () => {
-        expect(isCumpleanosSinConfigurar(notFound(null))).toBe(true);
-        expect(isCumpleanosSinConfigurar(notFound('NOT_FOUND'))).toBe(true);
-    });
-
-    it('treats another typed 404 as an error', () => {
+    it('treats any other 404 as an error', () => {
+        expect(isCumpleanosSinConfigurar(notFound(null))).toBe(false);
+        expect(isCumpleanosSinConfigurar(notFound('NOT_FOUND'))).toBe(false);
         expect(isCumpleanosSinConfigurar(notFound('ENCARGADO_SETUP_PENDING'))).toBe(false);
     });
 

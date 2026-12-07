@@ -13,14 +13,14 @@ describe('resolveCommerceSaveError', () => {
         expect(resolveCommerceSaveError(error)).toBe(COMMERCE_PAGE.pendingReviewError);
     });
 
-    it('keeps the text fallback for a previous back without code', () => {
+    it('does not recognize a pending review by the text', () => {
         const error = new ApiDomainError({
             code: 'VALIDATION_ERROR',
-            message: 'Ya existe una solicitud de revision en curso.',
+            message: 'Ya existe una solicitud de revisión en curso.',
             status: 400,
             apiCode: 'BAD_REQUEST',
         });
-        expect(resolveCommerceSaveError(error)).toBe(COMMERCE_PAGE.pendingReviewError);
+        expect(resolveCommerceSaveError(error)).toBe('Ya existe una solicitud de revisión en curso.');
     });
 
     it('does not read the text of a coded error', () => {

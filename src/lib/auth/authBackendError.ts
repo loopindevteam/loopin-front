@@ -5,7 +5,6 @@ import {
     GENERIC_ERROR_MESSAGE,
     NETWORK_ERROR_MESSAGE,
     TIMEOUT_ERROR_MESSAGE,
-    type ApiErrorBody,
 } from '@/types/api-error';
 
 export const AUTH_BACKEND_UNAVAILABLE_MESSAGE =
@@ -56,30 +55,4 @@ export function authBackendUnavailableMessage(error: unknown): string {
         }
     }
     return AUTH_BACKEND_UNAVAILABLE_MESSAGE;
-}
-
-/** Lanza si el status HTTP indica backend caído / mantenimiento. */
-export function throwIfAuthBackendUnavailable(
-    status: number,
-    data?: ApiErrorBody
-): void {
-    if (status < 500) return;
-    const message = resolveApiDetailMessage(
-        data ?? {},
-        status,
-        AUTH_BACKEND_UNAVAILABLE_MESSAGE
-    );
-    throw new AuthBackendUnavailableError(message, status);
-}
-
-/** Convierte fallos de red (TypeError Failed to fetch, etc.) en error tipado. */
-export function toAuthBackendUnavailableError(error: unknown): AuthBackendUnavailableError {
-    if (error instanceof AuthBackendUnavailableError) return error;
-    if (isApiHttpError(error) && error.status >= 500) {
-        return new AuthBackendUnavailableError(
-            authBackendUnavailableMessage(error),
-            error.status
-        );
-    }
-    return new AuthBackendUnavailableError(AUTH_BACKEND_UNAVAILABLE_MESSAGE, 503);
 }

@@ -96,8 +96,6 @@ export function useCuponTableFlow({
 
     const [currentModal, setCurrentModal] = useState<CuponModalState>('none');
     const [selectedProducto, setSelectedProducto] = useState<Product | null>(null);
-    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    const [selectedCupon, setSelectedCupon] = useState<CuponView | null>(null);
     const [isUpdateEstadoModalOpen, setIsUpdateEstadoModalOpen] = useState(false);
     const [cuponToUpdateEstado, setCuponToUpdateEstado] = useState<CuponView | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -396,30 +394,6 @@ export function useCuponTableFlow({
         }
     };
 
-    const handleDelete = useCallback((cupon: CuponView) => {
-        setSelectedCupon(cupon);
-        setIsDeleteDialogOpen(true);
-    }, []);
-
-    const handleConfirmDelete = async () => {
-        if (selectedCupon) {
-            try {
-                logger.log('Eliminar cupón:', selectedCupon);
-                showToast('Función de eliminación en desarrollo', 'info');
-                setSelectedCupon(null);
-                setIsDeleteDialogOpen(false);
-            } catch (deleteError) {
-                logger.error('Error deleting cupon', deleteError, { category: 'api' });
-                showToast('Error al eliminar el cupón', 'error');
-            }
-        }
-    };
-
-    const handleCloseDeleteDialog = () => {
-        setIsDeleteDialogOpen(false);
-        setSelectedCupon(null);
-    };
-
     const handleRefresh = async () => {
         try {
             switch (tipoVista) {
@@ -465,8 +439,6 @@ export function useCuponTableFlow({
     return {
         currentModal,
         selectedProducto,
-        isDeleteDialogOpen,
-        selectedCupon,
         isUpdateEstadoModalOpen,
         cuponToUpdateEstado,
         isEditModalOpen,
@@ -496,9 +468,6 @@ export function useCuponTableFlow({
         handleEdit,
         handleCloseEditModal,
         handleConfirmEdit,
-        handleDelete,
-        handleConfirmDelete,
-        handleCloseDeleteDialog,
         handleRefresh,
         handleEstadoChange,
         getEstadoActual,

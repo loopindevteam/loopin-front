@@ -14,18 +14,6 @@ describe('resolveProductMutationErrorMessage', () => {
         ).toBe(PRODUCT_PUBLICATION_REASONS.imageTooLarge);
     });
 
-    it('maps conflict domain errors', () => {
-        expect(
-            resolveProductMutationErrorMessage(
-                new ApiDomainError({
-                    code: 'CONFLICT',
-                    message: 'Conflict',
-                    status: 409,
-                })
-            )
-        ).toBe(PRODUCT_PUBLICATION_REASONS.editConflict);
-    });
-
     it('shows the reason of a coded conflict', () => {
         expect(
             resolveProductMutationErrorMessage(

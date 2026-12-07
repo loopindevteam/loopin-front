@@ -1,4 +1,4 @@
-import { getApiErrorCode, isApiHttpError } from '@/types/api-error';
+import { getApiErrorCode } from '@/types/api-error';
 import { apiFetchSignal } from '@/lib/api/fetchTimeout';
 
 export type EncargadoSetupStatus = 'none' | 'manager_only' | 'complete';
@@ -133,38 +133,12 @@ export async function getEncargadoSetupStatus(
 }
 
 export function isEncargadoBusinessAlreadyExistsError(error: unknown): boolean {
-    const code = getApiErrorCode(error);
-    if (code && code !== 'BAD_REQUEST') return code === 'BUSINESS_ALREADY_EXISTS';
-    // Back sin código propio para este caso: se reconoce por el texto (Fase 8).
-    const message = extractErrorMessage(error).toLowerCase();
-    return (
-        message.includes('ya tiene un negocio') ||
-        message.includes('negocio asignado') ||
-        message.includes('negocio existente')
-    );
-}
-
-function extractErrorMessage(error: unknown): string {
-    if (error instanceof Error) return error.message;
-    if (typeof error === 'string') return error;
-    if (error && typeof error === 'object' && 'message' in error) {
-        const record = error as { message?: unknown };
-        if (typeof record.message === 'string') return record.message;
-    }
-    return '';
+    return getApiErrorCode(error) === 'BUSINESS_ALREADY_EXISTS';
 }
 
 /** Dashboard 404 cuando el encargado aún no tiene sucursal vinculada en backend. */
 export function isEncargadoDashboardNotReadyError(error: unknown): boolean {
-    if (!isApiHttpError(error) || error.status !== 404) return false;
-    if (error.apiCode && error.apiCode !== 'NOT_FOUND') {
-        return error.apiCode === 'ENCARGADO_SETUP_PENDING';
-    }
-    // Back sin código propio para este caso: se reconoce por el texto (Fase 8).
-    const message = error.message.toLowerCase();
-    const detail =
-        typeof error.detail === 'string' ? error.detail.toLowerCase() : '';
-    return message.includes('encargado') || detail.includes('encargado');
+    return getApiErrorCode(error) === 'ENCARGADO_SETUP_PENDING';
 }
 
 export function clearEncargadoSetupStatusCache(): void {

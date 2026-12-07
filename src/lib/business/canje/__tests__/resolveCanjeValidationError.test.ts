@@ -9,7 +9,7 @@ const messageOf = (cliente: unknown, promocion: unknown) =>
     resolveCanjeValidationError(cliente, promocion).message;
 
 const notFound = (message: string) =>
-    new ApiDomainError({ code: 'NOT_FOUND', status: 404, message });
+    new ApiDomainError({ code: 'NOT_FOUND', status: 404, message, apiCode: 'COUPON_NOT_FOUND' });
 
 describe('resolveCanjeValidationError', () => {
     it('says the code was not found when neither validation finds it', () => {

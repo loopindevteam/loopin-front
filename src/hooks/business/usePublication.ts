@@ -3,14 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PublicationApi } from '@/api/endpoints/publication';
 import {
-    approvePublicationAction,
     publishProductAction,
-    rejectPublicationAction,
     requestBusinessPublicationAction,
 } from '@/actions/business-features/publication';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import type {
-    PublicationDecisionRequest,
     PublicationRequestsQuery,
     RequestBusinessPublicationRequest,
 } from '@/types/domain/publication';
@@ -115,31 +112,6 @@ export function useRequestBusinessPublication() {
     return useMutation({
         mutationFn: async (request: RequestBusinessPublicationRequest) =>
             unwrapActionResult(await requestBusinessPublicationAction(request)),
-        retry: false,
-        onSuccess: () => invalidatePublication(queryClient),
-    });
-}
-
-type DecisionVariables = {
-    requestId: number;
-    request: PublicationDecisionRequest;
-};
-
-export function useApprovePublication() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async ({ requestId, request }: DecisionVariables) =>
-            unwrapActionResult(await approvePublicationAction(requestId, request)),
-        retry: false,
-        onSuccess: () => invalidatePublication(queryClient),
-    });
-}
-
-export function useRejectPublication() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async ({ requestId, request }: DecisionVariables) =>
-            unwrapActionResult(await rejectPublicationAction(requestId, request)),
         retry: false,
         onSuccess: () => invalidatePublication(queryClient),
     });

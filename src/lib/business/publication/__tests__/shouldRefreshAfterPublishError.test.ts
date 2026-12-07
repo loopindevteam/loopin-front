@@ -18,12 +18,9 @@ describe('shouldRefreshAfterPublishError', () => {
         }
     });
 
-    it('keeps refreshing on a 400 without code from a previous back', () => {
-        expect(shouldRefreshAfterPublishError(domainError(400, null))).toBe(true);
-        expect(shouldRefreshAfterPublishError(domainError(400, 'BAD_REQUEST'))).toBe(true);
-    });
-
     it('does not refresh for unrelated errors', () => {
+        expect(shouldRefreshAfterPublishError(domainError(400, null))).toBe(false);
+        expect(shouldRefreshAfterPublishError(domainError(400, 'BAD_REQUEST'))).toBe(false);
         expect(shouldRefreshAfterPublishError(domainError(409, 'PLAN_LIMIT_REACHED'))).toBe(false);
         expect(shouldRefreshAfterPublishError(domainError(400, 'IMAGE_INVALID'))).toBe(false);
         expect(shouldRefreshAfterPublishError(new Error('x'))).toBe(false);

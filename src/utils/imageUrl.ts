@@ -45,16 +45,6 @@ export function validateLogoFile(file: File): string | null {
     return null;
 }
 
-export function formatPromoDate(fechaISO: string): string {
-    return new Date(fechaISO).toLocaleDateString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
 export function formatPromoDateLong(fechaISO: string): string {
     const raw = new Date(fechaISO).toLocaleDateString('es-AR', {
         weekday: 'long',
@@ -87,14 +77,6 @@ export function getEncargadoActiveItemFromPath(path: string): string {
     if (path.startsWith('/res/reportes')) return 'reportes';
     if (path.startsWith('/res/configuracion')) return 'configuracion';
     return 'dashboard';
-}
-
-export function getCanjeTipoVistaLabel(
-    tipo: string,
-    options: ReadonlyArray<{ value: string; label: string }>
-): string {
-    const option = options.find((opt) => opt.value === tipo);
-    return option ? option.label : tipo;
 }
 
 function benefitPrefixForNom(desc: string): string {

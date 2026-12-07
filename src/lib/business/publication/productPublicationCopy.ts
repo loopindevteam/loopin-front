@@ -33,8 +33,6 @@ export const PRODUCT_PUBLICATION_REASONS = {
         'Producto guardado como borrador. Mandalo a revisión desde la tabla.',
     draftSavedPublishFailed:
         'El producto quedó guardado como borrador, pero no se pudo enviar a revisión.',
-    editConflict:
-        'No se puede editar: el producto está en revisión o tiene una solicitud pendiente.',
     imageTooLarge:
         'La imagen es demasiado grande. Probá con una de menor tamaño (máx. ~5 MB).',
     mutationFailed: 'No se pudo guardar el producto. Intentá de nuevo.',

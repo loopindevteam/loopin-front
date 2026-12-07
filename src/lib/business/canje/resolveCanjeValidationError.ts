@@ -26,9 +26,7 @@ const CODIGO_NO_ENCONTRADO_API_CODES = new Set<string>([
 ]);
 
 function isCodigoNoEncontrado(error: ApiDomainError): boolean {
-    if (error.apiCode) return CODIGO_NO_ENCONTRADO_API_CODES.has(error.apiCode);
-    // Back sin código: se decide por la categoría del status (Fase 8).
-    return error.code === 'NOT_FOUND';
+    return error.apiCode != null && CODIGO_NO_ENCONTRADO_API_CODES.has(error.apiCode);
 }
 
 function failureFrom(error: ApiDomainError): CanjeValidationFailure {

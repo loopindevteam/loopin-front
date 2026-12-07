@@ -1,19 +1,10 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { BusinessApi } from '@/api/endpoints/business';
-import {
-    generateBusinessAction,
-    registerManagerAction,
-} from '@/actions/business-features/business';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { STALE_DEFAULT, STALE_STATIC } from '@/lib/react-query/queryConfig';
 import { toApiDomainError } from '@/types/api/domain-error';
-import { unwrapActionResult } from '@/types/api/action-result';
-import type {
-    BusinessGenerationRequest,
-    ManagerRegistrationRequest,
-} from '@/types/domain/business';
 
 const businessApi = new BusinessApi();
 
@@ -54,34 +45,4 @@ export function useBusinessLookups(enabled = true) {
         staleTime: STALE_STATIC,
     });
     return { rubros, localidades, provincias };
-}
-
-export function useRegisterManager() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async (request: ManagerRegistrationRequest) => unwrapActionResult(
-            await registerManagerAction(request)
-        ),
-        retry: false,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: businessQueryKeys.business.context(),
-            });
-        },
-    });
-}
-
-export function useGenerateBusiness() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async (request: BusinessGenerationRequest) => unwrapActionResult(
-            await generateBusinessAction(request)
-        ),
-        retry: false,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: businessQueryKeys.business.root,
-            });
-        },
-    });
 }

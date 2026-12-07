@@ -30,14 +30,12 @@ describe('extractApiErrorMessage', () => {
     );
   });
 
-  it('keeps reading the previous shapes', () => {
-    expect(extractApiErrorMessage({ detail: 'Producto no encontrado' })).toBe('Producto no encontrado');
-    expect(extractApiErrorMessage({ detail: { code: 'USER_INACTIVE', mensaje: 'Dado de baja.' } })).toBe(
-      'Dado de baja.'
-    );
+  it('does not read the previous shapes', () => {
+    expect(extractApiErrorMessage({ detail: 'Producto no encontrado' })).toBeUndefined();
+    expect(extractApiErrorMessage({ detail: { code: 'USER_INACTIVE', mensaje: 'Dado de baja.' } })).toBeUndefined();
     expect(
       extractApiErrorMessage({ detail: [{ loc: ['body', 'dni'], msg: 'x' }], mensaje: 'Falta el DNI.' })
-    ).toBe('Falta el DNI.');
+    ).toBeUndefined();
   });
 
   it('does not show bodies that are not JSON', () => {
@@ -48,9 +46,9 @@ describe('extractApiErrorMessage', () => {
 });
 
 describe('readApiErrorCode and readApiFieldErrors', () => {
-  it('reads the code from both shapes', () => {
+  it('reads the code only from Problem Details', () => {
     expect(readApiErrorCode(problem('CARD_INACTIVE', 'x'))).toBe('CARD_INACTIVE');
-    expect(readApiErrorCode({ detail: { code: 'USER_INACTIVE' } })).toBe('USER_INACTIVE');
+    expect(readApiErrorCode({ detail: { code: 'USER_INACTIVE' } })).toBeNull();
     expect(readApiErrorCode({ detail: 'texto' })).toBeNull();
   });
 

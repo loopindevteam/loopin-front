@@ -95,7 +95,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
             createCuponColumns(
                 flow.handleEdit,
                 flow.handleUpdateEstado,
-                flow.handleDelete,
                 canManageBusiness,
                 canManageBusiness ? flow.handleOpenRecargar : undefined,
                 cumpleanosCodigosPublicos
@@ -103,7 +102,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         [
             flow.handleEdit,
             flow.handleUpdateEstado,
-            flow.handleDelete,
             flow.handleOpenRecargar,
             canManageBusiness,
             cumpleanosCodigosPublicos,
@@ -179,14 +177,12 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                     updatingEstado: isUpdatingEstado,
                     editOpen: flow.isEditModalOpen,
                     updating: isUpdating,
-                    deleteDialogOpen: flow.isDeleteDialogOpen,
                     recargarOpen: flow.isRecargarModalOpen,
                     recargando: isRecargando,
                 }}
                 cuponToUpdateEstado={flow.cuponToUpdateEstado}
                 cuponToEdit={flow.cuponToEdit}
                 cuponToRecargar={flow.cuponToRecargar}
-                selectedCupon={flow.selectedCupon}
                 productosCatalogo={allProductos ?? productosTable.data}
                 onCloseAllModals={flow.handleCloseAllModals}
                 onSelectTipoCupon={flow.handleSelectTipoCupon}
@@ -202,8 +198,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onConfirmEdit={flow.handleConfirmEdit}
                 onCloseRecargarModal={flow.handleCloseRecargarModal}
                 onConfirmRecargar={flow.handleConfirmRecargar}
-                onCloseDeleteDialog={flow.handleCloseDeleteDialog}
-                onConfirmDelete={flow.handleConfirmDelete}
                 planUpgradePrompt={flow.planUpgradePrompt}
                 onClosePlanUpgradeDialog={flow.handleClosePlanUpgradeDialog}
             />

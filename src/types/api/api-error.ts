@@ -9,11 +9,10 @@ export interface ApiProblemFieldError {
 }
 
 /**
- * Cuerpo de error de la API. La forma actual es Problem Details (RFC 9457):
- * `code` estable, `detail` con el mensaje para mostrar y, si aplica, `params`,
- * `errors` y `request_id`. La forma anterior (se borra en la Fase 8) traía
- * `detail` como texto, como objeto `{ code, mensaje, campo }` o como la lista
- * de un 422 con el resumen en `mensaje`.
+ * Cuerpo de error de la API: Problem Details (RFC 9457), con `code` estable,
+ * `detail` con el mensaje para mostrar y, si aplica, `params`, `errors` y
+ * `request_id`. `message` y `error` son de respuestas que no vienen del back
+ * (rutas de Next o un proxy).
  */
 export interface ApiErrorBody {
     type?: string;
@@ -25,13 +24,11 @@ export interface ApiErrorBody {
     request_id?: string;
     params?: Record<string, unknown>;
     errors?: ApiProblemFieldError[];
-    /** Forma anterior: resumen que el backend agregaba a los 422. */
-    mensaje?: string;
     message?: string;
     error?: string;
 }
 
-/** Datos de un error de la API, leídos de cualquiera de las dos formas. */
+/** Datos de un error de la API (Problem Details). */
 export interface ApiErrorInfo {
     /** Código del back (`PLAN_LIMIT_REACHED`, `NOT_FOUND`...); `null` si no mandó uno. */
     code: string | null;
@@ -76,49 +73,18 @@ function problemFieldErrors(value: unknown): ApiProblemFieldError[] {
     });
 }
 
-/** Forma anterior: lista de un 422 de FastAPI (`loc`, `msg`). */
-function legacyValidationFieldErrors(detail: unknown[]): ApiProblemFieldError[] {
-    return detail.flatMap((item) => {
-        if (!isRecord(item) || !Array.isArray(item.loc)) return [];
-        const message = nonEmptyText(item.msg);
-        const loc = item.loc[0] === 'body' ? item.loc.slice(1) : item.loc;
-        const campo = loc.map(String).join('.');
-        if (!campo || !message) return [];
-        return [{ campo, code: 'VALIDATION_ERROR', detail: message }];
-    });
-}
-
-/** Lee código, parámetros, campos y `request_id` de un cuerpo de error. */
+/**
+ * Lee código, parámetros, campos y `request_id` de un cuerpo de error. Un cuerpo
+ * que no es Problem Details no viene del back: no trae nada de esto.
+ */
 export function readApiErrorInfo(body: unknown): ApiErrorInfo {
-    if (!isRecord(body)) return emptyErrorInfo();
-
-    if (isApiProblem(body)) {
-        return {
-            code: body.code,
-            params: isRecord(body.params) ? body.params : {},
-            fieldErrors: problemFieldErrors(body.errors),
-            requestId: nonEmptyText(body.request_id),
-        };
-    }
-
-    const detail = body.detail;
-    if (Array.isArray(detail)) {
-        return { ...emptyErrorInfo(), fieldErrors: legacyValidationFieldErrors(detail) };
-    }
-    if (isRecord(detail)) {
-        const { code, mensaje, message, campo, ...params } = detail;
-        const typedCode = nonEmptyText(code);
-        const text = nonEmptyText(mensaje) ?? nonEmptyText(message);
-        const field = nonEmptyText(campo);
-        return {
-            code: typedCode,
-            params,
-            fieldErrors:
-                field && text ? [{ campo: field, code: typedCode ?? '', detail: text }] : [],
-            requestId: null,
-        };
-    }
-    return emptyErrorInfo();
+    if (!isApiProblem(body)) return emptyErrorInfo();
+    return {
+        code: body.code,
+        params: isRecord(body.params) ? body.params : {},
+        fieldErrors: problemFieldErrors(body.errors),
+        requestId: nonEmptyText(body.request_id),
+    };
 }
 
 /** Error HTTP enriquecido lanzado por `ApiClient` */
@@ -127,7 +93,7 @@ export class ApiHttpError extends Error {
     readonly data?: ApiErrorBody;
     readonly detail?: unknown;
     readonly response?: Response;
-    /** Código del back; `null` si la respuesta no trae uno (forma anterior con texto). */
+    /** Código del back; `null` si la respuesta no es Problem Details. */
     readonly apiCode: string | null;
     readonly params: Record<string, unknown>;
     readonly fieldErrors: ApiProblemFieldError[];
@@ -253,15 +219,6 @@ export function toUserFacingMessage(
     return message.trim();
 }
 
-function validationIssueMessage(item: unknown): string {
-    if (item && typeof item === 'object' && 'msg' in item) {
-        const msg = (item as { msg?: unknown }).msg;
-        return typeof msg === 'string' ? msg.trim() : '';
-    }
-    if (typeof item === 'string') return item.trim();
-    return '';
-}
-
 /** Agrega el código para soporte al mensaje de un error interno. */
 export function withSupportCode(message: string, requestId: string | null | undefined): string {
     if (!requestId) return message;
@@ -280,9 +237,9 @@ function isSessionExpired(errorData: ApiErrorBody, status: number): boolean {
 
 /**
  * Mensaje para el usuario de una respuesta de error: el `detail` de Problem
- * Details (con el código para soporte si es un error interno) o, en la forma
- * anterior, el `detail` de texto, `detail.mensaje` o el resumen de un 422.
- * Un 401 de sesión siempre se explica como sesión vencida.
+ * Details (con el código para soporte si es un error interno). Una respuesta que
+ * no viene del back usa su texto (`detail`, `message` o `error`) o el mensaje
+ * de su status. Un 401 de sesión siempre se explica como sesión vencida.
  */
 export function resolveApiDetailMessage(
     errorData: ApiErrorBody,
@@ -300,53 +257,17 @@ export function resolveApiDetailMessage(
             : message;
     }
 
-    const detail = errorData.detail;
-
-    if (detail !== undefined && detail !== null) {
-        if (typeof detail === 'string' && detail.trim()) {
-            return detail.trim();
-        }
-
-        if (Array.isArray(detail) && detail.length > 0) {
-            // El backend resume los 422 en `mensaje`, con el nombre del campo.
-            if (typeof errorData.mensaje === 'string' && errorData.mensaje.trim()) {
-                return errorData.mensaje.trim();
-            }
-            const joined = [...new Set(detail.map(validationIssueMessage).filter(Boolean))].join(' ');
-            if (joined) return joined;
-        } else if (typeof detail === 'object') {
-            const record = detail as {
-                mensaje?: unknown;
-                message?: unknown;
-            };
-            if (typeof record.mensaje === 'string' && record.mensaje.trim()) {
-                return record.mensaje.trim();
-            }
-            if (typeof record.message === 'string' && record.message.trim()) {
-                return record.message.trim();
-            }
-        } else if (String(detail).trim()) {
-            return String(detail).trim();
-        }
-    }
-
-    if (typeof errorData.mensaje === 'string' && errorData.mensaje.trim()) {
-        return errorData.mensaje.trim();
-    }
-    if (typeof errorData.message === 'string' && errorData.message.trim()) {
-        return errorData.message.trim();
-    }
-    if (typeof errorData.error === 'string' && errorData.error.trim()) {
-        return errorData.error.trim();
-    }
-
-    return defaultFallback;
+    const text =
+        nonEmptyText(errorData.detail) ??
+        nonEmptyText(errorData.message) ??
+        nonEmptyText(errorData.error);
+    return text ?? defaultFallback;
 }
 
 /**
  * Código del back de un error de la API, si lo trae. Acepta un `ApiHttpError`,
- * un `ApiDomainError` o su forma serializada (`apiCode`), o un cuerpo de error
- * (Problem Details o `detail.code` de la forma anterior).
+ * un `ApiDomainError` o su forma serializada (`apiCode`), o un cuerpo de Problem
+ * Details.
  */
 export function getApiErrorCode(error: unknown): string | null {
     if (!isRecord(error)) return null;

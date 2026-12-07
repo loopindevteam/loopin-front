@@ -24,6 +24,37 @@ No elegir un hex, sombra, radio o componente ad-hoc si ya existe un token o
 contrato documentado — agregarlo al design system primero
 (`DESIGN.md §20.3`), no resolverlo local.
 
+## Errores
+
+El back responde todo error como Problem Details (RFC 9457): `code` estable,
+`detail` con el mensaje para el usuario y, si aplica, `errors` por campo,
+`params` y `request_id`. Los códigos se exportan desde el back a
+`src/types/api/error-codes.generated.ts` y
+`packages/api-contracts/src/error-codes.generated.ts`
+(`scripts/export_error_codes.py` del back); no se editan a mano.
+
+- **Decidir por código, nunca por texto.** Usar `error.apiCode` de
+  `ApiDomainError` / `ApiHttpError`, o `getApiErrorCode(error)`. No comparar
+  ni buscar palabras en el mensaje: el texto cambia sin aviso. `error.code` es
+  la categoría para la UI (`PLAN_LIMIT_REACHED`, `CONFLICT`...), no el código
+  del back.
+- **El mensaje ya es para el usuario.** `error.message` es el `detail` del back
+  (con el código para soporte en un error interno). No armar otro texto encima
+  salvo que la pantalla necesite uno propio para un código puntual.
+- **Dónde mostrarlo:**
+  - Campo del formulario: `applyServerErrors` (`src/lib/forms/applyServerErrors.ts`)
+    con el mapa de campo del back a campo del form. Si marcó todo, sin toast largo.
+  - Toast de una acción: `notifyError(error, fallback)` (`src/lib/ui/notifyError.ts`).
+  - Lista o pantalla que no cargó: `QueryErrorState` (`src/components/ui/QueryErrorState.tsx`)
+    con título, el error y `onRetry`. Para avisos fijos, `Alert`.
+- **Firebase Auth:** `authErrorMessage(error, flow)` (`src/lib/auth/authErrorMessage.ts`),
+  que usa el catálogo por `error.code` de `packages/auth-core/src/firebaseErrors.ts`
+  (compartido con mobile). La blocking function es la única excepción que se
+  reconoce por texto, y vive aislada ahí.
+- **Mobile:** `apiErrorMessage(error, fallback)` de `packages/api-client`.
+- **Tests:** armar los errores del back con `apiProblem` / `apiProblemError`
+  (`src/test-utils/apiProblem.ts`).
+
 ## Modales de paneles encargado / admin
 
 Fuente de verdad: `ConfirmDialog` y `ProductoFormModal` (como en `ProductoTable`).

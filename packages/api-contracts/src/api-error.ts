@@ -94,31 +94,20 @@ export function withSupportCode(message: string, requestId: string | null | unde
 
 /**
  * Mensaje para el usuario de un cuerpo de error: el `detail` de Problem
- * Details (con el código para soporte si es un error interno) o, en la forma
- * anterior, el `detail` de texto, `detail.mensaje` o el `mensaje` de un 422.
- * Un cuerpo que no es JSON (HTML de un proxy, "Internal Server Error") no se
+ * Details (con el código para soporte si es un error interno). Un cuerpo que
+ * no es Problem Details (HTML de un proxy, "Internal Server Error") no se
  * muestra: devuelve `undefined`.
  */
 export function extractApiErrorMessage(data: unknown): string | undefined {
-  if (isApiProblem(data)) {
-    const message = nonEmpty(data.detail);
-    if (!message) return undefined;
-    return data.code === 'INTERNAL_ERROR' ? withSupportCode(message, nonEmpty(data.request_id)) : message;
-  }
-  if (!isRecord(data)) return undefined;
-  const detail = data.detail;
-  return (
-    nonEmpty(detail) ??
-    (isRecord(detail) ? nonEmpty(detail.mensaje) : undefined) ??
-    nonEmpty(data.mensaje)
-  );
+  if (!isApiProblem(data)) return undefined;
+  const message = nonEmpty(data.detail);
+  if (!message) return undefined;
+  return data.code === 'INTERNAL_ERROR' ? withSupportCode(message, nonEmpty(data.request_id)) : message;
 }
 
-/** Código del back de un cuerpo de error (Problem Details o `detail.code`). */
+/** Código del back de un cuerpo de error en Problem Details. */
 export function readApiErrorCode(data: unknown): string | null {
-  if (isApiProblem(data)) return data.code;
-  if (isRecord(data) && isRecord(data.detail)) return nonEmpty(data.detail.code) ?? null;
-  return null;
+  return isApiProblem(data) ? data.code : null;
 }
 
 /** Campos rechazados de un cuerpo de error en Problem Details. */

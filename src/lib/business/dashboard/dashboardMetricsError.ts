@@ -1,5 +1,4 @@
 import { getErrorMessage, isApiHttpError } from '@/types/api/api-error';
-import { hasOwnApiCode } from '@/types/api/domain-error';
 import type { DashboardDateRange } from '@/types/dashboardMetrics';
 
 export type DashboardMetricsErrorCode =
@@ -31,10 +30,8 @@ function isValidYmd(s: string): boolean {
     return !Number.isNaN(d.getTime());
 }
 
-function isDateError(apiCode: string | null, status: number | undefined): boolean {
-    if (apiCode && DATE_API_CODES.has(apiCode)) return true;
-    // Back anterior: el único 400 del dashboard eran las fechas. Se borra en la Fase 8.
-    return status === 400 && !hasOwnApiCode(apiCode);
+function isDateError(apiCode: string | null): boolean {
+    return apiCode != null && DATE_API_CODES.has(apiCode);
 }
 
 export const DASHBOARD_METRICS_ERROR_FALLBACK =
@@ -47,7 +44,7 @@ export function parseDashboardMetricsError(err: unknown): DashboardMetricsError 
     // código para soporte si es un error interno) o el de conexión.
     const message = getErrorMessage(err, DASHBOARD_METRICS_ERROR_FALLBACK);
 
-    if (isDateError(apiCode, status)) return { code: 'INVALID_DATES', message, status };
+    if (isDateError(apiCode)) return { code: 'INVALID_DATES', message, status };
     if (status === 401) return { code: 'UNAUTHORIZED', message, status };
     if (status === 403) return { code: 'FORBIDDEN', message, status };
     if (status !== undefined && status >= 500) return { code: 'SERVER', message, status };

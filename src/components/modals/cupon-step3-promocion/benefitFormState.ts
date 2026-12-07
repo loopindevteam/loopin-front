@@ -165,34 +165,3 @@ export function buildCodPromDescFromState(
     }
     return { ok: true, value: state.bundleChoice };
 }
-
-/**
- * Extrae el fragmento de producto para el input de edición.
- * Preferí el tramo tras `-` en formato nuevo; si no, quita el prefijo de `desc`.
- */
-export function extractProductLabelFromPromoNom(
-    nom: string | null | undefined,
-    desc: string | null | undefined
-): string {
-    const name = (nom ?? '').trim();
-    if (!name) return '';
-
-    const dash = name.indexOf('-');
-    if (dash > 0) {
-        const after = name.slice(dash + 1).trim();
-        if (after) return after;
-    }
-
-    const benefit = (desc ?? '').trim();
-    if (benefit) {
-        const prefix = benefit.replace(/x/g, 'X');
-        const upper = name.toUpperCase();
-        const upperPrefix = prefix.toUpperCase();
-        if (upper.startsWith(upperPrefix)) {
-            const rest = name.slice(prefix.length).replace(/^[-_\s]+/, '');
-            if (rest) return rest;
-        }
-    }
-
-    return name;
-}

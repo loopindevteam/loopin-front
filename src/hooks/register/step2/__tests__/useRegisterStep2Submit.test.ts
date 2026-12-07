@@ -7,6 +7,7 @@ import {
     type RegisterStep2SubmitCallbacks,
 } from '@/hooks/register/step2/useRegisterStep2Submit';
 import type { Step2Data } from '@/hooks/register/step2/useRegisterStep2Form';
+import { apiProblem } from '@/test-utils/apiProblem';
 
 const mockClearData = jest.fn();
 
@@ -78,7 +79,9 @@ describe('useRegisterStep2Submit', () => {
         mockedCreateUser.mockResolvedValue({
             ok: false,
             status: 400,
-            data: { detail: { code: 'DNI_ALREADY_REGISTERED', mensaje, campo: 'usu_dni' } },
+            data: apiProblem(400, 'DNI_ALREADY_REGISTERED', mensaje, {
+                errors: [{ campo: 'usu_dni', code: 'DNI_ALREADY_REGISTERED', detail: mensaje }],
+            }),
         } as never);
         const callbacks = makeCallbacks();
 
@@ -109,7 +112,7 @@ describe('useRegisterStep2Submit', () => {
         mockedCreateUser.mockResolvedValue({
             ok: false,
             status: 400,
-            data: { detail: { code: 'USER_ALREADY_REGISTERED', mensaje: 'Ya terminaste tu registro.' } },
+            data: apiProblem(400, 'USER_ALREADY_REGISTERED', 'Ya terminaste tu registro.'),
         } as never);
         const callbacks = makeCallbacks();
 
@@ -124,7 +127,7 @@ describe('useRegisterStep2Submit', () => {
         mockedCreateUser.mockResolvedValue({
             ok: false,
             status: 409,
-            data: { detail: { code: 'TYC_VERSION_OUTDATED', mensaje: 'x' } },
+            data: apiProblem(409, 'TYC_VERSION_OUTDATED', 'x'),
         } as never);
         const callbacks = makeCallbacks();
 

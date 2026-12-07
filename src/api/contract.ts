@@ -16,10 +16,6 @@ export function parseContract<Schema extends z.ZodTypeAny>(
     throw ApiDomainError.invalidResponse(context, fieldErrors, value);
 }
 
-export const apiMessageSchema = z.object({
-    mensaje: z.string(),
-}).strict();
-
 export const nullableDateTimeSchema = z.string().nullable();
 
 export const moneySchema = z.union([

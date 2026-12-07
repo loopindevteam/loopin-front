@@ -1,5 +1,5 @@
 import {
-    ApiHttpError,
+    type ApiHttpError,
     GENERIC_ERROR_MESSAGE,
     NETWORK_ERROR_MESSAGE,
     isApiHttpError,
@@ -95,10 +95,9 @@ export class ApiDomainError extends Error {
  * Códigos del back con categoría propia. El resto se categoriza por status
  * (`categoryForStatus`).
  */
-const CATEGORY_BY_API_CODE: Partial<Record<ApiErrorCode | 'FEATURE_NOT_INCLUDED', ApiDomainErrorCode>> = {
+const CATEGORY_BY_API_CODE: Partial<Record<ApiErrorCode, ApiDomainErrorCode>> = {
     PLAN_LIMIT_REACHED: 'PLAN_LIMIT_REACHED',
     PLAN_FEATURE_NOT_AVAILABLE: 'FEATURE_NOT_INCLUDED',
-    FEATURE_NOT_INCLUDED: 'FEATURE_NOT_INCLUDED',
     IMAGE_CONTENT_REJECTED: 'IMAGE_CONTENT_REJECTED',
     IMAGE_MODERATION_UNAVAILABLE: 'IMAGE_MODERATION_UNAVAILABLE',
     TYC_ACCEPTANCE_REQUIRED: 'TYC_ACCEPTANCE_REQUIRED',
@@ -119,61 +118,12 @@ function categoryForStatus(status: number): ApiDomainErrorCode {
     return 'UNKNOWN';
 }
 
-function messageIncludes(error: ApiHttpError, value: string): boolean {
-    return error.message.toLocaleLowerCase('es').includes(value);
-}
-
-/**
- * Códigos que el back asigna por status a un error que solo traía texto
- * (`_STATUS_DEFAULT_CODES` de `error_codes.py`, más `SERVICE_UNAVAILABLE` para el
- * resto de los 5xx).
- */
-const STATUS_DEFAULT_API_CODES = new Set<string>([
-    'BAD_REQUEST',
-    'UNAUTHENTICATED',
-    'FORBIDDEN',
-    'NOT_FOUND',
-    'METHOD_NOT_ALLOWED',
-    'CONFLICT',
-    'VALIDATION_ERROR',
-    'RATE_LIMITED',
-    'INTERNAL_ERROR',
-    'SERVICE_UNAVAILABLE',
-]);
-
-/**
- * Si el error trae un código propio del catálogo. Sin código, o con el genérico de su
- * status, viene de un back anterior y cada consumidor aplica su fallback. Se simplifica
- * en la Fase 8 del plan de errores.
- */
-export function hasOwnApiCode(apiCode: string | null | undefined): boolean {
-    return Boolean(apiCode) && !STATUS_DEFAULT_API_CODES.has(apiCode as string);
-}
-
-/**
- * Textos del back que todavía no mandan un código propio. Solo aplican si la
- * respuesta no trae código o trae el genérico de su status. Se borran en la
- * Fase 8 del plan de errores.
- */
-function legacyCategoryFromMessage(error: ApiHttpError): ApiDomainErrorCode | null {
-    if (error.status === 403 && messageIncludes(error, 'no verificado')) return 'EMAIL_NOT_VERIFIED';
-    if (error.status === 403 && messageIncludes(error, 'no esta disponible')) {
-        return 'FEATURE_NOT_INCLUDED';
-    }
-    if (error.status === 409 && messageIncludes(error, 'limite')) return 'PLAN_LIMIT_REACHED';
-    return null;
-}
-
 function categoryFor(error: ApiHttpError): ApiDomainErrorCode {
     if (error.status === 401) return 'UNAUTHENTICATED';
     const byCode = error.apiCode
         ? CATEGORY_BY_API_CODE[error.apiCode as keyof typeof CATEGORY_BY_API_CODE]
         : undefined;
     if (byCode) return byCode;
-    if (!hasOwnApiCode(error.apiCode)) {
-        const legacy = legacyCategoryFromMessage(error);
-        if (legacy) return legacy;
-    }
     return categoryForStatus(error.status);
 }
 
@@ -190,18 +140,10 @@ export function toApiDomainError(error: unknown): ApiDomainError {
     if (error instanceof ApiDomainError) return error;
 
     if (isApiHttpError(error)) {
-        // En la forma anterior, `detail.mensaje` gana sobre el mensaje armado por
-        // el cliente; en Problem Details, `error.message` ya es el `detail`.
-        const legacyMensaje =
-            error.detail &&
-            typeof error.detail === 'object' &&
-            typeof (error.detail as { mensaje?: unknown }).mensaje === 'string'
-                ? String((error.detail as { mensaje: string }).mensaje)
-                : null;
-
+        // `error.message` ya es el `detail` de Problem Details.
         return new ApiDomainError({
             code: categoryFor(error),
-            message: legacyMensaje ?? error.message,
+            message: error.message,
             status: error.status,
             detail: error.detail,
             body: error.data,

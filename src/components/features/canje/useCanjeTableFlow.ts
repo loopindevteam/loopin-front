@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
+import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import { useToast } from '@/hooks/useToast';
 import {
     TABLE_REFRESH_ERROR_FALLBACK,
@@ -66,8 +66,6 @@ export function useCanjeTableFlow({
     const [isPaso2Open, setIsPaso2Open] = useState(false);
     const isPaso1OpenFromUrl = searchParams.get('modal') === 'nuevo-canje';
     const isPaso1Open = isPaso1OpenFromUrl && !isPaso2Open;
-    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    const [selectedCanje, setSelectedCanje] = useState<CanjeUnificado | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const formDataPaso1Ref = useRef<CanjeValidationData | null>(null);
@@ -92,27 +90,6 @@ export function useCanjeTableFlow({
         router.replace(qs ? `/res/canjes?${qs}` : '/res/canjes', { scroll: false });
     }, [router, searchParams]);
 
-    const handleDelete = useCallback((canje: CanjeUnificado) => {
-        setSelectedCanje(canje);
-        setIsDeleteDialogOpen(true);
-    }, []);
-
-    const handleConfirmDelete = async () => {
-        if (selectedCanje) {
-            try {
-                setError(null);
-                logger.log('Eliminar canje:', selectedCanje);
-                showToast('Funcionalidad de anulación en desarrollo', 'info');
-                setSelectedCanje(null);
-                setIsDeleteDialogOpen(false);
-            } catch (deleteError) {
-                const errorMessage = deleteError instanceof Error ? deleteError.message : 'Error al anular canje';
-                setError(errorMessage);
-                showToast(errorMessage, 'error');
-            }
-        }
-    };
-
     const handleClosePaso1 = useCallback(() => {
         clearNuevoCanjeModalUrl();
         setError(null);
@@ -126,11 +103,6 @@ export function useCanjeTableFlow({
         resetValidaciones();
         formDataPaso1Ref.current = null;
     }, [resetValidaciones]);
-
-    const handleCloseDeleteDialog = useCallback(() => {
-        setIsDeleteDialogOpen(false);
-        setSelectedCanje(null);
-    }, []);
 
     const handleRefresh = async () => {
         try {
@@ -244,17 +216,12 @@ export function useCanjeTableFlow({
         setError,
         isPaso1Open,
         isPaso2Open,
-        isDeleteDialogOpen,
-        selectedCanje,
         isValidando,
         isCanjeing,
         validacionParaPaso2,
         handleNuevoCanje,
-        handleDelete,
-        handleConfirmDelete,
         handleClosePaso1,
         handleClosePaso2,
-        handleCloseDeleteDialog,
         handleRefresh,
         handlePaso1Submit,
         handlePaso2Confirmar,

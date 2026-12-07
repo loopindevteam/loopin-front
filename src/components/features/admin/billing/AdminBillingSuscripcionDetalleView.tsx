@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
-import AdminAnalyticsError from '@/components/features/admin/analytics/AdminAnalyticsError';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import AdminAnalyticsLoading from '@/components/features/admin/analytics/AdminAnalyticsLoading';
 import AdminKpiGrid from '@/components/features/admin/analytics/AdminKpiGrid';
 import AdminSectionHeader from '@/components/features/admin/analytics/AdminSectionHeader';
@@ -45,9 +45,11 @@ export default function AdminBillingSuscripcionDetalleView({ susId }: Props) {
 
                 {query.isLoading ? <AdminAnalyticsLoading /> : null}
                 {query.isError ? (
-                    <AdminAnalyticsError
+                    <QueryErrorState
+                        title="No pudimos cargar la suscripción"
                         error={query.error}
                         onRetry={() => void query.refetch()}
+                        isRetrying={query.isFetching}
                     />
                 ) : null}
 

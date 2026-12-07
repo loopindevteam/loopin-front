@@ -1,5 +1,5 @@
 import { getApiErrorCode } from '@/types/api/api-error';
-import { ApiDomainError, hasOwnApiCode } from '@/types/api/domain-error';
+import { ApiDomainError } from '@/types/api/domain-error';
 import { errorMessageOf } from '@/lib/ui/notifyError';
 import { COMMERCE_PAGE } from './commerceCopy';
 
@@ -12,14 +12,6 @@ export function resolveCommerceSaveError(error: unknown): string {
     if (error instanceof ApiDomainError) {
         const code = getApiErrorCode(error);
         if (code === 'PUBLICATION_REQUEST_PENDING') {
-            return COMMERCE_PAGE.pendingReviewError;
-        }
-        // Back anterior sin código propio. Se borra en la Fase 8.
-        if (
-            !hasOwnApiCode(code) &&
-            error.status === 400 &&
-            /solicitud|revisi[oó]n/i.test(error.message)
-        ) {
             return COMMERCE_PAGE.pendingReviewError;
         }
     }

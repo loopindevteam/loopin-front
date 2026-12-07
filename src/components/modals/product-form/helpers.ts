@@ -1,17 +1,6 @@
-import { TipoProducto } from '@/types/product';
 import { PRODUCTO_FISICO_ID, SIN_TERMINOS } from './constants';
 import { ProductFormValues } from './schema';
-import { ProductUpdatePayload, SelectOption } from './types';
-
-export const toTipoProductoOptions = (tiposProducto: TipoProducto[]): SelectOption[] => {
-    return tiposProducto.map((tipo) => ({
-        value: tipo.pro_tip_id,
-        label: tipo.pro_tip_nom
-            .split(' ')
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-            .join(' '),
-    }));
-};
+import { ProductUpdatePayload } from './types';
 
 export const getFinalTerms = (hasCustomTerms: boolean, value?: string): string => {
     return hasCustomTerms && value ? value : SIN_TERMINOS;

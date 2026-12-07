@@ -198,12 +198,11 @@ describe('resolveAdminDecisionErrorMessage', () => {
                 })
             )
         ).toBe('Esta solicitud ya fue revisada. Recargá la lista para ver cómo quedó.');
-        // Back anterior: un 409 sin código propio era el límite del plan.
         expect(
             resolveAdminDecisionErrorMessage(
-                new ApiDomainError({ message: 'x', status: 409, code: 'CONFLICT' })
+                new ApiDomainError({ message: 'Los datos cambiaron.', status: 409, code: 'CONFLICT' })
             )
-        ).toBe(ADMIN_MODERATION_COPY.toasts.limit409);
+        ).toBe('Los datos cambiaron.');
     });
 
     it('falls back to domain message', () => {

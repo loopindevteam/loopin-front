@@ -25,10 +25,7 @@ export interface VentaErrorResolution {
     fullyMarked: boolean;
 }
 
-/**
- * Error al registrar una venta. Decide por el código y los campos del back;
- * sin código (back anterior a la Fase 3) muestra el texto que mandó.
- */
+/** Error al registrar una venta. Decide por el código y los campos del back. */
 export function resolveVentaError(error: unknown): VentaErrorResolution {
     const domain = toApiDomainError(error);
     // Un valor que no es `Error` no trae nada para mostrar: queda el texto fijo.

@@ -23,16 +23,10 @@ describe('parseDashboardMetricsError', () => {
         }
     });
 
-    it('keeps reading a 400 without code from a previous back as a date error', () => {
-        const error = parseDashboardMetricsError(
-            new ApiHttpError('fecha_desde debe ser anterior a fecha_hasta', 400, {
-                detail: 'fecha_desde debe ser anterior a fecha_hasta',
-            })
-        );
-        expect(error.code).toBe('INVALID_DATES');
-    });
-
-    it('does not treat other coded 400 errors as date errors', () => {
+    it('does not treat other 400 errors as date errors', () => {
+        expect(
+            parseDashboardMetricsError(new ApiHttpError('Fechas mal', 400, { detail: 'Fechas mal' })).code
+        ).toBe('UNKNOWN');
         const error = parseDashboardMetricsError(problem(400, 'IMAGE_INVALID', 'Imagen.'));
         expect(error.code).toBe('UNKNOWN');
     });

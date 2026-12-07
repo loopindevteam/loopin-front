@@ -53,32 +53,18 @@ describe('Problem Details parsing', () => {
         });
     });
 
-    it('reads the previous typed detail the same way', () => {
+    it('does not read the previous shapes of the back', () => {
+        const empty = { code: null, params: {}, fieldErrors: [], requestId: null };
         expect(
             readApiErrorInfo({
-                detail: {
-                    code: 'DNI_ALREADY_REGISTERED',
-                    mensaje: 'Ya hay una cuenta.',
-                    campo: 'usu_dni',
-                    version_actual: '3',
-                },
+                detail: { code: 'DNI_ALREADY_REGISTERED', mensaje: 'Ya hay una cuenta.', campo: 'usu_dni' },
             })
-        ).toEqual({
-            code: 'DNI_ALREADY_REGISTERED',
-            params: { version_actual: '3' },
-            fieldErrors: [{ campo: 'usu_dni', code: 'DNI_ALREADY_REGISTERED', detail: 'Ya hay una cuenta.' }],
-            requestId: null,
-        });
-    });
-
-    it('reads the previous 422 list as field errors without the body prefix', () => {
+        ).toEqual(empty);
         expect(
             readApiErrorInfo({
                 detail: [{ loc: ['body', 'cliente', 'cli_nom'], msg: 'Falta completar el nombre.' }],
-            }).fieldErrors
-        ).toEqual([
-            { campo: 'cliente.cli_nom', code: 'VALIDATION_ERROR', detail: 'Falta completar el nombre.' },
-        ]);
+            })
+        ).toEqual(empty);
     });
 
     it('shows the problem detail as the message', () => {
@@ -110,7 +96,7 @@ describe('Problem Details parsing', () => {
         expect(getApiErrorCode(new ApiHttpError('Producto no encontrado', 404, { detail: 'x' }))).toBeNull();
     });
 
-    it('falls back to the detail of a domain error built without apiCode', () => {
+    it('has no code for a domain error built without apiCode', () => {
         const error = new ApiDomainError({
             code: 'VALIDATION_ERROR',
             message: 'x',
@@ -119,7 +105,7 @@ describe('Problem Details parsing', () => {
         });
 
         expect(error.apiCode).toBeNull();
-        expect(getApiErrorCode(error)).toBe('LOCATION_FIELDS_REQUIRED');
+        expect(getApiErrorCode(error)).toBeNull();
     });
 
     it('takes the request id from the header when the body has none', () => {
@@ -198,7 +184,7 @@ describe('toApiDomainError with Problem Details', () => {
         );
     });
 
-    it('keeps the text fallbacks for errors that only got the generic code', () => {
+    it('does not read plan errors from the text of a generic code', () => {
         const limit = httpError(
             problem({ code: 'CONFLICT', status: 409, detail: 'Se alcanzo el limite de tu plan' })
         );
@@ -210,8 +196,8 @@ describe('toApiDomainError with Problem Details', () => {
             })
         );
 
-        expect(toApiDomainError(limit).code).toBe('PLAN_LIMIT_REACHED');
-        expect(toApiDomainError(feature).code).toBe('FEATURE_NOT_INCLUDED');
+        expect(toApiDomainError(limit).code).toBe('CONFLICT');
+        expect(toApiDomainError(feature).code).toBe('FORBIDDEN');
     });
 
     it('does not read plan errors from the text of a specific code', () => {
