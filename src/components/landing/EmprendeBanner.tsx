@@ -1,10 +1,25 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import emprendeBanner from "../../../public/logos/emprende-plus-banner.jpg";
 import useWhp from "./hooks/useWhp";
 
 const WHATSAPP_NUMBER = "5493512100595";
 const WHATSAPP_MESSAGE =
     "Holaa! los conocí en el Emprende+ y quiero saber mas sobre Loopin";
+
+/**
+ * Colores de la marca Emprende+, no de Loopin: el fondo tiene que coincidir con
+ * el de la imagen del banner. Viven acá y no en los tokens porque son de una
+ * campaña puntual de otra marca.
+ */
+const EMPRENDE_COLORS = {
+    "--emprende-bg": "#6522c0",
+    "--emprende-ink": "#671fbf",
+    "--emprende-accent": "#C6DE3A",
+    "--emprende-accent-ink": "#3a146e",
+} as CSSProperties;
 
 export default function EmprendeBanner() {
     const { sendMessage } = useWhp({
@@ -15,11 +30,13 @@ export default function EmprendeBanner() {
     return (
         <section
             aria-label="Emprende+"
-            className="relative z-10 w-full bg-[#6522c0] bg-[url('/logos/emprende-plus-grain.jpg')] bg-[length:100%_auto] bg-repeat-y"
+            style={EMPRENDE_COLORS}
+            className="relative z-10 w-full bg-[var(--emprende-bg)] bg-[url('/logos/emprende-plus-grain.jpg')] bg-[length:100%_auto] bg-repeat-y"
         >
-            <img
-                src="/logos/emprende-plus-banner.jpg?v=4"
+            <Image
+                src={emprendeBanner}
                 alt="Emprende+ formación + evolución"
+                sizes="100vw"
                 className="block h-auto w-full"
             />
             <div className="-mt-[18.6%] flex flex-col items-center px-6 pb-14 text-center">
@@ -32,7 +49,7 @@ export default function EmprendeBanner() {
                 <button
                     type="button"
                     onClick={sendMessage}
-                    className="mt-8 rounded-full bg-white px-8 py-3 text-sm font-semibold text-[#671fbf] transition-colors hover:bg-[#C6DE3A] hover:text-[#3a146e]"
+                    className="mt-8 rounded-full bg-white px-8 py-3 text-sm font-semibold text-[var(--emprende-ink)] transition-colors hover:bg-[var(--emprende-accent)] hover:text-[var(--emprende-accent-ink)]"
                 >
                     Comunicate con nosotros
                 </button>

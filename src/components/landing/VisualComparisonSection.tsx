@@ -131,7 +131,7 @@ const VisualComparisonSection = () => {
                         </div>
 
                         {/* Image Container */}
-                        <div className="relative w-full max-w-[280px] aspect-[8/5] pointer-events-none">
+                        <div className="relative w-full max-w-70 aspect-[8/5] pointer-events-none">
                             <div ref={leftImgRef} className="relative w-full h-full">
                                 <Image
                                     src="/imgs/biletera.png"
@@ -153,7 +153,7 @@ const VisualComparisonSection = () => {
                         </div>
 
                         {/* Image Container */}
-                        <div className="relative w-full max-w-[200px] md:max-w-[240px] aspect-[5/6] pointer-events-none">
+                        <div className="relative w-full max-w-50 md:max-w-60 aspect-[5/6] pointer-events-none">
                             <div ref={rightImgRef} className="relative w-full h-full z-10">
                                 <Image
                                     src="/imgs/mobile.png"

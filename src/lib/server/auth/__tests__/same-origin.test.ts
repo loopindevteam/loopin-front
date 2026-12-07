@@ -1,13 +1,24 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { rejectCrossSite } from '@/lib/server/auth/same-origin';
+
+// La suite corre en jsdom, donde NextRequest y NextResponse no se pueden
+// construir: se usa un request mínimo y un NextResponse que solo guarda el status.
+jest.mock('next/server', () => ({
+    NextResponse: {
+        json: (body: unknown, init?: { status?: number }) => ({
+            status: init?.status ?? 200,
+            json: async () => body,
+        }),
+    },
+}));
 
 const APP = 'https://loopin.test';
 
 function post(headers: Record<string, string>) {
-    return new NextRequest(`${APP}/api/auth/session`, {
-        method: 'POST',
-        headers,
-    });
+    return {
+        headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+        nextUrl: { origin: APP },
+    } as unknown as NextRequest;
 }
 
 describe('rejectCrossSite', () => {

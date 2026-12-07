@@ -48,8 +48,15 @@ const mockedServerFetch = serverFetch as jest.MockedFunction<typeof serverFetch>
 
 const PROFILE = { usuario: { usu_id: 'uid' } };
 
-function postSession(body: unknown) {
-    return POST({ json: async () => body } as unknown as NextRequest);
+const APP_ORIGIN = 'https://loopin.test';
+
+/** POST como lo manda la app: el navegador marca `Sec-Fetch-Site: same-origin`. */
+function postSession(body: unknown, headers: Record<string, string> = { 'sec-fetch-site': 'same-origin' }) {
+    return POST({
+        headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+        nextUrl: { origin: APP_ORIGIN },
+        json: async () => body,
+    } as unknown as NextRequest);
 }
 
 describe('POST /api/auth/session', () => {
@@ -191,6 +198,23 @@ describe('POST /api/auth/session', () => {
 
         expect(response.status).toBe(400);
         expect(mockedAccess).not.toHaveBeenCalled();
+    });
+
+    it('rejects a post from another site before reading the token', async () => {
+        const response = await postSession({ token: 'tok' }, { 'sec-fetch-site': 'cross-site' });
+
+        expect(response.status).toBe(403);
+        expect(mockedAccess).not.toHaveBeenCalled();
+        expect(setSessionCookies).not.toHaveBeenCalled();
+    });
+
+    it('accepts the app origin when the browser does not send Sec-Fetch-Site', async () => {
+        mockedAccess.mockResolvedValue({ userExists: true, role: 'cliente' });
+        mockedServerFetch.mockResolvedValue(PROFILE as never);
+
+        const response = await postSession({ token: 'tok' }, { origin: APP_ORIGIN });
+
+        expect(response.status).toBe(200);
     });
 });
 
