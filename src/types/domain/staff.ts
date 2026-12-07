@@ -1,18 +1,26 @@
 import { z } from 'zod';
+import { LIMITS, maxLengthMessage } from '@/lib/validation/limits';
+import { phoneField } from '@/lib/validation/phone';
 
 export const businessUserRoleSchema = z.union([z.literal(2), z.literal(4)]);
 
 export const createBusinessUserRequestSchema = z.object({
     usu_username: z.string().trim().min(1),
-    usu_mail: z.string().trim().email().transform((value) => value.toLowerCase()),
+    usu_mail: z
+        .string()
+        .trim()
+        .max(LIMITS.email, maxLengthMessage('El email', LIMITS.email))
+        .email('Ingresá un email válido')
+        .transform((value) => value.toLowerCase()),
     usu_password: z.string()
-        .min(6)
+        .min(6, 'La contraseña debe tener al menos 6 caracteres')
+        .max(LIMITS.password, maxLengthMessage('La contraseña', LIMITS.password))
         .refine((value) => /[A-Z]/.test(value), 'Debe incluir una mayúscula')
         .refine((value) => /[^a-zA-Z0-9]/.test(value), 'Debe incluir un carácter especial'),
     tip_id: businessUserRoleSchema,
-    usu_cel: z.string().trim().default(''),
-    es_nom: z.string().trim().min(1),
-    es_ape: z.string().trim().min(1),
+    usu_cel: phoneField().default(''),
+    es_nom: z.string().trim().min(1, 'Ingresá el nombre').max(LIMITS.personName, maxLengthMessage('El nombre', LIMITS.personName)),
+    es_ape: z.string().trim().min(1, 'Ingresá el apellido').max(LIMITS.personName, maxLengthMessage('El apellido', LIMITS.personName)),
 }).strict();
 
 export const createBusinessUserResponseSchema = z.object({

@@ -52,13 +52,6 @@ export const STAFF_SUCCESS = {
     backToForm: 'Volver al formulario',
 } as const;
 
-export const STAFF_LIMIT = {
-    notIncluded: 'Tu plan no incluye usuarios del equipo.',
-    exceeded: 'Alcanzaste el límite de usuarios del equipo de tu plan.',
-    atLimit: 'Estás en el límite de usuarios del equipo. Actualizá tu plan para agregar más.',
-    viewPlans: 'Ver planes',
-} as const;
-
 export function staffRoleLabel(tipId: BusinessUserRole): string {
     return STAFF_ROLE_COPY[tipId]?.label ?? 'Usuario';
 }

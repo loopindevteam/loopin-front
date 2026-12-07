@@ -8,7 +8,7 @@ export const COMMERCE_PAGE = {
     savingButton: 'Guardando...',
     cancelButton: 'Cancelar',
     saveSuccess: 'Comercio actualizado. Quedó en revisión de publicación.',
-    saveError: 'No se pudo actualizar el comercio',
+    saveError: 'No pudimos guardar los cambios del comercio. Intentá de nuevo en unos minutos.',
     pendingReviewError:
         'Ya hay una solicitud de publicación del comercio en revisión. Esperá la resolución antes de volver a editar.',
     publicationBadge: {

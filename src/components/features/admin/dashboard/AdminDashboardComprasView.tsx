@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
-import AdminAnalyticsError from '@/components/features/admin/analytics/AdminAnalyticsError';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import AdminAnalyticsFilterBar from '@/components/features/admin/analytics/AdminAnalyticsFilterBar';
 import AdminAnalyticsLoading from '@/components/features/admin/analytics/AdminAnalyticsLoading';
 import AdminKpiGrid from '@/components/features/admin/analytics/AdminKpiGrid';
@@ -34,7 +34,7 @@ export default function AdminDashboardComprasView() {
         sort,
         limit: 25,
         offset,
-    });
+    }, { enabled: !filtersApi.dateError });
 
     const seriesPoints = useMemo(() => {
         const serie = query.data?.data.serie ?? [];
@@ -98,9 +98,11 @@ export default function AdminDashboardComprasView() {
 
                 {query.isLoading ? <AdminAnalyticsLoading /> : null}
                 {query.isError ? (
-                    <AdminAnalyticsError
+                    <QueryErrorState
+                        title="No pudimos cargar las compras"
                         error={query.error}
                         onRetry={() => void query.refetch()}
+                        isRetrying={query.isFetching}
                     />
                 ) : null}
 

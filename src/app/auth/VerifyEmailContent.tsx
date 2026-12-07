@@ -14,7 +14,7 @@ interface VerifyEmailContentProps {
 
 export default function VerifyEmailContent({ oobCode, continueUrl }: VerifyEmailContentProps) {
     const router = useRouter();
-    const { status, error } = useVerifyEmailFlow(oobCode);
+    const { status, error, linkExpired } = useVerifyEmailFlow(oobCode);
     const goToLogin = () =>
         router.push(resolveVerifyEmailLoginPath(continueUrl, window.location.origin));
 
@@ -31,7 +31,11 @@ export default function VerifyEmailContent({ oobCode, continueUrl }: VerifyEmail
             <AuthStatusIcon status={status} />
             <p className="text-sm text-[var(--gray-600)] sm:text-base">{statusMessage}</p>
             <div className="w-full">
-                <AuthResultActions status={status} goToLogin={goToLogin} />
+                <AuthResultActions
+                    status={status}
+                    goToLogin={goToLogin}
+                    errorAction={linkExpired ? { kind: 'none' } : { kind: 'retry' }}
+                />
             </div>
         </div>
     );

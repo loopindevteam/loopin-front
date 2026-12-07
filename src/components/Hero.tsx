@@ -13,6 +13,7 @@ import {
     INITIAL_LOADED_SECTIONS,
     loadedSectionsReducer,
 } from "@/components/heroShared";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 export default function Hero() {
     const router = useRouter();
@@ -85,10 +86,12 @@ export default function Hero() {
 
     if (clienteError || !cliente) {
         return (
-            <div className="flex items-center justify-center py-12">
-                <div className="text-center text-red-500">
-                    <p>Error al cargar los datos del usuario</p>
-                </div>
+            <div className="mx-auto max-w-xl px-4 py-12">
+                <QueryErrorState
+                    title="No pudimos cargar tu perfil"
+                    error={clienteError}
+                    onRetry={() => window.location.reload()}
+                />
             </div>
         );
     }

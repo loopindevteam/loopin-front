@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { ApiDomainError, codeFromStatus } from './errors';
+import {
+  GENERIC_ERROR_MESSAGE,
+  categoryFor,
+  extractApiErrorMessage,
+  isApiProblem,
+  readApiErrorCode,
+  readApiFieldErrors,
+} from '@loopin/api-contracts';
+import { ApiDomainError } from './errors';
 
 export type TokenProvider = () => Promise<string | null> | string | null;
 
@@ -57,12 +65,21 @@ export class ApiClient {
     const data = await readJson(response);
 
     if (!response.ok) {
+      const apiCode = readApiErrorCode(data);
+      const fieldErrors = readApiFieldErrors(data);
       throw new ApiDomainError({
-        code: codeFromStatus(response.status),
+        code: categoryFor(apiCode, response.status),
         status: response.status,
-        message: extractMessage(data) ?? 'Error de API',
+        message: extractApiErrorMessage(data) ?? GENERIC_ERROR_MESSAGE,
         detail: data,
         raw: data,
+        apiCode,
+        params: isApiProblem(data) ? data.params : undefined,
+        fieldErrors: fieldErrors.length ? fieldErrors : undefined,
+        requestId:
+          (isApiProblem(data) ? data.request_id : undefined) ??
+          response.headers?.get?.('x-request-id') ??
+          null,
       });
     }
 
@@ -90,13 +107,4 @@ async function readJson(response: Response): Promise<unknown> {
   } catch {
     return text;
   }
-}
-
-function extractMessage(data: unknown): string | undefined {
-  if (typeof data === 'string') return data;
-  if (!data || typeof data !== 'object') return undefined;
-  const detail = 'detail' in data ? data.detail : undefined;
-  if (typeof detail === 'string') return detail;
-  const message = 'mensaje' in data ? data.mensaje : undefined;
-  return typeof message === 'string' ? message : undefined;
 }

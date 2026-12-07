@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import { RefreshCcw } from "lucide-react";
 import { formatFullDate } from "@/utils/formatters";
 import EncargadoPageHeader from "@/components/layouts/encargado/EncargadoPageHeader";
-import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
-import { cn } from "@/utils/utils";
+import QueryErrorState from "@/components/ui/QueryErrorState";
 
 import { useDashboardMetrics } from "@/hooks/useDashboardMetrics";
 import { DashboardDateRange } from "@/components/features/dashboard/DashboardDateRange";
@@ -62,22 +60,20 @@ const Dashboard: React.FC<{ initialBundle?: DashboardInitialBundle }> = ({
                 </div>
             </div>
 
-            {(errorDates || errorHistorical) && (
-                <div className="flex shrink-0 flex-col items-start justify-between gap-4 rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 md:flex-row md:items-center">
-                    <p className="text-sm font-medium text-[var(--lp-color-danger)]">
-                        Hubo un problema al cargar algunos datos recientes o históricos.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            if (errorDates) refetchDates();
-                            if (errorHistorical) refetchHistorical();
-                        }}
-                        className={cn(panelToolbarBtnClass("primary"), "gap-1.5")}
-                    >
-                        <RefreshCcw size={16} aria-hidden /> Reintentar
-                    </button>
-                </div>
+            {/* Las fechas inválidas se avisan junto al selector: reintentar no las corrige. */}
+            {((errorDates && errorDates.code !== "INVALID_DATES") || errorHistorical) && (
+                <QueryErrorState
+                    className="shrink-0"
+                    title="No pudimos cargar algunas métricas"
+                    error={
+                        (errorDates && errorDates.code !== "INVALID_DATES" ? errorDates : errorHistorical)
+                            ?.message
+                    }
+                    onRetry={() => {
+                        if (errorDates && errorDates.code !== "INVALID_DATES") refetchDates();
+                        if (errorHistorical) refetchHistorical();
+                    }}
+                />
             )}
 
             <div className="min-w-0">

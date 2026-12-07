@@ -126,6 +126,8 @@ export const SUBSCRIPTION_PLAN_CHANGE = {
         'Tu último cobro está pendiente. Regularizá el pago en Mercado Pago antes de cambiar de plan.',
     cancelPausedFirst:
         'Tu suscripción está pausada en Mercado Pago. Cancelala antes de contratar otro plan: conservás los días que ya pagaste.',
+    failed: 'No se pudo cambiar el plan.',
+    providerError: 'Mercado Pago no pudo actualizar la suscripción. Intentá más tarde.',
 } as const;
 
 /** Cancelada con días pagados: contratar otro plan cobra hoy y no descuenta esos días. */
@@ -193,6 +195,8 @@ export const SUBSCRIPTION_CHECKOUT = {
     submitting: 'Abriendo Mercado Pago…',
     opened: 'Completá el pago en Mercado Pago. Cuando vuelvas a esta pestaña, actualizamos el plan.',
     popupBlocked: 'Permití ventanas emergentes para abrir Mercado Pago.',
+    failed: 'No se pudo iniciar la suscripción.',
+    providerError: 'Mercado Pago no pudo procesar la solicitud. Intentá más tarde.',
 } as const;
 
 export const PAYMENT_RETURN = {

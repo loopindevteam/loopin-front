@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { useTarjetas } from "@/hooks/useTarjetas";
 import { useSucursalesCliente } from "@/hooks/useSucursales";
 import { logger } from "@/utils/logger";
+import { getErrorMessage } from "@/types/api-error";
 import { panelToolbarBtnClass } from "@/lib/ui/panelChrome";
 import { cn } from "@/utils/utils";
 import { createRestaurantUrl } from "@/data/utils";
@@ -45,7 +46,7 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
         if (inFlight.current) return;
 
         if (!sucId || !negId) {
-            toast.error("Faltan datos para agregar el negocio");
+            toast.error("No pudimos identificar el comercio. Recargá la página y volvé a intentar.");
             return;
         }
 
@@ -94,7 +95,9 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
             }
         } catch (error) {
             logger.error("Error al agregar negocio", error, { category: "api" });
-            toast.error("Hubo un error al agregar el negocio");
+            toast.error(
+                getErrorMessage(error, "No pudimos agregar el comercio. Intentá de nuevo en unos minutos.")
+            );
             clearIdRestaurantSelected();
             handleClose();
         } finally {

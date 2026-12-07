@@ -5,14 +5,17 @@ import { usePublishProduct } from '@/hooks/business/usePublication';
 import { useToast } from '@/hooks/useToast';
 import { logger } from '@/utils/logger';
 import { isFormSubmitData } from '@/utils/imageUrl';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import {
     PRODUCT_PUBLICATION_REASONS,
     resolveCreatedProductId,
-    resolveProductMutationErrorMessage,
+    shouldRefreshAfterPublishError,
 } from '@/lib/business/publication';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
-import { ApiDomainError } from '@/types/api/domain-error';
 import type { Product, CreateProductResponse } from '@/types/product';
 import type { ProductoUpdateData } from '@/hooks/useProductos';
 import type {
@@ -82,9 +85,10 @@ export function useProductoTableFlow({
                 throw publishError instanceof Error ? publishError : new Error(planLimitMessage);
             }
 
-            if (publishError instanceof ApiDomainError && publishError.status === 400) {
+            if (shouldRefreshAfterPublishError(publishError)) {
                 // Solo recovery: mutation puede haber dejado cache inconsistente.
-                void refresh();
+                // Si falla, la tabla muestra el error con "Reintentar".
+                void refresh().catch(() => undefined);
             }
 
             const message =
@@ -200,8 +204,9 @@ export function useProductoTableFlow({
 
         } catch (error) {
             logger.error('❌ Error en handleFormSubmit:', error);
-            // Toast lo muestra el modal; no pintar ErrorMessage en la tabla.
-            throw new Error(resolveProductMutationErrorMessage(error));
+            // El modal marca el campo o muestra el toast: se relanza el error
+            // original para que conserve los campos que rechazó el back.
+            throw error;
         }
     };
 
@@ -244,7 +249,7 @@ export function useProductoTableFlow({
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
         } catch (error) {
             logger.error('Error al actualizar productos', error, { category: 'api' });
-            showToast('Error al actualizar datos', 'error');
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 

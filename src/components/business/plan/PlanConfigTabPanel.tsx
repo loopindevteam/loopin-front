@@ -9,7 +9,7 @@ import {
     getPlanLimitLabel,
     sortPlans,
 } from '@/lib/business/plan';
-import PanelFeedback from '@/components/ui/PanelFeedback';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import PlanCard from './PlanCard';
 import SubscriptionStatusPanel from './SubscriptionStatusPanel';
 import PlanLimitUsagePanel from './PlanLimitUsagePanel';
@@ -77,6 +77,7 @@ export function PlanBillingSummary() {
         displayPlanName,
         isLoading,
         isError,
+        error,
         refetch,
         openSubscribeCheckout,
     } = usePlanEcosystem();
@@ -92,11 +93,10 @@ export function PlanBillingSummary() {
 
     if (isError || !context) {
         return (
-            <PanelFeedback
-                variant="error"
+            <QueryErrorState
                 title="No pudimos cargar tu plan"
-                description="Revisá tu conexión e intentá de nuevo."
-                action={{ label: 'Reintentar', onClick: () => void refetch() }}
+                error={error}
+                onRetry={() => void refetch()}
             />
         );
     }

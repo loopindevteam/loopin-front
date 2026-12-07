@@ -123,7 +123,7 @@ export const DashboardDateRange: React.FC<Props> = ({ range, setRange, errorDate
                 </label>
             </div>
 
-            {errorDates?.status === 400 ? (
+            {errorDates?.code === "INVALID_DATES" ? (
                 <span className="animate-pulse text-xs font-medium text-[var(--lp-color-danger)]">
                     {errorDates.message}
                 </span>

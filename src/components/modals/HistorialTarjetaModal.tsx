@@ -12,6 +12,7 @@ import {
     FlowModalHeader,
     FlowModalShell,
 } from '@/components/modals/FlowModalShell';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 function esRestaPuntos(item: { his_tar_saldo_anterior: number; his_tar_saldo_nuevo: number }) {
     return item.his_tar_saldo_nuevo < item.his_tar_saldo_anterior;
@@ -40,7 +41,7 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
     const { isMounted, isClosing, handleClose } = useAnimatedModal(isOpen, onClose);
     const tarjetaId = cliente?.tar_id;
 
-    const { historial, loading, error, totalTransacciones, totalCanjes, totalPuntos } =
+    const { historial, loading, error, refresh, totalTransacciones, totalCanjes, totalPuntos } =
         useHistorialTarjetaEncargado({
             enabled: isOpen && !!tarjetaId,
             tarjetaId: tarjetaId,
@@ -95,10 +96,11 @@ export function HistorialTarjetaModal({ isOpen, onClose, cliente }: HistorialTar
                         <p className="text-sm">Cargando historial...</p>
                     </div>
                 ) : error ? (
-                    <div className="rounded-[var(--lp-radius-md)] border border-[var(--lp-color-danger-border)] bg-[var(--lp-color-danger-surface)] p-4 text-center text-sm text-[var(--lp-color-danger)]">
-                        <p className="font-medium">Error al cargar el historial</p>
-                        <p className="mt-1 text-xs">{error}</p>
-                    </div>
+                    <QueryErrorState
+                        title="No pudimos cargar el historial"
+                        error={error}
+                        onRetry={() => void refresh()}
+                    />
                 ) : historial.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-10 text-center">
                         <History className="size-10 text-[var(--lp-color-icon-muted)]" />

@@ -26,6 +26,7 @@ export default function AdminAnalyticsFilterBar({
     } = filtersApi;
 
     const copy = ADMIN_ANALYTICS_COPY.filterBar;
+    const dateError = showDates ? filtersApi.dateError : null;
     const hasFilters =
         Boolean(filters.fecha_desde) ||
         Boolean(filters.fecha_hasta) ||
@@ -129,6 +130,11 @@ export default function AdminAnalyticsFilterBar({
                     </button>
                 ) : null}
             </div>
+            {dateError ? (
+                <p role="alert" className="text-xs text-[var(--lp-color-danger)]">
+                    {dateError}
+                </p>
+            ) : null}
         </div>
     );
 }

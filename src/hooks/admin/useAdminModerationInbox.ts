@@ -128,16 +128,18 @@ export function useAdminModerationInbox(scope: AdminModerationScope) {
 
     const refetch = useCallback(async () => {
         resetPagination();
-        await queryClient.invalidateQueries({
-            queryKey: businessQueryKeys.publication.requests(),
-        });
+        // throwOnError: el "Refrescar" de la tabla tiene que enterarse si falló.
+        await queryClient.invalidateQueries(
+            { queryKey: businessQueryKeys.publication.requests() },
+            { throwOnError: true }
+        );
     }, [queryClient, resetPagination]);
 
     const errorMessage =
         query.error instanceof Error
             ? query.error.message
             : query.isError
-              ? 'Error al cargar solicitudes'
+              ? 'No pudimos cargar las solicitudes. Intentá de nuevo en unos minutos.'
               : null;
 
     return {

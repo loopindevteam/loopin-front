@@ -164,8 +164,8 @@ export const CuponModalStep2Productos: React.FC<CuponModalStep2ProductosProps> =
                         </h3>
                         <p className="max-w-sm text-xs text-[var(--lp-color-text-secondary)]">
                             {searchTerm
-                                ? 'Intenta con otro término de búsqueda'
-                                : emptyHintToShow || 'Agrega productos para poder crear cupones'}
+                                ? 'Probá con otro término de búsqueda'
+                                : emptyHintToShow || 'Agregá productos para poder crear cupones'}
                         </p>
                     </div>
                 ) : (

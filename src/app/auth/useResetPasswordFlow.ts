@@ -6,7 +6,8 @@ import { confirmPasswordReset, verifyPasswordResetCode } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import { auth } from '@/auth/firebase';
 import { logger } from '@/utils/logger';
-import { asFirebaseAuthError } from '@/types/api-error';
+import { isUnusableActionLinkError } from '@loopin/auth-core';
+import { authErrorMessage } from '@/lib/auth/authErrorMessage';
 import type { AuthFlowStatus } from './authFlowTypes';
 
 type ResetPasswordState = {
@@ -16,13 +17,15 @@ type ResetPasswordState = {
     showPassword: boolean;
     showPasswordForm: boolean;
     isLoading: boolean;
+    /** El enlace venció o ya se usó: hay que pedir uno nuevo. */
+    linkExpired: boolean;
 };
 
 type ResetPasswordAction =
     | { type: 'start_processing' }
     | { type: 'show_password_form' }
     | { type: 'done' }
-    | { type: 'error'; message: string }
+    | { type: 'error'; message: string; linkExpired: boolean }
     | { type: 'set_password'; value: string }
     | { type: 'toggle_password' }
     | { type: 'set_loading'; value: boolean };
@@ -36,7 +39,13 @@ function resetPasswordReducer(state: ResetPasswordState, action: ResetPasswordAc
         case 'done':
             return { ...state, status: 'done', isLoading: false };
         case 'error':
-            return { ...state, status: 'error', error: action.message, isLoading: false };
+            return {
+                ...state,
+                status: 'error',
+                error: action.message,
+                isLoading: false,
+                linkExpired: action.linkExpired,
+            };
         case 'set_password':
             return { ...state, newPassword: action.value };
         case 'toggle_password':
@@ -55,6 +64,7 @@ const INITIAL_STATE: ResetPasswordState = {
     showPassword: false,
     showPasswordForm: false,
     isLoading: false,
+    linkExpired: false,
 };
 
 export function useResetPasswordFlow(oobCode: string | null) {
@@ -71,12 +81,13 @@ export function useResetPasswordFlow(oobCode: string | null) {
                 dispatch({ type: 'show_password_form' });
             })
             .catch((err) => {
-                logger.error('Error verifying reset code:', err);
+                logger.error('Error verificando el enlace de cambio de contraseña', err, { category: 'auth' });
+                // La pantalla muestra el motivo: sin toast.
                 dispatch({
                     type: 'error',
-                    message: 'El enlace para restablecer la contraseña no es válido o ha expirado.',
+                    message: authErrorMessage(err, 'passwordResetConfirm'),
+                    linkExpired: isUnusableActionLinkError(err),
                 });
-                toast.error('Enlace inválido o expirado');
             });
     }, [oobCode]);
 
@@ -85,12 +96,12 @@ export function useResetPasswordFlow(oobCode: string | null) {
 
     const submit = async () => {
         if (!state.newPassword) {
-            toast.error('Ingresá una nueva contraseña');
+            toast.error('Ingresá una contraseña nueva.');
             return;
         }
 
         if (state.newPassword.length < 6) {
-            toast.error('La contraseña debe tener al menos 6 caracteres');
+            toast.error('La contraseña tiene que tener al menos 6 caracteres.');
             return;
         }
 
@@ -106,16 +117,10 @@ export function useResetPasswordFlow(oobCode: string | null) {
                 router.push('/login');
             }, 3000);
         } catch (err: unknown) {
-            const authError = asFirebaseAuthError(err);
-            logger.error('Error resetting password:', err);
-            let errorMessage = 'Error al restablecer la contraseña';
-
-            if (authError.code === 'auth/weak-password') {
-                errorMessage = 'La contraseña es muy débil';
-            }
-
-            dispatch({ type: 'error', message: errorMessage });
-            toast.error(errorMessage, { id: toastId });
+            logger.error('Error cambiando la contraseña', err, { category: 'auth' });
+            const errorMessage = authErrorMessage(err, 'passwordResetConfirm');
+            dispatch({ type: 'error', message: errorMessage, linkExpired: isUnusableActionLinkError(err) });
+            toast.error(errorMessage, { id: toastId, duration: 6000 });
         }
     };
 

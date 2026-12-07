@@ -187,6 +187,24 @@ describe('resolveAdminDecisionErrorMessage', () => {
         ).toBe(ADMIN_MODERATION_COPY.toasts.feature403);
     });
 
+    it('shows the reason of a coded conflict instead of the plan limit', () => {
+        expect(
+            resolveAdminDecisionErrorMessage(
+                new ApiDomainError({
+                    message: 'Esta solicitud ya fue revisada. Recargá la lista para ver cómo quedó.',
+                    status: 409,
+                    code: 'CONFLICT',
+                    apiCode: 'PUBLICATION_REQUEST_RESOLVED',
+                })
+            )
+        ).toBe('Esta solicitud ya fue revisada. Recargá la lista para ver cómo quedó.');
+        expect(
+            resolveAdminDecisionErrorMessage(
+                new ApiDomainError({ message: 'Los datos cambiaron.', status: 409, code: 'CONFLICT' })
+            )
+        ).toBe('Los datos cambiaron.');
+    });
+
     it('falls back to domain message', () => {
         expect(
             resolveAdminDecisionErrorMessage(

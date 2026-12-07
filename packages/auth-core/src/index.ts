@@ -12,3 +12,14 @@ export function assertClienteRole(role: AuthRole | null | undefined): asserts ro
     throw new Error('La app mobile inicial solo admite rol cliente');
   }
 }
+
+export {
+  EMAIL_NOT_VERIFIED_MESSAGE,
+  firebaseAuthErrorCode,
+  firebaseAuthErrorMessage,
+  isBlockingFunctionError,
+  isEmailNotVerifiedBlockingError,
+  isExpiredActionCodeError,
+  isUnusableActionLinkError,
+  type FirebaseAuthFlow,
+} from './firebaseErrors';

@@ -12,6 +12,7 @@ import {
 } from '@/lib/business/adminAnalytics';
 import { adminQueryKeys } from '@/lib/react-query/adminQueryKeys';
 import { toApiDomainError } from '@/types/api/domain-error';
+import { getAdminDateRangeError } from '@/lib/business/adminAnalytics/adminDateRange';
 
 const dashboardApi = new AdminDashboardApi();
 
@@ -26,6 +27,12 @@ export function useAdminAnalyticsFilters() {
     );
 
     const scopeQuery = useMemo(() => toAdminScopeQuery(filters), [filters]);
+    // El back rechaza el rango con este mismo criterio: mientras sea inválido,
+    // el aviso va junto a las fechas y las secciones no piden datos.
+    const dateError = useMemo(
+        () => getAdminDateRangeError(filters.fecha_desde, filters.fecha_hasta),
+        [filters.fecha_desde, filters.fecha_hasta]
+    );
 
     const filtrosQuery = useQuery({
         queryKey: adminQueryKeys.dashboard.filtros({
@@ -107,6 +114,7 @@ export function useAdminAnalyticsFilters() {
     return {
         filters,
         scopeQuery,
+        dateError,
         replaceFilters,
         clearFilters,
         setSectionParam,

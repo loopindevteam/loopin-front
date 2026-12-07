@@ -13,6 +13,15 @@ import { useUserProfile } from '@/hooks/userProfile';
 import { PROFILE_PAGE, profileFormSchema, type ProfileFormValues } from '@/lib/business/profile';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { unwrapActionResult } from '@/types/api/action-result';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+
+/** El back nombra los campos igual que el formulario. */
+const PROFILE_SERVER_FIELDS = {
+    usu_nombre: 'usu_nombre',
+    usu_apellido: 'usu_apellido',
+    usu_cel: 'usu_cel',
+    usu_loc_id: 'usu_loc_id',
+} as const;
 
 export function useProfileEditFlow() {
     const router = useRouter();
@@ -119,9 +128,12 @@ export function useProfileEditFlow() {
             });
             router.refresh();
         } catch (error) {
-            toast.error(
-                error instanceof Error ? error.message : PROFILE_PAGE.saveError
-            );
+            // Si el back marcó un dato, el formulario lo muestra: sin toast.
+            if (!applyServerErrors(error, form.setError, PROFILE_SERVER_FIELDS)) {
+                toast.error(
+                    error instanceof Error ? error.message : PROFILE_PAGE.saveError
+                );
+            }
             throw error;
         }
     });
@@ -140,6 +152,9 @@ export function useProfileEditFlow() {
                 saved = true;
             })();
         } catch (error) {
+            // El diálogo de cambios sin guardar tapa el formulario: el toast
+            // sale siempre, además de marcar el campo.
+            applyServerErrors(error, form.setError, PROFILE_SERVER_FIELDS);
             toast.error(
                 error instanceof Error ? error.message : PROFILE_PAGE.saveError
             );

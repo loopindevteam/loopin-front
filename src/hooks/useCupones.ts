@@ -34,6 +34,7 @@ import {
 import { applyClientListParams } from '@/lib/server/page/applyClientListParams';
 import { listParamsMatch } from '@/lib/pagination/cursorUrlPagination';
 import { useCuponMutations, type CuponUpdatePayload } from '@/hooks/useCuponMutations';
+import { cuponViewError } from '@/lib/business/tables/viewError';
 
 export type { CuponUpdatePayload };
 
@@ -270,11 +271,14 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
         [loadingPromocionales, loadingPuntos, isRefreshing]
     );
 
-    const error = useMemo(() => {
-        const promError = errorPromocionales?.message;
-        const puntosError = errorPuntos?.message;
-        return promError || puntosError || null;
-    }, [errorPromocionales, errorPuntos]);
+    const error = useMemo(
+        () =>
+            cuponViewError(tipoVista, {
+                promocionales: errorPromocionales?.message,
+                puntos: errorPuntos?.message,
+            }),
+        [tipoVista, errorPromocionales, errorPuntos]
+    );
 
     const cuponesUnificados = useMemo(
         () => unifyCupones(cuponesPromocionales, cuponesPuntos),
@@ -444,18 +448,25 @@ export const useCupones = (config: UseCuponesConfig): UseCuponesReturn => {
     );
 
     const refreshPromocionales = useCallback(async () => {
-        await refetchPromocionales();
+        await refetchPromocionales({ throwOnError: true });
     }, [refetchPromocionales]);
 
     const refreshPuntos = useCallback(async () => {
-        await refetchPuntos();
+        await refetchPuntos({ throwOnError: true });
     }, [refetchPuntos]);
 
     const refreshAll = useCallback(async () => {
         setIsRefreshing(true);
-        await Promise.all([refetchPromocionales(), refetchPuntos()]);
-        setIsRefreshing(false);
-        return;
+        try {
+            // Sin throwOnError, refetch resuelve aunque falle y el "Refrescar"
+            // de la tabla confirmaría una recarga que no pasó.
+            await Promise.all([
+                refetchPromocionales({ throwOnError: true }),
+                refetchPuntos({ throwOnError: true }),
+            ]);
+        } finally {
+            setIsRefreshing(false);
+        }
     }, [refetchPromocionales, refetchPuntos]);
 
     const getCuponById = useCallback((id: string): CuponView | undefined => {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import EncargadoPageShell from '@/components/layouts/encargado/EncargadoPageShell';
-import AdminAnalyticsError from '@/components/features/admin/analytics/AdminAnalyticsError';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import AdminAnalyticsFilterBar from '@/components/features/admin/analytics/AdminAnalyticsFilterBar';
 import AdminAnalyticsLoading from '@/components/features/admin/analytics/AdminAnalyticsLoading';
 import AdminCurrencyGroup from '@/components/features/admin/analytics/AdminCurrencyGroup';
@@ -246,7 +246,12 @@ export default function AdminBillingSucursalesView() {
 
                 {query.isLoading ? <AdminAnalyticsLoading /> : null}
                 {query.isError ? (
-                    <AdminAnalyticsError error={query.error} onRetry={() => void query.refetch()} />
+                    <QueryErrorState
+                        title="No pudimos cargar las sucursales"
+                        error={query.error}
+                        onRetry={() => void query.refetch()}
+                        isRetrying={query.isFetching}
+                    />
                 ) : null}
 
                 {query.data ? (

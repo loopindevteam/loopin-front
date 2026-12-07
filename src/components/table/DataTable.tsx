@@ -15,7 +15,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { TablePagination } from './TablePagination';
 import { cn } from '@/utils/utils';
-import ErrorMessage from '../ui/ErrorMessage';
+import QueryErrorState from '../ui/QueryErrorState';
 import SpinnerLoader from '@/components/ui/SpinerLoader';
 import type { CursorPaginationState } from '@/types/api/common.types';
 import { PageRevealItem } from '@/components/ui/PageReveal';
@@ -32,6 +32,10 @@ interface DataTableProps<TData> {
     data: TData[];
     loading?: boolean;
     error?: string | null;
+    /** Qué no se pudo cargar ("No pudimos cargar los cupones"). */
+    errorTitle?: string;
+    /** "Reintentar" del estado de error. */
+    onRetry?: () => void;
     pagination?: CursorPaginationState;
     onLimiteChange?: (limite: number) => void;
     onNextPage?: (siguienteCursor: number) => void;
@@ -48,6 +52,8 @@ export function DataTable<TData>({
     data,
     loading = false,
     error = null,
+    errorTitle = 'No pudimos cargar los datos',
+    onRetry,
     pagination,
     onLimiteChange,
     onNextPage,
@@ -118,7 +124,12 @@ export function DataTable<TData>({
     if (error) {
         return (
             <PageRevealItem>
-                <ErrorMessage error={error} />
+                <QueryErrorState
+                    title={errorTitle}
+                    error={error}
+                    onRetry={onRetry}
+                    isRetrying={loading}
+                />
             </PageRevealItem>
         );
     }

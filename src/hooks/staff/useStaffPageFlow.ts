@@ -7,8 +7,10 @@ import {
     findStaffLimitUsage,
     mapStaffFormValues,
     resolveStaffLimitGate,
+    STAFF_SERVER_FIELDS,
     type StaffFormValues,
 } from '@/lib/business/staff';
+import { isFullyMarked } from '@/lib/forms/applyServerErrors';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
 import { ApiDomainError } from '@/types/api/domain-error';
 import type { CreateBusinessUserResponse } from '@/types/domain/staff';
@@ -52,7 +54,10 @@ export function useStaffPageFlow() {
                 setCreatedUser(response);
                 setPhase('success');
             } catch (error) {
-                setSubmitError(resolveSubmitErrorMessage(error));
+                // Si el formulario marca todos los campos rechazados, sin aviso arriba.
+                if (!isFullyMarked(error, STAFF_SERVER_FIELDS)) {
+                    setSubmitError(resolveSubmitErrorMessage(error));
+                }
                 throw error;
             }
         },

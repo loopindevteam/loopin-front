@@ -5,7 +5,11 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { DataTable } from '@/components/table/DataTable';
 import { TABLE_EMPTY_ICONS } from '@/components/table/tableEmptyIcons';
 import { RefreshToolbarButton } from '@/components/table/TableFilters';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
@@ -67,8 +71,8 @@ export default function AdminRequestTable({
         try {
             await inbox.refetch();
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
-        } catch {
-            showToast('Error al actualizar datos', 'error');
+        } catch (error) {
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
@@ -235,6 +239,8 @@ export default function AdminRequestTable({
                 data={inbox.requests}
                 loading={inbox.isLoading}
                 error={inbox.error}
+                errorTitle="No pudimos cargar las solicitudes"
+                onRetry={() => void handleRefresh()}
                 pagination={inbox.pagination}
                 onLimiteChange={inbox.setLimite}
                 onNextPage={inbox.goNext}

@@ -43,12 +43,6 @@ export const paymentStatusSchema = z.enum([
     'unknown',
 ]);
 export const billingStatusSchema = z.enum(['ok', 'suspended']);
-export const tipoCanjeSchema = z.enum([
-    'recompensa_cliente',
-    'promocion',
-    'cumpleanios',
-    'cupon_puntos',
-]);
 
 export const adminMetaSchema = z
     .object({

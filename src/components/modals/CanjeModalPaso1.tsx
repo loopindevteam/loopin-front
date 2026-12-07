@@ -22,6 +22,8 @@ import { cn } from '@/utils/utils';
 import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
 import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
+import type { CanjeValidationFailure } from '@/lib/business/canje/resolveCanjeValidationError';
+import { errorMessageOf } from '@/lib/ui/notifyError';
 
 const codigoSchema = z.object({
     codigo: z
@@ -39,7 +41,10 @@ type FormData = z.infer<typeof codigoSchema>;
 interface CanjeModalPaso1Props {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: { codigo: string; dni: string; nroTicket: string }) => Promise<void>;
+    /** Si el motivo es de un campo, lo devuelve para marcarlo en el formulario. */
+    onSubmit: (
+        data: { codigo: string; dni: string; nroTicket: string }
+    ) => Promise<CanjeValidationFailure | void>;
     isLoading?: boolean;
     error?: string | null;
 }
@@ -68,6 +73,7 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         clearErrors,
     } = useForm<FormData>({
         resolver: zodResolver(codigoSchema),
@@ -94,28 +100,25 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
 
         try {
             setSubmitError(null);
-            await onSubmit({
+            const failure = await onSubmit({
                 codigo: data.codigo,
                 dni: dniForAlta,
                 nroTicket: data.nroTicket,
             });
-        } catch (err: unknown) {
-            let errorMessage = 'Error al validar el código';
-            if (err && typeof err === 'object') {
-                if (
-                    'response' in err &&
-                    err.response &&
-                    typeof err.response === 'object' &&
-                    'data' in err.response
-                ) {
-                    const responseData = (err.response as { data?: { detail?: string } }).data;
-                    if (responseData?.detail) errorMessage = responseData.detail;
-                } else if ('detail' in err && typeof err.detail === 'string') {
-                    errorMessage = err.detail;
-                } else if ('message' in err && typeof err.message === 'string') {
-                    errorMessage = err.message;
-                }
+            if (failure?.field) {
+                setError(
+                    failure.field,
+                    { type: 'server', message: failure.message },
+                    { shouldFocus: true }
+                );
             }
+        } catch (err: unknown) {
+            // El mensaje ya es para el usuario (con el código para soporte si
+            // es un error interno).
+            const errorMessage = errorMessageOf(
+                err,
+                'No pudimos validar el código. Intentá de nuevo en unos minutos.'
+            );
             setSubmitError(errorMessage);
             logger.error('Error al validar código', err, { category: 'api' });
         }

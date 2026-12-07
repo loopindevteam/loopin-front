@@ -62,7 +62,8 @@ export async function serverFetch<T>(
     }
 
     if (!response.ok) {
-        let errorData: ApiErrorBody = { detail: `HTTP ${response.status}` };
+        // Sin cuerpo JSON, `resolveApiDetailMessage` usa el mensaje por status.
+        let errorData: ApiErrorBody = {};
         try {
             errorData = (await response.json()) as ApiErrorBody;
         } catch {

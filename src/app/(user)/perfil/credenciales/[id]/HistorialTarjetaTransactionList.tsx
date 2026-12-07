@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, History } from "lucide-react";
 import { formatDateShort, formatTime, getTipoTransaccion } from "@/utils/utils";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 interface TransaccionItem {
     his_tar_fecha_trans: string;
@@ -16,6 +17,7 @@ interface HistorialTarjetaTransactionListProps {
     searchTerm: string;
     loading: boolean;
     error: string | null;
+    onRetry?: () => void;
 }
 
 export default function HistorialTarjetaTransactionList({
@@ -23,6 +25,7 @@ export default function HistorialTarjetaTransactionList({
     searchTerm,
     loading,
     error,
+    onRetry,
 }: HistorialTarjetaTransactionListProps) {
     if (loading) {
         return (
@@ -39,10 +42,7 @@ export default function HistorialTarjetaTransactionList({
 
     if (error) {
         return (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-                <p className="font-medium text-red-800">Error al cargar el historial</p>
-                <p className="mt-1 text-sm text-red-600">{error}</p>
-            </div>
+            <QueryErrorState title="No pudimos cargar el historial" error={error} onRetry={onRetry} />
         );
     }
 
@@ -57,7 +57,7 @@ export default function HistorialTarjetaTransactionList({
                 </h3>
                 <p className="text-sm text-gray-500">
                     {searchTerm
-                        ? "Intenta con otros términos de búsqueda"
+                        ? "Probá con otros términos de búsqueda"
                         : "Los movimientos de tu tarjeta aparecerán aquí"}
                 </p>
             </div>

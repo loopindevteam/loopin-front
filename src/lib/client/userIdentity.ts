@@ -47,8 +47,3 @@ export function formatClienteIdTag(cliId: string | number | null | undefined): s
     if (Number.isFinite(asNum) && asNum <= 0) return '';
     return id.startsWith('#') ? id : `#${id}`;
 }
-
-/** @deprecated Usar `formatClienteIdTag`. */
-export function formatUserIdTag(usuId: string | number | null | undefined): string {
-    return formatClienteIdTag(usuId);
-}

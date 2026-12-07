@@ -5,15 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRef } from "react";
 import { useRegister } from "@/context/RegisterContext";
+import { birthDateField, dniField, personNameField } from "@/lib/validation/persona";
+import { phoneField } from "@/lib/validation/phone";
 
 const step2Schema = z.object({
-    nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-    apellido: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-    dni: z.string().min(7, "El DNI debe tener al menos 7 dígitos").max(8, "El DNI no puede tener más de 8 dígitos"),
-    celular: z.string().min(10, "El celular debe tener al menos 10 dígitos"),
-    provincia: z.number().min(1, "Selecciona una provincia"),
-    localidad: z.number().min(1, "Selecciona una localidad"),
-    fechaNacimiento: z.string().min(1, "La fecha de nacimiento es requerida"),
+    nombre: personNameField("El nombre"),
+    apellido: personNameField("El apellido"),
+    dni: dniField(),
+    celular: phoneField({ required: true, requiredMessage: "Ingresá tu celular" }),
+    provincia: z.number().min(1, "Elegí una provincia."),
+    localidad: z.number().min(1, "Elegí una localidad."),
+    fechaNacimiento: birthDateField(),
 });
 
 export type Step2Data = z.infer<typeof step2Schema>;
@@ -39,6 +41,8 @@ export interface UseRegisterStep2FormReturn {
     setFechaNacimiento: (value: string) => void;
     getFormData: () => Step2Data;
     validate: () => Promise<boolean>;
+    /** Marca un campo con el error que devolvió el backend (p. ej. DNI ya registrado). */
+    setServerError: (field: keyof Step2Data, message: string) => void;
 }
 
 export function useRegisterStep2Form(
@@ -50,6 +54,7 @@ export function useRegisterStep2Form(
     const {
         formState: { errors, isValid },
         setValue,
+        setError,
         watch,
         trigger,
     } = useForm<Step2Data>({
@@ -145,5 +150,9 @@ export function useRegisterStep2Form(
         setFechaNacimiento,
         getFormData,
         validate: validateForm,
+        // Al editar el campo, la validación del schema reemplaza este error.
+        setServerError: (field, message) => {
+            setError(field, { type: "server", message });
+        },
     };
 }

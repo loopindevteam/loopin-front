@@ -58,7 +58,7 @@ export function useAuthFirebaseUser({
             if (!sync.ok) {
                 if (sync.status === 401) {
                     throw new Error(
-                        'No pudimos validar tu cuenta. Intentá nuevamente.'
+                        'No pudimos validar tu cuenta. Iniciá sesión de nuevo.'
                     );
                 }
                 throw new AuthBackendUnavailableError(
@@ -79,7 +79,7 @@ export function useAuthFirebaseUser({
             if (!sync.role) {
                 logger.error('Usuario existe pero sin rol válido', undefined, { category: 'auth' });
                 await signOut(auth);
-                throw new Error('Usuario sin permisos válidos');
+                throw new Error('Tu cuenta no tiene acceso a Loopin. Escribinos si creés que es un error.');
             }
 
             if (!sync.profile) {
@@ -91,7 +91,7 @@ export function useAuthFirebaseUser({
                 }
                 logger.error('No se pudo cargar el perfil del usuario', undefined, { category: 'auth' });
                 await signOut(auth);
-                throw new Error('Error al cargar tu perfil. Intentá nuevamente.');
+                throw new Error('No pudimos cargar tu perfil. Intentá de nuevo en unos minutos.');
             }
 
             applySyncedSessionToStore(store, token, sync, firebaseUser);

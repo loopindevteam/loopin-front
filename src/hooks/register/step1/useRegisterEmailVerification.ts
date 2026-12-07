@@ -4,7 +4,11 @@ import { auth } from "@/auth/firebase";
 import { User, onAuthStateChanged, sendEmailVerification } from "firebase/auth";
 import toast from "react-hot-toast";
 import { logger } from "@/utils/logger";
-import { asFirebaseAuthError } from "@/types/api-error";
+import {
+    authErrorMessage,
+    resendVerificationFailure,
+    VERIFICATION_SESSION_LOST_MESSAGE,
+} from "@/lib/auth/authErrorMessage";
 import { useRegister } from "@/context/RegisterContext";
 
 export function useRegisterEmailVerification(user: User | null, _email: string) {
@@ -40,7 +44,7 @@ export function useRegisterEmailVerification(user: User | null, _email: string) 
 
     const checkEmailVerification = async () => {
         if (!user) {
-            toast.error("No hay usuario para verificar");
+            toast.error(VERIFICATION_SESSION_LOST_MESSAGE);
             return;
         }
 
@@ -54,7 +58,7 @@ export function useRegisterEmailVerification(user: User | null, _email: string) 
             await user.reload();
         } catch (error) {
             logger.error("Error verificando email", error, { category: "auth" });
-            toast.error("Error al verificar el email. Intentá nuevamente.");
+            toast.error(authErrorMessage(error, "verifyEmail"), { duration: 6000 });
             return false;
         } finally {
             setIsCheckingVerification(false);
@@ -76,7 +80,7 @@ export function useRegisterEmailVerification(user: User | null, _email: string) 
         forceCooldown: (duration?: number) => void
     ): Promise<{ success: boolean; shouldForceCooldown?: boolean }> => {
         if (!user) {
-            toast.error("No hay usuario para reenviar email");
+            toast.error(VERIFICATION_SESSION_LOST_MESSAGE);
             return { success: false };
         }
 
@@ -98,33 +102,9 @@ export function useRegisterEmailVerification(user: User | null, _email: string) 
             return { success: true };
 
         } catch (error: unknown) {
-            const authError = asFirebaseAuthError(error);
             logger.error("Error reenviando email", error, { category: "auth" });
-
-            let errorMessage = "Error al reenviar el email";
-            let shouldForceCooldown = false;
-
-            if (authError.code) {
-                switch (authError.code) {
-                    case 'auth/too-many-requests':
-                        errorMessage = "Demasiados intentos. Esperá unos minutos antes de intentar nuevamente.";
-                        shouldForceCooldown = true;
-                        break;
-                    case 'auth/user-disabled':
-                        errorMessage = "Esta cuenta ha sido deshabilitada.";
-                        break;
-                    case 'auth/network-request-failed':
-                        errorMessage = "Error de conexión. Verificá tu internet.";
-                        break;
-                    default:
-                        if (authError.message?.includes('TOO_MANY_ATTEMPTS')) {
-                            errorMessage = "Demasiados intentos. Esperá unos minutos antes de reenviar.";
-                            shouldForceCooldown = true;
-                        }
-                }
-            }
-
-            toast.error(errorMessage, { id: toastId, duration: 6000 });
+            const { message, tooManyRequests: shouldForceCooldown } = resendVerificationFailure(error);
+            toast.error(message, { id: toastId, duration: 6000 });
 
             if (shouldForceCooldown) {
                 forceCooldown(5 * 60 * 1000);

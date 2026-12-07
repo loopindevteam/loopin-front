@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { LOOPIN_BRAND_COLOR, parseBrandHex } from '@/lib/business/brand';
+import { LIMITS, maxLengthMessage } from '@/lib/validation/limits';
+import { phoneField } from '@/lib/validation/phone';
 
 const brandColorSchema = z
     .string()
@@ -15,14 +17,26 @@ const optionalCoord = z
 
 export const commerceFormSchema = z
     .object({
-        suc_nom: z.string().trim().min(1, 'Ingresá el nombre del comercio'),
-        suc_dir: z.string().trim().min(1, 'Ingresá la dirección'),
-        suc_cel: z.string().trim().min(1, 'Ingresá un celular de contacto'),
+        suc_nom: z
+            .string()
+            .trim()
+            .min(1, 'Ingresá el nombre del comercio')
+            .max(LIMITS.branchName, maxLengthMessage('El nombre', LIMITS.branchName)),
+        suc_dir: z
+            .string()
+            .trim()
+            .min(1, 'Ingresá la dirección')
+            .max(LIMITS.branchAddress, maxLengthMessage('La dirección', LIMITS.branchAddress)),
+        suc_cel: phoneField({ required: true, requiredMessage: 'Ingresá un celular de contacto' }),
         rub_id: z.number().int().positive('Seleccioná un rubro'),
         loc_id: z.number().int().positive('Seleccioná una localidad'),
         suc_relacion_puntos: z.coerce
             .number()
-            .positive('La relación de puntos debe ser mayor a 0'),
+            .positive('La relación de puntos debe ser mayor a 0')
+            .max(
+                LIMITS.pointsRatioMax,
+                `La relación de puntos puede ser hasta ${LIMITS.pointsRatioMax.toLocaleString('es-AR')}`
+            ),
         /** Ready for backend `SucursalUpdate.suc_color`. */
         suc_color: brandColorSchema,
         suc_lat: optionalCoord,

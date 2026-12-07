@@ -1,7 +1,5 @@
 import {
     classifyRegisterStep1AuthError,
-    isBlockingFunctionAuthError,
-    mapCreateAccountError,
     normalizeRegisterEmail,
 } from '../registerStep1AuthError';
 
@@ -13,84 +11,59 @@ describe('normalizeRegisterEmail', () => {
     });
 });
 
-describe('isBlockingFunctionAuthError', () => {
-    it('detects EMAIL_NOT_VERIFIED on auth/internal-error (SDK mapping)', () => {
-        const error = {
-            code: 'auth/internal-error',
-            message: 'Firebase: {"error":{"message":"EMAIL_NOT_VERIFIED"}} (auth/internal-error).',
-        };
-
-        expect(isBlockingFunctionAuthError(error)).toBe(true);
-        expect(classifyRegisterStep1AuthError(error)).toEqual({
-            kind: 'blocking-function',
-        });
-    });
-
-    it('detects EMAIL_NOT_VERIFIED in customData when message is generic', () => {
-        const error = {
-            code: 'auth/internal-error',
-            message: 'Firebase: Error (auth/internal-error).',
-            customData: { errorMessage: 'EMAIL_NOT_VERIFIED' },
-        };
-
-        expect(isBlockingFunctionAuthError(error)).toBe(true);
-    });
-
-    it('detects the raw BLOCKING_FUNCTION_ERROR_RESPONSE string', () => {
-        const error = {
-            code: 'auth/internal-error',
-            message: 'BLOCKING_FUNCTION_ERROR_RESPONSE : {"error":{"code":403}}',
-        };
-
-        expect(isBlockingFunctionAuthError(error)).toBe(true);
-    });
-
-    it('does not treat a plain internal-error as a blocking function', () => {
-        const error = {
-            code: 'auth/internal-error',
-            message: 'Firebase: Error (auth/internal-error).',
-        };
-
-        expect(isBlockingFunctionAuthError(error)).toBe(false);
-        expect(classifyRegisterStep1AuthError(error)).toEqual({
-            kind: 'mapped-error',
-            message: 'Error interno de Firebase. Intentá de nuevo.',
-        });
-    });
-});
-
 describe('classifyRegisterStep1AuthError', () => {
-    it('classifies email already in use', () => {
+    it('classifies email already in use with a voseo message', () => {
+        const outcome = classifyRegisterStep1AuthError({
+            code: 'auth/email-already-in-use',
+            message: 'Firebase: Error (auth/email-already-in-use).',
+        });
+
+        expect(outcome.kind).toBe('already-in-use');
+        expect(outcome).toEqual({
+            kind: 'already-in-use',
+            message:
+                'Ya hay una cuenta con este email. Si es tuya, iniciá sesión o recuperá tu contraseña.',
+        });
+    });
+
+    it('treats EMAIL_NOT_VERIFIED from beforeSignIn as the blocking function', () => {
         expect(
             classifyRegisterStep1AuthError({
-                code: 'auth/email-already-in-use',
-                message: 'Firebase: Error (auth/email-already-in-use).',
+                code: 'auth/internal-error',
+                message: 'Firebase: {"error":{"message":"EMAIL_NOT_VERIFIED"}} (auth/internal-error).',
             })
-        ).toEqual({ kind: 'already-in-use' });
+        ).toEqual({ kind: 'blocking-function' });
     });
 
-    it('does not map EMAIL_NOT_VERIFIED to the generic unexpected toast', () => {
-        const outcome = classifyRegisterStep1AuthError({
-            code: 'auth/internal-error',
-            message: 'EMAIL_NOT_VERIFIED',
-        });
+    it('keeps any beforeSignIn block as the blocking function', () => {
+        expect(
+            classifyRegisterStep1AuthError({
+                code: 'auth/internal-error',
+                message: 'BLOCKING_FUNCTION_ERROR_RESPONSE : {"error":{"message":"OTRO_MOTIVO"}}',
+            })
+        ).toEqual({ kind: 'blocking-function' });
+    });
 
-        expect(outcome).not.toEqual({
+    it('maps a plain internal-error to the create-account default', () => {
+        expect(
+            classifyRegisterStep1AuthError({
+                code: 'auth/internal-error',
+                message: 'Firebase: Error (auth/internal-error).',
+            })
+        ).toEqual({
             kind: 'mapped-error',
-            message: 'Error inesperado al crear la cuenta',
+            message: 'No pudimos crear tu cuenta. Intentá de nuevo en unos minutos.',
         });
-        expect(outcome.kind).toBe('blocking-function');
     });
 
-    it('maps remaining firebase codes to specific copy', () => {
-        expect(mapCreateAccountError('auth/invalid-email')).toBe(
-            'El formato del email no es válido'
-        );
-        expect(mapCreateAccountError('auth/unauthorized-continue-uri')).toContain(
-            'dominio no está autorizado'
-        );
-        expect(mapCreateAccountError('auth/unknown-xyz')).toBe(
-            'Error inesperado al crear la cuenta'
-        );
+    it('maps known firebase codes to the shared catalog', () => {
+        expect(classifyRegisterStep1AuthError({ code: 'auth/weak-password' })).toEqual({
+            kind: 'mapped-error',
+            message: 'La contraseña es muy débil. Usá al menos 6 caracteres.',
+        });
+        expect(classifyRegisterStep1AuthError({ code: 'auth/network-request-failed' })).toEqual({
+            kind: 'mapped-error',
+            message: 'No pudimos conectarnos. Revisá tu conexión a internet e intentá de nuevo.',
+        });
     });
 });

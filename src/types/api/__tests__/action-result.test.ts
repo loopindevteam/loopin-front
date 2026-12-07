@@ -1,4 +1,4 @@
-import { ApiHttpError } from '@/types/api-error';
+import { apiProblemError } from '@/test-utils/apiProblem';
 import {
     toActionResult,
     unwrapActionResult,
@@ -8,11 +8,7 @@ import { ApiDomainError } from '@/types/api/domain-error';
 describe('server action results', () => {
     it('serializes and restores domain error semantics', async () => {
         const result = await toActionResult(async () => {
-            throw new ApiHttpError(
-                'Se alcanzo el limite de tu plan',
-                409,
-                { detail: 'Se alcanzo el limite de tu plan' }
-            );
+            throw apiProblemError(409, 'PLAN_LIMIT_REACHED', 'Alcanzaste el límite de tu plan.');
         });
 
         expect(result.ok).toBe(false);

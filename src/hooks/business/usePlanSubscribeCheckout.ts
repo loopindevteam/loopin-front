@@ -17,7 +17,11 @@ import {
 } from '@/lib/business/plan/redirectToInitPoint';
 import { resolvePlanChangeFlow } from '@/lib/business/plan/resolvePlanChangeFlow';
 import { resolvePlanChangeTiming } from '@/lib/business/plan/resolvePlanChangeTiming';
-import { subscriptionActionErrorMessage } from '@/lib/business/plan/subscriptionActions';
+import {
+    planChangeErrorMessage,
+    subscriptionActionErrorMessage,
+    subscriptionCheckoutErrorMessage,
+} from '@/lib/business/plan/subscriptionActions';
 import {
     SUBSCRIPTION_CHECKOUT,
     SUBSCRIPTION_PAID_PERIOD_CHECKOUT,
@@ -28,7 +32,10 @@ import {
 } from '@/lib/business/plan/subscriptionCopy';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { BillingPlan } from '@/types/domain/billing';
-import { ApiDomainError } from '@/types/api/domain-error';
+import { isFullyMarked } from '@/lib/forms/applyServerErrors';
+
+/** El email del pagador es el único dato del checkout que el usuario puede corregir. */
+export const CHECKOUT_SERVER_FIELDS = { payer_email: 'payer_email' } as const;
 
 /** Flujos que pasan por el diálogo de confirmación antes de cambiar de plan. */
 type ConfirmedPlanChangeFlow =
@@ -36,35 +43,6 @@ type ConfirmedPlanChangeFlow =
     | 'replace_checkout'
     | 'checkout_over_paid_period'
     | 'resubscribe_over_paid_period';
-
-function subscriptionErrorMessage(error: unknown): string {
-    if (error instanceof ApiDomainError) {
-        if (error.code === 'CONFLICT') {
-            return 'Ya tenés una suscripción activa o pendiente.';
-        }
-        if (error.code === 'RATE_LIMITED') {
-            return 'Demasiados intentos. Esperá un momento e intentá de nuevo.';
-        }
-        if (error.code === 'PAYMENT_PROVIDER_ERROR') {
-            return 'Mercado Pago no pudo procesar la solicitud. Intentá más tarde.';
-        }
-        return error.message;
-    }
-    return error instanceof Error ? error.message : 'No se pudo iniciar la suscripción.';
-}
-
-function planChangeErrorMessage(error: unknown): string {
-    if (error instanceof ApiDomainError) {
-        if (error.code === 'RATE_LIMITED') {
-            return 'Demasiados intentos. Esperá un momento e intentá de nuevo.';
-        }
-        if (error.code === 'PAYMENT_PROVIDER_ERROR') {
-            return 'Mercado Pago no pudo actualizar la suscripción. Intentá más tarde.';
-        }
-        return error.message;
-    }
-    return error instanceof Error ? error.message : 'No se pudo cambiar el plan.';
-}
 
 export function usePlanSubscribeCheckout() {
     const [selectedPlan, setSelectedPlan] = useState<BillingPlan | null>(null);
@@ -202,7 +180,10 @@ export function usePlanSubscribeCheckout() {
                 setSelectedPlan(null);
             } catch (error) {
                 checkoutWindow?.close();
-                toast.error(subscriptionErrorMessage(error));
+                // Si el back rechazó solo el email, el modal lo marca: sin toast.
+                if (!isFullyMarked(error, CHECKOUT_SERVER_FIELDS)) {
+                    toast.error(subscriptionCheckoutErrorMessage(error));
+                }
                 throw error;
             }
         },

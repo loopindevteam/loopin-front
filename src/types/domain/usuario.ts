@@ -13,10 +13,15 @@ export interface CreateClienteUsuarioPayload {
     };
 }
 
-/** Cuerpo JSON típico de error en fetch helpers */
+/**
+ * Cuerpo JSON típico de error en fetch helpers: Problem Details (`code`,
+ * `detail`, `errors`...) o la forma anterior, con `detail` de texto, tipado o la
+ * lista de un 422. Leerlo con `resolveApiDetailMessage` y `getApiErrorCode`.
+ */
 export interface FetchJsonErrorData {
     error?: string;
-    detail?: string;
+    detail?: unknown;
+    mensaje?: string;
     message?: string;
 }
 

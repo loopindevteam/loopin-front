@@ -417,8 +417,13 @@ export const useProductosSucursalQuery = (
 
     const refresh = useCallback(async () => {
         setIsRefreshing(true);
-        await refetchLegacy();
-        setIsRefreshing(false);
+        try {
+            // Sin throwOnError, refetch resuelve aunque falle y el "Refrescar"
+            // de la tabla confirmaría una recarga que no pasó.
+            await refetchLegacy({ throwOnError: true });
+        } finally {
+            setIsRefreshing(false);
+        }
     }, [refetchLegacy]);
 
     const productosTotales = useMemo(

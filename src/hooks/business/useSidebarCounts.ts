@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { BusinessApi } from '@/api/endpoints/business';
 import { encargadoQueryKeys } from '@/lib/react-query/encargadoQueryKeys';
 import { STALE_HISTORIAL } from '@/lib/react-query/queryConfig';
@@ -29,9 +29,4 @@ export function useSidebarCounts(enabled = true) {
         enabled,
         staleTime: STALE_HISTORIAL,
     });
-}
-
-export function useInvalidateSidebarCounts() {
-    const queryClient = useQueryClient();
-    return () => invalidateSidebarCounts(queryClient);
 }

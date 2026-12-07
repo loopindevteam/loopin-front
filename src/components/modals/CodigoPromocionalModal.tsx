@@ -49,7 +49,7 @@ export default function CodigoPromocionalModal() {
             toast.success("Código copiado");
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            toast.error("No se pudo copiar el código");
+            toast.error("No pudimos copiar el código. Seleccionalo y copialo a mano.");
         }
     }, [codigoPromocional?.cod_prom_publico]);
 

@@ -13,13 +13,15 @@ import {
     User,
 } from 'lucide-react';
 import Input from '@/components/ui/inputs/Input';
-import ErrorMessage from '@/components/ui/ErrorMessage';
+import Alert from '@/components/ui/Alert';
 import StaffRoleSelector from './StaffRoleSelector';
 import {
     STAFF_FORM,
     generateStaffPassword,
+    STAFF_SERVER_FIELDS,
     type StaffLimitGate,
 } from '@/lib/business/staff';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
 import { useCreateStaffForm } from '@/hooks/staff/useCreateStaffForm';
 import type { StaffFormValues } from '@/lib/business/staff';
 import { PANEL_CONTROL_RADIUS, panelToolbarBtnClass } from '@/lib/ui/panelChrome';
@@ -59,7 +61,12 @@ export default function CreateStaffForm({
     return (
         <form
             onSubmit={form.handleSubmit(async (values) => {
-                await onSubmit(values);
+                try {
+                    await onSubmit(values);
+                } catch (error) {
+                    // El flujo ya dejó el aviso general; acá se marcan los campos.
+                    applyServerErrors(error, form.setError, STAFF_SERVER_FIELDS);
+                }
             })}
             className="flex min-h-0 flex-1 flex-col"
         >
@@ -203,7 +210,11 @@ export default function CreateStaffForm({
                     </p>
                 </div>
 
-                {submitError ? <ErrorMessage error={submitError} /> : null}
+                {submitError ? (
+                    <Alert variant="danger" title="No pudimos crear el usuario">
+                        {submitError}
+                    </Alert>
+                ) : null}
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)]/60 px-4 py-3 sm:px-5">

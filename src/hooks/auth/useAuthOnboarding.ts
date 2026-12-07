@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { sendEmailVerification, type User } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import { logger } from '@/utils/logger';
+import { authErrorMessage, resendVerificationFailure } from '@/lib/auth/authErrorMessage';
 import {
     clearPostLoginNavigation,
     markPostLoginNavigation,
@@ -28,7 +29,7 @@ export function useAuthOnboarding({ store, processFirebaseUser, logout }: UseAut
         try {
             const user = store.getUser();
             if (!user) {
-                throw new Error('No hay usuario para completar onboarding');
+                throw new Error('Tu sesión se cerró. Iniciá sesión de nuevo.');
             }
 
             await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -52,13 +53,16 @@ export function useAuthOnboarding({ store, processFirebaseUser, logout }: UseAut
                 router.push('/admin');
             } else {
                 logger.error('Usuario completó onboarding pero no tiene rol válido', undefined, { category: 'auth' });
-                toast.error('Error: No se pudo asignar rol de usuario', { duration: 4000 });
+                toast.error('Tu cuenta quedó sin un rol asignado. Escribinos para que lo revisemos.', { duration: 6000 });
                 await logout();
             }
         } catch (error) {
             clearPostLoginNavigation();
             logger.error('Error completando onboarding', error, { category: 'auth' });
-            toast.error('Error validando usuario. Volviendo al login...', { duration: 4000 });
+            toast.error(
+                authErrorMessage(error, 'login'),
+                { duration: 6000 }
+            );
 
             setTimeout(async () => {
                 await logout();
@@ -81,11 +85,11 @@ export function useAuthOnboarding({ store, processFirebaseUser, logout }: UseAut
                     url: `${window.location.origin}${loginPath}`,
                     handleCodeInApp: false,
                 });
-                toast.success('Email de verificación reenviado');
+                toast.success('Te reenviamos el email de verificación.');
             }
         } catch (error) {
             logger.error('Error reenviando email', error, { category: 'auth' });
-            toast.error('Error al reenviar email');
+            toast.error(resendVerificationFailure(error).message, { duration: 6000 });
         }
     }, [store]);
 

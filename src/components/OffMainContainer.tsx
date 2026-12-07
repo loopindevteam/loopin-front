@@ -7,6 +7,7 @@ import { useTodosCodigosPromocionales } from "@/hooks/useTodosCodigosPromocional
 import { codigoPromocionalListKey } from "@/lib/business/promotions/codigoPromocionalListKey";
 import Link from "next/link";
 import { Ticket } from "lucide-react";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 interface OffMainContainerProps {
     /** Optional: when set, try branch-specific promos first. */
@@ -21,6 +22,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
         codigosPromocionales,
         loadingPromocionales,
         errorPromocionales,
+        cargarCodigosPromocionales,
     } = useCodigoGenerado(
         null,
         "activos",
@@ -36,6 +38,7 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
         codigosPromocionales: codigosPublicos,
         loading: loadingPublicos,
         error: errorPublicos,
+        refetch: refetchPublicos,
     } = useTodosCodigosPromocionales(shouldLoadPublicos);
 
     const usandoFallbackPublicos = !hasBranch || shouldLoadPublicos;
@@ -64,11 +67,15 @@ export default function OffMainContainer({ neg_id, suc_id }: OffMainContainerPro
 
     if (error) {
         return (
-            <div className="flex w-full items-start justify-start">
-                <p className="text-start text-sm text-red-500">
-                    Error al cargar códigos promocionales: {error}
-                </p>
-            </div>
+            <QueryErrorState
+                title="No pudimos cargar las ofertas"
+                error={error}
+                onRetry={() => {
+                    if (hasBranch) void cargarCodigosPromocionales();
+                    if (usandoFallbackPublicos) void refetchPublicos();
+                }}
+                className="w-full"
+            />
         );
     }
 

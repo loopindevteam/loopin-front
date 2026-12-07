@@ -1,4 +1,8 @@
-import { toUserFacingMessage } from './api-error';
+import {
+    GENERIC_ERROR_MESSAGE,
+    messageForHttpStatus,
+    toUserFacingMessage,
+} from './api-error';
 import {
     ApiDomainError,
     toApiDomainError,
@@ -13,6 +17,10 @@ export interface ActionErrorPayload {
     detail?: unknown;
     body?: unknown;
     fieldErrors?: ApiFieldErrors;
+    /** Código del back; `code` es la categoría para la UI. */
+    apiCode?: string | null;
+    params?: Record<string, unknown>;
+    requestId?: string | null;
 }
 
 export type ActionResult<T> =
@@ -32,12 +40,17 @@ export async function toActionResult<T>(
                 code: domainError.code,
                 message: toUserFacingMessage(
                     domainError.message,
-                    'Error desconocido'
+                    domainError.status
+                        ? messageForHttpStatus(domainError.status)
+                        : GENERIC_ERROR_MESSAGE
                 ),
                 status: domainError.status,
                 detail: domainError.detail,
                 body: domainError.body,
                 fieldErrors: domainError.fieldErrors,
+                apiCode: domainError.apiCode,
+                params: domainError.params,
+                requestId: domainError.requestId,
             },
         };
     }

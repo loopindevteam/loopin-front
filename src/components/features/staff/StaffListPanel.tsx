@@ -3,6 +3,7 @@
 import { Loader2, UserMinus, UserPlus, Users } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import PanelFeedback from '@/components/ui/PanelFeedback';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import { useStaffListFlow } from '@/hooks/staff/useStaffListFlow';
 import {
     STAFF_LIST_COPY,
@@ -137,6 +138,7 @@ export default function StaffListPanel() {
         members,
         isLoading,
         isError,
+        error,
         refetch,
         pendingId,
         limitGate,
@@ -160,11 +162,10 @@ export default function StaffListPanel() {
     if (isError) {
         return (
             <PageRevealItem>
-                <PanelFeedback
-                    variant="error"
-                    title="No se pudo cargar el equipo"
-                    description="Revisá tu conexión e intentá de nuevo."
-                    action={{ label: 'Reintentar', onClick: () => void refetch() }}
+                <QueryErrorState
+                    title="No pudimos cargar el equipo"
+                    error={error}
+                    onRetry={() => void refetch()}
                 />
             </PageRevealItem>
         );

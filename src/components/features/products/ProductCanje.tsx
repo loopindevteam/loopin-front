@@ -56,15 +56,19 @@ export function ProductCanje({
     const handlePress = () => {
         if (!interactive) return;
         if (!hasRestaurantSelected) {
-            toast.error("Seleccioná un comercio para canjear");
+            toast.error("Elegí un comercio para canjear.");
             return;
         }
         if (!alcanza) {
-            toast.error(`Te faltan ${puntosRestantes} puntos para canjear`);
+            toast.error(
+                puntosRestantes === 1
+                    ? "Te falta 1 punto para canjear este producto."
+                    : `Te faltan ${puntosRestantes.toLocaleString("es-AR")} puntos para canjear este producto.`
+            );
             return;
         }
         if (product.pro_cantidad_disp === 0 || product.pro_cantidad_disp === null) {
-            toast.error("No hay stock disponible para este producto");
+            toast.error("Este producto no tiene stock disponible.");
             return;
         }
         if (product.pro_activo === 0) {

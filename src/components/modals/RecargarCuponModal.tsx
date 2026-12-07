@@ -19,6 +19,8 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+import { RECARGA_SERVER_FIELDS } from '@/lib/business/promotions/couponServerFields';
 
 const recargaSchema = z.object({
     usos_a_agregar: z
@@ -72,6 +74,7 @@ export const RecargarCuponModal: React.FC<RecargarCuponModalProps> = ({
         handleSubmit,
         formState: { errors, isSubmitting },
         reset,
+        setError,
     } = useForm<FormData>({
         resolver: zodResolver(recargaSchema),
         defaultValues: DEFAULT_VALUES,
@@ -97,6 +100,8 @@ export const RecargarCuponModal: React.FC<RecargarCuponModalProps> = ({
             onClose();
         } catch (error) {
             logger.error('Error al recargar cupón', error, { category: 'api' });
+            // El flujo no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, RECARGA_SERVER_FIELDS);
         }
     };
 

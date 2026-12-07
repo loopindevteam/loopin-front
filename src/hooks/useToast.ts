@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast';
-import { toUserFacingMessage } from '@/types/api-error';
+import { GENERIC_ERROR_MESSAGE, toUserFacingMessage } from '@/types/api-error';
 
 function dispatchToast(
     message: string,
@@ -7,7 +7,7 @@ function dispatchToast(
 ) {
     const safeMessage =
         type === 'error'
-            ? toUserFacingMessage(message, 'Ocurrió un error. Intentá nuevamente.')
+            ? toUserFacingMessage(message, GENERIC_ERROR_MESSAGE)
             : message;
 
     switch (type) {

@@ -291,8 +291,13 @@ export const useClientes = (config: UseClientesConfig = {}): UseClientesReturn =
 
     const refresh = useCallback(async () => {
         setIsRefreshing(true);
-        await refetch();
-        setIsRefreshing(false);
+        try {
+            // Sin throwOnError, refetch resuelve aunque falle y el "Refrescar"
+            // de la tabla confirmaría una recarga que no pasó.
+            await refetch({ throwOnError: true });
+        } finally {
+            setIsRefreshing(false);
+        }
     }, [refetch]);
 
     const clientesTotales = tableConfig.pagination.total ?? 0;

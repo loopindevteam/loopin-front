@@ -18,7 +18,6 @@ import { getEstadoLabel } from './cuponTableConstants';
 import { useProductosSucursalQuery } from '@/hooks/useProductosSucursalQuery';
 import { buildCumpleanosCodigosPublicos } from '@/lib/lists/unifyCupones';
 import { useCumpleanosConfig } from '@/hooks/encargado/useCumpleanosConfig';
-import { AlertCircle } from 'lucide-react';
 
 interface CuponTableProps extends UseCuponesConfig {
     className?: string;
@@ -35,7 +34,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 }) => {
     const {
         cuponesUnificados,
-        error,
         tipoVista,
         setTipoVista,
         estadoPromocional,
@@ -97,7 +95,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
             createCuponColumns(
                 flow.handleEdit,
                 flow.handleUpdateEstado,
-                flow.handleDelete,
                 canManageBusiness,
                 canManageBusiness ? flow.handleOpenRecargar : undefined,
                 cumpleanosCodigosPublicos
@@ -105,7 +102,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
         [
             flow.handleEdit,
             flow.handleUpdateEstado,
-            flow.handleDelete,
             flow.handleOpenRecargar,
             canManageBusiness,
             cumpleanosCodigosPublicos,
@@ -143,21 +139,13 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSearchChange={setSearch}
             />
 
-            {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-                    <div className="flex items-center">
-                        <AlertCircle className="w-5 h-5 text-red-400 mr-2 shrink-0" aria-hidden />
-                        <span className="text-red-800 text-sm font-medium">Error al cargar cupones:</span>
-                    </div>
-                    <p className="text-red-700 text-sm mt-1">{error}</p>
-                </div>
-            )}
-
             <DataTable
                 columns={columns}
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los cupones"
+                onRetry={() => void flow.handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}
@@ -189,14 +177,12 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                     updatingEstado: isUpdatingEstado,
                     editOpen: flow.isEditModalOpen,
                     updating: isUpdating,
-                    deleteDialogOpen: flow.isDeleteDialogOpen,
                     recargarOpen: flow.isRecargarModalOpen,
                     recargando: isRecargando,
                 }}
                 cuponToUpdateEstado={flow.cuponToUpdateEstado}
                 cuponToEdit={flow.cuponToEdit}
                 cuponToRecargar={flow.cuponToRecargar}
-                selectedCupon={flow.selectedCupon}
                 productosCatalogo={allProductos ?? productosTable.data}
                 onCloseAllModals={flow.handleCloseAllModals}
                 onSelectTipoCupon={flow.handleSelectTipoCupon}
@@ -212,8 +198,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onConfirmEdit={flow.handleConfirmEdit}
                 onCloseRecargarModal={flow.handleCloseRecargarModal}
                 onConfirmRecargar={flow.handleConfirmRecargar}
-                onCloseDeleteDialog={flow.handleCloseDeleteDialog}
-                onConfirmDelete={flow.handleConfirmDelete}
                 planUpgradePrompt={flow.planUpgradePrompt}
                 onClosePlanUpgradeDialog={flow.handleClosePlanUpgradeDialog}
             />

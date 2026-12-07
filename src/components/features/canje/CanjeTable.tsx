@@ -60,8 +60,8 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
     });
 
     const columns = React.useMemo(
-        () => createCanjeColumns(flow.handleDelete, tipoVista),
-        [flow.handleDelete, tipoVista]
+        () => createCanjeColumns(tipoVista),
+        [tipoVista]
     );
 
     return (
@@ -79,24 +79,19 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
             />
 
             <CanjeTableOverlays
-                hookError={flow.hookError}
                 error={flow.error}
                 onDismissError={() => flow.setError(null)}
                 ui={{
                     validando: flow.isValidando,
                     paso1Open: flow.isPaso1Open,
                     paso2Open: flow.isPaso2Open,
-                    deleteDialogOpen: flow.isDeleteDialogOpen,
                     canjeing: flow.isCanjeing,
                 }}
-                selectedCanje={flow.selectedCanje}
                 validacionParaPaso2={flow.validacionParaPaso2}
                 onClosePaso1={flow.handleClosePaso1}
                 onPaso1Submit={flow.handlePaso1Submit}
                 onClosePaso2={flow.handleClosePaso2}
                 onPaso2Confirmar={flow.handlePaso2Confirmar}
-                onCloseDeleteDialog={flow.handleCloseDeleteDialog}
-                onConfirmDelete={flow.handleConfirmDelete}
             />
 
             <DataTable
@@ -104,6 +99,8 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los canjes"
+                onRetry={() => void flow.handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

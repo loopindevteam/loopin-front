@@ -37,6 +37,16 @@ export function isValidCuit(value: string): boolean {
     return isValidTaxId(value, CUIT_PREFIXES);
 }
 
+export const DNI_REQUIRED_MESSAGE = 'Ingresá tu DNI';
+export const DNI_INVALID_MESSAGE = 'Ingresá el DNI con 7 u 8 números, sin puntos';
+
+/** DNI del cliente: 7 u 8 dígitos. Misma regla que `validate_dni` del back. */
+export function getDniError(value: string): string | null {
+    const trimmed = value.trim();
+    if (!trimmed) return DNI_REQUIRED_MESSAGE;
+    return /^\d{7,8}$/.test(trimmed) ? null : DNI_INVALID_MESSAGE;
+}
+
 /** Devuelve el mensaje de error, o null si el documento es válido para el tipo. */
 export function getDocumentError(type: DocumentType, value: string): string | null {
     const label = DOCUMENT_TYPE_LABEL[type];

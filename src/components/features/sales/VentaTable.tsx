@@ -7,18 +7,24 @@ import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
 import { TableStatChips } from '@/components/table/TableStatChips';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { useVentas, UseVentasConfig } from '@/hooks/useVentas';
 import { CompraFormData } from '@/types/venta';
 import { VentaFormModalContainer } from '@/components/modals/VentaFormModal';
 import { createCompraColumns } from './VentaColumns';
 import { useToast } from '@/hooks/useToast';
 import { resolvePlanLimitMutationMessage } from '@/lib/business/plan';
+import { resolveVentaError } from '@/lib/business/ventas/resolveVentaError';
 import { usePlanLimitGate } from '@/hooks/business/usePlanLimitGate';
 import { PlanInlineLimitAlerts, PlanLimitBanner } from '@/components/business/plan';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import { logger } from '@/utils/logger';
+import { getErrorMessage } from '@/types/api-error';
 
 interface VentaTableProps extends UseVentasConfig {
     className?: string;
@@ -77,30 +83,11 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 throw error;
             }
 
-            let errorMessage = 'Error al registrar la venta';
-
-            if (error && typeof error === 'object') {
-                const err = error as {
-                    code?: string;
-                    detail?: string;
-                    data?: { detail?: string };
-                    message?: string;
-                };
-                if (err.code === 'CARD_INACTIVE') {
-                    errorMessage =
-                        'La tarjeta del cliente está inactiva en esta sucursal.';
-                } else if (err.code === 'USER_INACTIVE') {
-                    errorMessage = 'El cliente fue dado de baja.';
-                } else if (err.detail) {
-                    errorMessage = err.detail;
-                } else if (err.data?.detail) {
-                    errorMessage = err.data.detail;
-                } else if (err.message) {
-                    errorMessage = err.message;
-                }
+            // Si el modal marca todo el motivo en sus campos, sin toast.
+            const resolution = resolveVentaError(error);
+            if (!resolution.fullyMarked) {
+                showToast(resolution.message, 'error', 200);
             }
-
-            showToast(errorMessage, 'error', 200);
             throw error;
         }
     };
@@ -118,7 +105,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success', 100);
         } catch (error) {
             logger.error('Error al actualizar ventas', error, { category: 'api' });
-            showToast('Error al actualizar datos', 'error', 100);
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
@@ -151,18 +138,10 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 400
             );
         } catch (error: unknown) {
-            let errorMessage = 'Error al anular la venta';
-
-            if (error && typeof error === 'object') {
-                const err = error as { detail?: string; data?: { detail?: string }; message?: string };
-                if (err.detail) {
-                    errorMessage = err.detail;
-                } else if (err.data?.detail) {
-                    errorMessage = err.data.detail;
-                } else if (err.message) {
-                    errorMessage = err.message;
-                }
-            }
+            const errorMessage = getErrorMessage(
+                error,
+                'No pudimos anular la venta. Intentá de nuevo en unos minutos.'
+            );
 
             logger.error('Error al anular compra', error, { category: 'api', errorMessage });
             showToast(errorMessage, 'error', 200);
@@ -242,6 +221,8 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={hookError}
+                errorTitle="No pudimos cargar las ventas"
+                onRetry={() => void handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

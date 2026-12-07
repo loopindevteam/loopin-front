@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import { ConfirmDialog } from '@/components/modals/ConfirmDialog';
 import { CuponModalStep1 } from '@/components/modals/CuponModalPaso1';
 import { CuponModalStep2Productos } from '@/components/modals/CuponModalStep2Productos';
 import { CuponModalStep3Promocion, CreateCuponPromocionFormData } from '@/components/modals/CuponModalStep3Promocion';
@@ -27,7 +26,6 @@ export type CuponTableAsyncUi = {
     updatingEstado: boolean;
     editOpen: boolean;
     updating: boolean;
-    deleteDialogOpen: boolean;
     recargarOpen: boolean;
     recargando: boolean;
 };
@@ -44,7 +42,6 @@ interface CuponTableModalsProps {
     cuponToUpdateEstado: CuponView | null;
     cuponToEdit: CuponView | null;
     cuponToRecargar: CuponView | null;
-    selectedCupon: CuponView | null;
     /** Productos de la sucursal para resolver nombre legible al editar promo. */
     productosCatalogo?: Product[];
     onCloseAllModals: () => void;
@@ -61,8 +58,6 @@ interface CuponTableModalsProps {
     onConfirmEdit: (data: PatchCodigoPromocionRequest) => Promise<void>;
     onCloseRecargarModal: () => void;
     onConfirmRecargar: (data: RecargarCuponPayload) => Promise<void>;
-    onCloseDeleteDialog: () => void;
-    onConfirmDelete: () => Promise<void>;
     planUpgradePrompt: PlanUpgradeRequiredPrompt | null;
     onClosePlanUpgradeDialog: () => void;
 }
@@ -79,7 +74,6 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     cuponToUpdateEstado,
     cuponToEdit,
     cuponToRecargar,
-    selectedCupon,
     productosCatalogo = [],
     onCloseAllModals,
     onSelectTipoCupon,
@@ -95,8 +89,6 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
     onConfirmEdit,
     onCloseRecargarModal,
     onConfirmRecargar,
-    onCloseDeleteDialog,
-    onConfirmDelete,
     planUpgradePrompt,
     onClosePlanUpgradeDialog,
 }) => {
@@ -161,21 +153,6 @@ export const CuponTableModals: React.FC<CuponTableModalsProps> = ({
                 onConfirm={onConfirmRecargar}
                 cupon={cuponToRecargar}
                 isLoading={asyncUi.recargando}
-            />
-
-            <ConfirmDialog
-                isOpen={asyncUi.deleteDialogOpen}
-                onClose={onCloseDeleteDialog}
-                onConfirm={onConfirmDelete}
-                title="Eliminar cupón"
-                message={
-                    selectedCupon
-                        ? `¿Estás seguro de que deseas eliminar el cupón "${selectedCupon.codigo_publico}"? Esta acción no se puede deshacer.`
-                        : '¿Estás seguro de que deseas eliminar este cupón?'
-                }
-                confirmText="Eliminar"
-                cancelText="Cancelar"
-                variant="danger"
             />
 
             <PlanUpgradeRequiredDialog

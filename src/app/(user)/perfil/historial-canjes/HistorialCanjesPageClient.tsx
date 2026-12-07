@@ -16,6 +16,7 @@ export default function HistorialCanjesPageClient() {
         canjesCliente,
         loadingCliente,
         errorCliente,
+        refreshCliente,
     } = useCanjes({
         tipoVista: "cliente",
         enabled: true,
@@ -78,6 +79,7 @@ export default function HistorialCanjesPageClient() {
                         searchTerm={searchTerm}
                         loading={loadingCliente}
                         error={errorCliente}
+                        onRetry={() => void refreshCliente()}
                     />
                 </Section>
             </MobileLayout>

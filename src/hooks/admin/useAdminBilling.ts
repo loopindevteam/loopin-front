@@ -17,6 +17,7 @@ import type {
     AdminBillingSucursalesQuery,
     AdminBillingSuscripcionesQuery,
 } from '@/types/domain/adminAnalytics';
+import type { AdminQueryOptions } from '@/hooks/admin/useAdminDashboard';
 
 const api = new AdminBillingApi();
 
@@ -34,9 +35,11 @@ export function useAdminBillingSucursales(filters: AdminBillingSucursalesQuery) 
 }
 
 export function useAdminBillingSuscripciones(
-    filters: AdminBillingSuscripcionesQuery
+    filters: AdminBillingSuscripcionesQuery,
+    options: AdminQueryOptions = {}
 ) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.billing.suscripciones(filters),
         queryFn: async () => {
             try {

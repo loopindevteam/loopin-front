@@ -14,6 +14,7 @@ import { useLocationForm } from '@/hooks/useLocationForm';
 import {
     COMMERCE_PAGE,
     commerceFormSchema,
+    resolveCommerceSaveError,
     mapCommerceFormDefaults,
     mapCommerceFormValues,
     type CommerceFormValues,
@@ -21,7 +22,20 @@ import {
 } from '@/lib/business/commerce';
 import { businessQueryKeys } from '@/lib/react-query/businessQueryKeys';
 import { unwrapActionResult } from '@/types/api/action-result';
-import { ApiDomainError } from '@/types/api/domain-error';
+import { applyServerErrors } from '@/lib/forms/applyServerErrors';
+
+/** Todos los campos del formulario muestran su error: el back los nombra igual. */
+const COMMERCE_SERVER_FIELDS = {
+    suc_nom: 'suc_nom',
+    suc_dir: 'suc_dir',
+    suc_lat: 'suc_lat',
+    suc_lng: 'suc_lng',
+    suc_cel: 'suc_cel',
+    rub_id: 'rub_id',
+    loc_id: 'loc_id',
+    suc_relacion_puntos: 'suc_relacion_puntos',
+    suc_color: 'suc_color',
+} as const;
 
 export function useCommerceEditFlow() {
     const router = useRouter();
@@ -104,45 +118,6 @@ export function useCommerceEditFlow() {
         await refetchComercio();
     }, [refetchComercio]);
 
-    const resolveSaveError = (error: unknown): string => {
-        if (error instanceof ApiDomainError) {
-            const code =
-                error.detail &&
-                typeof error.detail === 'object' &&
-                typeof (error.detail as { code?: unknown }).code === 'string'
-                    ? (error.detail as { code: string }).code
-                    : null;
-
-            if (code === 'LOCATION_FIELDS_REQUIRED') {
-                return 'Si modificás la ubicación, enviá dirección, latitud y longitud juntas.';
-            }
-            if (code === 'COORDINATES_CANNOT_BE_CLEARED') {
-                return 'No se pueden borrar las coordenadas una vez cargadas. Actualizá el pin con una nueva ubicación.';
-            }
-            if (code === 'COORDINATES_PAIR_REQUIRED') {
-                return 'Latitud y longitud deben enviarse juntas.';
-            }
-            if (code === 'INVALID_ADDRESS') {
-                return 'La dirección del pin no es válida.';
-            }
-            if (code === 'INVALID_LATITUDE') {
-                return 'La latitud no es válida.';
-            }
-            if (code === 'INVALID_LONGITUDE') {
-                return 'La longitud no es válida.';
-            }
-            if (
-                error.status === 400 &&
-                /solicitud|revisi[oó]n/i.test(error.message)
-            ) {
-                return COMMERCE_PAGE.pendingReviewError;
-            }
-            return error.message;
-        }
-        if (error instanceof Error) return error.message;
-        return COMMERCE_PAGE.saveError;
-    };
-
     const submitUpdate = useCallback(
         async (values: CommerceFormValues) => {
             await updateMutation.mutateAsync({ values });
@@ -169,7 +144,8 @@ export function useCommerceEditFlow() {
         try {
             await submitUpdate(values);
         } catch (error) {
-            toast.error(resolveSaveError(error));
+            if (applyServerErrors(error, form.setError, COMMERCE_SERVER_FIELDS)) return;
+            toast.error(resolveCommerceSaveError(error));
         }
     });
 
@@ -181,7 +157,15 @@ export function useCommerceEditFlow() {
     const saveForUnsavedGuard = useCallback(async () => {
         let saved = false;
         await form.handleSubmit(async (values) => {
-            await submitUpdate(values);
+            try {
+                await submitUpdate(values);
+            } catch (error) {
+                // El diálogo de cambios sin guardar tapa el formulario: el toast
+                // sale siempre, además de marcar el campo.
+                applyServerErrors(error, form.setError, COMMERCE_SERVER_FIELDS);
+                toast.error(resolveCommerceSaveError(error));
+                throw error;
+            }
             saved = true;
         })();
         if (!saved) {

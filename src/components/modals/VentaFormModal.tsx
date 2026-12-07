@@ -21,7 +21,7 @@ import { calcularPuntosOtorgados, cn } from '@/utils/utils';
 import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
 import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
-import { toApiDomainError } from '@/types/api/domain-error';
+import { resolveVentaError } from '@/lib/business/ventas/resolveVentaError';
 import {
     FlowModalBody,
     FlowModalFooter,
@@ -57,17 +57,6 @@ interface VentaFormModalProps {
     onClose: () => void;
     onSubmit: (data: CompraFormData) => Promise<CompraAltaResponse>;
     isLoading?: boolean;
-}
-
-function resolveVentaErrorMessage(error: unknown): string {
-    const domain = toApiDomainError(error);
-    if (domain.code === 'CARD_INACTIVE') {
-        return 'La tarjeta del cliente está inactiva en esta sucursal.';
-    }
-    if (domain.code === 'USER_INACTIVE') {
-        return 'El cliente fue dado de baja.';
-    }
-    return domain.message || 'Error al registrar la venta';
 }
 
 const VentaFormModal: React.FC<VentaFormModalProps> = ({
@@ -107,6 +96,7 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
         formState: { errors, isSubmitting },
         reset,
         setValue,
+        setError,
         clearErrors,
     } = useForm<FormData>({
         resolver: zodResolver(compraSchema),
@@ -177,7 +167,15 @@ const VentaFormModal: React.FC<VentaFormModalProps> = ({
         } catch (error) {
             setIsConfirmandoVenta(false);
             setShowConfirmacion(false);
-            setSubmitError(resolveVentaErrorMessage(error));
+            const { message, fields } = resolveVentaError(error);
+            if (fields.length > 0) {
+                // Vuelve al formulario con los datos marcados para corregirlos.
+                fields.forEach(({ field, message: fieldMessage }, index) => {
+                    setError(field, { type: 'server', message: fieldMessage }, { shouldFocus: index === 0 });
+                });
+                return;
+            }
+            setSubmitError(message);
         }
     };
 

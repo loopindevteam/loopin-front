@@ -34,6 +34,7 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
         isFetchingNextCatalogPage,
         catalogTotalCount,
         catalogLimite,
+        refresh,
     } = useProductos({
         mode: negocioId && sucursalId ? 'by_sucursal_id' : restauranteSeleccionado ? 'by_sucursal_id' : 'general',
         negocioId: negocioId || restauranteSeleccionado?.neg_id,
@@ -153,6 +154,7 @@ export function useProductsCatalog({ sucursalId, negocioId }: UseProductsCatalog
     return {
         loading,
         error,
+        refresh,
         searchTerm,
         selectedCategoryId,
         pointsSortOrder,

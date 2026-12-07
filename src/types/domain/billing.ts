@@ -16,15 +16,6 @@ export const subscriptionStatusSchema = z.enum([
 
 export const billingFrequencyTypeSchema = z.enum(['days', 'months', 'years']);
 
-export const billingLimitCodeSchema = z.enum([
-    'productos_publicados_max',
-    'compras_mes_max',
-    'usuarios_staff_max',
-    'cupones_promocion_activos_max',
-    'productos_cumpleanios_max',
-    'cupones_puntos_activos_max',
-]);
-
 const billingLimitValueSchema = z.number().int().nonnegative().nullable();
 
 export const billingPlanLimitsSchema = z.object({

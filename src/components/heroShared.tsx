@@ -7,14 +7,6 @@ import {
     getPageRevealTransition,
 } from "@/lib/ui/pageReveal";
 
-/** @deprecated Prefer PAGE_REVEAL / PageReveal — se mantiene por Hero. */
-export const ANIMATION_CONFIG = {
-    initial: PAGE_REVEAL_INITIAL,
-    animate: PAGE_REVEAL_ANIMATE,
-    transition: getPageRevealTransition(0),
-    stagger: PAGE_REVEAL.stagger,
-};
-
 export const createStaggeredVariant = (delay: number) => ({
     initial: PAGE_REVEAL_INITIAL,
     animate: PAGE_REVEAL_ANIMATE,

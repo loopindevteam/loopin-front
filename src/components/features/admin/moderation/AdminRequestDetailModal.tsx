@@ -27,6 +27,7 @@ import {
     adminRequestStatusLabel,
     canAdminDecideRequest,
 } from '@/lib/business/adminModeration';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 interface AdminRequestDetailModalProps {
     requestId: number | null;
@@ -123,9 +124,12 @@ export default function AdminRequestDetailModal({
                     Cargando…
                 </p>
             ) : detailQuery.isError || !detail ? (
-                <p className="py-8 text-center text-sm text-[var(--lp-color-danger)]">
-                    No se pudo cargar el detalle.
-                </p>
+                <QueryErrorState
+                    title="No pudimos cargar el detalle"
+                    error={detailQuery.error}
+                    onRetry={() => void detailQuery.refetch()}
+                    isRetrying={detailQuery.isFetching}
+                />
             ) : (
                 <div className="space-y-4">
                     {photoUrl ? (

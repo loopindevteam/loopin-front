@@ -6,6 +6,10 @@ import SuperAnimatedGift from "@/components/birthday/SuperAnimatedGift";
 import BirthdayCuponCard from "@/components/birthday/BirthdayCuponCard";
 import { promoSlideClass, promoSliderTrackClass } from "@/components/promoSliderClasses";
 import type { CuponCumpleanos } from "@/types/codigos";
+import { errorMessageOf } from "@/lib/ui/notifyError";
+
+const BIRTHDAY_GIFT_ERROR_FALLBACK =
+    "No pudimos traer tus regalos. Intentá de nuevo en unos minutos.";
 
 interface BirthdayGiftModalContentProps {
     messageType: "loading" | "error" | "empty" | "gift";
@@ -15,6 +19,8 @@ interface BirthdayGiftModalContentProps {
     onGiftClick: () => void;
     onOpenComplete: () => void;
     onRetry: () => void;
+    /** Motivo del error al cargar los regalos. */
+    errorMessage?: string | null;
 }
 
 export default function BirthdayGiftModalContent({
@@ -25,6 +31,7 @@ export default function BirthdayGiftModalContent({
     onGiftClick,
     onOpenComplete,
     onRetry,
+    errorMessage = null,
 }: BirthdayGiftModalContentProps) {
     return (
         <div className="p-4 sm:p-8 pt-2 sm:pt-4">
@@ -49,7 +56,9 @@ export default function BirthdayGiftModalContent({
                     >
                         <X size={30} className="text-white" strokeWidth={1.75} />
                     </m.div>
-                    <p className="mb-6 text-lg text-white/90">Algo salió mal con la magia...</p>
+                    <p className="mb-6 text-base text-white/90" role="alert">
+                        {errorMessageOf(errorMessage, BIRTHDAY_GIFT_ERROR_FALLBACK)}
+                    </p>
                     <m.button
                         onClick={onRetry}
                         className="rounded-[var(--lp-radius-md)] border border-white/15 bg-white/10 px-6 py-3 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"

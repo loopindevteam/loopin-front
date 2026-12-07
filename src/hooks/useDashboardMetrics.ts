@@ -8,59 +8,21 @@ import {
     STALE_DASHBOARD_DATES,
     STALE_STATIC,
 } from "@/lib/react-query/queryConfig";
+import {
+    parseDashboardMetricsError,
+    validateDashboardDateRange,
+    type DashboardMetricsError,
+} from "@/lib/business/dashboard/dashboardMetricsError";
 import type {
     DashboardDateRange,
     DashboardMetricsDateBundle,
     DashboardMetricsHistoricalBundle,
 } from "@/types/dashboardMetrics";
 
-export type DashboardMetricsErrorCode =
-    | "BAD_REQUEST"
-    | "UNAUTHORIZED"
-    | "FORBIDDEN"
-    | "SERVER"
-    | "NETWORK"
-    | "UNKNOWN";
-
-export type DashboardMetricsError = {
-    code: DashboardMetricsErrorCode;
-    message: string;
-    status?: number;
-};
-
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-function isValidYmd(s: string): boolean {
-    if (!DATE_REGEX.test(s)) return false;
-    const d = new Date(`${s}T12:00:00`);
-    return !Number.isNaN(d.getTime());
-}
-
-function parseError(err: unknown): DashboardMetricsError {
-    const e = err as {
-        status?: number;
-        message?: string;
-        detail?: string;
-        data?: { detail?: string };
-    };
-    const status = e?.status;
-    const serverDetail =
-        typeof e?.data?.detail === "string" ? e.data.detail : undefined;
-    const message =
-        (typeof e?.detail === "string" && e.detail) ||
-        serverDetail ||
-        (typeof e?.message === "string" && e.message) ||
-        "Error desconocido";
-
-    if (status === 400) return { code: "BAD_REQUEST", message, status };
-    if (status === 401) return { code: "UNAUTHORIZED", message, status };
-    if (status === 403) return { code: "FORBIDDEN", message, status };
-    if (status === 500) return { code: "SERVER", message, status };
-    if (err instanceof TypeError || (typeof message === "string" && /network|fetch/i.test(message))) {
-        return { code: "NETWORK", message };
-    }
-    return { code: "UNKNOWN", message, status };
-}
+export type {
+    DashboardMetricsError,
+    DashboardMetricsErrorCode,
+} from "@/lib/business/dashboard/dashboardMetricsError";
 
 async function withTokenRetry<T>(fn: () => Promise<T>): Promise<T> {
     try {
@@ -96,22 +58,6 @@ export function dashboardDateRangeForLastDays(days: number): DashboardDateRange 
 
 function defaultDashboardDateRange(): DashboardDateRange {
     return dashboardDateRangeForLastDays(30);
-}
-
-function validateDashboardDateRange(range: DashboardDateRange): DashboardMetricsError | null {
-    if (!isValidYmd(range.fecha_desde) || !isValidYmd(range.fecha_hasta)) {
-        return {
-            code: "BAD_REQUEST",
-            message: "Formato de fecha invalido. Use YYYY-MM-DD",
-        };
-    }
-    if (range.fecha_desde > range.fecha_hasta) {
-        return {
-            code: "BAD_REQUEST",
-            message: "fecha_desde debe ser anterior a fecha_hasta",
-        };
-    }
-    return null;
 }
 
 export interface UseDashboardMetricsReturn {
@@ -221,9 +167,9 @@ export function useDashboardMetrics(
 
     const errorDates =
         rangeValidation ??
-        (dateMetricsError ? parseError(dateMetricsError) : null);
+        (dateMetricsError ? parseDashboardMetricsError(dateMetricsError) : null);
     const errorHistorical = historicalError
-        ? parseError(historicalError)
+        ? parseDashboardMetricsError(historicalError)
         : null;
 
     const loadingDates = !rangeValidation && loadingDatesQuery;

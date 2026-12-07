@@ -7,3 +7,5 @@ export * from './mapStaffFormValues';
 export * from './generateStaffPassword';
 export * from './generateStaffUsername';
 export * from './isStaffMemberSelf';
+export * from './resolveStaffStatusError';
+export * from './staffServerFields';

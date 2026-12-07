@@ -5,6 +5,7 @@ import { formatDateTime } from "@/utils/utils";
 import { PROMO_GRADIENT } from "@/components/ui/FlipCouponTicket";
 import { CouponTicketShell } from "@/components/ui/CouponTicketShell";
 import { promoSlideClass, promoSliderTrackClass } from "@/components/promoSliderClasses";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 interface CanjeItem {
     pro_nom?: string;
@@ -17,6 +18,7 @@ interface HistorialCanjesListProps {
     searchTerm: string;
     loading: boolean;
     error: string | null;
+    onRetry?: () => void;
 }
 
 export default function HistorialCanjesList({
@@ -24,6 +26,7 @@ export default function HistorialCanjesList({
     searchTerm,
     loading,
     error,
+    onRetry,
 }: HistorialCanjesListProps) {
     if (loading) {
         return (
@@ -39,10 +42,7 @@ export default function HistorialCanjesList({
 
     if (error) {
         return (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-                <p className="font-medium text-red-800">Error al cargar el historial</p>
-                <p className="mt-1 text-sm text-red-600">{error}</p>
-            </div>
+            <QueryErrorState title="No pudimos cargar tus canjes" error={error} onRetry={onRetry} />
         );
     }
 
@@ -55,7 +55,7 @@ export default function HistorialCanjesList({
                 </h3>
                 <p className="text-sm text-gray-500">
                     {searchTerm
-                        ? "Intenta con otros términos de búsqueda"
+                        ? "Probá con otros términos de búsqueda"
                         : "Tus canjes aparecerán aquí cuando realices alguno"}
                 </p>
             </div>

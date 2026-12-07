@@ -94,9 +94,9 @@ export function RegisterStep2View({
         return (
             <AuthLayout
                 mobileTitle="Datos personales"
-                mobileSubtitle="Completa tu perfil"
+                mobileSubtitle="Completá tu perfil"
                 desktopTitle="Datos personales"
-                desktopSubtitle="Completa tu perfil"
+                desktopSubtitle="Completá tu perfil"
                 brandEyebrow={AUTH_BRAND_COPY.registerStep2.eyebrow}
                 brandHeadline={[...AUTH_BRAND_COPY.registerStep2.headline]}
                 onBackToHome={onGoToHome}
@@ -111,9 +111,9 @@ export function RegisterStep2View({
     return (
         <AuthLayout
             mobileTitle="Datos personales"
-            mobileSubtitle="Completa tu perfil"
+            mobileSubtitle="Completá tu perfil"
             desktopTitle="Datos personales"
-            desktopSubtitle="Completa tu perfil"
+            desktopSubtitle="Completá tu perfil"
             brandEyebrow={AUTH_BRAND_COPY.registerStep2.eyebrow}
             brandHeadline={[...AUTH_BRAND_COPY.registerStep2.headline]}
             onBackToHome={onGoToHome}
@@ -203,7 +203,7 @@ export function RegisterStep2View({
                         <Select
                             label="Localidad"
                             options={localidadOptions}
-                            placeholder={selectedProvincia ? "Seleccionar localidad..." : "Primero selecciona una provincia"}
+                            placeholder={selectedProvincia ? "Seleccionar localidad..." : "Primero elegí una provincia"}
                             icon={<MapPin size={16} />}
                             error={errors.localidad}
                             variant="input"

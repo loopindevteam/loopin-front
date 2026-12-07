@@ -6,14 +6,3 @@ export const listTableQueryOptions = {
     refetchOnWindowFocus: false as const,
     refetchOnMount: false as const,
 };
-
-export function liveListTableQueryOptions(
-    autoRefresh: boolean,
-    refreshIntervalMs: number
-) {
-    return {
-        ...listTableQueryOptions,
-        staleTime: autoRefresh ? refreshIntervalMs : STALE_DEFAULT,
-        refetchInterval: autoRefresh ? refreshIntervalMs : (false as const),
-    };
-}

@@ -2,10 +2,21 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
+import { ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import { useToast } from '@/hooks/useToast';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { logger } from '@/utils/logger';
+import {
+    resolveCanjeValidationError,
+    type CanjeValidationFailure,
+} from '@/lib/business/canje/resolveCanjeValidationError';
+
+/** El paso 2 se abrió sin la validación del paso 1 (por ejemplo, se cerró el modal). */
+const CANJE_SIN_VALIDACION_MESSAGE = 'Volvé a validar el código antes de confirmar el canje.';
 
 interface CanjeValidationData {
     codigo: string;
@@ -55,8 +66,6 @@ export function useCanjeTableFlow({
     const [isPaso2Open, setIsPaso2Open] = useState(false);
     const isPaso1OpenFromUrl = searchParams.get('modal') === 'nuevo-canje';
     const isPaso1Open = isPaso1OpenFromUrl && !isPaso2Open;
-    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    const [selectedCanje, setSelectedCanje] = useState<CanjeUnificado | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const formDataPaso1Ref = useRef<CanjeValidationData | null>(null);
@@ -81,27 +90,6 @@ export function useCanjeTableFlow({
         router.replace(qs ? `/res/canjes?${qs}` : '/res/canjes', { scroll: false });
     }, [router, searchParams]);
 
-    const handleDelete = useCallback((canje: CanjeUnificado) => {
-        setSelectedCanje(canje);
-        setIsDeleteDialogOpen(true);
-    }, []);
-
-    const handleConfirmDelete = async () => {
-        if (selectedCanje) {
-            try {
-                setError(null);
-                logger.log('Eliminar canje:', selectedCanje);
-                showToast('Funcionalidad de anulación en desarrollo', 'info');
-                setSelectedCanje(null);
-                setIsDeleteDialogOpen(false);
-            } catch (deleteError) {
-                const errorMessage = deleteError instanceof Error ? deleteError.message : 'Error al anular canje';
-                setError(errorMessage);
-                showToast(errorMessage, 'error');
-            }
-        }
-    };
-
     const handleClosePaso1 = useCallback(() => {
         clearNuevoCanjeModalUrl();
         setError(null);
@@ -116,22 +104,20 @@ export function useCanjeTableFlow({
         formDataPaso1Ref.current = null;
     }, [resetValidaciones]);
 
-    const handleCloseDeleteDialog = useCallback(() => {
-        setIsDeleteDialogOpen(false);
-        setSelectedCanje(null);
-    }, []);
-
     const handleRefresh = async () => {
         try {
             await refreshAll();
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
         } catch (refreshError) {
             logger.error('Error al actualizar canjes', refreshError, { category: 'api' });
-            showToast('Error al actualizar datos', 'error');
+            notifyError(refreshError, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
-    const handlePaso1Submit = async (data: CanjeValidationData) => {
+    /** Devuelve el motivo si va en un campo del formulario: lo marca el modal. */
+    const handlePaso1Submit = async (
+        data: CanjeValidationData
+    ): Promise<CanjeValidationFailure | void> => {
         try {
             setError(null);
             formDataPaso1Ref.current = data;
@@ -141,15 +127,18 @@ export function useCanjeTableFlow({
             try {
                 await validarCodigoCliente(data.codigo, data.dni);
                 validacionExitosa = true;
-            } catch (_errorCliente) {
+            } catch (errorCliente) {
                 try {
                     await validarCodigoPromocion(data.codigo, data.dni);
                     validacionExitosa = true;
-                } catch (_errorPromocion) {
-                    const mensajeError =
-                        'Código no válido. Verificá el código y DNI ingresados.';
-                    setError(mensajeError);
-                    showToast(mensajeError, 'error');
+                } catch (errorPromocion) {
+                    const failure = resolveCanjeValidationError(
+                        errorCliente,
+                        errorPromocion
+                    );
+                    if (failure.field) return failure;
+                    setError(failure.message);
+                    showToast(failure.message, 'error');
                     return;
                 }
             }
@@ -171,7 +160,7 @@ export function useCanjeTableFlow({
     const handlePaso2Confirmar = async () => {
         const formDataPaso1 = formDataPaso1Ref.current;
         if (!formDataPaso1) {
-            showToast('Error: No hay datos de validación disponibles', 'error');
+            showToast(CANJE_SIN_VALIDACION_MESSAGE, 'error');
             return;
         }
 
@@ -194,7 +183,7 @@ export function useCanjeTableFlow({
                     cod_nro_ticket: formDataPaso1.nroTicket,
                 });
             } else {
-                throw new Error('No hay datos de validación disponibles');
+                throw new Error(CANJE_SIN_VALIDACION_MESSAGE);
             }
 
             handleClosePaso2();
@@ -227,17 +216,12 @@ export function useCanjeTableFlow({
         setError,
         isPaso1Open,
         isPaso2Open,
-        isDeleteDialogOpen,
-        selectedCanje,
         isValidando,
         isCanjeing,
         validacionParaPaso2,
         handleNuevoCanje,
-        handleDelete,
-        handleConfirmDelete,
         handleClosePaso1,
         handleClosePaso2,
-        handleCloseDeleteDialog,
         handleRefresh,
         handlePaso1Submit,
         handlePaso2Confirmar,

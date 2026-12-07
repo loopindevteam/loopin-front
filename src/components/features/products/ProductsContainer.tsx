@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { SearchX, AlertCircle, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
+import { SearchX, UtensilsCrossed, PackageOpen, ChevronDown, ChevronUp } from "lucide-react";
 import Product from "./Product";
 import Button from "@/components/ui/buttons/Button";
 import ProductsContainerSkeleton from "@/components/skeletons/ProductsContainerSkeleton";
 import { useProductsCatalog } from "@/hooks/useProductsCatalog";
 import { useProductFilters } from "@/hooks/useProductFilters";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 function findVisibleProductCard(proId: number): HTMLElement | null {
     const candidates = document.querySelectorAll<HTMLElement>(`[data-pro-id="${proId}"]`);
@@ -63,6 +64,7 @@ export default function ProductsContainer({
     const {
         loading,
         error,
+        refresh,
         searchTerm,
         selectedCategoryId,
         pointsSortOrder,
@@ -137,16 +139,12 @@ export default function ProductsContainer({
 
     if (error) {
         return (
-            <div className="col-span-full flex flex-col items-center justify-center px-4 py-14 text-center">
-                <div className="mb-4 rounded-full bg-[var(--rose)]/10 p-4">
-                    <AlertCircle className="size-8 text-[var(--rose)]" aria-hidden />
-                </div>
-                <h3 className="text-base font-semibold text-[var(--rose)]">
-                    Error al cargar productos
-                </h3>
-                <p className="mt-1 max-w-xs text-sm text-[var(--lp-color-text-secondary)]">
-                    {error}
-                </p>
+            <div className="col-span-full px-4 py-8">
+                <QueryErrorState
+                    title="No pudimos cargar los productos"
+                    error={error}
+                    onRetry={() => void refresh()}
+                />
             </div>
         );
     }

@@ -25,6 +25,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@loopin/auth-core": [
+        "./packages/auth-core/src/index.ts"
+      ],
+      "@loopin/api-contracts": [
+        "./packages/api-contracts/src/index.ts"
       ]
     }
   },

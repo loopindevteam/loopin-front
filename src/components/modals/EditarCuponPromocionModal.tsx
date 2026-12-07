@@ -21,6 +21,11 @@ import {
 } from '@/components/modals/FlowModalShell';
 import { panelToolbarBtnClass } from '@/lib/ui/panelChrome';
 import { cn } from '@/utils/utils';
+import { applyServerErrors, serverFieldMessage } from '@/lib/forms/applyServerErrors';
+import {
+    PROMOCION_BENEFICIO_SERVER_FIELDS,
+    PROMOCION_EDICION_SERVER_FIELDS,
+} from '@/lib/business/promotions/couponServerFields';
 import { CuponModalStep3BenefitSection } from '@/components/modals/cupon-step3-promocion/CuponModalStep3BenefitSection';
 import {
     benefitFormReducer,
@@ -113,6 +118,7 @@ export const EditarCuponPromocionModal: React.FC<EditarCuponPromocionModalProps>
         handleSubmit,
         formState: { errors, isSubmitting },
         reset,
+        setError,
     } = useForm<FormData>({
         resolver: zodResolver(editSchema),
         defaultValues: cupon ? valuesFromCupon(cupon) : undefined,
@@ -174,6 +180,12 @@ export const EditarCuponPromocionModal: React.FC<EditarCuponPromocionModalProps>
             onClose();
         } catch (error) {
             logger.error('Error al editar cupón promocional', error, { category: 'api' });
+            // El flujo no muestra toast si el error es de un campo: se marca acá.
+            applyServerErrors(error, setError, PROMOCION_EDICION_SERVER_FIELDS);
+            const benefitMessage = serverFieldMessage(error, PROMOCION_BENEFICIO_SERVER_FIELDS);
+            if (benefitMessage) {
+                dispatchBenefit({ type: 'setBenefitError', value: benefitMessage });
+            }
         }
     };
 

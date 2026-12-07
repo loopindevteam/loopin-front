@@ -20,7 +20,7 @@ export const PRODUCT_PUBLICATION_REASONS = {
     underReview: 'El producto ya está en revisión.',
     saveBeforePublish: 'Guardá los cambios antes de enviar a revisión.',
     editResetsDraft:
-        'Al guardar, el producto vuelve a borrador y deberás enviarlo a revisión de nuevo.',
+        'Al guardar, el producto vuelve a borrador y vas a tener que enviarlo a revisión de nuevo.',
     publishConfirmTitle: 'Mandar a revisión',
     publishConfirmMessage:
         'Tu producto será revisado por un moderador para publicarlo. ¿Querés continuar?',
@@ -33,8 +33,6 @@ export const PRODUCT_PUBLICATION_REASONS = {
         'Producto guardado como borrador. Mandalo a revisión desde la tabla.',
     draftSavedPublishFailed:
         'El producto quedó guardado como borrador, pero no se pudo enviar a revisión.',
-    editConflict:
-        'No se puede editar: el producto está en revisión o tiene una solicitud pendiente.',
     imageTooLarge:
         'La imagen es demasiado grande. Probá con una de menor tamaño (máx. ~5 MB).',
     mutationFailed: 'No se pudo guardar el producto. Intentá de nuevo.',

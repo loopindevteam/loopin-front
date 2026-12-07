@@ -7,6 +7,54 @@ import {
 import { PLAN_UPGRADE_REQUIRED_COPY } from '../planCopy';
 
 describe('handlePlanLimitMutationError', () => {
+    it('ignores a 409 or 403 whose back code is not a plan code', () => {
+        const conflict = new ApiDomainError({
+            code: 'CONFLICT',
+            message: 'Los datos cambiaron.',
+            status: 409,
+            apiCode: 'CONFLICT',
+        });
+        const forbidden = new ApiDomainError({
+            code: 'FORBIDDEN',
+            message: 'No tenés permisos.',
+            status: 403,
+            apiCode: 'FORBIDDEN',
+        });
+
+        expect(isPlanLimitMutationError(conflict)).toBe(false);
+        expect(isPlanLimitMutationError(forbidden)).toBe(false);
+    });
+
+    it('uses the limit reported by the back in params', () => {
+        const message = resolvePlanLimitMutationMessage(
+            new ApiDomainError({
+                code: 'PLAN_LIMIT_REACHED',
+                message: 'Alcanzaste el límite de tu plan.',
+                status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
+                params: { limite_codigo: 'cupones_puntos_activos_max', limite_valor: 3 },
+            }),
+            'producto'
+        );
+
+        expect(message).toContain('Cupones de puntos');
+    });
+
+    it('keeps the context label when params has an unknown limit', () => {
+        const message = resolvePlanLimitMutationMessage(
+            new ApiDomainError({
+                code: 'PLAN_LIMIT_REACHED',
+                message: 'Alcanzaste el límite de tu plan.',
+                status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
+                params: { limite_codigo: 'otro_limite' },
+            }),
+            'venta'
+        );
+
+        expect(message).toContain('Ventas por mes');
+    });
+
     it('detects plan limit errors', () => {
         expect(
             isPlanLimitMutationError(
@@ -14,17 +62,23 @@ describe('handlePlanLimitMutationError', () => {
                     code: 'PLAN_LIMIT_REACHED',
                     message: 'limite',
                     status: 409,
+                    apiCode: 'PLAN_LIMIT_REACHED',
                 })
             )
         ).toBe(true);
     });
 
-    it('detects serialized feature-not-included Error from server actions', () => {
+    it('does not read plan errors from the text of a plain Error', () => {
         expect(
             isPlanLimitMutationError(
                 new Error('Esta funcionalidad no esta disponible en tu plan')
             )
-        ).toBe(true);
+        ).toBe(false);
+        expect(
+            isPlanLimitMutationError(
+                new ApiDomainError({ code: 'PLAN_LIMIT_REACHED', message: 'limite', status: 409 })
+            )
+        ).toBe(false);
     });
 
     it('returns contextual message for venta', () => {
@@ -33,6 +87,7 @@ describe('handlePlanLimitMutationError', () => {
                 code: 'PLAN_LIMIT_REACHED',
                 message: 'Se alcanzo el limite',
                 status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
             }),
             'venta'
         );
@@ -46,6 +101,7 @@ describe('handlePlanLimitMutationError', () => {
                 code: 'FEATURE_NOT_INCLUDED',
                 message: 'No disponible en tu plan',
                 status: 403,
+                apiCode: 'PLAN_FEATURE_NOT_AVAILABLE',
             }),
             'staff'
         );
@@ -55,7 +111,12 @@ describe('handlePlanLimitMutationError', () => {
 
     it('builds upgrade prompt for feature block', () => {
         const prompt = resolvePlanUpgradeRequiredPrompt(
-            new Error('Esta funcionalidad no esta disponible en tu plan'),
+            new ApiDomainError({
+                code: 'FEATURE_NOT_INCLUDED',
+                message: 'Esta funcionalidad no está disponible en tu plan.',
+                status: 403,
+                apiCode: 'PLAN_FEATURE_NOT_AVAILABLE',
+            }),
             'cupon_promocion'
         );
 
@@ -72,6 +133,7 @@ describe('handlePlanLimitMutationError', () => {
                 code: 'PLAN_LIMIT_REACHED',
                 message: 'Se alcanzo el limite',
                 status: 409,
+                apiCode: 'PLAN_LIMIT_REACHED',
             }),
             'cupon_promocion'
         );

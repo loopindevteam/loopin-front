@@ -6,6 +6,12 @@ describe('generateUsernameFromName', () => {
         const username = generateUsernameFromName('Juan', 'Perez');
         expect(username).toMatch(/^juanperez\d{3}$/);
     });
+
+    it('no pasa los 100 caracteres que guarda el back', () => {
+        const username = generateUsernameFromName('a'.repeat(50), 'b'.repeat(50));
+        expect(username).toHaveLength(100);
+        expect(username).toMatch(/^a{50}b{47}\d{3}$/);
+    });
 });
 
 describe('encargadoManagerFormSchema', () => {

@@ -127,6 +127,8 @@ export const ProductoTable: React.FC<ProductoTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los productos"
+                onRetry={() => void flow.handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

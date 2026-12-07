@@ -5,10 +5,8 @@ import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
 import { useLoginEnteringFeedback } from "@/hooks/useLoginEnteringFeedback";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
-import {
-    authBackendUnavailableMessage,
-    isAuthBackendUnavailableError,
-} from "@/lib/auth/authBackendError";
+import { firebaseAuthErrorCode } from "@loopin/auth-core";
+import { authErrorMessage } from "@/lib/auth/authErrorMessage";
 
 export interface LoginFormData {
     email: string;
@@ -51,22 +49,19 @@ export function useLoginForm(): UseLoginFormReturn {
     const handleSubmit = async () => {
         // Validaciones básicas
         if (!formData.email || !formData.password) {
-            toast.error("Completá todos los campos");
+            toast.error("Completá el email y la contraseña.");
             return;
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(formData.email)) {
-            toast.error("Ingresá un email válido");
+            toast.error("Ingresá un email válido.");
             return;
         }
 
         // Infinity: el login puede pasar los 4 s del duration global; todas las
         // salidas de abajo reemplazan este toast.
         const toastId = toast.loading("Iniciando sesión...", { duration: Infinity });
-        // Al reemplazarlo hay que resetear el duration: react-hot-toast mezcla
-        // las opciones con las del toast anterior y heredaría el Infinity.
-        const replaceLoading = { id: toastId, duration: undefined };
 
         try {
             const navigated = await login(formData.email, formData.password, returnPath);
@@ -84,63 +79,19 @@ export function useLoginForm(): UseLoginFormReturn {
             setFormData((prev) => ({ ...prev, password: "" }));
             setShowPassword(false);
 
-            const authError = error as { message?: string; code?: string };
+            const code = firebaseAuthErrorCode(error);
             const isInvalidCredential =
-                authError.code === 'auth/invalid-credential' ||
-                authError.code === 'auth/wrong-password' ||
-                authError.code === 'auth/user-not-found';
+                code === 'auth/invalid-credential' ||
+                code === 'auth/wrong-password' ||
+                code === 'auth/user-not-found';
 
             if (!isInvalidCredential) {
                 logger.error('Error en login', error, { category: 'auth' });
             }
 
-            let errorMessage = "Error al iniciar sesión";
-
-            if (isAuthBackendUnavailableError(error)) {
-                toast.error(authBackendUnavailableMessage(error), replaceLoading);
-                return;
-            }
-
-            if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
-                errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada y hacé clic en el enlace de verificación.";
-                toast.error(errorMessage, { id: toastId, duration: 6000 });
-                return;
-            }
-
-            if (authError.code) {
-                switch (authError.code) {
-                    // Un mismo mensaje para "no existe" y "contraseña
-                    // incorrecta": distinguirlos revela si un email está
-                    // registrado en Loopin (enumeración de cuentas). Mobile
-                    // ya resuelve esto así (mapFirebaseAuthError) — acá se
-                    // alinea, no se inventa un criterio nuevo.
-                    case 'auth/user-not-found':
-                    case 'auth/wrong-password':
-                    case 'auth/invalid-credential':
-                        errorMessage = "Email o contraseña incorrectos";
-                        break;
-                    case 'auth/invalid-email':
-                        errorMessage = "Email inválido";
-                        break;
-                    case 'auth/user-disabled':
-                        errorMessage = "Esta cuenta ha sido deshabilitada";
-                        break;
-                    case 'auth/too-many-requests':
-                        errorMessage = "Demasiados intentos. Intentá más tarde";
-                        break;
-                    case 'auth/internal-error':
-                        if (authError.message && authError.message.includes('EMAIL_NOT_VERIFIED')) {
-                            errorMessage = "Tu email no está verificado. Revisá tu bandeja de entrada.";
-                        } else {
-                            errorMessage = "Error interno del servidor. Intentá más tarde.";
-                        }
-                        break;
-                    default:
-                        errorMessage = "Error de autenticación";
-                }
-            }
-
-            toast.error(errorMessage, replaceLoading);
+            // Con duration explícito: react-hot-toast mezcla las opciones con las
+            // del toast anterior y heredaría el Infinity.
+            toast.error(authErrorMessage(error, 'login'), { id: toastId, duration: 6000 });
         }
     };
 

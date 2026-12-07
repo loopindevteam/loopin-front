@@ -1,20 +1,26 @@
 import { z } from 'zod';
+import { LIMITS, maxLengthMessage } from '@/lib/validation/limits';
 import { PRODUCTO_FISICO_ID } from './constants';
+
+export const PRODUCT_POINTS_REQUIRED_MESSAGE =
+    'Indicá cuántos puntos cuesta canjear el producto: tiene que ser al menos 1';
+export const PRODUCT_STOCK_REQUIRED_MESSAGE = 'Ingresá la cantidad disponible';
 
 export const productoSchema = z
     .object({
         pro_nom: z
             .string()
             .min(2, 'El nombre debe tener al menos 2 caracteres')
-            .max(100, 'El nombre no puede exceder 100 caracteres'),
+            .max(LIMITS.productName, maxLengthMessage('El nombre', LIMITS.productName)),
         pro_tip_id: z.number().min(1, 'Debe seleccionar un tipo de producto'),
+        // `valueAsNumber` manda NaN cuando el input queda vacío.
         pro_puntos_canje: z
-            .number()
+            .number({ invalid_type_error: PRODUCT_POINTS_REQUIRED_MESSAGE })
             .min(0, 'Los puntos no pueden ser negativos')
             .max(99999, 'Los puntos no pueden exceder 99,999')
             .optional(),
         pro_cantidad_disp: z
-            .number()
+            .number({ invalid_type_error: PRODUCT_STOCK_REQUIRED_MESSAGE })
             .min(0, 'La cantidad no puede ser negativa')
             .max(9999, 'La cantidad no puede exceder 9,999')
             .optional(),
@@ -24,12 +30,12 @@ export const productoSchema = z
             .refine(
                 (val) => {
                     if (val && val.trim().length > 0) {
-                        return val.length >= 5 && val.length <= 500;
+                        return val.length >= 5 && val.length <= LIMITS.productTerms;
                     }
                     return true;
                 },
                 {
-                    message: 'Los términos y condiciones deben tener entre 5 y 500 caracteres',
+                    message: `Los términos y condiciones deben tener entre 5 y ${LIMITS.productTerms} caracteres`,
                 }
             ),
         pro_activo: z
@@ -48,22 +54,23 @@ export const productoSchema = z
                 return ['image/png', 'image/jpeg', 'image/jpg'].includes(files[0]?.type);
             }, 'Solo se permiten archivos PNG y JPG'),
     })
-    .refine(
-        (data) => {
-            if (data.pro_tip_id === PRODUCTO_FISICO_ID) {
-                return (
-                    data.pro_puntos_canje !== undefined &&
-                    data.pro_puntos_canje > 0 &&
-                    data.pro_cantidad_disp !== undefined &&
-                    data.pro_cantidad_disp >= 0
-                );
-            }
-            return true;
-        },
-        {
-            message: 'Puntos de canje y cantidad disponible son requeridos para productos físicos',
-            path: ['pro_puntos_canje'],
+    .superRefine((data, ctx) => {
+        if (data.pro_tip_id !== PRODUCTO_FISICO_ID) return;
+        // Mismo mínimo que el back (PRODUCT_POINTS_REQUIRED): el de cumpleaños queda en 0.
+        if (data.pro_puntos_canje === undefined || data.pro_puntos_canje < 1) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['pro_puntos_canje'],
+                message: PRODUCT_POINTS_REQUIRED_MESSAGE,
+            });
         }
-    );
+        if (data.pro_cantidad_disp === undefined) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['pro_cantidad_disp'],
+                message: PRODUCT_STOCK_REQUIRED_MESSAGE,
+            });
+        }
+    });
 
 export type ProductFormValues = z.infer<typeof productoSchema>;

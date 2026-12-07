@@ -39,28 +39,64 @@ describe('isEncargadoPanelReady', () => {
 });
 
 describe('isEncargadoDashboardNotReadyError', () => {
-    it('detects encargado 404 from dashboard', () => {
+    it('does not read the text of a 404 without code', () => {
         const error = new ApiHttpError('Encargado no encontrado', 404, {
             detail: 'Encargado no encontrado',
         });
-        expect(isEncargadoDashboardNotReadyError(error)).toBe(true);
+        expect(isEncargadoDashboardNotReadyError(error)).toBe(false);
     });
 
     it('ignores unrelated 404 errors', () => {
         const error = new ApiHttpError('Not found', 404, { detail: 'Cupón no encontrado' });
         expect(isEncargadoDashboardNotReadyError(error)).toBe(false);
     });
+
+    it('decides by the back code, without depending on the text', () => {
+        const pending = new ApiHttpError('Terminá de registrar tu comercio.', 404, { type: 'urn:loopin:error:x', title: 't', status: 404, code: 'ENCARGADO_SETUP_PENDING', detail: 'Terminá de registrar tu comercio.' });
+        const other = new ApiHttpError('Encargado no encontrado', 404, { type: 'urn:loopin:error:x', title: 't', status: 404, code: 'USER_NOT_REGISTERED', detail: 'Encargado no encontrado' });
+
+        expect(isEncargadoDashboardNotReadyError(pending)).toBe(true);
+        expect(isEncargadoDashboardNotReadyError(other)).toBe(false);
+    });
+
+    it('also recognizes a domain error with the code', () => {
+        const domain = (apiCode: string) =>
+            new ApiDomainError({ code: 'NOT_FOUND', message: 'x', status: 404, apiCode });
+
+        expect(isEncargadoDashboardNotReadyError(domain('ENCARGADO_SETUP_PENDING'))).toBe(true);
+        expect(isEncargadoDashboardNotReadyError(domain('USER_NOT_REGISTERED'))).toBe(false);
+    });
 });
 
 describe('isEncargadoBusinessAlreadyExistsError', () => {
-    it('detects backend conflict for existing business', () => {
-        const error = new ApiDomainError({
+    it('decides by the back code when the action sends one', () => {
+        const exists = new ApiDomainError({
             code: 'VALIDATION_ERROR',
-            message: 'El encargado ya tiene un negocio asignado',
+            message: 'Tu cuenta ya tiene un comercio registrado.',
             status: 400,
-            detail: 'El encargado ya tiene un negocio asignado',
+            apiCode: 'BUSINESS_ALREADY_EXISTS',
         });
-        expect(isEncargadoBusinessAlreadyExistsError(error)).toBe(true);
+        const otherError = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'El negocio existente no se puede editar.',
+            status: 400,
+            apiCode: 'INVALID_ADDRESS',
+        });
+
+        expect(isEncargadoBusinessAlreadyExistsError(exists)).toBe(true);
+        expect(isEncargadoBusinessAlreadyExistsError(otherError)).toBe(false);
+    });
+
+    it('does not read the text', () => {
+        for (const apiCode of ['BAD_REQUEST', null]) {
+            const error = new ApiDomainError({
+                code: 'VALIDATION_ERROR',
+                message: 'El encargado ya tiene un negocio asignado',
+                status: 400,
+                apiCode,
+            });
+            expect(isEncargadoBusinessAlreadyExistsError(error)).toBe(false);
+        }
     });
 });
 
