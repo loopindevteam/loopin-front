@@ -15,6 +15,7 @@ import {
     setEncargadoRegisterIntent,
 } from '@/lib/auth/registerIntent';
 import toast from 'react-hot-toast';
+import { authErrorMessage } from '@/lib/auth/authErrorMessage';
 
 export function EncargadoRegisterStep1Container() {
     const { goToLogin, goToHome } = useEncargadoRegisterNavigation();
@@ -86,8 +87,8 @@ export function EncargadoRegisterStep1Container() {
             onTogglePassword={passwordVisibility.togglePassword}
             onToggleConfirmPassword={passwordVisibility.toggleConfirmPassword}
             onSubmit={() => {
-                void handleSubmit().catch(() => {
-                    toast.error('Error al enviar el formulario');
+                void handleSubmit().catch((error: unknown) => {
+                    toast.error(authErrorMessage(error, 'createAccount'), { duration: 6000 });
                 });
             }}
             onGoToLogin={goToLogin}

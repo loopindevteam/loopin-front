@@ -7,7 +7,11 @@ import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
 import { TableStatChips } from '@/components/table/TableStatChips';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { useVentas, UseVentasConfig } from '@/hooks/useVentas';
 import { CompraFormData } from '@/types/venta';
 import { VentaFormModalContainer } from '@/components/modals/VentaFormModal';
@@ -101,7 +105,7 @@ export const VentaTable: React.FC<VentaTableProps> = ({
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success', 100);
         } catch (error) {
             logger.error('Error al actualizar ventas', error, { category: 'api' });
-            showToast('Error al actualizar datos', 'error', 100);
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
@@ -217,6 +221,8 @@ export const VentaTable: React.FC<VentaTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={hookError}
+                errorTitle="No pudimos cargar las ventas"
+                onRetry={() => void handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

@@ -4,7 +4,11 @@ import { Power, PowerOff } from 'lucide-react';
 import { DataTable } from '@/components/table/DataTable';
 import { TABLE_EMPTY_ICONS } from '@/components/table/tableEmptyIcons';
 import { RefreshToolbarButton } from '@/components/table/TableFilters';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { TablePageShell } from '@/components/table/TablePageShell';
 import { TableToolbarRow } from '@/components/table/TableToolbarRow';
 import { TableSearchInput } from '@/components/table/TableSearchInput';
@@ -65,8 +69,8 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         try {
             await refresh();
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
-        } catch {
-            showToast('Error al actualizar datos', 'error');
+        } catch (error) {
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
@@ -123,6 +127,8 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los clientes"
+                onRetry={() => void handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

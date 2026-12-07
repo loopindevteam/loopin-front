@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ApiDomainError } from '@/types/api/domain-error';
+import { logger } from '@/utils/logger';
 
 export function parseContract<Schema extends z.ZodTypeAny>(
     schema: Schema,
@@ -9,7 +10,10 @@ export function parseContract<Schema extends z.ZodTypeAny>(
     const result = schema.safeParse(value);
     if (result.success) return result.data;
 
-    throw ApiDomainError.invalidResponse(context, result.error.flatten(), value);
+    const fieldErrors = result.error.flatten();
+    // La ruta no va en el mensaje (lo puede ver el usuario): queda en el log.
+    logger.error(`Respuesta de la API fuera de contrato: ${context}`, fieldErrors, { category: 'api' });
+    throw ApiDomainError.invalidResponse(context, fieldErrors, value);
 }
 
 export const apiMessageSchema = z.object({

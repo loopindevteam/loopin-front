@@ -1,3 +1,4 @@
+import { NETWORK_ERROR_MESSAGE } from '@loopin/api-contracts';
 import type { ApiDomainErrorCode, ApiDomainErrorPayload } from '@loopin/api-contracts';
 
 export class ApiDomainError extends Error {
@@ -27,4 +28,20 @@ export class ApiDomainError extends Error {
 
 export function isApiDomainError(error: unknown): error is ApiDomainError {
   return error instanceof ApiDomainError;
+}
+
+/**
+ * Mensaje para el usuario de un error de una request: el `detail` del back si
+ * la API respondió con un error, el de conexión si `fetch` no llegó a la API
+ * (`TypeError`) y `fallback` para el resto (por ejemplo, una respuesta que no
+ * cumple el schema).
+ */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  if (isApiDomainError(error)) {
+    const hasApiMessage =
+      error.status !== undefined && error.code !== 'INVALID_RESPONSE' && error.message.trim();
+    return hasApiMessage ? error.message.trim() : fallback;
+  }
+  if (error instanceof TypeError) return NETWORK_ERROR_MESSAGE;
+  return fallback;
 }

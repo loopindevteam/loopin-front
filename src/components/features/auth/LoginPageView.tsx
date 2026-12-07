@@ -67,9 +67,9 @@ export default function LoginPageView({
     return (
         <AuthLayout
             mobileTitle="¡Bienvenido de vuelta!"
-            mobileSubtitle="Te extrañamos! Por favor ingresá tus datos."
+            mobileSubtitle="¡Te extrañamos! Ingresá tus datos."
             desktopTitle="¡Bienvenido de vuelta!"
-            desktopSubtitle="Te extrañamos! Por favor ingresá tus datos."
+            desktopSubtitle="¡Te extrañamos! Ingresá tus datos."
             brandEyebrow={AUTH_BRAND_COPY.login.eyebrow}
             brandHeadline={[...AUTH_BRAND_COPY.login.headline]}
             onBackToHome={onNavigateToHome}

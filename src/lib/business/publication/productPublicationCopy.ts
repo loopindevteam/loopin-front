@@ -20,7 +20,7 @@ export const PRODUCT_PUBLICATION_REASONS = {
     underReview: 'El producto ya está en revisión.',
     saveBeforePublish: 'Guardá los cambios antes de enviar a revisión.',
     editResetsDraft:
-        'Al guardar, el producto vuelve a borrador y deberás enviarlo a revisión de nuevo.',
+        'Al guardar, el producto vuelve a borrador y vas a tener que enviarlo a revisión de nuevo.',
     publishConfirmTitle: 'Mandar a revisión',
     publishConfirmMessage:
         'Tu producto será revisado por un moderador para publicarlo. ¿Querés continuar?',

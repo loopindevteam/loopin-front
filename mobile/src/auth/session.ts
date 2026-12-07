@@ -1,5 +1,9 @@
-import { ApiDomainError, type ClienteApi } from '@loopin/api-client';
+import { ApiDomainError, apiErrorMessage, type ClienteApi } from '@loopin/api-client';
 import type { User } from '@firebase/auth';
+import { firebaseAuthErrorCode, firebaseAuthErrorMessage } from '@loopin/auth-core';
+
+const SESSION_VALIDATION_FALLBACK =
+  'No pudimos validar tu sesión. Intentá de nuevo en unos minutos.';
 
 export type MobileAuthStatus =
   | 'checking'
@@ -42,7 +46,7 @@ export async function validateClienteSession(
     if (error instanceof ApiDomainError && error.status === 401) {
       return {
         status: 'signed_out',
-        reason: 'La sesión expiró. Volvé a iniciar sesión.',
+        reason: 'Tu sesión venció. Iniciá sesión de nuevo.',
       };
     }
 
@@ -56,7 +60,15 @@ export async function validateClienteSession(
 
     return {
       status: 'error',
-      reason: error instanceof Error ? error.message : 'No se pudo validar la sesión.',
+      // El mensaje de la API ya es para el usuario (sin conexión o una
+      // respuesta inesperada no se muestran crudas); un error de Firebase se
+      // traduce por código.
+      reason:
+        error instanceof ApiDomainError || error instanceof TypeError
+          ? apiErrorMessage(error, SESSION_VALIDATION_FALLBACK)
+          : firebaseAuthErrorCode(error)
+            ? firebaseAuthErrorMessage(error, 'session')
+            : SESSION_VALIDATION_FALLBACK,
       error,
       user,
     };

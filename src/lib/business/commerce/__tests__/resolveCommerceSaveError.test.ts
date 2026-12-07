@@ -33,6 +33,20 @@ describe('resolveCommerceSaveError', () => {
         expect(resolveCommerceSaveError(error)).toBe('La relación de puntos tiene que ser mayor a 0.');
     });
 
+    it('uses the catalog text for location codes', () => {
+        const error = new ApiDomainError({
+            code: 'VALIDATION_ERROR',
+            message: 'Marcá de nuevo el punto en el mapa.',
+            status: 422,
+            apiCode: 'COORDINATES_PAIR_REQUIRED',
+        });
+        expect(resolveCommerceSaveError(error)).toBe('Marcá de nuevo el punto en el mapa.');
+    });
+
+    it('never shows an internal text', () => {
+        expect(resolveCommerceSaveError(new Error('Failed to fetch'))).toContain('Revisá tu conexión');
+    });
+
     it('falls back when the error has no message', () => {
         expect(resolveCommerceSaveError('raro')).toBe(COMMERCE_PAGE.saveError);
     });

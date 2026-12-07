@@ -13,7 +13,11 @@ import {
 } from '@/types/codigos';
 import { Product, isProductoTipoCumpleanos } from '@/types/product';
 import { useToast } from '@/hooks/useToast';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { logger } from '@/utils/logger';
 import { getErrorMessage } from '@/types/api-error';
 import {
@@ -37,6 +41,10 @@ import {
     PUNTOS_ALTA_SERVER_FIELDS,
     RECARGA_SERVER_FIELDS,
 } from '@/lib/business/promotions/couponServerFields';
+
+/** La fila del cupón no trae su id: la tabla quedó desactualizada. */
+const CUPON_NO_ENCONTRADO_MESSAGE =
+    'No encontramos este cupón. Refrescá la tabla y volvé a intentar.';
 
 export interface UseCuponTableFlowParams {
     tipoVista: 'todos' | 'promocional' | 'puntos';
@@ -253,7 +261,7 @@ export function useCuponTableFlow({
         if (!cuponToUpdateEstado) return;
 
         if (!cuponToUpdateEstado.cod_id) {
-            showToast('No se puede actualizar el estado: falta el ID del cupón', 'error', 200);
+            showToast(CUPON_NO_ENCONTRADO_MESSAGE, 'error', 200);
             return;
         }
 
@@ -304,7 +312,7 @@ export function useCuponTableFlow({
         if (!cuponToRecargar) return;
 
         if (!cuponToRecargar.cod_id) {
-            showToast('No se puede recargar: falta el ID del cupón', 'error', 200);
+            showToast(CUPON_NO_ENCONTRADO_MESSAGE, 'error', 200);
             return;
         }
 
@@ -361,7 +369,7 @@ export function useCuponTableFlow({
         if (!cuponToEdit) return;
 
         if (!cuponToEdit.cod_id) {
-            showToast('No se puede editar: falta el ID del cupón', 'error', 200);
+            showToast(CUPON_NO_ENCONTRADO_MESSAGE, 'error', 200);
             return;
         }
 
@@ -426,8 +434,9 @@ export function useCuponTableFlow({
                     break;
             }
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
-        } catch {
-            showToast('Error al actualizar datos', 'error');
+        } catch (error) {
+            logger.error('Error al actualizar cupones', error, { category: 'api' });
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 

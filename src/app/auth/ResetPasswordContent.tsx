@@ -33,7 +33,7 @@ export default function ResetPasswordContent({ oobCode }: ResetPasswordContentPr
             <AuthStatusIcon status={flow.status} />
             <p className="text-sm text-[var(--gray-600)] sm:text-base">{statusMessage}</p>
 
-            {flow.showPasswordForm && flow.status !== 'done' ? (
+            {flow.showPasswordForm && flow.status !== 'done' && !flow.linkExpired ? (
                 <div className="w-full space-y-4 text-left">
                     <FormInput
                         id="auth-new-password"
@@ -74,7 +74,17 @@ export default function ResetPasswordContent({ oobCode }: ResetPasswordContentPr
             ) : null}
 
             <div className="w-full">
-                <AuthResultActions status={flow.status} goToLogin={() => router.push('/login')} />
+                <AuthResultActions
+                    status={flow.status}
+                    goToLogin={() => router.push('/login')}
+                    errorAction={
+                        flow.linkExpired
+                            ? { kind: 'newLink', onClick: () => router.push('/forgot-password') }
+                            : flow.showPasswordForm
+                              ? { kind: 'none' }
+                              : { kind: 'retry' }
+                    }
+                />
             </div>
         </div>
     );

@@ -35,6 +35,9 @@ export interface ApiFieldErrors {
     fieldErrors?: Record<string, string[] | undefined>;
 }
 
+export const INVALID_RESPONSE_MESSAGE =
+    'Recibimos una respuesta inesperada. Intentá de nuevo en unos minutos.';
+
 export class ApiDomainError extends Error {
     readonly code: ApiDomainErrorCode;
     readonly status?: number;
@@ -77,9 +80,11 @@ export class ApiDomainError extends Error {
         fieldErrors: ApiFieldErrors,
         body: unknown
     ): ApiDomainError {
+        // El mensaje lo puede ver el usuario: la ruta queda en `detail` y en el log.
         return new ApiDomainError({
             code: 'INVALID_RESPONSE',
-            message: `La API devolvió una respuesta inválida para ${context}`,
+            message: INVALID_RESPONSE_MESSAGE,
+            detail: { context },
             body,
             fieldErrors,
         });

@@ -32,7 +32,7 @@ function normalizePointsCode(code: string) {
 function validatePointsCode(code: string): { ok: true; code: string } | { ok: false; error: string } {
     const normalized = normalizePointsCode(code);
     if (!normalized) {
-        return { ok: false, error: "Por favor ingresa el código del cupón" };
+        return { ok: false, error: "Ingresá el código del cupón." };
     }
     if (!LEGACY_CODE_PATTERN.test(normalized) && !PREFIXED_CODE_PATTERN.test(normalized)) {
         return { ok: false, error: "Ingresá el código completo tal como figura en tu ticket" };

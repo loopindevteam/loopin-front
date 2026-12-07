@@ -9,7 +9,7 @@ import {
 } from '@/types/api-error';
 
 export const AUTH_BACKEND_UNAVAILABLE_MESSAGE =
-    'Servicio no disponible. Intentá más tarde.';
+    'Loopin no está disponible en este momento. Intentá de nuevo en unos minutos.';
 
 export const AUTH_BACKEND_UNAVAILABLE_CODE = 'auth/backend-unavailable';
 

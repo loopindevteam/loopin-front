@@ -42,6 +42,11 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<MobileAuthStatus>('checking');
   const [user, setUser] = useState<User | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Último status, para restaurarlo si un login falla.
+  const statusRef = useRef<MobileAuthStatus>('checking');
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
 
   const clienteApi = useMemo(
     () => createClienteApi(() => getFirebaseIdToken()),
@@ -123,9 +128,19 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
+      const previousStatus = statusRef.current;
       setStatus('validating');
       setErrorMessage(null);
-      const signedInUser = await signInWithEmail(email, password);
+      let signedInUser: User;
+      try {
+        signedInUser = await signInWithEmail(email, password);
+      } catch (error) {
+        // Un login fallido no dispara onAuthStateChanged: sin esto el botón
+        // queda cargando. Si ya había una sesión de Firebase (por ejemplo, una
+        // cuenta sin rol cliente), se vuelve al estado que tenía.
+        setStatus(getCurrentFirebaseUser() ? previousStatus : 'signed_out');
+        throw error;
+      }
       setUser(signedInUser);
       await applyValidatedUser(signedInUser, { recordLogin: true });
     },

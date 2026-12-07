@@ -89,10 +89,7 @@ export function useRegisterStep1Submit({ loginPath = "/login" }: { loginPath?: s
             const outcome = classifyRegisterStep1AuthError(error);
 
             if (outcome.kind === "already-in-use") {
-                toast.error(
-                    "Este email ya está registrado. Si es tuyo, inicia sesión o recupera tu contraseña.",
-                    { id: toastId, duration: 5000 }
-                );
+                toast.error(outcome.message, { id: toastId, duration: 5000 });
 
                 setTimeout(() => {
                     router.push(loginPath);
@@ -100,7 +97,7 @@ export function useRegisterStep1Submit({ loginPath = "/login" }: { loginPath?: s
 
                 return {
                     type: "error",
-                    message: "Este email ya está registrado",
+                    message: outcome.message,
                     redirectToLogin: true,
                 };
             }
@@ -133,7 +130,7 @@ export function useRegisterStep1Submit({ loginPath = "/login" }: { loginPath?: s
                 };
             }
 
-            toast.error(outcome.message, { id: toastId, duration: 4000 });
+            toast.error(outcome.message, { id: toastId, duration: 6000 });
 
             return {
                 type: "error",

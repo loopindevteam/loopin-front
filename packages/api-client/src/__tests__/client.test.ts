@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ApiClient } from '../client';
-import { ApiDomainError } from '../errors';
+import { ApiDomainError, apiErrorMessage } from '../errors';
 
 function fakeFetch(status: number, body: unknown, headers: Record<string, string> = {}) {
   return jest.fn(async () => ({
@@ -73,5 +73,41 @@ describe('ApiClient errors', () => {
         'Tuvimos un problema y no pudimos completar la operación. Intentá de nuevo en unos minutos.',
       requestId: 'req-12345678',
     });
+  });
+});
+
+describe('apiErrorMessage', () => {
+  const fallback = 'No pudimos canjear el código.';
+
+  it('uses the back detail for an API error', async () => {
+    const client = new ApiClient({
+      baseUrl: 'https://api.test',
+      fetchImpl: fakeFetch(409, {
+        type: 'urn:loopin:error:points-coupon-already-redeemed',
+        title: 'Cupón ya canjeado',
+        status: 409,
+        code: 'POINTS_COUPON_ALREADY_REDEEMED',
+        detail: 'Ya canjeaste este cupón.',
+      }),
+    });
+    const error = await client.post('/x', z.object({})).catch((e: unknown) => e);
+    expect(apiErrorMessage(error, fallback)).toBe('Ya canjeaste este cupón.');
+  });
+
+  it('explains a connection failure and hides unexpected responses', () => {
+    expect(apiErrorMessage(new TypeError('Network request failed'), fallback)).toContain(
+      'Revisá tu conexión'
+    );
+    expect(
+      apiErrorMessage(
+        new ApiDomainError({
+          code: 'INVALID_RESPONSE',
+          status: 200,
+          message: 'La API devolvió una respuesta inesperada',
+        }),
+        fallback
+      )
+    ).toBe(fallback);
+    expect(apiErrorMessage(new Error('boom'), fallback)).toBe(fallback);
   });
 });

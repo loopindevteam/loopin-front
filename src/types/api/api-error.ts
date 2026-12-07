@@ -166,20 +166,24 @@ export const NETWORK_ERROR_MESSAGE =
 export const TIMEOUT_ERROR_MESSAGE =
     'Loopin tardó demasiado en responder. Revisá si el cambio se guardó antes de volver a intentar.';
 
-/** Mensaje por defecto para un status HTTP cuando la API no manda uno legible. */
+/**
+ * Mensaje por defecto para un status HTTP cuando la API no manda uno legible.
+ * Son los textos de los códigos genéricos del catálogo del back
+ * (`BAD_REQUEST`, `FORBIDDEN`, `CONFLICT`...).
+ */
 export function messageForHttpStatus(status: number): string {
     switch (status) {
         case 400:
         case 422:
-            return 'Revisá los datos ingresados e intentá de nuevo.';
+            return 'Revisá los datos ingresados y volvé a intentar.';
         case 401:
             return 'Tu sesión venció. Iniciá sesión de nuevo.';
         case 403:
-            return 'No tenés permisos para realizar esta acción.';
+            return 'No tenés permisos para hacer esta operación.';
         case 404:
             return 'No encontramos lo que buscabas. Puede que se haya eliminado o que el dato no sea correcto.';
         case 409:
-            return 'No pudimos completar la acción porque los datos cambiaron. Recargá la página e intentá de nuevo.';
+            return 'No pudimos completar la acción porque los datos cambiaron. Recargá la página y volvé a intentar.';
         case 413:
             return 'El archivo es demasiado grande.';
         case 429:
@@ -362,24 +366,4 @@ export function getErrorMessage(error: unknown, fallback = GENERIC_ERROR_MESSAGE
         return toUserFacingMessage(error, fallback);
     }
     return fallback;
-}
-
-/** Forma mínima de errores de Firebase Auth (`error.code`, `error.message`) */
-export interface FirebaseAuthErrorLike {
-    code?: string;
-    message?: string;
-}
-
-export function asFirebaseAuthError(error: unknown): FirebaseAuthErrorLike {
-    if (error && typeof error === "object") {
-        const record = error as Record<string, unknown>;
-        return {
-            code: typeof record.code === "string" ? record.code : undefined,
-            message:
-                typeof record.message === "string"
-                    ? record.message
-                    : getErrorMessage(error, ""),
-        };
-    }
-    return { message: getErrorMessage(error) };
 }

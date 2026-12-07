@@ -5,6 +5,7 @@ import type { SubscriptionStatus } from '@/types/domain/billing';
 import type { PlanContext } from '@/lib/business/plan';
 import { sortPlans } from '@/lib/business/plan';
 import PanelFeedback from '@/components/ui/PanelFeedback';
+import QueryErrorState from '@/components/ui/QueryErrorState';
 import { CreditCard } from 'lucide-react';
 import PlanCard from './PlanCard';
 
@@ -16,6 +17,8 @@ interface PlanPricingGridProps {
     subscriptionPlanCode?: string | null;
     isLoading?: boolean;
     isError?: boolean;
+    /** Error de la query, para mostrar el motivo. */
+    error?: unknown;
     onRetry?: () => void;
     onSubscribe?: (plan: BillingPlan) => void;
 }
@@ -51,6 +54,7 @@ export default function PlanPricingGrid({
     subscriptionPlanCode = null,
     isLoading = false,
     isError = false,
+    error,
     onRetry,
     onSubscribe,
 }: PlanPricingGridProps) {
@@ -67,11 +71,10 @@ export default function PlanPricingGrid({
 
     if (isError) {
         return (
-            <PanelFeedback
-                variant="error"
+            <QueryErrorState
                 title="No pudimos cargar los planes"
-                description="Revisá tu conexión e intentá de nuevo."
-                action={onRetry ? { label: 'Reintentar', onClick: onRetry } : undefined}
+                error={error}
+                onRetry={onRetry}
             />
         );
     }

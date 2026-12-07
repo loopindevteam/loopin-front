@@ -202,8 +202,13 @@ export const useVentas = (config: UseVentasConfig = {}): UseVentasReturn => {
 
     const refresh = useCallback(async (): Promise<void> => {
         setIsRefreshing(true);
-        await refetch();
-        setIsRefreshing(false);
+        try {
+            // Sin throwOnError, refetch resuelve aunque falle y el "Refrescar"
+            // de la tabla confirmaría una recarga que no pasó.
+            await refetch({ throwOnError: true });
+        } finally {
+            setIsRefreshing(false);
+        }
     }, [refetch]);
 
     const getCompraByTicket = useCallback(

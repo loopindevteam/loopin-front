@@ -79,7 +79,6 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
             />
 
             <CanjeTableOverlays
-                hookError={flow.hookError}
                 error={flow.error}
                 onDismissError={() => flow.setError(null)}
                 ui={{
@@ -104,6 +103,8 @@ export const CanjeTable: React.FC<CanjeTableProps> = ({
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los canjes"
+                onRetry={() => void flow.handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

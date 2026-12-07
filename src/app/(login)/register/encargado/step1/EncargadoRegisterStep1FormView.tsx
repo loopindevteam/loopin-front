@@ -117,7 +117,7 @@ export function EncargadoRegisterStep1FormView({
             <div className="flex w-full flex-col gap-3 sm:hidden">
                 {googleButton}
 
-                <AuthDivider label="o inicia con…" />
+                <AuthDivider label="o iniciá con…" />
 
                 <button
                     type="button"

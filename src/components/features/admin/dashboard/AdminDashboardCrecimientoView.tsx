@@ -30,7 +30,7 @@ export default function AdminDashboardCrecimientoView() {
         ...filtersApi.scopeQuery,
         granularidad,
         ...(tip_id && tip_id >= 1 && tip_id <= 4 ? { tip_id } : {}),
-    });
+    }, { enabled: !filtersApi.dateError });
 
     const negociosSeries = useMemo(() => {
         return (query.data?.data.negocios_nuevos ?? []).map((row) => ({

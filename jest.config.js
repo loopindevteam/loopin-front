@@ -13,6 +13,7 @@ const customJestConfig = {
     "^@/(.*)$": "<rootDir>/src/$1",
     // Paquetes compartidos con mobile: los tests usan el código fuente.
     "^@loopin/api-contracts$": "<rootDir>/packages/api-contracts/src/index.ts",
+    "^@loopin/auth-core$": "<rootDir>/packages/auth-core/src/index.ts",
   },
   testPathIgnorePatterns: [
     "<rootDir>/.next/",

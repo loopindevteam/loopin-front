@@ -34,7 +34,7 @@ export default function AdminDashboardComprasView() {
         sort,
         limit: 25,
         offset,
-    });
+    }, { enabled: !filtersApi.dateError });
 
     const seriesPoints = useMemo(() => {
         const serie = query.data?.data.serie ?? [];

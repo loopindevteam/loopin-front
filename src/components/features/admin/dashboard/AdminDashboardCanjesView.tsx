@@ -27,7 +27,7 @@ export default function AdminDashboardCanjesView() {
     const query = useAdminDashboardCanjes({
         ...filtersApi.scopeQuery,
         granularidad,
-    });
+    }, { enabled: !filtersApi.dateError });
 
     const seriesPoints = useMemo(() => {
         const serie = query.data?.data.serie ?? [];

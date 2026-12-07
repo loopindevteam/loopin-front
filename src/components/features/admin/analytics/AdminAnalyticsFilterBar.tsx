@@ -1,7 +1,6 @@
 'use client';
 
 import { ADMIN_ANALYTICS_COPY } from '@/lib/business/adminAnalytics';
-import { getAdminDateRangeError } from '@/lib/business/adminAnalytics/adminDateRange';
 import type { useAdminAnalyticsFilters } from '@/hooks/admin/useAdminAnalyticsFilters';
 
 type FiltersApi = ReturnType<typeof useAdminAnalyticsFilters>;
@@ -27,10 +26,7 @@ export default function AdminAnalyticsFilterBar({
     } = filtersApi;
 
     const copy = ADMIN_ANALYTICS_COPY.filterBar;
-    // El back rechaza el rango con este mismo criterio: se avisa junto a las fechas.
-    const dateError = showDates
-        ? getAdminDateRangeError(filters.fecha_desde, filters.fecha_hasta)
-        : null;
+    const dateError = showDates ? filtersApi.dateError : null;
     const hasFilters =
         Boolean(filters.fecha_desde) ||
         Boolean(filters.fecha_hasta) ||

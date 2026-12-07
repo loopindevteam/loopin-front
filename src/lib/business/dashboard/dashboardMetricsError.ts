@@ -1,4 +1,4 @@
-import { isApiHttpError } from '@/types/api/api-error';
+import { getErrorMessage, isApiHttpError } from '@/types/api/api-error';
 import { hasOwnApiCode } from '@/types/api/domain-error';
 import type { DashboardDateRange } from '@/types/dashboardMetrics';
 
@@ -7,7 +7,6 @@ export type DashboardMetricsErrorCode =
     | 'UNAUTHORIZED'
     | 'FORBIDDEN'
     | 'SERVER'
-    | 'NETWORK'
     | 'UNKNOWN';
 
 export type DashboardMetricsError = {
@@ -38,30 +37,20 @@ function isDateError(apiCode: string | null, status: number | undefined): boolea
     return status === 400 && !hasOwnApiCode(apiCode);
 }
 
+export const DASHBOARD_METRICS_ERROR_FALLBACK =
+    'No pudimos cargar las métricas. Intentá de nuevo en unos minutos.';
+
 export function parseDashboardMetricsError(err: unknown): DashboardMetricsError {
-    const e = err as {
-        status?: number;
-        message?: string;
-        detail?: string;
-        data?: { detail?: string };
-    };
-    const status = e?.status;
+    const status = isApiHttpError(err) ? err.status : undefined;
     const apiCode = isApiHttpError(err) ? err.apiCode : null;
-    const serverDetail =
-        typeof e?.data?.detail === 'string' ? e.data.detail : undefined;
-    const message =
-        (typeof e?.detail === 'string' && e.detail) ||
-        serverDetail ||
-        (typeof e?.message === 'string' && e.message) ||
-        'Error desconocido';
+    // El mensaje del error ya es para el usuario: el `detail` del back (con el
+    // código para soporte si es un error interno) o el de conexión.
+    const message = getErrorMessage(err, DASHBOARD_METRICS_ERROR_FALLBACK);
 
     if (isDateError(apiCode, status)) return { code: 'INVALID_DATES', message, status };
     if (status === 401) return { code: 'UNAUTHORIZED', message, status };
     if (status === 403) return { code: 'FORBIDDEN', message, status };
-    if (status === 500) return { code: 'SERVER', message, status };
-    if (err instanceof TypeError || (typeof message === 'string' && /network|fetch/i.test(message))) {
-        return { code: 'NETWORK', message };
-    }
+    if (status !== undefined && status >= 500) return { code: 'SERVER', message, status };
     return { code: 'UNKNOWN', message, status };
 }
 

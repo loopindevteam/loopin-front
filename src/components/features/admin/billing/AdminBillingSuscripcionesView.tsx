@@ -37,7 +37,7 @@ export default function AdminBillingSuscripcionesView() {
             ? { cursor_created_at, cursor_sus_id }
             : {}),
         limit: 25,
-    });
+    }, { enabled: !filtersApi.dateError });
 
     const items = query.data?.data.items ?? [];
     const pagination = query.data?.meta.pagination as

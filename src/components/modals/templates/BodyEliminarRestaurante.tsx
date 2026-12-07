@@ -28,7 +28,7 @@ export default function ModalConfirmationBody({ handleClose }: Props) {
 
     const handleConfirm = async () => {
         if (!clienteId || !idRestaurante) {
-            toast.error("Falta cliente o restaurante");
+            toast.error("No pudimos identificar el comercio. Recargá la página y volvé a intentar.");
             return null;
         }
 
@@ -37,7 +37,7 @@ export default function ModalConfirmationBody({ handleClose }: Props) {
         setLoading(true);
         try {
             if (!tarjetaAEliminar) {
-                toast.error("Tarjeta no encontrada para eliminar");
+                toast.error("No encontramos tu credencial en este comercio. Recargá la página y volvé a intentar.");
                 setLoading(false);
                 return;
             }

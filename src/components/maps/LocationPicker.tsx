@@ -90,7 +90,7 @@ export function LocationPicker({
             const lat = Number(hit.lat);
             const lng = Number(hit.lon);
             if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                setSearchError('La geolocalización devolvió coordenadas inválidas.');
+                setSearchError('No pudimos leer tu ubicación. Buscá la dirección o marcala en el mapa.');
                 return;
             }
 

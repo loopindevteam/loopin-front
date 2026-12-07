@@ -1,3 +1,4 @@
+import { firebaseAuthErrorMessage } from '@loopin/auth-core';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
@@ -43,9 +44,8 @@ export default function LoginScreen() {
     try {
       await signIn(email, password);
     } catch (error) {
-      setSubmitError(
-        error instanceof Error ? error.message : 'No se pudo iniciar sesión.'
-      );
+      // Errores de Firebase por código: nunca el texto en inglés del SDK.
+      setSubmitError(firebaseAuthErrorMessage(error, 'login'));
     }
   }
 

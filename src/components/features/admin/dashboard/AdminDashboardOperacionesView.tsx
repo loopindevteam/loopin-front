@@ -29,7 +29,7 @@ export default function AdminDashboardOperacionesView() {
         ...(id_tip_sol ? { id_tip_sol } : {}),
         limit: 25,
         offset,
-    });
+    }, { enabled: !filtersApi.dateError });
 
     return (
         <EncargadoPageShell>

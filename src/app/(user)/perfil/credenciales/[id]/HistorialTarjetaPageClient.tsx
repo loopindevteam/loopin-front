@@ -39,6 +39,7 @@ export default function HistorialTarjetaPageClient({
         totalCanjes,
         totalComprasAnuladas,
         totalPuntos,
+        refresh,
     } = useHistorialTarjeta({
         tarjetaId,
         enabled: !!tarjetaId,
@@ -195,6 +196,7 @@ export default function HistorialTarjetaPageClient({
                         searchTerm={searchTerm}
                         loading={loading}
                         error={error}
+                        onRetry={() => void refresh()}
                     />
                 </Section>
             </MobileLayout>

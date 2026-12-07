@@ -278,7 +278,7 @@ export const useProductFormModal = ({
                 }
                 if (catTipId == null || catTipId < 1) {
                     toast.error(
-                        'No se pudo obtener la categoría del producto. Recargá la página e intentá de nuevo.'
+                        'No pudimos leer la categoría del producto. Recargá la página y volvé a intentar.'
                     );
                     return;
                 }

@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '@loopin/api-client';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -86,7 +87,7 @@ export default function CuponesScreen() {
               />
               {canjearMutation.isError ? (
                 <AppText variant="caption" style={styles.error}>
-                  No se pudo canjear el código. Verificalo y probá de nuevo.
+                  {apiErrorMessage(canjearMutation.error, 'No pudimos canjear el código. Revisalo y volvé a intentar.')}
                 </AppText>
               ) : null}
               {resultado ? (

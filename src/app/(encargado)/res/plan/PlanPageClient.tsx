@@ -23,6 +23,7 @@ export default function PlanPageClient() {
         displayPlanName,
         isLoading,
         isError,
+        error,
         refetch,
         openSubscribeCheckout,
     } = usePlanEcosystem();
@@ -94,6 +95,7 @@ export default function PlanPageClient() {
                         subscriptionPlanCode={subscriptionPlanCode}
                         isLoading={isLoading}
                         isError={isError}
+                        error={error}
                         onRetry={() => void refetch()}
                         onSubscribe={openSubscribeCheckout}
                     />

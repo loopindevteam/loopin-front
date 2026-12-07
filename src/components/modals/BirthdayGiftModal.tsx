@@ -64,7 +64,7 @@ export default function BirthdayGiftModal() {
         if (loadingCumpleanos) {
             return {
                 title: "Verificando regalos...",
-                subtitle: "Revisando si tienes sorpresas de cumpleaños",
+                subtitle: "Revisando si tenés sorpresas de cumpleaños",
                 type: "loading" as const
             };
         }
@@ -79,14 +79,14 @@ export default function BirthdayGiftModal() {
 
         if (cuponesCumpleanos.length === 0) {
             return {
-                title: "¡Aún no tienes regalos!",
+                title: "¡Todavía no tenés regalos!",
                 subtitle: "Los regalos de cumpleaños aparecen en tu mes especial",
                 type: "empty" as const
             };
         }
 
         return {
-            title: giftOpened ? "¡Feliz cumpleaños!" : "¡Tienes un regalo!",
+            title: giftOpened ? "¡Feliz cumpleaños!" : "¡Tenés un regalo!",
             subtitle: giftOpened
                 ? `${cuponesCumpleanos.length} regalo${cuponesCumpleanos.length > 1 ? "s" : ""} especial${cuponesCumpleanos.length > 1 ? "es" : ""} para ti`
                 : "Tocá el regalo para descubrir tu sorpresa",
@@ -159,6 +159,7 @@ export default function BirthdayGiftModal() {
                                 onGiftClick={handleGiftClick}
                                 onOpenComplete={handleOpenComplete}
                                 onRetry={cargarCuponesCumpleanos}
+                                errorMessage={errorCumpleanos}
                             />
                         )}
                     </m.div>

@@ -4,10 +4,7 @@ import { logger } from "@/utils/logger";
 import { useAuth } from "@/hooks/useAuth";
 import { useLoginEnteringFeedback } from "@/hooks/useLoginEnteringFeedback";
 import { sanitizeAuthReturnPath } from "@/lib/client/authReturnPath";
-import {
-    authBackendUnavailableMessage,
-    isAuthBackendUnavailableError,
-} from "@/lib/auth/authBackendError";
+import { authErrorMessage } from "@/lib/auth/authErrorMessage";
 
 /**
  * Hook especializado para manejar el login con Google
@@ -27,35 +24,9 @@ export function useGoogleLogin() {
                 startEntering();
             }
         } catch (error) {
-            logger.error("❌ Error en Google login:", error);
+            logger.error("Error en Google login", error, { category: "auth" });
 
-            let errorMessage = "Error con Google login";
-
-            if (isAuthBackendUnavailableError(error)) {
-                errorMessage = authBackendUnavailableMessage(error);
-            } else {
-                const authError = error as { code?: string; message?: string };
-
-                if (authError.code) {
-                    switch (authError.code) {
-                        case 'auth/popup-closed-by-user':
-                            errorMessage = "Login cancelado";
-                            break;
-                        case 'auth/popup-blocked':
-                            errorMessage = "Popup bloqueado. Permitir popups para este sitio";
-                            break;
-                        case 'auth/network-request-failed':
-                            errorMessage = "Error de conexión";
-                            break;
-                        default:
-                            errorMessage = "Error con Google login";
-                    }
-                } else if (authError.message?.trim()) {
-                    errorMessage = authError.message;
-                }
-            }
-
-            toast.error(errorMessage);
+            toast.error(authErrorMessage(error, "google"), { duration: 6000 });
         }
     };
 

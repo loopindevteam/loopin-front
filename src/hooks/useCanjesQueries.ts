@@ -23,6 +23,7 @@ import {
     HistorialCanjePuntos,
     HistorialCanjeCliente,
 } from '@/types/canje';
+import { canjeViewError } from '@/lib/business/tables/viewError';
 
 export interface UseCanjesQueriesConfig {
     apiBaseURL?: string;
@@ -257,13 +258,16 @@ export const useCanjesQueries = (config: UseCanjesQueriesConfig = {}): UseCanjes
         [loadingEncargado, loadingPromocion, loadingPuntos, loadingCliente]
     );
 
-    const error = useMemo(() => {
-        const encError = errorEncargado?.message;
-        const promError = errorPromocion?.message;
-        const puntosError = errorPuntos?.message;
-        const clienteError = errorCliente?.message;
-        return encError || promError || puntosError || clienteError || null;
-    }, [errorEncargado, errorPromocion, errorPuntos, errorCliente]);
+    const error = useMemo(
+        () =>
+            canjeViewError(tipoVista, {
+                encargado: errorEncargado?.message,
+                promocion: errorPromocion?.message,
+                puntos: errorPuntos?.message,
+                cliente: errorCliente?.message,
+            }),
+        [tipoVista, errorEncargado, errorPromocion, errorPuntos, errorCliente]
+    );
 
     // Unificar canjes para la vista
     const canjesUnificados = useMemo((): CanjeUnificado[] => {
@@ -469,17 +473,18 @@ export const useCanjesQueries = (config: UseCanjesQueriesConfig = {}): UseCanjes
         setIsRefreshing(true);
         try {
             if (tipoVista === 'encargado') {
-                refreshPromises.push(refetchEncargado());
+                refreshPromises.push(refetchEncargado({ throwOnError: true }));
             }
             if (tipoVista === 'promocion') {
-                refreshPromises.push(refetchPromocion());
+                refreshPromises.push(refetchPromocion({ throwOnError: true }));
             }
             if (tipoVista === 'puntos') {
-                refreshPromises.push(refetchPuntos());
+                refreshPromises.push(refetchPuntos({ throwOnError: true }));
             }
             if (tipoVista === 'cliente') {
-                refreshPromises.push(refetchCliente());
+                refreshPromises.push(refetchCliente({ throwOnError: true }));
             }
+            // Sin throwOnError, refetch resuelve aunque falle.
             await Promise.all(refreshPromises);
         } finally {
             setIsRefreshing(false);

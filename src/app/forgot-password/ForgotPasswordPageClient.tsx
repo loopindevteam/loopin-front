@@ -10,7 +10,9 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/auth/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
-import { FirebaseError } from "firebase/app";
+import { firebaseAuthErrorCode } from "@loopin/auth-core";
+import { authErrorMessage } from "@/lib/auth/authErrorMessage";
+import { logger } from "@/utils/logger";
 import toast from "react-hot-toast";
 import SpinnerLoader from "@/components/ui/SpinerLoader";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -53,34 +55,18 @@ export default function ForgotPasswordPageClient() {
             toast.success("Enlace de recuperación enviado", { id: toastId });
 
         } catch (error: unknown) {
-            const code = error instanceof FirebaseError ? error.code : undefined;
-
             // "No existe una cuenta con este email" revela si un email está
-            // registrado en Loopin (enumeración de cuentas). Mobile ya
-            // resuelve esto mostrando el mismo mensaje de éxito exista o no
-            // la cuenta (mapPasswordResetError) — acá se alinea a lo mismo
-            // en vez de mantener un criterio de seguridad distinto por
-            // plataforma.
-            if (code === 'auth/user-not-found') {
+            // registrado en Loopin (enumeración de cuentas): se muestra el
+            // mismo resultado exista o no la cuenta, como en mobile.
+            if (firebaseAuthErrorCode(error) === 'auth/user-not-found') {
                 setUserEmail(formData.email);
                 setShowSuccess(true);
                 toast.success("Si el email existe en Loopin, vas a recibir instrucciones para recuperar la cuenta.", { id: toastId, duration: 5000 });
                 return;
             }
 
-            switch (code) {
-                case 'auth/invalid-email':
-                    toast.error("El formato del email no es válido", { id: toastId });
-                    break;
-                case 'auth/too-many-requests':
-                    toast.error("Demasiadas solicitudes. Intentá más tarde", { id: toastId });
-                    break;
-                case 'auth/network-request-failed':
-                    toast.error("Error de conexión", { id: toastId });
-                    break;
-                default:
-                    toast.error("Error al enviar el enlace", { id: toastId });
-            }
+            logger.error("Error enviando el enlace de recuperación", error, { category: "auth" });
+            toast.error(authErrorMessage(error, "passwordResetRequest"), { id: toastId, duration: 6000 });
         } finally {
             setIsLoading(false);
         }
@@ -97,8 +83,14 @@ export default function ForgotPasswordPageClient() {
                 handleCodeInApp: false
             });
             toast.success("Enlace de recuperación reenviado", { id: toastId });
-        } catch (_error) {
-            toast.error("Error al reenviar el enlace", { id: toastId });
+        } catch (error) {
+            // Mismo criterio que el primer envío: sin cuenta no hay error.
+            if (firebaseAuthErrorCode(error) === 'auth/user-not-found') {
+                toast.success("Enlace de recuperación reenviado", { id: toastId });
+                return;
+            }
+            logger.error("Error reenviando el enlace de recuperación", error, { category: "auth" });
+            toast.error(authErrorMessage(error, "passwordResetRequest"), { id: toastId, duration: 6000 });
         }
     };
 

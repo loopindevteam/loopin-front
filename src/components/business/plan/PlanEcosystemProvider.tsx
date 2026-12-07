@@ -45,6 +45,8 @@ interface PlanEcosystemValue {
     subscriptionPlanCode: string | null;
     isLoading: boolean;
     isError: boolean;
+    /** Primer error de las queries del plan (para mostrar el motivo). */
+    error: unknown;
     canManageBilling: boolean;
     getPrompts: (surface: PlanPromptSurface) => PlanPrompt[];
     dismissPromptById: (promptId: string) => void;
@@ -259,6 +261,10 @@ export function PlanEcosystemProvider({
                 complianceQuery.isError ||
                 plansQuery.isError ||
                 (canManageBilling && subscriptionQuery.isError),
+            error:
+                complianceQuery.error ??
+                plansQuery.error ??
+                (canManageBilling ? subscriptionQuery.error : null),
             canManageBilling,
             getPrompts,
             dismissPromptById,
@@ -284,6 +290,9 @@ export function PlanEcosystemProvider({
             complianceQuery.isError,
             plansQuery.isError,
             subscriptionQuery.isError,
+            complianceQuery.error,
+            plansQuery.error,
+            subscriptionQuery.error,
             canManageBilling,
             getPrompts,
             dismissPromptById,

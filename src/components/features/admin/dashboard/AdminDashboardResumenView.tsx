@@ -47,7 +47,9 @@ const SECTION_LINKS = [
 
 export default function AdminDashboardResumenView() {
     const filtersApi = useAdminAnalyticsFilters();
-    const query = useAdminDashboardResumen(filtersApi.scopeQuery);
+    const query = useAdminDashboardResumen(filtersApi.scopeQuery, {
+        enabled: !filtersApi.dateError,
+    });
 
     return (
         <EncargadoPageShell>

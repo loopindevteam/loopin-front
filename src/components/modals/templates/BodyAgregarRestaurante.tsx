@@ -46,7 +46,7 @@ export default function ModalAgregarRestBody({ handleClose }: Props) {
         if (inFlight.current) return;
 
         if (!sucId || !negId) {
-            toast.error("Faltan datos para agregar el negocio");
+            toast.error("No pudimos identificar el comercio. Recargá la página y volvé a intentar.");
             return;
         }
 

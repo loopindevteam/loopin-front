@@ -14,8 +14,12 @@ import type {
 
 const api = new AdminDashboardApi();
 
-export function useAdminDashboardResumen(filters: AdminScopeFilters) {
+/** `enabled: false` mientras el filtro tenga un rango de fechas que el back rechaza. */
+export type AdminQueryOptions = { enabled?: boolean };
+
+export function useAdminDashboardResumen(filters: AdminScopeFilters, options: AdminQueryOptions = {}) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.dashboard.resumen(filters),
         queryFn: async () => {
             try {
@@ -27,8 +31,9 @@ export function useAdminDashboardResumen(filters: AdminScopeFilters) {
     });
 }
 
-export function useAdminDashboardCompras(filters: AdminComprasQuery) {
+export function useAdminDashboardCompras(filters: AdminComprasQuery, options: AdminQueryOptions = {}) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.dashboard.compras(filters),
         queryFn: async () => {
             try {
@@ -40,8 +45,9 @@ export function useAdminDashboardCompras(filters: AdminComprasQuery) {
     });
 }
 
-export function useAdminDashboardCanjes(filters: AdminCanjesQuery) {
+export function useAdminDashboardCanjes(filters: AdminCanjesQuery, options: AdminQueryOptions = {}) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.dashboard.canjes(filters),
         queryFn: async () => {
             try {
@@ -53,8 +59,9 @@ export function useAdminDashboardCanjes(filters: AdminCanjesQuery) {
     });
 }
 
-export function useAdminDashboardCrecimiento(filters: AdminCrecimientoQuery) {
+export function useAdminDashboardCrecimiento(filters: AdminCrecimientoQuery, options: AdminQueryOptions = {}) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.dashboard.crecimiento(filters),
         queryFn: async () => {
             try {
@@ -66,8 +73,9 @@ export function useAdminDashboardCrecimiento(filters: AdminCrecimientoQuery) {
     });
 }
 
-export function useAdminDashboardOperaciones(filters: AdminOperacionesQuery) {
+export function useAdminDashboardOperaciones(filters: AdminOperacionesQuery, options: AdminQueryOptions = {}) {
     return useQuery({
+        enabled: options.enabled ?? true,
         queryKey: adminQueryKeys.dashboard.operaciones(filters),
         queryFn: async () => {
             try {

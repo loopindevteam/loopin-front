@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '@loopin/api-client';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -135,7 +136,7 @@ export default function ComercioDetailScreen() {
 
             {crearTarjetaMutation.isError ? (
               <AppText variant="caption" style={styles.error}>
-                No se pudo crear la credencial. Probá de nuevo.
+                {apiErrorMessage(crearTarjetaMutation.error, 'No pudimos sumarte a este comercio. Intentá de nuevo en unos minutos.')}
               </AppText>
             ) : null}
 

@@ -13,8 +13,8 @@ const step2Schema = z.object({
     apellido: personNameField("El apellido"),
     dni: dniField(),
     celular: phoneField({ required: true, requiredMessage: "Ingresá tu celular" }),
-    provincia: z.number().min(1, "Selecciona una provincia"),
-    localidad: z.number().min(1, "Selecciona una localidad"),
+    provincia: z.number().min(1, "Elegí una provincia."),
+    localidad: z.number().min(1, "Elegí una localidad."),
     fechaNacimiento: birthDateField(),
 });
 

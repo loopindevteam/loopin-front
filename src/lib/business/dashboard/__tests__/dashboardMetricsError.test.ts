@@ -1,4 +1,4 @@
-import { ApiHttpError } from '@/types/api/api-error';
+import { ApiHttpError, resolveApiDetailMessage } from '@/types/api/api-error';
 import {
     DASHBOARD_DATE_MESSAGES,
     parseDashboardMetricsError,
@@ -40,6 +40,29 @@ describe('parseDashboardMetricsError', () => {
     it('maps auth and server statuses', () => {
         expect(parseDashboardMetricsError(problem(403, 'FORBIDDEN', 'No.')).code).toBe('FORBIDDEN');
         expect(parseDashboardMetricsError(problem(500, 'INTERNAL_ERROR', 'Ups.')).code).toBe('SERVER');
+    });
+
+    it('keeps the support code of an internal error', () => {
+        const body = {
+            type: 'urn:loopin:error:internal-error',
+            title: 'Error',
+            status: 500,
+            code: 'INTERNAL_ERROR',
+            detail: 'Tuvimos un problema.',
+            request_id: 'req-12345678',
+        };
+        const error = parseDashboardMetricsError(
+            new ApiHttpError(resolveApiDetailMessage(body as never, 500), 500, body as never)
+        );
+        expect(error.code).toBe('SERVER');
+        expect(error.message).toContain('req-12345678');
+    });
+
+    it('explains a connection failure without the raw text', () => {
+        // Así lo envuelve el cliente HTTP (src/api/client.ts).
+        const error = parseDashboardMetricsError(new Error('Network error: Failed to fetch'));
+        expect(error.code).toBe('UNKNOWN');
+        expect(error.message).toContain('Revisá tu conexión');
     });
 });
 

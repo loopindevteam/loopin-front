@@ -17,6 +17,7 @@ import DesktopLayout from "@/components/layouts/LayoutContent";
 import { ChevronDown, ChevronUp, Store } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import { cn } from "@/utils/utils";
+import QueryErrorState from '@/components/ui/QueryErrorState';
 
 const PAGE_SIZE = CATALOG_LIMITE;
 
@@ -64,11 +65,13 @@ export default function ExplorarPageClient() {
         sucursales: todasLasSucursales,
         loading: loadingTodas,
         error: errorTodas,
+        refresh: refreshTodas,
     } = useSucursales();
 
     const {
         loading: loadingCliente,
         error: errorCliente,
+        refresh: refreshCliente,
         isAdherida,
     } = useSucursalesCliente();
 
@@ -162,8 +165,16 @@ export default function ExplorarPageClient() {
     if (error) {
         return (
             <DesktopLayout>
-                <div className="flex min-h-[50vh] items-center justify-center">
-                    <p className="text-lg text-red-500">Error: {error}</p>
+                <div className="mx-auto flex min-h-[50vh] max-w-xl items-center px-4">
+                    <QueryErrorState
+                        title="No pudimos cargar los comercios"
+                        error={error}
+                        onRetry={() => {
+                            void refreshTodas();
+                            void refreshCliente();
+                        }}
+                        className="w-full"
+                    />
                 </div>
             </DesktopLayout>
         );
@@ -221,7 +232,7 @@ export default function ExplorarPageClient() {
                                           ? `No se encontraron comercios que coincidan con "${searchTerm}"`
                                           : categoria !== null
                                             ? "No se encontraron comercios para el filtro seleccionado"
-                                            : "No hay comercios disponibles en este momento. Intenta más tarde."
+                                            : "No hay comercios disponibles en este momento. Volvé a mirar más tarde."
                                 }
                             />
                         )}

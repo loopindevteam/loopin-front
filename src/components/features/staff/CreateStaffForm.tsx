@@ -13,7 +13,7 @@ import {
     User,
 } from 'lucide-react';
 import Input from '@/components/ui/inputs/Input';
-import ErrorMessage from '@/components/ui/ErrorMessage';
+import Alert from '@/components/ui/Alert';
 import StaffRoleSelector from './StaffRoleSelector';
 import {
     STAFF_FORM,
@@ -210,7 +210,11 @@ export default function CreateStaffForm({
                     </p>
                 </div>
 
-                {submitError ? <ErrorMessage error={submitError} /> : null}
+                {submitError ? (
+                    <Alert variant="danger" title="No pudimos crear el usuario">
+                        {submitError}
+                    </Alert>
+                ) : null}
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--lp-color-border)] bg-[var(--lp-color-surface-subtle)]/60 px-4 py-3 sm:px-5">

@@ -97,7 +97,7 @@ describe('useAuthFirebaseUser', () => {
     it('signs out an existing user without a valid role', async () => {
         mockedSync.mockResolvedValue({ ok: true, userExists: true });
 
-        await expect(renderProcess()(fakeUser())).rejects.toThrow('Usuario sin permisos válidos');
+        await expect(renderProcess()(fakeUser())).rejects.toThrow('Tu cuenta no tiene acceso a Loopin');
         expect(signOut).toHaveBeenCalled();
         expect(useAuthStore.getState().state.type).toBe('UNAUTHENTICATED');
     });
@@ -118,7 +118,7 @@ describe('useAuthFirebaseUser', () => {
     it('signs out when the profile is missing', async () => {
         mockedSync.mockResolvedValue({ ok: true, userExists: true, role: 'cliente' });
 
-        await expect(renderProcess()(fakeUser())).rejects.toThrow('Error al cargar tu perfil');
+        await expect(renderProcess()(fakeUser())).rejects.toThrow('No pudimos cargar tu perfil');
     });
 
     it('keeps the invalid-account message for a 401', async () => {

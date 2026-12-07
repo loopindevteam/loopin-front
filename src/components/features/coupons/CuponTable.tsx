@@ -18,7 +18,6 @@ import { getEstadoLabel } from './cuponTableConstants';
 import { useProductosSucursalQuery } from '@/hooks/useProductosSucursalQuery';
 import { buildCumpleanosCodigosPublicos } from '@/lib/lists/unifyCupones';
 import { useCumpleanosConfig } from '@/hooks/encargado/useCumpleanosConfig';
-import { AlertCircle } from 'lucide-react';
 
 interface CuponTableProps extends UseCuponesConfig {
     className?: string;
@@ -35,7 +34,6 @@ export const CuponTable: React.FC<CuponTableProps> = ({
 }) => {
     const {
         cuponesUnificados,
-        error,
         tipoVista,
         setTipoVista,
         estadoPromocional,
@@ -143,21 +141,13 @@ export const CuponTable: React.FC<CuponTableProps> = ({
                 onSearchChange={setSearch}
             />
 
-            {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-                    <div className="flex items-center">
-                        <AlertCircle className="w-5 h-5 text-red-400 mr-2 shrink-0" aria-hidden />
-                        <span className="text-red-800 text-sm font-medium">Error al cargar cupones:</span>
-                    </div>
-                    <p className="text-red-700 text-sm mt-1">{error}</p>
-                </div>
-            )}
-
             <DataTable
                 columns={columns}
                 data={tableConfig.data}
                 loading={tableConfig.loading}
                 error={tableConfig.error}
+                errorTitle="No pudimos cargar los cupones"
+                onRetry={() => void flow.handleRefresh()}
                 pagination={tableConfig.pagination}
                 onLimiteChange={setLimite}
                 onNextPage={goNext}

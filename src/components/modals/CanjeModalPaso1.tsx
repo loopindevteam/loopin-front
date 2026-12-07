@@ -23,6 +23,7 @@ import { useClienteCompraSearch } from '@/hooks/ventas/useClienteCompraSearch';
 import { ClienteCompraSearchField } from '@/components/features/sales/ClienteCompraSearchField';
 import { useEncargadoCapabilities } from '@/hooks/auth/useEncargadoCapabilities';
 import type { CanjeValidationFailure } from '@/lib/business/canje/resolveCanjeValidationError';
+import { errorMessageOf } from '@/lib/ui/notifyError';
 
 const codigoSchema = z.object({
     codigo: z
@@ -112,22 +113,12 @@ export const CanjeModalPaso1: React.FC<CanjeModalPaso1Props> = ({
                 );
             }
         } catch (err: unknown) {
-            let errorMessage = 'Error al validar el código';
-            if (err && typeof err === 'object') {
-                if (
-                    'response' in err &&
-                    err.response &&
-                    typeof err.response === 'object' &&
-                    'data' in err.response
-                ) {
-                    const responseData = (err.response as { data?: { detail?: string } }).data;
-                    if (responseData?.detail) errorMessage = responseData.detail;
-                } else if ('detail' in err && typeof err.detail === 'string') {
-                    errorMessage = err.detail;
-                } else if ('message' in err && typeof err.message === 'string') {
-                    errorMessage = err.message;
-                }
-            }
+            // El mensaje ya es para el usuario (con el código para soporte si
+            // es un error interno).
+            const errorMessage = errorMessageOf(
+                err,
+                'No pudimos validar el código. Intentá de nuevo en unos minutos.'
+            );
             setSubmitError(errorMessage);
             logger.error('Error al validar código', err, { category: 'api' });
         }

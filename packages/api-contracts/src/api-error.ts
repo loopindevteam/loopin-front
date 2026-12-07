@@ -45,6 +45,9 @@ export type ApiDomainErrorPayload = {
 export const GENERIC_ERROR_MESSAGE =
   'Tuvimos un problema y no pudimos completar la operación. Intentá de nuevo en unos minutos.';
 
+export const NETWORK_ERROR_MESSAGE =
+  'No pudimos conectarnos con Loopin. Revisá tu conexión a internet e intentá de nuevo.';
+
 /** Campo rechazado en un error de la API (`errors[]` de Problem Details). */
 export type ApiProblemFieldError = {
   /** Ruta del dato en el cuerpo enviado, sin `body`: `usuario.usu_dni`. */

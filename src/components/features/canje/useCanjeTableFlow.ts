@@ -4,12 +4,19 @@ import { useState, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CanjeUnificado, ValidarCodigoClienteResponse, ValidarCodigoPromocionResponse } from '@/types/canje';
 import { useToast } from '@/hooks/useToast';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import { logger } from '@/utils/logger';
 import {
     resolveCanjeValidationError,
     type CanjeValidationFailure,
 } from '@/lib/business/canje/resolveCanjeValidationError';
+
+/** El paso 2 se abrió sin la validación del paso 1 (por ejemplo, se cerró el modal). */
+const CANJE_SIN_VALIDACION_MESSAGE = 'Volvé a validar el código antes de confirmar el canje.';
 
 interface CanjeValidationData {
     codigo: string;
@@ -131,7 +138,7 @@ export function useCanjeTableFlow({
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
         } catch (refreshError) {
             logger.error('Error al actualizar canjes', refreshError, { category: 'api' });
-            showToast('Error al actualizar datos', 'error');
+            notifyError(refreshError, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 
@@ -181,7 +188,7 @@ export function useCanjeTableFlow({
     const handlePaso2Confirmar = async () => {
         const formDataPaso1 = formDataPaso1Ref.current;
         if (!formDataPaso1) {
-            showToast('Error: No hay datos de validación disponibles', 'error');
+            showToast(CANJE_SIN_VALIDACION_MESSAGE, 'error');
             return;
         }
 
@@ -204,7 +211,7 @@ export function useCanjeTableFlow({
                     cod_nro_ticket: formDataPaso1.nroTicket,
                 });
             } else {
-                throw new Error('No hay datos de validación disponibles');
+                throw new Error(CANJE_SIN_VALIDACION_MESSAGE);
             }
 
             handleClosePaso2();

@@ -13,7 +13,7 @@ interface DorsoCardProps {
 }
 
 export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoCardProps) {
-    const { historial, loading, error } = useHistorialTarjeta({ tarjetaId, enabled: isVisible });
+    const { historial, loading, error, refresh } = useHistorialTarjeta({ tarjetaId, enabled: isVisible });
 
     // Mostrar solo los primeros 2 registros
     const historialLimitado = historial.slice(0, 2);
@@ -46,8 +46,15 @@ export function DorsoCard({ onToggle, isVisible, isFlipping, tarjetaId }: DorsoC
                         <p className="text-white/60 text-sm">Cargando...</p>
                     </div>
                 ) : error ? (
-                    <div className="flex items-center justify-center h-full">
-                        <p className="text-red-300 text-sm">Error al cargar</p>
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-center" role="alert">
+                        <p className="text-sm text-white/80">No pudimos cargar tus movimientos.</p>
+                        <button
+                            type="button"
+                            onClick={() => void refresh()}
+                            className="rounded-[var(--lp-radius-sm)] text-sm font-semibold text-white underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                        >
+                            Reintentar
+                        </button>
                     </div>
                 ) : historialLimitado.length === 0 ? (
                     <div className="flex items-center justify-center h-full">

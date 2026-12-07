@@ -5,7 +5,11 @@ import { usePublishProduct } from '@/hooks/business/usePublication';
 import { useToast } from '@/hooks/useToast';
 import { logger } from '@/utils/logger';
 import { isFormSubmitData } from '@/utils/imageUrl';
-import { TABLE_REFRESH_SUCCESS_TOAST } from '@/components/table/tableRefreshConstants';
+import {
+    TABLE_REFRESH_ERROR_FALLBACK,
+    TABLE_REFRESH_SUCCESS_TOAST,
+} from '@/components/table/tableRefreshConstants';
+import { notifyError } from '@/lib/ui/notifyError';
 import {
     PRODUCT_PUBLICATION_REASONS,
     resolveCreatedProductId,
@@ -83,7 +87,8 @@ export function useProductoTableFlow({
 
             if (shouldRefreshAfterPublishError(publishError)) {
                 // Solo recovery: mutation puede haber dejado cache inconsistente.
-                void refresh();
+                // Si falla, la tabla muestra el error con "Reintentar".
+                void refresh().catch(() => undefined);
             }
 
             const message =
@@ -244,7 +249,7 @@ export function useProductoTableFlow({
             showToast(TABLE_REFRESH_SUCCESS_TOAST, 'success');
         } catch (error) {
             logger.error('Error al actualizar productos', error, { category: 'api' });
-            showToast('Error al actualizar datos', 'error');
+            notifyError(error, TABLE_REFRESH_ERROR_FALLBACK);
         }
     };
 

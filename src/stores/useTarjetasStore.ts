@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { getAllTarjetas } from "@/api/tarjetasFetch";
 import { Tarjeta } from "@/types/canje";
 import { logger } from "@/utils/logger"; 
+import { getErrorMessage } from "@/types/api-error";
 
 interface TarjetaStore {
     tarjetas: Tarjeta[];
@@ -37,7 +38,10 @@ export const useTarjetaStore = create<TarjetaStore>((set) => ({
             set({
                 tarjetas: [],
                 loading: false,
-                error: "Hubo un error al cargar las tarjetas.",
+                error: getErrorMessage(
+                    error,
+                    "No pudimos cargar tus credenciales. Intentá de nuevo en unos minutos."
+                ),
             });
         }
     },

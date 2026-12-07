@@ -90,7 +90,66 @@ describe('validateClienteSession', () => {
 
     expect(result.status).toBe('error');
     if (result.status === 'error') {
-      expect(result.reason).toBe('network down');
+      // El texto crudo del error no llega a la pantalla.
+      expect(result.reason).toBe(
+        'No pudimos validar tu sesión. Intentá de nuevo en unos minutos.'
+      );
+    }
+  });
+
+  it('no muestra crudo un error de red ni una respuesta inesperada', async () => {
+    for (const failure of [
+      new TypeError('Network request failed'),
+      new ApiDomainError({
+        code: 'INVALID_RESPONSE',
+        status: 200,
+        message: 'La API devolvió una respuesta inesperada',
+      }),
+    ]) {
+      const result = await validateClienteSession(
+        fakeUser(),
+        fakeApi({ validateCliente: jest.fn().mockRejectedValue(failure) })
+      );
+      expect(result.status).toBe('error');
+      if (result.status === 'error') {
+        expect(result.reason).not.toContain('API');
+        expect(result.reason).not.toContain('Network');
+      }
+    }
+  });
+
+  it('trata una cuenta inexistente como sesión vencida', async () => {
+    const result = await validateClienteSession(
+      fakeUser(),
+      fakeApi({
+        validateCliente: jest
+          .fn()
+          .mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/user-not-found' })),
+      })
+    );
+    expect(result.status).toBe('error');
+    if (result.status === 'error') {
+      expect(result.reason).toBe('Tu sesión venció. Iniciá sesión de nuevo.');
+    }
+  });
+
+  it('traduce por código un error de Firebase', async () => {
+    const user = fakeUser();
+    const api = fakeApi({
+      validateCliente: jest
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error('Firebase: Error (auth/network-request-failed).'), {
+            code: 'auth/network-request-failed',
+          })
+        ),
+    });
+
+    const result = await validateClienteSession(user, api);
+
+    expect(result.status).toBe('error');
+    if (result.status === 'error') {
+      expect(result.reason).toContain('Revisá tu conexión');
     }
   });
 });
