@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-03, C-10).
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ApiDomainError } from '@loopin/api-client';

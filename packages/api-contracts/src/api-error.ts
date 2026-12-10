@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-01).
 import { z } from 'zod';
 
 export const apiDomainErrorCodeSchema = z.enum([

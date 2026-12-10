@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, D-09).
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import { canManageBusiness } from '@loopin/auth-core';
 import type { LimiteUsoItem, PlanLimitCode } from '@loopin/api-contracts';

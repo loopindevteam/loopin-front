@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-07, C-10, D-04, D-10).
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';

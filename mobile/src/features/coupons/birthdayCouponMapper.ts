@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-04).
 import type { BirthdayCouponsResponse, CuponCumpleanos } from '@loopin/api-contracts';
 import { formatApiDateFriendly } from '@/utils/formatApiDateFriendly';
 

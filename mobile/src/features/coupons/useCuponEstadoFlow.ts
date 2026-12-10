@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import { useCallback, useState } from 'react';
 import { ApiDomainError } from '@loopin/api-client';
 import { CODIGO_ESTADO } from '@loopin/api-contracts';

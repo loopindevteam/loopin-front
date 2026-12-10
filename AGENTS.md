@@ -67,6 +67,14 @@ Fuente de verdad: `ConfirmDialog` y `ProductoFormModal` (como en `ProductoTable`
 
 ## Mobile cliente-only
 
+> **Reconciliación pendiente.** La app mobile que entró a `test` en `0275799` no compila
+> y sigue el contrato de errores viejo. Antes de tocar `mobile/` o `packages/`, leer
+> `docs/MOBILE_RECONCILIACION.md`: lista cada pendiente con su ID, y los archivos
+> afectados lo nombran en su primera línea. El alcance de esta sección (solo cliente o
+> también encargado) está en revisión (E-01). `docs/MOBILE_CLIENT_APP_PLAN.md` y
+> `docs/MOBILE_LOCAL_SMOKE_GUIDE.md` no están en `test`: están en
+> `origin/feature/mobile-client-foundation`.
+
 Antes de planificar o implementar cualquier trabajo de app mobile, leer:
 
 - `docs/MOBILE_CLIENT_APP_PLAN.md`

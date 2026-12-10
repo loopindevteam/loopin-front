@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import { CODIGO_ESTADO } from '@loopin/api-contracts';
 import type { AppIconName } from '@/components/ui';
 

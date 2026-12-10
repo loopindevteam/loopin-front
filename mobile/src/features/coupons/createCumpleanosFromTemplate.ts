@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-08, C-09).
 import type { CuponApi, EncargadoProductoApi } from '@loopin/api-client';
 import {
   PRO_TIPO_PRODUCTO_REGALO,

@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-03).
 import type { AuthRole } from '@loopin/api-contracts';
 
 export const CLIENT_HOME_ROUTE = '/home';

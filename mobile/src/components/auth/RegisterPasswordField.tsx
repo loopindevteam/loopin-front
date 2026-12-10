@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02).
 import { forwardRef, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, type TextInput, type TextInputProps } from 'react-native';
 import {

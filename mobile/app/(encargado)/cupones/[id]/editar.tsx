@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-10, D-08, D-10).
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { StyleSheet, View } from 'react-native';

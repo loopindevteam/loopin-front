@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-09, C-12).
 import {
   Animated,
   Pressable,

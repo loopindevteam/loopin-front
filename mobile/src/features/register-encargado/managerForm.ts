@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, D-01, D-05, D-10).
 import { z } from 'zod';
 import {
   managerRegistrationRequestSchema,

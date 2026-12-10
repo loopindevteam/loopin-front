@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-09).
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import { useHistoryApi } from '@/api/useHistoryApi';

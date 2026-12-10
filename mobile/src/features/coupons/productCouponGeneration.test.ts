@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-06).
 import { describe, expect, it } from 'vitest';
 import type { ProductListItemViewModel } from '@/features/commerce/commerceDetailMapper';
 import type { ClienteCredentialViewModel } from '@/features/credentials/credentialMapper';

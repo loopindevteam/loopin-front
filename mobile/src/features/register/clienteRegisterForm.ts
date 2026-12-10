@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-06, C-12, D-02, D-05, D-06, D-10).
 import { getFirstPasswordError, isPasswordValid } from '@loopin/auth-core';
 import { z } from 'zod';
 import { clienteRegisterRequestSchema, type ClienteRegisterRequest } from '@loopin/api-contracts';

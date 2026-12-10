@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-02, C-08).
 import type { AuthApi, BusinessStatusApi } from '@loopin/api-client';
 
 export type EncargadoSetupStatus = 'none' | 'manager_only' | 'complete';

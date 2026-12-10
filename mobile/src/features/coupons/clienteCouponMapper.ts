@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02).
 import type {
   ClienteCoupon,
   ClienteCouponsResponse,

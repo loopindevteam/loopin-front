@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import { mobileQueryKeys } from '@loopin/query-core';
 import type { CancelSubscriptionRequest, CreateSubscriptionFormValues } from '@loopin/api-contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

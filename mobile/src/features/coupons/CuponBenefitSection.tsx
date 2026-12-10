@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   sanitizeNx1Digits,

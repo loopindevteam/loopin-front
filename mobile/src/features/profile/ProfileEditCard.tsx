@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-10).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, type TextInput } from 'react-native';
 import type { Localidad, Provincia } from '@loopin/api-contracts';

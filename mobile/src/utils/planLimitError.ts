@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-01, C-03).
 import { ApiDomainError } from '@loopin/api-client';
 import type { PlanLimitCode } from '@loopin/api-contracts';
 import { PLAN_LIMIT_LABELS } from './planLimits';

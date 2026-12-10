@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-02).
 import { NETWORK_ERROR_MESSAGE } from '@loopin/api-contracts';
 import type { ApiDomainErrorCode, ApiDomainErrorPayload } from '@loopin/api-contracts';
 

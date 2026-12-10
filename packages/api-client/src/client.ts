@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-02).
 import { z } from 'zod';
 import {
   GENERIC_ERROR_MESSAGE,

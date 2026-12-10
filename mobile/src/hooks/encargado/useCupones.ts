@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-04).
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import { ApiDomainError } from '@loopin/api-client';
 import type {

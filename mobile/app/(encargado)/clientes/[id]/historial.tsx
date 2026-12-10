@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-08).
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppText, AsyncSection, Card, EmptyState, Inline, ListRowSkeleton, RepeatSkeleton, Screen, ScreenHeader, Stack } from '@/components/ui';
 import { useHistorialTarjeta } from '@/hooks/encargado/useHistorialTarjeta';

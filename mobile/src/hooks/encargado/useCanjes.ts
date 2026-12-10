@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, D-11).
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import type { CanjearCodigoClienteRequest, CanjearCodigoPromocionRequest, CanjearCodigoPuntosRequest } from '@loopin/api-contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, A-02).
 export const mobileQueryKeys = {
   auth: {
     clienteValidation: () => ['mobile', 'auth', 'cliente-validation'] as const,

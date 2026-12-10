@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-09, C-10).
 import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import {

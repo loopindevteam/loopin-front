@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-04).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { GenerateClienteCouponRequest } from '@loopin/api-contracts';
 import { useClienteApi } from '@/api/useClienteApi';

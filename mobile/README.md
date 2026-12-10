@@ -1,5 +1,13 @@
 # Loopin mobile
 
+> **Reconciliación pendiente.** Esta app no compila ni arranca todavía: le faltan
+> paquetes compartidos y tiene que adaptarse al contrato de errores. Todo lo pendiente
+> está en [`../docs/MOBILE_RECONCILIACION.md`](../docs/MOBILE_RECONCILIACION.md), y cada
+> archivo afectado lo nombra en su primera línea. El alcance (solo cliente o también
+> encargado) está en revisión (E-01). `MOBILE_CLIENT_APP_PLAN.md` y
+> `MOBILE_LOCAL_SMOKE_GUIDE.md`, de la lista de abajo, no están en `test`: viven en
+> `origin/feature/mobile-client-foundation`.
+
 App mobile Expo para el alcance inicial cliente-only.
 
 Antes de implementar, leer:

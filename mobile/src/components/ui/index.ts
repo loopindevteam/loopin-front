@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-03).
 export { AnimatedCountText } from './AnimatedCountText';
 export { AppText } from './AppText';
 export { AppIcon, type AppIconName } from './AppIcon';

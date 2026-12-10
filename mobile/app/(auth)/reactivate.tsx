@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-06, C-08).
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { mapFirebaseAuthError } from '@/auth/authErrors';

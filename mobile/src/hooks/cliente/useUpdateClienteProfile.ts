@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { mobileQueryKeys } from '@loopin/query-core';
 import type { ClienteProfileUpdateRequest } from '@loopin/api-contracts';

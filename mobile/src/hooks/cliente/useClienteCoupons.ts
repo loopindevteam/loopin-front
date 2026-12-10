@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-09).
 import { useQuery } from '@tanstack/react-query';
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import type { ClienteCouponStatusId } from '@loopin/api-contracts';

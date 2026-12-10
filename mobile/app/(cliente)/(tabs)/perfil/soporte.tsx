@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-04, C-09).
 import { useState } from 'react';
 import { Linking, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';

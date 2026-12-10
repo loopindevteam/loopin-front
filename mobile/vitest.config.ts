@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-07).
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 

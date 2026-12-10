@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, A-02, C-01, C-04, C-11, C-12, E-01).
 import { AuthApi, ApiDomainError, type ClienteApi } from '@loopin/api-client';
 import { getRoleAccessDeniedMessage, isRoleAllowed } from '@loopin/auth-core';
 import type { User } from 'firebase/auth';

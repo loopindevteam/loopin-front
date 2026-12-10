@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (D-09, E-01).
 import { Redirect, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';

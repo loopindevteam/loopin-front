@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, A-02).
 import {
   ApiClient,
   AuthApi,

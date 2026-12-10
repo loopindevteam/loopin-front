@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-04).
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';

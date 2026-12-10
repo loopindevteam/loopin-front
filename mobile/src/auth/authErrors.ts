@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-02, C-06, C-12).
 import { getRoleAccessDeniedMessage, isAccountInactiveReason } from '@loopin/auth-core';
 
 export type AuthRecoveryAction =

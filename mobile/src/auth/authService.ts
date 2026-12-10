@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-06).
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,

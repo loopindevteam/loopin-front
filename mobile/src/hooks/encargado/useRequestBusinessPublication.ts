@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01, C-12).
 import { mobileQueryKeys } from '@loopin/query-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiDomainError } from '@loopin/api-client';

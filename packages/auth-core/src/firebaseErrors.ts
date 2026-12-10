@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-03).
 /**
  * Mensajes para el usuario de los errores de Firebase Auth, por `error.code`.
  * Lo usan la web y mobile: ningún flujo arma su propio texto ni compara el

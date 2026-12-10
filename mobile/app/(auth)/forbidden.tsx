@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-07).
 import { Redirect, useRouter } from 'expo-router';
 import { mapAuthIssue, type AuthRecoveryAction } from '@/auth/authErrors';
 import { useMobileAuthSession } from '@/auth/AuthSessionProvider';

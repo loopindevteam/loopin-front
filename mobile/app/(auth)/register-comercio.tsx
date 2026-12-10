@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (C-08, E-01).
 import { Redirect, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { Linking, Pressable, StyleSheet, View, type TextInput } from 'react-native';

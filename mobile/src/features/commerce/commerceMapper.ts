@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02).
 import type { PublicSucursalesResponse, RubrosResponse } from '@loopin/api-contracts';
 import { resolveBrandColor } from '@joapozzo/design-tokens';
 import { formatStreetAddress } from '@/utils/formatStreetAddress';

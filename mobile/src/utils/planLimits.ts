@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import type { LimiteUsoItem, PlanLimitCode, SubscriptionStatus } from '@loopin/api-contracts';
 
 export const PLAN_LIMIT_LABELS: Record<PlanLimitCode, string> = {

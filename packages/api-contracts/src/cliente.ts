@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (B-04).
 import { z } from 'zod';
 
 export const clienteProfileSchema = z.object({

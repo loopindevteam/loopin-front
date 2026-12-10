@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-07).
 import { z } from 'zod';
 import { ApiClient } from '../client';
 import { ApiDomainError, apiErrorMessage } from '../errors';

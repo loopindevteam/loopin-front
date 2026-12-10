@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02).
 import type { ClienteCredentialsResponse } from '@loopin/api-contracts';
 import { getEntityInitials } from '@/utils/entityAvatar';
 import { normalizeImageUrl } from '@/utils/imageUrl';

@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-01).
 import { mobileQueryKeys, mobileStaleTime } from '@loopin/query-core';
 import type { DashboardDateRange } from '@loopin/api-contracts';
 import { useQuery } from '@tanstack/react-query';

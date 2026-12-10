@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-01, C-04, C-06, C-12).
 import type { PropsWithChildren } from 'react';
 import {
   createContext,

@@ -1,3 +1,4 @@
+// Reconciliación pendiente: docs/MOBILE_RECONCILIACION.md (A-02, C-09).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
